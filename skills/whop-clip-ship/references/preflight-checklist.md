@@ -1,0 +1,143 @@
+# Preflight Checklist — Whop Clip Ship
+
+> Checklist machine-readable per campaign. Script pemeriksanya:
+> `../scripts/preflight.py` — memeriksa metadata klip (JSON) terhadap
+> checklist ini dan **MENOLAK submit bila ada item gagal** (exit 1 + daftar
+> item gagal).
+>
+> **Aturan tertinggi:** brief / Google Doc campaign yang dibaca setelah join
+> adalah sumber terbaru. Bila checklist ini bertentangan dengan brief, BRIEF
+> yang dipakai dan checklist ini harus diperbarui.
+>
+> Label fakta: aturan Mumford/Ella `[dari-repo]` (brief yang dibaca setelah
+> join); aturan Slash `[perlu-verifikasi]` (brief terkunci sampai aplikasi
+> disetujui).
+
+---
+
+## 1. Format input (clip.json)
+
+```json
+{
+  "campaign": "mumford",
+  "footage_from_official_folder": true,
+  "audio_live_kept": true,
+  "on_screen_text": true,
+  "hook_word_count": 6,
+  "hashtags": ["#mumfordandsons", "#chrisstapleton", "#cmas", "#performance"],
+  "title": "Judul unik klip",
+  "title_unique": true,
+  "caption": "Caption postingan (untuk cek kata wajib)",
+  "duration_sec": 36,
+  "watermark": "none",
+  "overlay_format_used": true,
+  "platforms": ["youtube", "instagram", "tiktok"]
+}
+```
+
+| Field | Tipe | Keterangan |
+|---|---|---|
+| `campaign` | string | `mumford` \| `ella` \| `slash` |
+| `footage_from_official_folder` | boolean | `true` bila SEMUA footage dari folder resmi campaign |
+| `audio_live_kept` | boolean | `true` bila audio live dipertahankan (tidak ditutup musik) |
+| `on_screen_text` | boolean | `true` bila ada on-screen text |
+| `hook_word_count` | integer | Jumlah kata hook di detik pertama |
+| `hashtags` | list string | Hashtag yang dipakai di postingan |
+| `title` | string | Judul klip |
+| `title_unique` | boolean | `true` bila judul ini belum dipakai klip lain |
+| `caption` | string | Caption postingan (opsional; dipakai cek kata wajib) |
+| `duration_sec` | number | Durasi klip dalam detik |
+| `watermark` | string | `none` \| `clip-ship` \| `other` |
+| `overlay_format_used` | boolean | `true` bila memakai format dari folder ClipShip_Overlays |
+| `platforms` | list string | Platform tempat klip diposting |
+
+---
+
+## 2. Item umum (semua campaign)
+
+| # | Item | Lolos bila | Gagal = |
+|---|---|---|---|
+| C1 | Footage dari folder resmi | `footage_from_official_folder` = true | Sumber di luar folder = ditolak |
+| C2 | Judul unik per klip | `title` terisi dan `title_unique` = true | Judul kosong/sama = bisa ditolak |
+| C3 | Durasi minimum | `duration_sec` >= 8 | Di bawah min 8 detik |
+| C4 | Tanpa watermark | `watermark` = `none` | Watermark terdeteksi (kecuali campaign mengizinkan eksplisit — cek brief, lalu sesuaikan field ini) |
+
+---
+
+## 3. Item khusus Mumford & Sons / Chris Stapleton
+
+| # | Item | Lolos bila | Gagal = |
+|---|---|---|---|
+| M1 | Audio live dipertahankan | `audio_live_kept` = true | Audio live ditutup/diganti musik — DILARANG |
+| M2 | On-screen text + hook | `on_screen_text` = true dan `hook_word_count` >= 5 | Tanpa teks / hook < 5 kata |
+| M3 | Format Overlays dipakai | `overlay_format_used` = true | Format Overlays WAJIB di campaign ini |
+| M4 | Hashtag wajib | `#mumfordandsons #chrisstapleton #cmas #performance` semua ada | Hashtag wajib hilang |
+| M5 | Lintas platform | Klip yang sama BOLEH 1x per platform (tidak dibatasi preflight) | — |
+
+**Potensi benturan (catat):** campaign ini mewajibkan format Overlays (M3),
+sementara sebagian campaign menulis "posting di halaman sendiri: hapus layer
+Clip Ship, tanpa watermark". **Brief campaign ini yang menang** — bila brief
+Mumford terbaru mengubah aturan overlay/watermark, perbarui checklist ini
+dan jangan memakai aturan campaign lain.
+
+---
+
+## 4. Item khusus Ella Langley x Kameron Marlowe
+
+| # | Item | Lolos bila | Gagal = |
+|---|---|---|---|
+| E1 | On-screen text WAJIB | `on_screen_text` = true | Tanpa teks = TIDAK DIBAYAR |
+| E2 | Hashtag wajib | `#kameronmarlowe #country #ellalangley` semua ada | Hashtag wajib hilang |
+| E3 | Kata wajib di judul/caption | Kata `Strangers` ada di judul atau caption | Kata wajib hilang |
+| E4 | 1 klip = 1 platform | `platforms` berisi tepat 1 platform | Lintas platform DILARANG |
+| E5 | Durasi tabel posting | 15 dtk – 2 mnt (di luar itu tapi >= 8 dtk = lolos dengan catatan cek brief) | Di bawah min 8 dtk (gagal di C3) |
+
+**Catatan ambang views:** brief menyatakan klip harus mencapai **2.000 views**
+sebelum mulai menghasilkan, sementara perhitungan min payout $4,50 pada rate
+$3/1K = 1.500 views. Kedua angka sama-sama tertulis di brief — **patuhi
+2.000 views**. Preflight tidak memeriksa views (baru diketahui setelah
+posting); catat ambang ini di tracker.
+
+---
+
+## 5. Item khusus Slash
+
+| # | Item | Lolos bila | Gagal = |
+|---|---|---|---|
+| S1 | Aturan campaign diketahui | Brief terbuka (aplikasi disetujui) | Brief TERKUNCI — preflight selalu GAGAL |
+
+Slash adalah campaign apply-only `[perlu-verifikasi]`: rules, folder asset,
+hashtag, durasi, dan batas posting **terkunci sampai aplikasi disetujui**.
+Tidak ada checklist yang bisa diperiksa sebelum itu. Jangan submit klip Slash
+sebelum approved dan brief dibaca.
+
+---
+
+## 6. Menjalankan preflight
+
+```bash
+# Dari folder skill whop-clip-ship:
+python3 scripts/preflight.py clip.json
+python3 scripts/preflight.py clip.json --json   # output JSON
+
+# Exit 0 = LOLOS (boleh submit). Exit 1 = DITOLAK (perbaiki item FAIL dulu).
+# Exit 2 = file JSON tidak bisa dibaca / pemakaian salah.
+```
+
+**Contoh lolos** (Mumford, 9/9 item): lihat contoh JSON di §1 dengan
+`audio_live_kept: true`, `hook_word_count: 6`, keempat hashtag wajib,
+`overlay_format_used: true`, `watermark: "none"`, durasi 36 dtk.
+
+**Contoh gagal** (Ella, 2/8 item lolos): `on_screen_text: false`,
+`duration_sec: 5`, `watermark: "other"`, hashtag hanya `#country`,
+`title_unique: false`, `platforms: ["youtube", "tiktok"]` — 6 item FAIL,
+submit DITOLAK.
+
+---
+
+## 7. Referensi
+
+- Script pemeriksa: `../scripts/preflight.py`
+- Aturan detail per campaign: `../campaign-rules.md`
+- Workflow submit: `../SKILL.md` Langkah 5–6
+- Tracker submission: `submission-tracker.csv`
