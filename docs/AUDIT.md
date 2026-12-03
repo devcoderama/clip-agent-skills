@@ -622,3 +622,47 @@ minimum). **Butuh dari Rams:** setuju / tetapkan jam lain.
   semua URL + tanggal dicatat di §10 untuk pengecekan ulang.
 - Audit ini TIDAK mengubah satu pun file skill, TIDAK membuat branch/PR,
   TIDAK push — sesuai §9 prompt langkah 1 (audit → tulis AUDIT.md → BERHENTI).
+
+---
+
+## 15. Koreksi 4 Des 2026 — cek live campaign (addendum)
+
+**Rekomendasi audit §12(c) DITARIK sebagai salah.** Audit merekomendasikan
+arsip Mumford (deadline brief 31 Mei 2026 sudah lewat 6 bulan; selisih budget
+repo $12.000 vs $12.431 saat join). Cek live halaman publik Content Rewards
+(4 Des 2026, 00:10 WIB, tanpa login) membuktikan ketiganya MASIH AKTIF:
+
+- **Mumford**: AKTIF ("Menerima klip", diluncurkan 1 minggu lalu). $2/1K,
+  min $3, maks $600/klip. Anggaran terpakai $2.782/$12.431, SISA $9.649.
+  58 kreator (naik dari 56 saat join). **Deadline TIDAK tercantum di halaman
+  campaign** — brief lama menyebut 31 Mei 2026 (atau sampai anggaran habis),
+  TAPI campaign-nya live dan menerima klip + budget terus terpakai ($2.693 →
+  $2.782 dalam sehari). Jadi tanggal 31 Mei 2026 di brief itu TIDAK BISA
+  DIPAKAI sebagai dasar arsip. Status di `campaign-rules.md`: AKTIF,
+  `last_verified: 2026-12-04`, deadline `[perlu-verifikasi]` (perlakukan
+  sebagai "sampai anggaran habis" sampai ada bukti lain). Brief Google Doc
+  dibaca ulang dan isinya TIDAK berubah (audio live, min 8 dtk, analitik
+  setelah 1.500 views, maks 30% anggaran per clipper, 4 hashtag wajib).
+  Selisih budget $12.000 vs $12.431 tertutup — angka live $12.431 yang benar.
+- **Ella**: AKTIF (diluncurkan 2 bulan lalu). $3/1K, min $4,50, maks $400/klip.
+  Terpakai $1.666/$4.144, SISA $2.478. 30 kreator (naik dari 29). Deadline:
+  tidak ada tanggal di halaman campaign maupun brief. AKTIF,
+  `last_verified: 2026-12-04`.
+- **Slash**: AKTIF (diluncurkan 3 hari lalu). $3/1K, min $6, maks $200/klip.
+  Terpakai $1.060/$1.825, SISA $765. 5 kreator (sama seperti 3 Des). Syarat
+  200rb+ views/bulan TIDAK BISA diverifikasi dari halaman publik (brief
+  terkunci sampai diterima; pertanyaan screening hanya muncul di dialog
+  aplikasi saat login). Tetap KANDIDAT, `[perlu-verifikasi]`, JANGAN klaim
+  apa pun. Deadline tidak ditampilkan.
+
+**Tidak ada campaign yang diarsip di ronde ini** — `archive/` di
+`skills/whop-clip-ship/` dibuat kosong dengan struktur siap pakai. Status
+join/submission akun sendiri + formulir aplikasi Slash TIDAK bisa dicek tanpa
+login (bukan bagian cek ini).
+
+**Temuan pasca-audit (4 Des 2026, uji end-to-end koordinator)** — bukan bagian
+audit, didokumentasikan di `docs/TESTING.md` §1.2: loudnorm.sh verifikasi TP
+tidak ditegakkan; codec AAC menaikkan TP ~0,3 dB; qa_check.py `check_ass`
+mengabaikan Alignment; contact sheet `tile` tanpa label → 4/5 tile hitam;
+frame akhir gagal diekstrak (durasi format vs stream video). Semua sudah
+diperbaiki + diuji ulang sampai PASS 14/14.

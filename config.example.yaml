@@ -6,6 +6,10 @@
 # last_verified: 2026-12-04
 
 # --- Akun & channel (placeholder — ganti dengan milikmu) ---
+# PENTING: login SELALU dilakukan sendiri oleh pemilik akun (di browser /
+# aplikasi resmi). Agent TIDAK PERNAH menyimpan, menebak, atau mengirim
+# ulang kode login/OTP, dan tidak pernah meminta pemilik menempelkan kode
+# di chat. Sesi bisa kadaluarsa — pemilik yang login ulang.
 accounts:
   youtube_email: "your-email@example.com"   # email akun YouTube
   whop_username: "your-whop-username"       # username Whop
