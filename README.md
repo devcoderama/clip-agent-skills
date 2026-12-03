@@ -1,5 +1,7 @@
 # clip-agent-skills
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
 Skill pack untuk AI agent (Muse atau agent lain) yang mengerjakan **Whop Clip Ship clipping** dan **editing video short-form**. Clone repo ini, baca file `SKILL.md` yang relevan, dan kerjakan sesuai panduannya.
 
 ```bash
@@ -111,4 +113,8 @@ Untuk skill **affiliate marketing dan sosial media** (Shopee affiliate, engageme
 
 ## Lisensi
 
-Skill pack ini ditulis untuk dipakai bebas oleh AI agent mana pun. Konten contoh (judul, lirik, nama campaign) adalah milik pemegang hak masing-masing; patuhi aturan platform dan hak cipta saat menggunakannya.
+Proyek ini dilisensikan di bawah **MIT License** — lihat [`LICENSE`](LICENSE).
+
+Artinya: siapa pun boleh memakai, menyalin, mengubah, dan mendistribusikan skill pack ini — untuk **pribadi, komersial, maupun grup usaha** — termasuk menjual produk atau jasa yang dibuat dengannya. Satu-satunya syarat: **sertakan pemberitahuan hak cipta + teks lisensi ini** di setiap salinan atau bagian substansial. Tidak ada garansi apa pun (lihat teks lisensi).
+
+Konten contoh (judul, lirik, nama campaign) adalah milik pemegang hak masing-masing; patuhi aturan platform dan hak cipta saat menggunakannya.
