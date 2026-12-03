@@ -52,6 +52,22 @@
   bila overlap besar, gabungkan jadi satu window atau pilih yang
   skornya lebih tinggi.
 
+### 2.4 Field opsional (tambahan `find_moments.py` v1.0.0 — TIDAK merusak skema v2)
+
+Field wajib di §2.1–§2.2 tidak berubah. Field di bawah ini BOLEH ada,
+BOLEH tidak ada; `clip-production` mengabaikannya bila tidak ada.
+
+| Field | Tipe | Keterangan |
+|---|---|---|
+| `signals` | object | Enam sinyal per momen (0–1): `heatmap`, `audio_energy`, `transcript`, `laugh_shout_burst`, `scene_change`, `comments` |
+| `signal_score` | number 0–1 | Skor sinyal gabungan (jumlah sinyal × bobot `config.yaml`) — dipakai sebagai tie-break bila skor rubrik sama |
+| `sumber_sinyal` | list string | Sinyal yang memicu kandidat ini (mis. `["heatmap", "audio_energy"]`) |
+| `rubrik` | object | Ketujuh kriteria rubrik (SKILL.md §4.6) per nama: `hook_kuat`, `puncak_emosi`, `berdiri_sendiri`, `payoff_jelas`, `bisa_dikutip`, `dinamika_visual`, `risiko_hak_cipta` — jumlahnya HARUS = `score` |
+| `rubrik_transkrip` | object | Enam dimensi rubrik transkrip (0–10): `hook`, `konflik`, `payoff`, `konteks`, `emosi`, `standalone` (lihat `references/find-moments.md` §3) |
+| `potong` | object | `mulai_kalimat` (kalimat awal window) + `saran_cold_open` (string atau `null`) |
+| `risiko` | object | `level` (`rendah`/`sedang`/`tinggi`) + `flags` (list string: musik/film, bahasa kasar, cek kebijakan) |
+| `find_moments` (level video) | object | `version`, `weights` (bobot yang dipakai), `signals_used`, `kalibrasi` (status kalibrasi, mis. `"belum dikalibrasi"`), `transkrip_kata`, `heatmap_segmen`, `scene_cuts` |
+
 ## 3. Contoh lengkap (angka generik — bukan video nyata)
 
 Contoh di bawah ini memakai ID, judul, dan angka CONTOH yang jelas generik

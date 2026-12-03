@@ -1,7 +1,7 @@
 ---
 name: whop-clip-ship
 description: Mengerjakan campaign clipping The Clip Ship di Whop dan mengirim hasilnya lewat Content Rewards sampai dibayar per 1.000 views — pilih campaign, baca brief, buat klip dari folder resmi, posting, submit, dan pantau review. Dipakai saat memilih atau mengerjakan campaign clipping Whop/Content Rewards, saat submit klip, atau saat troubleshooting login dan submission.
-version: 2.0.0
+version: 2.1.0
 last_verified: 2026-12-04
 ---
 
@@ -83,18 +83,25 @@ menunggu pemilik akun menyelesaikan login. Detail: `references/accounts.md`.
 2. Bandingkan campaign dari angka publiknya: rate, min/max payout, sisa
    budget, jumlah creator, platform. Aturan detail + angka live tiap campaign:
    lihat `campaign-rules.md`.
-3. Nilai kelayakan dengan kalkulator sebelum edit (angka live 4 Des 2026
-   sudah jadi preset) `[teruji]`:
+3. Nilai kelayakan dengan kalkulator sebelum edit — ROI sebagai RENTANG
+   tiga skenario (pesimis/realistis/optimis), bukan angka tunggal, bersih
+   setelah fee platform 10% dan dibagi jam kerja/klip (angka live
+   4 Des 2026 sudah jadi preset) `[teruji]`:
 
 ```bash
 python3 scripts/campaign_calc.py --demo
 python3 scripts/campaign_calc.py --campaign ella --expected-views 5000
+# Ganti asumsi views dengan median kanal sendiri + ukur jam kerja/klip:
+python3 scripts/campaign_calc.py --campaign mumford --expected-views 5000 \
+  --views-pesimis 2000 --views-optimis 20000 --hours-per-clip 0.5
 ```
 
-   Output: ambang views, estimasi laba kasar per klip, risiko budget habis,
-   rekomendasi KERJAKAN / KERJAKAN DENGAN HATI-HATI / LEWATI. Estimasi laba
-   adalah ASUMSI (parameter `--expected-views`), bukan prediksi — views nyata
-   tidak bisa diprediksi.
+   Output: ambang views, rentang ROI per klip ($/jam bersih tiap
+   skenario), risiko budget habis + laju bakar budget (estimasi),
+   rekomendasi KERJAKAN / KERJAKAN DENGAN HATI-HATI / LEWATI. Estimasi
+   adalah ASUMSI (parameter `--expected-views` dkk.), bukan prediksi.
+   Asumsi default (1.000/5.000/20.000 views, 1 jam/klip) wajib diganti
+   data kanal sendiri (median views 24 jam dari tracker).
 4. Klik campaign → **Join** (atau **Apply** kalau apply-only). Formulir
    apply-only: isi dengan JUJUR — jangan pernah menulis klaim palsu (lihat
    `campaign-rules.md` §5.2).
@@ -124,7 +131,10 @@ python3 scripts/campaign_calc.py --campaign ella --expected-views 5000
 4. **Format vertikal 9:16**, resolusi tinggi. Jangan re-encode sampai kualitas
    turun.
 5. **Jangan tambahkan watermark apa pun** — kecuali campaign secara eksplisit
-   mengizinkan watermark tertentu.
+   mengizinkannya. Aturan watermark PER-CAMPAIGN: **Ella mengizinkan
+   watermark The Clip Ship** (`clip-ship`); **Mumford tidak mengizinkan
+   watermark apa pun** (`none` saja); Slash `none` saja (brief terkunci).
+   Preflight menegakkan aturan ini per campaign (lihat §5).
 6. **Judul:** buat judul sendiri untuk tiap klip (judul sama untuk semua klip
    bisa ditolak). Sertakan kata kunci yang diwajibkan brief di judul/caption.
 7. **Durasi:** patuhi minimum (umumnya min 8 detik) dan rentang yang
@@ -155,7 +165,11 @@ python3 scripts/campaign_calc.py --campaign ella --expected-views 5000
    Ini cara yang terbukti berhasil `[dari-repo]`.
 4. Kirim. Dialog **"Klip terkirim"** menandakan berhasil.
 5. **Catat ID submission** (format UUID) dan tanggal submit — masukkan ke
-   `references/submission-tracker.csv` (satu baris per submission × platform).
+   `references/submission-tracker.csv` (satu baris per submission × platform,
+   kolom `account`, `submitted_at`, `review_status`, `payout_actual_usd`,
+   `rejection_reason` wajib diisi bila datanya ada; kosongkan bila belum
+   ada — jangan ditebak). Akun + URL postingan yang belum diketahui tulis
+   `[perlu-verifikasi]`, lalu dilengkapi pemilik akun.
 6. Verifikasi di daftar Kiriman: submission baru harus muncul di baris
    teratas (urutan Terbaru dulu) dengan status **MENUNGGU REVIEW**.
 
@@ -170,7 +184,9 @@ python3 scripts/campaign_calc.py --campaign ella --expected-views 5000
 - Total akun di halaman Kiriman: **Klip, Menunggu, Disetujui, Ditolak,
   Dihapus**.
 - Catat views @24 jam / @48 jam / @7 hari + estimasi payout di
-  `references/submission-tracker.csv`, lalu analisis polanya di
+  `references/submission-tracker.csv`; saat review berubah, isi
+  `review_status` + `payout_actual_usd` (bila sudah dibayar) atau
+  `rejection_reason` (bila ditolak). Analisis polanya di
   `clip-performance-loop` (skill batch berikut).
 
 ---
@@ -183,17 +199,29 @@ python3 scripts/campaign_calc.py --campaign ella --expected-views 5000
 | Klip | Lolos `scripts/preflight.py` (exit 0); tonton habis tanpa cacat |
 | Postingan | URL publik tercatat; hashtag + kata wajib ada; batas harian dipatuhi |
 | Submission | Dialog "Klip terkirim"; ID tercatat; muncul di daftar Kiriman, status MENUNGGU REVIEW |
-| Tracker | Baris baru di `references/submission-tracker.csv` per (submission × platform) |
+| Tracker | Baris baru di `references/submission-tracker.csv` per (submission × platform), kolom `account` / `submitted_at` / `review_status` / `payout_actual_usd` / `rejection_reason` terisi bila datanya ada |
 
 **Preflight compliance (wajib sebelum submit):**
 
 ```bash
 python3 scripts/preflight.py clip.json
+python3 scripts/preflight.py clip.json --tracker path/ke/tracker.csv
+python3 scripts/preflight.py clip.json --no-probe   # lewati probe file
 ```
 
 Script memeriksa metadata klip terhadap checklist per campaign
 (`references/preflight-checklist.md`) dan **MENOLAK submit bila ada item
 gagal** (exit 1 + daftar item gagal). Perbaiki item FAIL dulu, baru submit.
+Yang diperiksa v2.1.0 — bukan hanya metadata self-declared:
+
+- **Watermark per-campaign** (Ella boleh `clip-ship`, Mumford `none` saja).
+- **Probe file nyata (ffprobe):** durasi file vs deklarasi, ada/tidaknya
+  audio stream, format vertikal 9:16 — isi `file_path` di `clip.json`.
+- **Akun terhubung:** Whop DAN Content Rewards (daftarnya TERPISAH).
+- **Duplikasi submit:** `submission_id`/`url` dicocokkan ke tracker.
+- **Batas harian:** maks 3 klip/hari per platform (bila `posts_today` diisi).
+- Item yang datanya tidak tersedia jadi **WARN** (bukan FAIL) — tetap
+  LOLOS, tapi wajib diperiksa manual sebelum submit.
 
 ---
 
@@ -208,6 +236,7 @@ gagal** (exit 1 + daftar item gagal). Perbaiki item FAIL dulu, baru submit.
 | Clip picker kosong (YouTube) | Batalkan pemilih, tempel URL publik langsung di kotak tautan |
 | Klaim palsu di formulir | Aplikasi ditolak + akun Whop bisa di-flag. Bila tidak ada halaman yang memenuhi syarat, LEWATI campaign itu |
 | Tertukar aturan lintas platform | Mumford BOLEH, Ella DILARANG. Cek `campaign-rules.md` tiap kali |
+| Tertukar aturan watermark | Ella BOLEH `clip-ship`, Mumford TIDAK BOLEH apa pun. Jangan samakan; preflight menegakkan per campaign |
 | Brief lama vs brief baru | Brief setelah join adalah sumber terbaru. Bila skill ini bertentangan dengan brief, BRIEF yang menang |
 | "Prioritas yang terbukti" | ANEKDOT (1 orang, tanpa data): kerjakan campaign yang rate-nya bagus DAN budget-nya masih besar, dengan hook kuat. Bukan bukti — ukur lewat tracker |
 

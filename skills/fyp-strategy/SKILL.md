@@ -1,7 +1,7 @@
 ---
 name: fyp-strategy
 description: "Strategi distribusi short-form yang jujur dan terukur (TikTok FYP, Instagram Reels, YouTube Shorts): hook library, struktur retention, judul/caption/hashtag/cover per platform, dan desain eksperimen posting. Dipakai saat merencanakan klip baru, memilih hook, menulis metadata, atau menguji jam posting."
-version: 1.0.0
+version: 2.0.0
 last_verified: 2026-12-04
 ---
 
@@ -15,15 +15,20 @@ last_verified: 2026-12-04
 >
 > **Label fakta:** `[teruji]` = dijalankan/diukur sendiri;
 > `[dari-repo]` = klaim lama repo, belum diuji ulang;
-> `[perlu-verifikasi]` = belum bisa dipastikan, butuh sumber/uji lanjutan.
+> `[perlu-verifikasi]` = belum bisa dipastikan, butuh sumber/uji lanjutan;
+> `[hipotesis]` = dugaan yang harus diuji, bukan fakta.
+>
+> **Status D12 (keputusan pemilik repo, 4 Des 2026):** hook library
+> Indonesia di skill ini berstatus `[menunggu-review-penutur-asli]` —
+> ditulis natural, TETAPI klaim "natural" TIDAK BOLEH ditulis `[teruji]`
+> sebelum ditinjau penutur asli (pemilik repo, review 5 Des 2026).
 
 ## 1. Tujuan
 
 - Mengubah satu momen (dari `youtube-clipping`) menjadi klip yang punya
   peluang distribusi sebesar mungkin — **tanpa** klaim jaminan viral.
-- Memberi agent: pola hook per tipe konten, struktur retention, metadata
-  per platform, dan **desain eksperimen** untuk jam posting dan varian klip.
-- Menjaga setiap taktik growth tunduk pada kebijakan campaign dan platform.
+- Memberi agent: pola hook, struktur retention, metadata per platform,
+  dan **desain eksperimen** — semua tunduk pada kebijakan campaign/platform.
 
 ## 2. Kapan dipakai
 
@@ -79,14 +84,22 @@ bermakna **tanpa suara** — teks hook jelas di dalam safe zone
 - Pilih 1 pola dari [`references/hook-library.md`](references/hook-library.md)
   sesuai tipe konten. Tiap pola berisi contoh SEBELUM/SESUDAH, alasan
   mengapa bekerja, kapan TIDAK dipakai, dan cara ukur (retention 3 detik).
+  Library v3: **33 pola** (streamer 4, challenge 3, gaming 4, fakta 3,
+  musik 3, podcast 4, edukasi 4, review 4, motivasi 3, storytelling 1) —
+  status `[menunggu-review-penutur-asli]` (lihat §1, D12).
+- **Nilai teks hook sebelum render** dengan
+  `scripts/score_hook.py --hook "..." --payoff` (checklist terukur:
+  durasi ≤3 dtk, pemicu, terbaca tanpa suara, jumlah kata ≤10, payoff di
+  klip, spesifik; skor 0–100 + 3 varian A/B). Skor <60 = tulis ulang;
+  skor adalah penilaian TEKS, bukan janji performa — yang memutuskan
+  adalah retention 3 detik dari data kanal sendiri.
 - Buat **3 varian teks hook** per klip bila diminta (untuk uji A/B, §5.4).
   Varian mengubah SATU hal saja (kata pembuka, atau sudut pandang, atau
   urutan visual) — bukan tiga klip yang berbeda total.
-- **Ukur:** % penonton yang bertahan melewati detik ke-3. Ambang awal yang
-  dipakai repo: catat angkanya per klip di `clip-performance-loop`; jangan
-  menilai dari views (views dipengaruhi distribusi, bukan hanya kualitas
-  hook) `[perlu-verifikasi]` — ambang "bagus" per kanal belum ditetapkan
-  dari data sendiri, tetapkan setelah ≥10 klip tercatat.
+- **Ukur:** % penonton yang bertahan melewati detik ke-3; catat per klip
+  di `clip-performance-loop` — jangan menilai dari views. Ambang "bagus"
+  per kanal belum ditetapkan dari data sendiri; tetapkan setelah ≥10 klip
+  tercatat `[perlu-verifikasi]`.
 
 ### 5.2 Struktur retention: hook → konflik → payoff → loop ending
 
@@ -95,33 +108,26 @@ bermakna **tanpa suara** — teks hook jelas di dalam safe zone
 | Hook (0–3 dtk) | Berhentikan scroll | Momen terkuat + teks hook; tanpa intro |
 | Konflik / penasaran (3 dtk – ¾ klip) | Tahan penonton | Open loop: pertanyaan/taruhan/masalah yang jawabannya ditahan; pattern interrupt tiap ±2–4 detik (potongan, zoom, teks, B-roll) — **mengikuti isi**, bukan efek demi efek `[dari-repo]` |
 | Payoff | Bayar janji hook | Jawaban/puncak/momen lucu terjadi JELAS, bukan tersirat. Bila payoff lemah, momennya salah — ganti momen, jangan tambah efek |
-| Loop ending | Dorong replay / tonton ulang | Akhir menyambung ke awal (kalimat/visual yang sama) atau punchline cepat. Hindari outro panjang dan kalimat penutup generik |
+| Loop ending | Dorong replay / tonton ulang | Akhir menyambung ke awal (kalimat/visual yang sama) atau punchline cepat. Hindari outro panjang dan kalimat penutup generik. Teknik lengkap + durasi ideal per niche (sebagai `[hipotesis]`, bukan fakta): [`references/series-playbook.md`](references/series-playbook.md) §3 dan §5 |
 
 - **Buang dead air:** potong jeda dan filler; pertahankan jeda dramatis
   yang disengaja `[dari-repo]`.
-- **Kapan boleh panjang vs pendek** — durasi mengikuti isi, bukan angka
-  tetap `[dari-repo]`:
-  - **Pendek** (di bawah ~30 detik): momen tunggal — punchline, reaksi,
-    satu fakta mengejutkan. Potong segera setelah payoff.
-  - **Menengah** (default awal klip stream/challenge: 40–47 detik
-    `[dari-repo]`): busur lengkap hook–isi–penutup dengan 1–2 beat.
-  - **Panjang** (sampai batas platform): storytelling, live music dengan
-    payoff di akhir, atau konten yang butuh konteks. Boleh, asal tiap
-    ±2–4 detik ada alasan untuk tetap menonton.
-  - **Batas keras:** patuhi minimum campaign (Whop min 8 detik
-    `[dari-repo]`) dan maksimum platform — Shorts 3 menit, TikTok upload
-    file 60 menit (tergantung akun), Reels 20 menit di app tapi
-    direkomendasikan ≤3 menit untuk non-follower
-    [`[dari-repo]` — terverifikasi 3 Des 2026; `../../references/platform-specs.md` §1].
-  - **Jangan** memanjangkan klip demi durasi, dan jangan memotong payoff
-    demi klip pendek. Bila ragu, potong sependek mungkin tanpa merusak
-    busur cerita.
+- **Panjang vs pendek** — durasi mengikuti isi, bukan angka tetap `[dari-repo]`:
+  pendek (<~30 dtk) untuk momen tunggal; menengah (default stream/challenge
+  40–47 dtk `[dari-repo]`) untuk busur lengkap 1–2 beat; panjang (sampai batas
+  platform) untuk storytelling/live music — asal tiap ±2–4 dtk ada alasan
+  bertahan. Batas keras: Whop min 8 dtk; Shorts 3 mnt, TikTok 60 mnt, Reels
+  20 mnt (≤3 mnt untuk non-follower) `[dari-repo]`. Jangan memanjangkan demi
+  durasi, jangan memotong payoff demi klip pendek.
 
 ### 5.3 Judul, caption, hashtag, cover, CTA
 
 Detail per platform (jumlah hashtag, penempatan, kata kunci, teks cover)
 ada di [`references/metadata-playbook.md`](references/metadata-playbook.md).
-Ringkasan aturan yang berlaku untuk semua platform:
+Ringkasan aturan yang berlaku untuk semua platform. Playbook v3
+diperbarui dari riset resmi (RESEARCH §1–§2): kata kunci pencarian
+(SEO TikTok/YouTube/IG), deskripsi, playlist/seri per platform, dan
+daftar engagement bait yang dilarang (§6 playbook).
 
 - **Judul:** 1 janji yang sama dengan isi klip (bukan janji yang lebih
   besar dari isi). Sertakan 1–2 kata kunci utama di awal judul/caption
@@ -139,60 +145,75 @@ Ringkasan aturan yang berlaku untuk semua platform:
   kontras tinggi, di dalam safe zone cross-post (x120–888, y288–1248
   `[dari-repo]`). Teks cover harus benar — bukan janji yang tidak ada di
   video.
-- **CTA yang tidak memancing spam / engagement bait:**
-  - **Boleh:** satu CTA di akhir, relevan isi — pertanyaan terbuka yang
-    jawabannya beragam ("menurutmu siapa yang menang?"), ajakan tonton
-    klip lanjutan, ajakan follow bila ada alasan nyata.
-  - **Dilarang:** "komen X biar ...", "like kalau kamu ...", "tag 3 teman",
-    "komen biar FYP", dan segala ajakan yang hadiahnya adalah engagement
-    itu sendiri. CTA seperti itu berisiko dinilai engagement bait oleh
-    platform `[perlu-verifikasi]` dan merusak komentar (isi komentar jadi
-    spam kata yang sama, bukan diskusi).
-  - **Maksimal 1 CTA per klip**, di payoff/akhir — jangan di hook.
+- **CTA (maks 1, di akhir, bukan di hook):** boleh — pertanyaan terbuka
+  ("menurutmu siapa yang menang?"), ajakan tonton klip lanjutan, follow
+  bila ada alasan nyata. Dilarang (engagement bait, RESEARCH §1.3): "komen
+  X", "like kalau kamu ...", "tag 3 teman", "komen biar FYP" — komentar
+  jadi spam kata yang sama, bukan diskusi.
 
 ### 5.4 Posting sebagai eksperimen (bukan jadwal tetap)
 
 Jadwal **07:00 + 19:00 WIB, 2x/hari per channel** adalah DEFAULT
-operasional (keputusan pemilik repo, 4 Des 2026 — lihat
+operasional (keputusan pemilik repo D7, 4 Des 2026 — lihat
 `config.example.yaml` `posting:`) `[dari-repo]`. Default BUKAN bukti jam
 tersebut optimal — ia adalah titik awal yang **ikut diuji** sebagai
 variabel eksperimen. Jangan mengganti jam secara buta, dan jangan
 mempertahankan jam tanpa data.
 
-**Desain eksperimen — variabel tunggal:**
+**Desain eksperimen — variabel tunggal** (template siap isi + kalender
+uji 4 minggu: [`references/experiment-playbook.md`](references/experiment-playbook.md)):
 
 1. **Pilih 1 variabel** per eksperimen: hook, jam posting, durasi, cover,
    atau judul. Variabel lain dibuat sama (klip sejenis, platform sama,
    kanal sama).
-2. **Tentukan 2 kondisi** (A = default saat ini, B = varian baru).
-   Contoh: A jam 19:00 vs B jam 21:00; A hook pertanyaan vs B hook reaksi.
-3. **Acak/urutan selang-seling:** jangan jalankan semua A dulu lalu semua
-   B — tren harian/mingguan akan mengacaukan hasil. Selingi A/B/A/B
-   `[perlu-verifikasi]` (praktik desain eksperimen umum, belum ada data
-   repo sendiri).
-4. **Ukuran sampel minimum:** **≥5 klip per kondisi** sebelum menarik
-   kesimpulan; **≥10 per kondisi lebih baik** bila kanal memproduksi cukup
-   klip `[perlu-verifikasi]` (angka praktis, bukan hasil uji statistik
-   formal — views short-form sangat bervariasi antar klip).
-5. **Metrik keputusan (urutan penting):** retention 3 detik → completion %
-   → avg watch time → shares/saves → komentar bermakna → views. Views
-   PALING AKHIR, karena views paling dipengaruhi lotre distribusi, bukan
-   kualitas klip.
-6. **Aturan keputusan:** adopsi varian B hanya bila **median** (bukan
-   rata-rata — 1 klip viral merusak rata-rata) retention 3 detik ATAU
-   completion naik **≥5 poin persentase** pada sampel minimum, dan tidak
-   ada pelanggaran kepatuhan. Bila selisih <5 poin atau sampel belum
-   cukup: **"belum bisa diputuskan — lanjutkan sampel"**, bukan "B lebih
-   bagus".
-7. **Catat semuanya** di `clip-performance-loop` (template metrik per klip
-   + per variabel): tanggal, jam, varian, metrik di 24 jam / 48 jam /
-   7 hari. Tanpa catatan, eksperimen = tebakan.
+2. **Tentukan 2 kondisi** (A = default, B = varian baru) dan **selingi
+   A/B/A/B** — jangan semua A dulu lalu semua B (tren harian/mingguan
+   mengacaukan hasil) `[perlu-verifikasi]`.
+3. **Sampel minimum ≥5 klip per kondisi** (≥10 lebih baik)
+   `[perlu-verifikasi]` (angka praktis, bukan uji statistik formal).
+4. **Metrik keputusan (urutan penting):** retention 3 detik → completion %
+   → avg watch time → shares/saves → komentar bermakna → views (PALING
+   AKHIR — views paling dipengaruhi lotre distribusi).
+5. **Aturan keputusan:** adopsi B hanya bila **median** retention 3 detik
+   ATAU completion naik **≥5 poin persentase** pada sampel minimum, tanpa
+   pelanggaran kepatuhan. Selisih <5 poin / sampel belum cukup =
+   **"belum bisa diputuskan — lanjutkan sampel"**.
+6. **Catat semuanya** di `clip-performance-loop` (tanggal, jam, varian,
+   metrik 24 jam / 48 jam / 7 hari). Tanpa catatan, eksperimen = tebakan.
 
-**Variabel yang BOLEH diuji:** hook (teks/sudut), jam posting, durasi
-(panjang vs pendek untuk momen sejenis), cover (frame/teks), judul.
-**Variabel yang TIDAK BOLEH diuji dengan melanggar aturan:** apa pun yang
-melanggar campaign brief, kebijakan platform, atau larangan etika §4
-(mis. menguji judul menyesatkan "demi data" tetap dilarang).
+**BOLEH diuji:** hook, jam, durasi, cover, judul. **TIDAK BOLEH diuji
+dengan melanggar aturan:** apa pun yang melanggar campaign brief,
+kebijakan platform, atau larangan etika §4 (mis. menguji judul
+menyesatkan "demi data" tetap dilarang).
+
+### 5.5 Seri & format berulang — tanpa jadi "mass-produced"
+
+Detail: [`references/series-playbook.md`](references/series-playbook.md).
+Satu seri = nama seri + pola hook + template visual yang SAMA, dengan
+isi tiap episode yang BERDIRI SENDIRI (payload selesai di episode itu,
+cliffhanger spesifik dijawab episode berikut dalam 5 detik pertama).
+Template episode 30–45 dtk: recap hook 2–3 dtk → eskalasi 15–25 dtk →
+cliffhanger 3–5 dtk (RESEARCH §3.3). Vital sign seri: konversi Episode
+1 → 2.
+
+**Batas aman (FAKTA RESMI, RESEARCH §1.3):** YouTube "inauthentic
+content" (15 Jul 2025), TikTok CG (24 Sep 2026), IG (30 Apr 2026) —
+template repetitif tanpa variasi substansi per video = tidak bisa
+dimonetisasi / FYF-ineligible / tidak direkomendasikan. Uji IG: bila
+kontribusimu dihapus dan postingan praktis tetap sama, itu butuh lebih
+banyak dirimu di dalamnya. Variasikan hook, pacing, dan sudut pandang
+tiap episode; tiap scene memakai gambar yang benar-benar berbeda.
+
+### 5.6 Riset tren terukur
+
+Detail: [`references/trend-research.md`](references/trend-research.md).
+Prosedur 6 langkah (30 menit/minggu): tetapkan niche → cek 3 sumber
+resmi/publik (TikTok Creative Center filter Indonesia, autocomplete
+pencarian TikTok, Google Trends) → saring relevansi (3× "ya") → **cek
+hak cipta audio** (library in-app / komersial; JANGAN tempel lagu
+komersial dari editor luar; JANGAN ganti audio live campaign) → uji
+1 klip → putuskan dari retention vs median kanal. Tren di luar niche
+atau tanpa lisensi audio = DITOLAK dan dicatat alasannya.
 
 ## 6. Output & kriteria lulus
 
@@ -200,8 +221,10 @@ Untuk tiap klip, skill ini menghasilkan:
 
 | Output | Kriteria lulus |
 |---|---|
-| Hook terpilih + 3 varian teks (bila diminta) | Varian dari pola di hook-library; hook ≤3 detik; terbaca tanpa suara; bukan clickbait |
+| Hook terpilih + 3 varian teks (bila diminta) | Varian dari pola di hook-library; hook ≤3 detik; terbaca tanpa suara; bukan clickbait; skor `score_hook.py` ≥60 (tulis ulang bila <60) |
 | Struktur retention (beat sheet) | Hook → konflik/open loop → payoff jelas → loop ending; tiap beat ada alasan bertahan |
+| Seri / format berulang (bila ada) | Nama seri + pola hook + template visual sama; tiap episode berdiri sendiri + cliffhanger spesifik; lolos checklist batas aman series-playbook §4 |
+| Riset tren (bila ikut tren) | Topik/audio dari sumber §5.6; relevansi niche 3× "ya"; audio lolos checklist hak cipta |
 | Metadata per platform | Judul + caption + hashtag + teks cover sesuai metadata-playbook; CTA ≤1 dan bukan engagement bait; tidak ada klaim jaminan viral |
 | Rencana eksperimen | 1 variabel, 2 kondisi, sampel minimum ≥5/ kondisi, metrik + aturan keputusan tertulis sebelum posting |
 | Kepatuhan | Lolos cek campaign (bila ada) + kebijakan `policies.md`; tidak ada item larangan §4 |
@@ -227,11 +250,22 @@ ke §5, jangan upload dulu.
 
 ## 8. Referensi
 
-- [`references/hook-library.md`](references/hook-library.md) — pola hook
+- [`references/hook-library.md`](references/hook-library.md) — 33 pola hook
   per tipe konten (contoh SEBELUM/SESUDAH + alasan + kapan tidak dipakai
-  + cara ukur).
+  + cara ukur). Status `[menunggu-review-penutur-asli]` (D12).
 - [`references/metadata-playbook.md`](references/metadata-playbook.md) —
-  judul/caption/hashtag/cover per platform (TikTok, Reels, Shorts).
+  judul/caption/hashtag/cover per platform (TikTok, Reels, Shorts) +
+  kata kunci pencarian, deskripsi, playlist/seri, daftar engagement bait.
+- [`references/series-playbook.md`](references/series-playbook.md) —
+  format seri + loop ending + durasi ideal per niche (`[hipotesis]`) +
+  batas aman "inauthentic/unoriginal" (YouTube 15 Jul 2025, TikTok
+  24 Sep 2026, IG 30 Apr 2026).
+- [`references/trend-research.md`](references/trend-research.md) —
+  prosedur riset tren 6 langkah + cek hak cipta audio + uji relevansi.
+- [`references/experiment-playbook.md`](references/experiment-playbook.md) —
+  template eksperimen siap isi + kalender uji 4 minggu.
+- [`scripts/score_hook.py`](scripts/score_hook.py) — penilai hook
+  checklist terukur (skor 0–100 + saran + 3 varian A/B).
 - [`../../references/platform-specs.md`](../../references/platform-specs.md) —
   durasi maks, safe zone, loudness (terverifikasi 3 Des 2026).
 - [`../../references/policies.md`](../../references/policies.md) — hak

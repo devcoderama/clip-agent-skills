@@ -16,6 +16,17 @@
 
 ## 2. Ringkasan otomatis (tempel output `analyze_metrics.py`)
 
+> Bisa dibuat otomatis dalam satu perintah (lihat
+> `skills/clip-performance-loop/references/weekly-report.md` §1):
+>
+> ```bash
+> python3 skills/clip-performance-loop/scripts/analyze_metrics.py templates/metrics-log.csv --weekly-report review-YYYY-MM-DD.md --period "YYYY-MM-DD s.d. YYYY-MM-DD"
+> ```
+>
+> Laporan otomatis berisi tabel keputusan + pemenang + status kalibrasi —
+> keputusan final tetap dibaca bersama konteks minggu itu (§5 SKILL.md)
+> sebelum ditulis sebagai keputusan final di file ini.
+
 ```text
 (TEMPEL OUTPUT SCRIPT DI SINI)
 ```
@@ -42,6 +53,14 @@
 9. Rubrik momen (`youtube-clipping`): apakah ada kriteria skor yang terlihat
    membedakan klip bagus vs jelek minggu ini (n ≥ 5 klip berskor lengkap)?
    Bila ya, tulis sebagai USULAN di §5 — jangan ubah rubrik di sini.
+10. Kurva retensi (bila diimpor minggu ini — lihat
+    `references/retention-curve.md`): drop-off terbesar di detik berapa,
+    dan apa yang dicek manual di detik itu? Apakah ada bump (bagian yang
+    kemungkinan ditonton ulang)?
+11. Pemenang minggu ini: klip mana yang masuk
+    `skills/fyp-strategy/references/winners.md`, dan pola apa yang berulang
+    di antara mereka (hook? durasi? gaya? jam? layout?) — atau tulis
+    "belum ada pemenang, n = …" bila syarat belum terpenuhi.
 
 ## 4. Klip terbaik & terburuk
 
@@ -81,6 +100,18 @@
 | | | | |
 
 > Kriteria **risiko hak cipta tidak pernah diusulkan turun** demi performa.
+
+### 5.2 Pemenang minggu ini → `winners.md`
+
+| clip_id | Hook | Varian | Durasi | Gaya | Jam WIB | Skor |
+|---|---|---|---|---|---|---|
+| CONTOH-001 | `kejutan` (CONTOH) | A (CONTOH) | 45 dtk (CONTOH) | standar (CONTOH) | 19:00 (CONTOH) | 60,7 (CONTOH) |
+| | | | | | | |
+
+> Pemenang ditulis otomatis oleh `analyze_metrics.py --winners` ke
+> `skills/fyp-strategy/references/winners.md`. Bila belum ada yang
+> memenuhi syarat, tulis "belum ada pemenang, n = …" — jangan isi tabel
+> ini dari 1–2 klip.
 
 ## 6. Log keputusan (akumulasi — salin dari minggu lalu, tambah baris baru)
 
