@@ -2,7 +2,7 @@
 
 Panduan lengkap untuk mengubah satu momen viral dari video/stream YouTube menjadi
 klip vertikal 1080x1920 siap posting. Dipakai bersama `youtube-clipping/SKILL.md`
-(riset momen) dan `layouts.md` (referensi layout).
+(riset momen), `layouts.md` (referensi layout), dan `transitions.md` (transisi gaya video AI).
 
 - **Output:** video vertikal 1080x1920, durasi 40–47 detik (Shorts), H.264 + AAC.
 - **Akun:** youtube.lynk@gmail.com
@@ -130,7 +130,8 @@ filter `subtitles` — timestamp tidak ter-reset dan subtitle akan bergeser.
 ### 4.3 Layout
 
 Lihat `layouts.md` untuk spesifikasi lengkap (v3 split, vertical crop,
-split bagi dua) beserta contoh crop coordinates.
+split bagi dua) beserta contoh crop coordinates. Transisi (zoom punch-in,
+whip pan, flash, speed ramp, dll.) — lihat `transitions.md`.
 
 ---
 

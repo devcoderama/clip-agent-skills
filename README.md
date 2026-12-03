@@ -16,6 +16,7 @@ git clone https://github.com/devcoderama/clip-agent-skills.git
 | Aturan campaign | `skills/whop-clip-ship/campaign-rules.md` | Aturan detail per campaign (Mumford, Ella, Slash) + aturan umum + tabel rate/budget |
 | **Produksi klip** | `skills/clip-production/SKILL.md` | Render klip: yt-dlp, faster-whisper, ffmpeg, subtitle, verifikasi frame, upload |
 | Layout klip | `skills/clip-production/layouts.md` | v3 split (facecam), vertical crop, split bagi dua (podcast) + kapan pakai yang mana |
+| Transisi klip | `skills/clip-production/transitions.md` | Transisi gaya video AI: zoom punch-in, whip pan, flash, speed ramp, blur, shake, glitch + resep ffmpeg & Remotion + SFX |
 | **Riset YouTube clipping** | `skills/youtube-clipping/SKILL.md` | Cari momen viral: heatmap, transkripsi, pilih window 40–47 detik |
 | **Shopee affiliate** | `skills/shopee-affiliate/SKILL.md` | Pipeline posting IG + Threads (rotasi produk/konten tiap 3 jam, antrean, rekonsiliasi) |
 | Linktree | `skills/shopee-affiliate/linktree.md` | Kelola link Linktree (tambah + verifikasi halaman publik) |
@@ -27,7 +28,7 @@ git clone https://github.com/devcoderama/clip-agent-skills.git
 ### Whop Clip Ship (clipping berbayar)
 1. Baca `skills/whop-clip-ship/SKILL.md` — siapkan akun Whop + Content Rewards, hubungkan TikTok/Instagram/YouTube.
 2. Cari campaign di The Clip Ship, baca aturannya di `skills/whop-clip-ship/campaign-rules.md`.
-3. Produksi klip dengan `skills/clip-production/SKILL.md` (render + layout di `layouts.md`, riset momen di `skills/youtube-clipping/SKILL.md`).
+3. Produksi klip dengan `skills/clip-production/SKILL.md` (render + layout di `layouts.md`, transisi di `transitions.md`, riset momen di `skills/youtube-clipping/SKILL.md`).
 4. Posting ke platform yang ditentukan, lalu submit via Content Rewards. Review 24–48 jam; views dihitung setelah disetujui.
 
 ### Shopee affiliate (posting otomatis)
@@ -59,9 +60,10 @@ clip-agent-skills/
     ├── whop-clip-ship/        # clipping berbayar (Whop)
     │   ├── SKILL.md
     │   └── campaign-rules.md
-    ├── clip-production/       # render + layout klip
+    ├── clip-production/       # render + layout + transisi klip
     │   ├── SKILL.md
-    │   └── layouts.md
+    │   ├── layouts.md
+    │   └── transitions.md
     ├── youtube-clipping/      # riset momen viral
     │   └── SKILL.md
     ├── shopee-affiliate/      # posting affiliate IG/Threads
