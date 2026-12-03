@@ -1,0 +1,66 @@
+# config.example.yaml — CONTOH konfigurasi (BUKAN file aktif).
+# Salin ke config.yaml (jangan commit config.yaml bila berisi data asli)
+# dan isi dengan nilai kamu sendiri. File ini TIDAK BOLEH berisi email,
+# nama akun, atau path pribadi asli — hanya placeholder generik.
+#
+# last_verified: 2026-12-04
+
+# --- Akun & channel (placeholder — ganti dengan milikmu) ---
+# PENTING: login SELALU dilakukan sendiri oleh pemilik akun (di browser /
+# aplikasi resmi). Agent TIDAK PERNAH menyimpan, menebak, atau mengirim
+# ulang kode login/OTP, dan tidak pernah meminta pemilik menempelkan kode
+# di chat. Sesi bisa kadaluarsa — pemilik yang login ulang.
+accounts:
+  youtube_email: "your-email@example.com"   # email akun YouTube
+  whop_username: "your-whop-username"       # username Whop
+  content_rewards_email: "your-email@example.com"
+
+channels:
+  english_clips: "@your-english-channel"       # klip Inggris (streamer viral)
+  indonesian_clips: "@your-indonesian-channel" # klip Indonesia (gaming ID)
+  clip_ship: "@your-clipship-channel"          # klip campaign Whop
+  facts_shorts: "@your-facts-channel"          # Shorts listicle (fakta unik)
+
+# --- Path & tools (sesuaikan dengan mesinmu; JANGAN tulis path absolut
+#     pribadi seperti /home/<user>/... di dalam teks skill) ---
+paths:
+  workdir: "~/workspace/clips"   # folder kerja (boleh ~)
+  yt_dlp: "yt-dlp"               # binary di PATH, atau path absolut
+  ffmpeg: "ffmpeg"
+  # Bila Python butuh paket di luar sistem (mis. faster-whisper), set
+  # PYTHONPATH di shell / .env, bukan di teks skill:
+  # PYTHONPATH="$HOME/.local/lib/python3.12/site-packages"
+
+tools:
+  yt_dlp_version: "2026.11.23"   # last_verified: 2026-12-03
+  remotion_version: "4.0.548"    # last_verified: 2026-12-03
+  node_version: "24.x"
+  ffmpeg_version: "8.1.2"        # last_verified: 2026-12-03
+
+# --- Caption (satu preset, dua varian — lihat references/platform-specs.md) ---
+caption:
+  font: "Montserrat ExtraBold"
+  # ASS PlayRes eksplisit agar FontSize = piksel nyata (tanpa quirk 6,67x):
+  playres_x: 1080
+  playres_y: 1920
+  presets:
+    shorts_only:
+      # Hanya tayang di YouTube Shorts. Tepi bawah caption y1500-1560.
+      bottom_edge_y: [1500, 1560]
+    cross_post:
+      # Tayang di >1 platform (TikTok/Reels/Shorts). Tepi bawah y<=1248.
+      bottom_edge_y_max: 1248
+
+# --- Jadwal posting (default operasional; variabel eksperimen di
+#     clip-performance-loop — uji jam lain dengan sampel minimum) ---
+posting:
+  default_times_wib: ["07:00", "19:00"]
+  per_day_per_channel: 2
+
+# --- TTS ---
+tts:
+  # Piper (lokal, gratis). Periksa lisensi voice sebelum dipakai komersial.
+  piper_voice: "id_ID-news_tts-medium"   # non-komersial — lihat policies.md
+  # ElevenLabs (cloud, berbayar/kuota). Voice bawaan, bukan kloning.
+  elevenlabs_voice: "Senandika"          # contoh voice bawaan
+  elevenlabs_model: "Eleven v4"
