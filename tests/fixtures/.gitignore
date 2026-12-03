@@ -1,0 +1,10 @@
+# Fixture video TIDAK di-commit (UPGRADE-PLAN §3).
+# Video diunduh lokal via fetch-fixtures.sh (Fase 2/3) + verifikasi sha256.
+downloads/
+*.mp4
+*.mkv
+*.mov
+*.webm
+*.ogv
+*.wav
+*.mp3
