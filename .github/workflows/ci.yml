@@ -1,0 +1,45 @@
+# CI — clip-agent-skills (kerangka D9, UPGRADE-PLAN G13)
+# Jalan di PR + push ke branch upgrade/skills-v3.
+# Tiga penahan regresi (risiko R1): lint, pytest, cek tautan.
+name: CI
+
+on:
+  push:
+    branches: [upgrade/skills-v3]
+  pull_request:
+
+jobs:
+  lint-and-test:
+    name: Lint + pytest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test deps
+        # pyyaml: dibutuhkan lint_skills.py + test frontmatter.
+        # opencv-python-headless: dibutuhkan skrip Fase 2 (reframe/QA piksel)
+        # dan sudah dipakai kerangka test; tanpa GUI (headless = ringan).
+        run: pip install pytest pyyaml opencv-python-headless
+      - name: Lint skills (harus 0 gagal)
+        run: python3 scripts/lint_skills.py
+      - name: Pytest (tanpa test jaringan)
+        # pytest.ini sudah men-set -m "not network" sebagai default.
+        run: python3 -m pytest -v
+
+  links:
+    name: Cek tautan eksternal
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cek tautan http(s) di .md
+        # Stdlib saja (scripts/check_links.py). Gagal hanya bila ada
+        # tautan benar-benar rusak (404/410/DNS); 403/429/5xx/timeout
+        # hanya peringatan, bukan gagal — situs sering memblokir bot CI.
+        run: python3 scripts/check_links.py
