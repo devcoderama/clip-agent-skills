@@ -1,6 +1,6 @@
 ---
 name: clip-production
-description: Produksi klip vertikal 1080x1920 siap posting (Shorts/Reels/TikTok) dari satu momen video YouTube: download sumber, pilih window, transkripsi word-level, auto-reframe layout, caption ASS karaoke, render ffmpeg, QA gate, dan paket upload. Dipakai saat mengubah momen viral menjadi klip, merender ulang klip, atau memperbaiki download/transkripsi/subtitle yang bermasalah.
+description: "Produksi klip vertikal 1080x1920 siap posting (Shorts/Reels/TikTok) dari satu momen video YouTube: download sumber, pilih window, transkripsi word-level, auto-reframe layout, caption ASS karaoke, render ffmpeg, QA gate, dan paket upload. Dipakai saat mengubah momen viral menjadi klip, merender ulang klip, atau memperbaiki download/transkripsi/subtitle yang bermasalah."
 version: 2.0.0
 last_verified: 2026-12-04
 ---

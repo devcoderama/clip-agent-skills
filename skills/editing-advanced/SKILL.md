@@ -1,6 +1,6 @@
 ---
 name: editing-advanced
-description: Teknik editing visual lanjutan untuk Shorts/Reels (kinetic typography, B-roll takeover, mockup UI, freeze frame, grow effect, caption posisi dinamis, color grading, SFX transisi dan matched SFX) — dipakai saat klip dasar sudah jadi dan perlu dipadatkan agar susah di-skip. Pemicu: editing lanjutan, teknik visual, kinetic typography, caption dinamis, SFX transisi, storytelling 3D.
+description: "Teknik editing visual lanjutan untuk Shorts/Reels (kinetic typography, B-roll takeover, mockup UI, freeze frame, grow effect, caption posisi dinamis, color grading, SFX transisi dan matched SFX) — dipakai saat klip dasar sudah jadi dan perlu dipadatkan agar susah di-skip. Pemicu: editing lanjutan, teknik visual, kinetic typography, caption dinamis, SFX transisi, storytelling 3D."
 version: 2.0.0
 last_verified: 2026-12-04
 ---

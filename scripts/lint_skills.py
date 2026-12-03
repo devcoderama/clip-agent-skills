@@ -2,7 +2,8 @@
 """Lint skill repo clip-agent-skills.
 
 Checks (exit 1 bila ada yang gagal):
- 1. Setiap SKILL.md punya YAML frontmatter (name, description) dan <= 300 baris.
+ 1. Setiap SKILL.md punya YAML frontmatter (name, description) yang VALID —
+    di-parse ketat dengan PyYAML — dan <= 300 baris.
  2. Tautan relatif (.md) valid — mengarah ke file yang ada.
  3. Tidak ada path/data pribadi (/home/, /Users/, email asli).
     Dikecualikan: docs/AUDIT.md (dokumen audit bertanggal — mencatat temuan,
@@ -14,13 +15,18 @@ Checks (exit 1 bila ada yang gagal):
     fence atau 3 baris sesudah fence ditutup).
 
 Penggunaan: python3 scripts/lint_skills.py [--root .]
-Tanpa dependensi (stdlib saja).
+Butuh PyYAML untuk cek frontmatter (pip install pyyaml); selebihnya stdlib.
 """
 
 import os
 import re
 import sys
 from datetime import date
+
+try:
+    import yaml  # PyYAML — wajib untuk validasi frontmatter (lihat check_frontmatter)
+except ImportError:
+    yaml = None
 
 LABEL_RE = re.compile(r"\[(teruji|dari-repo|perlu-verifikasi)\]")
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
@@ -56,10 +62,27 @@ def check_frontmatter(path: str, lines: list[str], r: str) -> None:
         errors.append(f"{r}: frontmatter tidak ditutup '---'")
         return
     head = "\n".join(lines[1:end])
-    if not re.search(r"^name:\s*\S+", head, re.M):
-        errors.append(f"{r}: frontmatter tidak punya 'name:'")
-    if not re.search(r"^description:\s*\S+", head, re.M):
-        errors.append(f"{r}: frontmatter tidak punya 'description:'")
+    # Parse YAML secara ketat — JANGAN hanya cek keberadaan 'name:'/'description:'
+    # dengan regex: deskripsi tanpa kutip yang mengandung ': ' lolos regex tapi
+    # gagal di-parse GitHub ("mapping values are not allowed") — bug 4 Des 2026
+    # yang merusak 4 dari 8 frontmatter (clip-production, editing-advanced,
+    # fyp-strategy, clip-performance-loop).
+    if yaml is None:
+        errors.append(f"{r}: PyYAML tidak terpasang — frontmatter tidak bisa divalidasi (pip install pyyaml)")
+    else:
+        try:
+            data = yaml.safe_load(head)
+        except yaml.YAMLError as e:
+            errors.append(f"{r}: frontmatter YAML tidak valid: {e}")
+            data = None
+        if data is not None:
+            if not isinstance(data, dict):
+                errors.append(f"{r}: frontmatter harus mapping YAML (name/description)")
+            else:
+                if not data.get("name"):
+                    errors.append(f"{r}: frontmatter tidak punya 'name:'")
+                if not data.get("description"):
+                    errors.append(f"{r}: frontmatter tidak punya 'description:'")
     if len(lines) > 300:
         errors.append(f"{r}: {len(lines)} baris — SKILL.md harus <= 300 baris")
     elif len(lines) > 280:

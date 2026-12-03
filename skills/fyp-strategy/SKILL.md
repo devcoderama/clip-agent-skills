@@ -1,6 +1,6 @@
 ---
 name: fyp-strategy
-description: Strategi distribusi short-form yang jujur dan terukur (TikTok FYP, Instagram Reels, YouTube Shorts): hook library, struktur retention, judul/caption/hashtag/cover per platform, dan desain eksperimen posting. Dipakai saat merencanakan klip baru, memilih hook, menulis metadata, atau menguji jam posting.
+description: "Strategi distribusi short-form yang jujur dan terukur (TikTok FYP, Instagram Reels, YouTube Shorts): hook library, struktur retention, judul/caption/hashtag/cover per platform, dan desain eksperimen posting. Dipakai saat merencanakan klip baru, memilih hook, menulis metadata, atau menguji jam posting."
 version: 1.0.0
 last_verified: 2026-12-04
 ---

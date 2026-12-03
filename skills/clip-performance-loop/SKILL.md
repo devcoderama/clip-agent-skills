@@ -1,6 +1,6 @@
 ---
 name: clip-performance-loop
-description: Belajar dari data performa klip — catat metrik per klip dan per variabel eksperimen (hook, durasi, jam posting, layout, caption), analisis mingguan, dan putuskan lakukan lagi / hentikan / uji. Dipakai setelah klip tayang (pemicu: metrik, retention, review mingguan, payout Whop, rubrik momen) dan sebelum memilih momen berikutnya.
+description: "Belajar dari data performa klip — catat metrik per klip dan per variabel eksperimen (hook, durasi, jam posting, layout, caption), analisis mingguan, dan putuskan lakukan lagi / hentikan / uji. Dipakai setelah klip tayang (pemicu: metrik, retention, review mingguan, payout Whop, rubrik momen) dan sebelum memilih momen berikutnya."
 version: 0.1.0
 last_verified: 2026-12-04
 ---
