@@ -36,6 +36,9 @@ yang penuh efek tapi berantakan.
 6. **Suara ikut visual.** Whoosh/riser/hit di tiap perubahan besar
    (teknik (n) + (o) + `transitions.md` §SFX). Transisi tanpa suara terasa
    "kering" — dan SFX harus di SETIAP transisi, bukan hanya beberapa.
+   Selain SFX transisi, tiap momen kunci dapat SFX yang maknanya cocok
+   dengan momennya (teknik (p)) — bunyi error untuk momen salah/seram,
+   pop untuk angka besar, ding untuk notifikasi.
 7. **Pola pikir BEFORE/AFTER.** Sebelum render, tanyakan per detik: "apa
    yang berubah di layar dibanding detik sebelumnya?" Kalau jawabannya
    "tidak ada", tambahkan sesuatu (potongan, teks, zoom, grafik) — atau
@@ -539,6 +542,99 @@ sebelum render dan tidak akan diubah, `<Audio>` di Remotion boleh dipakai.
 
 ---
 
+### (p) SFX yang sesuai konten (matched SFX) — bunyi yang maknanya cocok dengan momen
+
+**APA:** SFX yang dipilih karena MAKNANYA cocok dengan teks/animasi yang
+sedang tampil di layar — bukan sekadar bunyi transisi. SFX memperkuat
+emosi/makna momen itu. Contoh nyata (review pemilik, video Gen Z v3):
+saat tengkorak 💀 raksasa muncul dengan efek glitch di scene "EMOJI KETAWA
+GEN Z", kasih sound kayak **sound error** (bunyi error komputer / sting
+horor) — bunyi yang "salah" untuk momen yang "salah". Pemilik: "tambahin
+sound efek kayak sound error kalo ada teks atau animasi kayak gitu dengan
+sound yang sesuai pasti mantap" — dan skor naik 78 → jalan ke 80 (lihat
+§9). Ini BUKAN SFX transisi — transisi adalah bunyi pindah scene (teknik
+(o)); ini adalah bunyi ISI momen.
+
+**KAPAN:** Di momen kunci saja — kemunculan elemen besar, punchline,
+perubahan emosi. JANGAN di setiap kata (nanti jadi berisik dan SFX
+kehilangan makna).
+
+**Tabel pemetaan momen → SFX (contoh nyata dari video Gen Z + umum):**
+
+| Momen di layar | SFX | Durasi | Catatan |
+|---|---|---|---|
+| 💀 tengkorak / glitch / momen seram | Error sting (dua nada) / sting horor pendek | ~0,3 dtk | Contoh Gen Z F2: tengkorak muncul → error sound. |
+| "BOOMER!" (ejekan) | Error buzz / record scratch / "bruh" (komedi) | ~0,3 dtk | Nada "salah" = ejekan terasa. |
+| Angka besar muncul ("70%") | Pop / cash register / ding | ~0,15 dtk | Angka harus "berbunyi" saat muncul. |
+| "2X" / kecepatan | Fast-forward whoosh / chipmunk | ~0,5 dtk | Bunyi ngebut = rasa ngebut. |
+| Notifikasi HP / 📞 telepon | Notification ding / ringtone pendek | ~0,3 dtk | Bunyi yang penonton kenal dari HP sendiri. |
+| ❤️ +999 / like | Heart pop / sparkle | ~0,2 dtk | Ringan, manis — jangan thump berat. |
+| Teks kunci muncul (pill) | Pop lembut / typewriter tick | ~0,1 dtk | Satu tick per pill, bukan per kata. |
+| Momen "salah" / plot twist | Record scratch / trombone sedih (womp) | ~0,25–0,6 dtk | Scratch = "tunggu dulu"; womp = "gagal". |
+
+**Volume — sama subtilnya dengan SFX transisi:** ~-18 sampai -12 dB di
+bawah narasi. SFX momen memperkuat, BUKAN menutupi narasi.
+
+**Sumber SFX:**
+1. **Freesound** (freesound.org) — cari "error", "horror sting",
+   "record scratch", "cash register", "notification". Pakai link file
+   langsung.
+2. **Pixabay sound effects** (pixabay.com/sound-effects) — gratis, tanpa
+   login. Catatan: Pixabay pernah DIBLOKIR Cloudflare 403 dari VM (saat
+   mengerjakan Gen Z v3) — kalau 403, pakai Freesound atau sintesis.
+3. **Fallback: sintesis dengan ffmpeg** — perintah di bawah sudah DIUJI
+   sampai me-render. Kualitasnya cukup untuk momen singkat; kalau mau
+   bunyi yang lebih kaya (mis. error Windows asli), pakai file SFX asli.
+
+```bash
+# error sound — dua nada sine berurutan: 660 Hz (0,15 dtk) lalu 520 Hz (0,15 dtk), total 0,3 dtk
+ffmpeg -y -f lavfi -i "sine=frequency=660:duration=0.15" -f lavfi -i "sine=frequency=520:duration=0.15" -filter_complex "[0:a]volume=0.5[a1];[1:a]adelay=150|150,volume=0.5[a2];[a1][a2]amix=inputs=2:normalize=0,afade=t=out:st=0.2:d=0.1" error.wav
+# pop — burst sine 700 Hz + fade keluar cepat (0,12 dtk) — sama seperti teknik (o)
+ffmpeg -y -f lavfi -i "sine=frequency=700:duration=0.12" -af "afade=t=out:st=0.04:d=0.08,volume=0.5" pop.wav
+# record scratch — noise burst pendek 0,25 dtk, bandpass tinggi + fade cepat
+ffmpeg -y -f lavfi -i "anoisesrc=color=white:duration=0.25" -af "bandpass=f=2500:width_type=h:width=800,afade=t=in:st=0:d=0.02,afade=t=out:st=0.15:d=0.1,volume=0.5" scratch.wav
+```
+
+**Mencampur — sama seperti teknik (o), bedanya timestamp:** SFX dicampur
+post-render dengan `adelay` + `amix` + `loudnorm`. Bedanya: timestamp
+SFX momen didapat dari **konstanta timing komponen (saat elemen muncul)**,
+BUKAN dari batas scene. Contoh: error sound di t=2,0 dtk (tengkorak
+muncul), scratch di t=3,5 dtk.
+```bash
+ffmpeg -y -i video-narasi.mp4 -i error.wav -i scratch.wav -filter_complex "[1:a]adelay=2000|2000,volume=0.25[e1];[2:a]adelay=3500|3500,volume=0.25[s1];[0:a][e1][s1]amix=inputs=3:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11[a]" -map 0:v -map "[a]" -c:v copy -c:a aac out.mp4
+```
+- **Verifikasi (sudah diuji):** `silencedetect` pada mix uji (base hening)
+  membuktikan penempatan TEPAT — bunyi hanya di 2,00–2,30 dtk (error,
+  0,3 dtk) dan 3,50–3,75 dtk (scratch, 0,25 dtk), hening di antaranya.
+  Dengan narasi hadir, `volumedetect` max_volume -9,2 dB = tidak ada
+  clipping. Cek yang sama di video sendiri: max_volume harus < 0 dB,
+  narasi tetap jelas.
+- **Catatan jujur:** pada mix uji ber-base hening, `loudnorm` menaikkan
+  max_volume sampai -0,0 dB (artefak normalisasi atas file yang hampir
+  hening) — ukur clipping SELALU pada mix final dengan narasi, bukan
+  pada mix uji hening.
+
+**Aturan:**
+- Satu momen = satu SFX. Jangan ditumpuk (error + pop bersamaan = berisik).
+- Timing PERSIS saat visual muncul (frame yang sama) — SFX yang telat
+  0,2 detik terasa salah.
+- SFX harus cocok EMOSI momennya. SFX yang salah (mis. whoosh untuk momen
+  sedih, ding untuk momen seram) LEBIH BURUK daripada tidak ada SFX.
+- Jangan pakai SFX di SETIAP kata — hanya di momen kunci (kemunculan
+  elemen besar, punchline, perubahan emosi). Kalau semua berbunyi, tidak
+  ada yang menonjol.
+- Bedakan dari SFX transisi (o): (o) = bunyi PINDAH scene, (p) = bunyi ISI
+  momen. Keduanya boleh ada di video yang sama — SFX transisi di batas
+  scene, SFX momen di dalam scene.
+- Untuk campaign Whop (audio live): SFX momen boleh, ASALKAN audio live
+  tidak ditutupi (sama seperti teknik (n) + (o)).
+
+**Remotion:** BISA pakai `<Audio>` seperti teknik (n) — tapi LEBIH BAIK
+campur di ffmpeg setelah render (lihat di atas). Timestamp momen sudah
+pasti dari konstanta timing komponen, jadi mixing ffmpeg-nya langsung.
+
+---
+
 ## 3. Resep kombinasi per jenis video
 
 Jangan pakai katalog di atas satu per satu secara acak — pakai resep ini.
@@ -555,7 +651,7 @@ Contoh: Shorts narasi "3 Sifat..." / "3 Hewan..." (fakta unik, gaya Gen Z).
 | Hook (0–5 dtk) | Kinetic typography kata kunci + zoom punch-in + flash di beat | Kata kunci hook HARUS raksasa; flash tepat di kata terakhir hook. |
 | Kartu intro per fakta | Pill caption + kartu 3D miring ringan (atau slide masuk) | 0,7 detik; nama fakta + emoji; font Poppins ExtraBold. |
 | Isi fakta | B-roll cutaway per kata penting + caption posisi dinamis (safe zone!) | Ganti gambar tiap scene (aturan: ganti scene = ganti gambar). |
-| Angka besar | Kinetic typography (Anton) + grow effect (scale masuk) + flash | "70%", "400 TAHUN", "2X" — angka harus jadi momen. |
+| Angka besar | Kinetic typography (Anton) + grow effect (scale masuk) + flash | "70%", "400 TAHUN", "2X" — angka harus jadi momen. SFX yang sesuai momen (teknik (p)): pop / cash register / ding tepat saat angka muncul. |
 | Transisi antar fakta | Whip pan/slide + blur (1 gaya saja, konsisten) | SFX di SETIAP transisi (teknik (o)): whoosh untuk whip, pop untuk punch — volume subtil. |
 | CTA | Mockup UI (tombol komentar) + pill "TULIS DI KOMENTAR!" | Emoji 💬 + panah ke bawah (arah tombol komentar asli). |
 | Sepanjang video | Karaoke warna bersiklus (kuning→cyan→pink→lime) + color grading beda per fakta | 3 font: Montserrat ExtraBold (karaoke), Anton (angka), Poppins ExtraBold (kartu + CTA). |
@@ -601,6 +697,9 @@ Contoh: campaign Whop Clip Ship (live performance, duet, music video).
 - [ ] SFX di SETIAP transisi? (teknik (o): satu jenis SFX per jenis transisi,
       volume subtil, tidak ada clipping — cek `volumedetect` max_volume < 0 dB,
       narasi tetap jelas.)
+- [ ] SFX momen kunci ada + timing tepat? (teknik (p): satu momen = satu
+      SFX, tepat di frame kemunculan elemen, emosinya cocok — error untuk
+      momen salah/seram, pop untuk angka besar; tidak ada SFX di tiap kata.)
 - [ ] On-screen text terbaca selama transisi? (tidak ketutup efek/blur/takeover.)
 - [ ] Tidak ada watermark tambahan? (kecuali watermark brand sendiri: kecil,
       konsisten, di pojok yang sama — seperti Ref 3.)
@@ -624,10 +723,11 @@ Contoh: campaign Whop Clip Ship (live performance, duet, music video).
   reveal (§7): zoom-out dengan `interpolate` scale di frame akhir.
 - Kinetic typography, pill caption, B-roll, overlay grafik, blur, grading,
   caption dinamis, sound design — semua bisa penuh di Remotion.
-- SFX transisi (teknik (o)): BISA di Remotion (`<Audio>`, lihat teknik
-  (n)), tapi LEBIH BAIK dicampur di ffmpeg SETELAH render — kalau SFX
-  salah/tidak pas, cukup ulangi mixing ffmpeg (detik) tanpa re-render
-  video (menit). Perintah mixing lengkap di teknik (o).
+- SFX transisi (teknik (o)) + SFX yang sesuai momen (teknik (p)): BISA di
+  Remotion (`<Audio>`, lihat teknik (n)), tapi LEBIH BAIK dicampur di
+  ffmpeg SETELAH render — kalau SFX salah/tidak pas, cukup ulangi mixing
+  ffmpeg (detik) tanpa re-render video (menit). Perintah mixing lengkap
+  di teknik (o) + (p).
 
 **TIDAK BISA 1:1 di Remotion (butuh After Effects / Premiere):**
 - **Rotoscope penuh** — masking objek frame-by-frame dengan mask animasi.
@@ -909,6 +1009,12 @@ tontonan di HP):
   tapi caption terlalu tinggi (menutupi gambar) + karaoke berkedip.
 - Gen Z v2: **77** (+2) — setelah feedback posisi caption (metode
   lingkaran hijau, teknik (l)) + SFX di tiap transisi (teknik (o)).
+- Gen Z v3: **78** (+1) — caption duduk di zona lingkaran hijau
+  (tepi bawah y≈1550–1561) + karaoke ganti warna saja (tanpa kedip) +
+  font naik 62→70px + SFX transisi 8 momen. Jalan ke **80** = SFX yang
+  sesuai konten (teknik (p)): bunyi error saat tengkorak 💀 muncul,
+  pop saat angka besar, ding saat notifikasi — satu SFX per momen kunci,
+  maknanya cocok.
 
 Pelajaran: loop "review pemilik → perbaiki SATU masalah spesifik → skor
 naik" bekerja. Setiap putaran hanya memperbaiki 1–2 hal yang ditunjuk
