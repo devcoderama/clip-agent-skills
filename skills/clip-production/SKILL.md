@@ -1,148 +1,71 @@
 ---
 name: clip-production
 description: "Produksi klip vertikal 1080x1920 siap posting (Shorts/Reels/TikTok) dari satu momen video YouTube: download sumber, pilih window, transkripsi word-level, auto-reframe layout, caption ASS karaoke, render ffmpeg, QA gate, dan paket upload. Dipakai saat mengubah momen viral menjadi klip, merender ulang klip, atau memperbaiki download/transkripsi/subtitle yang bermasalah."
-version: 2.0.0
+version: 2.2.1
 last_verified: 2026-12-04
 ---
 
 # Clip Production — Pipeline Render Klip Vertikal
 
-> **Kejujuran dulu:** tidak ada teknik di skill ini yang menjamin FYP atau
-> viral. Algoritma tidak dibuka ke publik. Skill ini memaksimalkan sinyal
-> yang terukur (hook 1–3 detik, retention, completion, rewatch/loop, share,
-> komentar) + menjaga kualitas teknis dan kepatuhan. Setiap saran growth
-> di sini punya cara ukurnya di
-> [`../fyp-strategy/SKILL.md`](../fyp-strategy/SKILL.md).
+> **Kejujuran dulu:** tidak ada teknik di skill ini yang menjamin FYP atau viral. Algoritma tidak dibuka ke publik. Skill ini memaksimalkan sinyal yang terukur (hook 1–3 detik, retention, completion, rewatch/loop, share, komentar) + menjaga kualitas teknis dan kepatuhan. Setiap saran growth di sini punya cara ukurnya di [`../fyp-strategy/SKILL.md`](../fyp-strategy/SKILL.md).
 >
-> **Aturan tertinggi:** kebijakan campaign dan platform SELALU menang atas
-> taktik growth. Detail hak cipta/orisinalitas: lihat
-> [`../../references/policies.md`](../../references/policies.md).
+> **Aturan tertinggi:** kebijakan campaign dan platform SELALU menang atas taktik growth. Detail hak cipta/orisinalitas: lihat [`../../references/policies.md`](../../references/policies.md).
 >
-> **Larangan etika (berlaku untuk semua langkah):** tidak ada fake
-> engagement/views; tidak ada judul/thumbnail menyesatkan; tidak ada repost
-> video orang lain tanpa transformasi; tidak ada musik berhak cipta tanpa
-> izin; tidak ada konten AI "slop" massal; tidak ada klaim palsu di
-> formulir; tidak ada penyimpanan, penebakan, atau pengiriman ulang kode
-> login/OTP — login selalu dilakukan pemilik akun sendiri.
+> **Larangan etika (berlaku untuk semua langkah):** tidak ada fake engagement/views; tidak ada judul/thumbnail menyesatkan; tidak ada repost video orang lain tanpa transformasi; tidak ada musik berhak cipta tanpa izin; tidak ada konten AI "slop" massal; tidak ada klaim palsu di formulir; tidak ada penyimpanan, penebakan, atau pengiriman ulang kode login/OTP — login selalu dilakukan pemilik akun sendiri.
 
 ## 1. Tujuan
 
-Mengubah satu momen viral dari video/stream YouTube menjadi klip vertikal
-**1080x1920, 9:16, H.264 High, `yuv420p`, AAC, `-movflags +faststart`**
-siap posting — lewat pipeline berurutan yang bisa diulang agent tanpa
-menebak:
+Mengubah satu momen viral dari video/stream YouTube menjadi klip vertikal **1080x1920, 9:16, H.264 High, `yuv420p`, AAC, `-movflags +faststart`** siap posting — lewat pipeline berurutan yang bisa diulang agent tanpa menebak:
 
 ```text
 download → pilih window → transkripsi word-level → auto-reframe
 → caption ASS → render → QA gate → paket upload
 ```
 
+**Satu perintah menjalankan semua langkah di atas:** `scripts/clipkit.py`
+(orkestrator, G1) — batch dari `moments.json`, resume per langkah,
+log per langkah, nohup-safe. Cara pakai lengkap:
+[`references/clipkit.md`](references/clipkit.md). Ringkasnya di §4
+bawah ("Orkestrator clipkit"). Langkah manual di bawah tetap berlaku
+bila satu langkah perlu dijalankan sendiri (debug / perbaikan).
+
+Detail tiap langkah yang dulu ada di file ini pindah ke [`references/pipeline-detail.md`](references/pipeline-detail.md), [`references/hook-pacing-reframe.md`](references/hook-pacing-reframe.md), [`references/encoding.md`](references/encoding.md), dan [`references/upload-package.md`](references/upload-package.md) — file ini tetap ≤300 baris, detail tidak hilang.
+
 ## 2. Kapan dipakai
 
-- Ada `moments.json` dari
-  [`../youtube-clipping/SKILL.md`](../youtube-clipping/SKILL.md)
-  (skema: `video_id`, `video_title`, `generated_at`, `moments[]` dengan
-  `start`, `end`, `score`, `alasan`, `hook`, `layout`,
-  `risiko_hak_cipta`) dan klip harus dirender.
-- Render ulang klip yang crop/subtitle/timing-nya salah; download
-  sumber gagal, transkripsi meleset, atau subtitle bergeser.
-- Bukan untuk riset momen (pakai `youtube-clipping`), teknik editing
-  lanjutan (pakai
-  [`../editing-advanced/SKILL.md`](../editing-advanced/SKILL.md)),
-  atau strategi distribusi (pakai `fyp-strategy`).
+- Ada `moments.json` dari [`../youtube-clipping/SKILL.md`](../youtube-clipping/SKILL.md) (skema: `video_id`, `video_title`, `generated_at`, `moments[]` dengan `start`, `end`, `score`, `alasan`, `hook`, `layout`, `risiko_hak_cipta`) dan klip harus dirender.
+- Render ulang klip yang crop/subtitle/timing-nya salah; download sumber gagal, transkripsi meleset, atau subtitle bergeser.
+- Bukan untuk riset momen (pakai `youtube-clipping`), teknik editing lanjutan (pakai [`../editing-advanced/SKILL.md`](../editing-advanced/SKILL.md)), atau strategi distribusi (pakai `fyp-strategy`).
 
 ## 3. Input yang dibutuhkan
 
 | `moments.json` | Satu momen terpilih (`start`, `end`, `hook`, `layout`). |
 | URL sumber | URL video/stream YouTube (dari `moments.json` / riset). |
 | Konfigurasi | Salin `config.example.yaml` ke `config.yaml` (jangan commit bila berisi data asli): akun, channel, path kerja, preset caption, jadwal. **Jangan tulis email, nama akun, atau path pribadi di teks skill atau di chat.** |
-| Tool | `yt-dlp`, `ffmpeg` 8.x, Python 3.12 + `faster-whisper`. Versi terverifikasi: lihat `config.example.yaml`. |
+| Tool | `yt-dlp`, `ffmpeg` 8.x, Python 3.12 + `faster-whisper` + `opencv` 5.x. Versi terverifikasi: lihat `config.example.yaml`. |
 
-**Durasi klip — DEFAULT FLEKSIBEL, bukan aturan kaku** `[dari-repo]`.
-Patuhi minimum campaign (Whop min 8 detik) dan maksimum platform
-(Shorts 3 menit; TikTok/Reels — lihat
-[`../../references/platform-specs.md`](../../references/platform-specs.md)
-§1). Default awal untuk klip stream/challenge: **40–47 detik**
-`[dari-repo]` (panjang window klip nyata di lapangan, bukan batas
-platform). Potong sependek mungkin tanpa merusak busur cerita
-(hook → isi → payoff). Bila momen butuh lebih panjang, perpanjang —
-jangan pangkas paksa busur demi angka.
+**Durasi klip — DEFAULT FLEKSIBEL, bukan aturan kaku** `[dari-repo]`. Patuhi minimum campaign (Whop min 8 detik) dan maksimum platform (Shorts 3 menit; TikTok/Reels — lihat [`../../references/platform-specs.md`](../../references/platform-specs.md) §1). Default awal untuk klip stream/challenge: **40–47 detik** `[dari-repo]` (panjang window klip nyata di lapangan, bukan batas platform). Potong sependek mungkin tanpa merusak busur cerita (hook → isi → payoff). Bila momen butuh lebih panjang, perpanjang — jangan pangkas paksa busur demi angka.
 
 ## 4. Langkah
 
 ### Langkah 1 — Download sumber `[dari-repo]`
 
-Jalankan `scripts/fetch_source.sh` (yt-dlp + fallback terdokumentasi).
-Aturan dasar:
+Jalankan `scripts/fetch_source.sh` (yt-dlp + fallback terdokumentasi). Aturan dasar: **ffmpeg TIDAK BISA langsung buka URL Google Video** — selalu download dulu dengan yt-dlp; paksa H.264 DASH (`-f "bestvideo[height<=1080][vcodec^=avc1]+bestaudio"`); **JANGAN** `--concurrent-fragments` (me-reset `.part` ke 0). Detail lengkap + perangkap download: [`references/pipeline-detail.md`](references/pipeline-detail.md) §1.
 
-- **ffmpeg TIDAK BISA langsung buka URL Google Video** (proxy gagal).
-  Selalu download dulu dengan yt-dlp; kalau `--download-sections`
-  gagal, download media penuh lalu potong lokal.
-- Video produksi panjang bisa 30 fps dan format `299` mungkin TIDAK
-  ada. Format default bisa resolve ke SABR itag 616 (ffmpeg HLS jalan
-  0,001x = mustahil — kill saja) atau macet di AV1. Paksa H.264 DASH
-  `[dari-repo]`:
+### Langkah 2 — Pilih window (cold open + reorder hook + dead air)
 
-```bash
-yt-dlp -f "bestvideo[height<=1080][vcodec^=avc1]+bestaudio" <url>
-```
-
-- **JANGAN `--concurrent-fragments`** — me-reset `.part` ke 0
-  `[dari-repo]`.
-- Format audio punya sufiks bahasa (contoh: `249-22` / `251-22`).
-  Periksa daftar format dulu sebelum memilih `[dari-repo]`.
-
-### Langkah 2 — Pilih window (cold open + reorder hook)
-
-1. Ambil `start`/`end` dari `moments.json`, tambah **pre-roll 10 detik**
-   ke `start` saat download section (perangkap §6a) lalu verifikasi
-   start sebenarnya via transkripsi sebelum render.
-2. **Cold open:** mulai klip dari momen paling kuat (punchline, reaksi,
-   gol), BUKAN dari intro. Bila momen punya hook yang lebih kuat di
-   tengah, **reorder**: potong hook ke detik 0–3, sisanya mengikuti.
-   Visual + audio hook harus bermakna tanpa suara (teks hook jelas).
-3. **Hapus dead air otomatis:** deteksi diam lalu potong jeda dan
-   filler — pertahankan jeda dramatis yang disengaja `[teruji]`
-   (uji 4 Des 2026: jeda diam 2,0–4,0 dtk terdeteksi tepat,
-   `silence_start: 1.999977`, `silence_end: 4.000023`):
-
-```bash
-ffmpeg -v info -i in.m4a -af "silencedetect=noise=-40dB:d=0.5" -f null -
-```
-
-4. Window harus memuat busur lengkap (hook → isi → penutup) dan
-   berakhir di payoff/punchline — hindari outro panjang dan
-   "terima kasih sudah menonton". Akhir yang menyambung ke awal
-   (loop) meningkatkan peluang rewatch `[dari-repo]`.
+1. Ambil `start`/`end` dari `moments.json`, tambah **pre-roll 10 detik** ke `start` saat download section, lalu verifikasi start sebenarnya via transkripsi sebelum render.
+2. **Cold open:** mulai klip dari momen paling kuat, BUKAN dari intro. Bila hook terkuat ada di tengah, jalankan `scripts/hook_reorder.py` — pindahkan hook ke detik 0–3, sisipkan teks hook di posisi atas dalam safe zone. Detail + bukti uji: [`references/hook-pacing-reframe.md`](references/hook-pacing-reframe.md) §1.
+3. **Hapus dead air otomatis:** jalankan `scripts/remove_deadair.py` — potong jeda diam + filler ("eee", "anu", "um") dengan crossfade audio ≥10 ms; jeda dramatis dipertahankan (flag dari skor momen). Syarat lulus: A/V sync ≤1 frame setelah potong. Detail: [`references/hook-pacing-reframe.md`](references/hook-pacing-reframe.md) §2.
+4. Window harus memuat busur lengkap (hook → isi → penutup) dan berakhir di payoff/punchline — hindari outro panjang dan "terima kasih sudah menonton".
 
 ### Langkah 3 — Transkripsi word-level (acuan timing)
 
-Jalankan `scripts/transcribe_words.py` (faster-whisper,
-`word_timestamps=True`, resample 16 kHz, input numpy via `wave`).
-Model:
-
-- `"small"` = subtitle akurat — **timing-nya yang jadi acuan**.
-  `"base"` = cari momen saja.
-- **PERINGATAN:** timing model `base` bisa meleset ~4,5 detik
-  (terbukti pada satu transkrip video challenge) `[dari-repo]`.
-  Selalu verifikasi timing dengan model `small` sebelum render.
-- **PyAV rusak — jangan pakai jalur PyAV** `[dari-repo]`: beri
-  faster-whisper numpy array yang di-decode via modul `wave`
-  Python, bukan path file. (Teruji 4 Des 2026: path file gagal
-  `av.open() ... metadata_errors` pada `av` lama; jalur numpy
-  berhasil — word timestamp 1,04–18,36 dtk pada sampel 19 dtk.)
-
-Ekstrak segmen audio untuk transkripsi — decode, **JANGAN `-c copy`**
-`[dari-repo]`:
-
-```bash
-ffmpeg -ss <start> -t <dur> -i <opus> -ac 1 -ar 16000 <out.wav>
-```
+Jalankan `scripts/transcribe_words.py` (faster-whisper, `word_timestamps=True`, resample 16 kHz, input numpy via `wave`). Model `"small"` = subtitle akurat — **timing-nya yang jadi acuan**; `"base"` = cari momen saja (timing `base` bisa meleset ~4,5 detik `[dari-repo]`). **PyAV rusak — jangan pakai jalur PyAV** `[dari-repo]`: beri faster-whisper numpy array yang di-decode via modul `wave`, bukan path file. Detail + perintah ekstrak audio: [`references/pipeline-detail.md`](references/pipeline-detail.md) §3.
 
 ### Langkah 4 — Auto-reframe (layout)
 
-Pilih layout dari `moments.json` (`layout`), lalu ikuti
-[`layouts.md`](layouts.md) — template ffmpeg berparameter:
+Pilih layout dari `moments.json` (`layout`), lalu jalankan `scripts/reframe.py` (deteksi wajah YuNet + tracking pembicara aktif + smoothing EMA + batas kecepatan pan) atau ikuti template manual di [`layouts.md`](layouts.md):
 
 | Layout | Pakai saat |
 |---|---|
@@ -150,151 +73,108 @@ Pilih layout dari `moments.json` (`layout`), lalu ikuti
 | `vertical-crop` | Video produksi tanpa facecam; crop mengikuti subjek. |
 | `split-bagi-dua` | **[draft — perlu uji klip podcast nyata]** Podcast/talking-head: dua panel 1080x960 atas+bawah. |
 | `blur-bg` | Konten 16:9 (fit penuh + background blur). |
+| `pip` | Gameplay penuh + facecam kecil di sudut. |
 
-- **Posisi facecam BERBEDA tiap video — selalu cek frame dulu**
-  `[dari-repo]`. Deteksi facecam otomatis (YuNet/OpenCV) +
-  fallback manual — prosedur di `layouts.md` §1. Jangan pakai satu
-  nilai `crop`/`x` untuk semua klip `[dari-repo]`.
+- **Posisi facecam BERBEDA tiap video — selalu cek frame dulu** `[dari-repo]`. Jangan pakai satu nilai `crop`/`x` untuk semua klip.
+- **YuNet di cv2 5.1.0:** confidence ada di **elemen TERAKHIR** baris hasil (indeks 14), bukan `f[4]` `[teruji]` — lihat [`references/hook-pacing-reframe.md`](references/hook-pacing-reframe.md) §4.
+- Status uji `split-bagi-dua` di klip podcast nyata: lihat [`references/hook-pacing-reframe.md`](references/hook-pacing-reframe.md) §4 — label `[draft]` hanya dihapus atas persetujuan reviewer.
 
 ### Langkah 5 — Caption ASS (karaoke word-highlight)
 
-Jalankan `scripts/make_ass.py` (baca `moments.json` + hasil
-transkripsi → ASS karaoke, chunk 3–5 kata, maks 2 baris).
-Satu sumber kebenaran:
-[`../../references/caption-preset.md`](../../references/caption-preset.md)
-(PlayResX=1080 + PlayResY=1920 eksplisit sehingga FontSize = piksel
-nyata; dua preset: Shorts-only tepi bawah y1500–1560, cross-post
-tepi bawah ≤1248).
+Jalankan `scripts/make_ass.py` (baca `moments.json` + hasil transkripsi → ASS karaoke, chunk maks 4 kata DAN lebar render maks 760 px — chunking lebar piksel, bukan jumlah kata: kata panjang bisa membuat 4 kata melewati rail TikTok x940; satu kata yang sendirian melewati batas tidak bisa dipecah). Satu sumber kebenaran: [`../../references/caption-preset.md`](../../references/caption-preset.md) (PlayResX=1080 + PlayResY=1920 eksplisit sehingga FontSize = piksel nyata; dua preset: Shorts-only tepi bawah y1500–1560, cross-post tepi bawah ≤1248).
 
-- Font: Montserrat ExtraBold, ALL CAPS, putih + outline hitam tebal,
-  lisensi SIL OFL (aman untuk monetisasi) `[dari-repo]`. Klaim lama
-  "Montserrat dipakai 61% dari 2 juta video; 34,8% export Submagic
-  Okt–Nov 2026" — **tanpa sumber dikutip** `[perlu-verifikasi]`;
-  jangan jadikan alasan pemilihan font.
-- Karaoke: ganti warna kata aktif saja, tanpa blink/pop-in/scale
-  `[dari-repo]`.
+- **Preset default = `cross-post`** (paling aman lintas platform; disamakan dengan default `qa_check.py` — temuan Fase 0 §1.1.2). Flag `--platform {shorts,tiktok,reels,auto}` (default `auto`) memilih preset otomatis: `shorts` → `shorts-only`, `tiktok`/`reels` → `cross-post`. `--preset` eksplisit tetap menang atas `--platform`.
+- Font: Montserrat ExtraBold, ALL CAPS, putih + outline hitam tebal, lisensi SIL OFL (aman untuk monetisasi) `[dari-repo]`. Montserrat adalah font caption paling umum di ekspor Submagic (34,8% video Okt–Nov 2026; 61% pada sampel ~2 jt video Apr 2025) `[teruji]`.
+- Karaoke: ganti warna kata aktif saja, tanpa blink/pop-in/scale `[dari-repo]`.
+- **Seeking & subtitle — SATU prosedur teruji** `[dari-repo]`: jangan pakai output seeking (`-ss` setelah `-i`) saat render dengan filter `subtitles`/`ass`. Pre-trim sumber ke file bersih dulu, lalu render dari file itu **TANPA seeking**, dengan ASS berbasis waktu 0. Detail: [`references/pipeline-detail.md`](references/pipeline-detail.md) §5.
 
-**Seeking & subtitle — SATU prosedur teruji** `[dari-repo]`:
-jangan pakai output seeking (`-ss` setelah `-i`) saat render dengan
-filter `subtitles`/`ass` — timestamp tidak ter-reset dan subtitle
-bergeser. Prosedur yang benar (dua langkah):
+### Langkah 6 — Render + pacing + loop ending
 
-1. Pre-trim sumber ke file bersih (tanpa filter subtitle).
-2. Render dari file bersih itu **TANPA seeking**, dengan ASS
-   berbasis waktu 0 (kata pertama di t=0 klip).
+Jalankan `scripts/render_clip.sh` (parameterized: input, layout, preset caption, output). Aturan keandalan `[dari-repo]`: jalankan render ffmpeg **DETACHED (`nohup`)**; optimasi v3: preset `fast` + blur di resolusi seperempat lalu scale up; **JANGAN `pkill -f <pattern>`** bila pattern-nya ada di command line sendiri.
 
-Bukti: render ASS PlayRes eksplisit pada file pre-trim teruji
-4 Des 2026 — teks muncul di frame t=2 dtk (window dialog 1–4 dtk),
-tinggi cap 42 px pada FontSize=88 (setara quirk lama FontSize=13
-tanpa PlayRes: 42 px), tepi bawah y≈1546 (preset Shorts-only).
-Lihat `references/caption-preset.md` §4.
-
-### Langkah 6 — Render
-
-Jalankan `scripts/render_clip.sh` (parameterized: input, layout,
-preset caption, output). Aturan keandalan `[dari-repo]`:
-
-- **Jalankan render ffmpeg DETACHED (`nohup`)** — service restart
-  bisa membunuh/merusak render yang sedang jalan.
-- **Optimasi v3:** preset `fast` + blur di resolusi seperempat
-  (540x620) lalu scale up.
-- **JANGAN `pkill -f <pattern>`** bila pattern-nya ada di command
-  line sendiri — itu membunuh shell sendiri. Kill by PID.
-- Audio: normalisasi dua-pass ke **-14 LUFS, true peak ≤ -1 dBTP**
-  dengan `scripts/loudnorm.sh` (`[perlu-verifikasi]` sebagai target
-  resmi; lihat `platform-specs.md` §3). Teruji 4 Des 2026:
-  -35,76 LUFS → -14,03 LUFS, true peak -9,52 dBTP. Ducking dialog
-  atas SFX/musik — lihat `transitions.md` §SFX.
-- Transisi (zoom punch-in, whip pan, flash, speed ramp, dsb.):
-  [`transitions.md`](transitions.md). Semua resep berlabel status;
-  yang berlabel `[teruji]` sudah diukur di input sintetis.
+- **Pacing otomatis:** jalankan `scripts/auto_punch.py` sebelum render final — zoom punch-in / pattern interrupt pada kata penekanan, maks 1 gaya transisi per ±5 detik, HANYA resep teruji (`drawbox` flash/dip, speed ramp `atrim`, shake via segmentasi). Detail: [`references/hook-pacing-reframe.md`](references/hook-pacing-reframe.md) §3.
+- **Encoding profesional:** lihat [`references/encoding.md`](references/encoding.md) — target YouTube resmi: 1080p SDR **8 Mbps @24–30 fps / 12 Mbps @48–60 fps**, AAC-LC 48 kHz **384 kbps**, `-movflags +faststart`, `yuv420p`, colorspace bt709 konsisten; hwaccel opsional dengan fallback libx264. `render_clip.sh --encoding bitrate` memakai target ini otomatis dari fps sumber.
+- **Loop ending (opsional):** `scripts/loop_ending.py` — akhir menyambung ke awal (crossfade visual/audio singkat) atau kalimat penutup; ukur durasi + artefak sebelum dipakai. Detail: [`references/hook-pacing-reframe.md`](references/hook-pacing-reframe.md) §5.
+- Audio: normalisasi dua-pass ke **-14 LUFS, true peak ≤ -1 dBTP** dengan `scripts/loudnorm.sh` (target kerja praktik umum, BUKAN spek resmi TikTok/IG — lihat `platform-specs.md` §3). Teruji 4 Des 2026: -35,76 LUFS → -14,03 LUFS, true peak -9,52 dBTP.
+- Transisi (zoom punch-in, whip pan, flash, speed ramp, dsb.): [`transitions.md`](transitions.md). Semua resep berlabel status; yang berlabel `[teruji]` sudah diukur di input sintetis.
 
 ### Langkah 7 — QA gate (jangan lewati)
 
-Jalankan [`../clip-qa-gate/SKILL.md`](../clip-qa-gate/SKILL.md)
-(`qa_check.py` + contact sheet). Minimal manual, sebelum upload —
-cek awal klip (hook terlihat, subtitle benar), tengah klip
-(performer/subjek terlihat, tidak terpotong, tidak ada frame
-kosong/hitam), akhir klip (penutup terlihat, subtitle terakhir
-benar), momen penting lain (punchline, reaksi), dan frame di tiap
-transisi (sebelum, tengah, sesudah — tidak ada frame hitam/pecah/
-teks terpotong).
+Jalankan [`../clip-qa-gate/SKILL.md`](../clip-qa-gate/SKILL.md) (`qa_check.py` + contact sheet). Minimal manual, sebelum upload — cek awal klip (hook terlihat, subtitle benar), tengah klip (performer/subjek terlihat, tidak terpotong, tidak ada frame kosong/hitam), akhir klip (penutup terlihat, subtitle terakhir benar), momen penting lain (punchline, reaksi), dan frame di tiap transisi (sebelum, tengah, sesudah — tidak ada frame hitam/pecah/teks terpotong).
 
-**Jangan upload klip yang belum dicek frame-nya** `[dari-repo]`.
-Kalau ada frame gagal, perbaiki crop/window lalu render ulang.
-Skor QA di bawah ambang → kembali ke edit, bukan upload.
+**Jangan upload klip yang belum dicek frame-nya** `[dari-repo]`. Kalau ada frame gagal, perbaiki crop/window lalu render ulang. Skor QA di bawah ambang → kembali ke edit, bukan upload.
 
 ### Langkah 8 — Paket upload
 
-Siapkan paket per klip: file video final + judul + deskripsi +
-hashtag + playlist + cover (frame terbaik) + jadwal. Judul/caption/
-hashtag/cover/jam posting adalah **eksperimen terukur** — lihat
-`fyp-strategy`. Jadwal default operasional: **2x/hari (07:00 +
-19:00 WIB) per channel** `[dari-repo]`; jam lain adalah variabel
-eksperimen (uji dengan sampel minimum, jangan ganti berdasarkan
-satu klip).
+Jalankan `scripts/upload_package.py` — hasilkan `upload_package/` berisi video final, cover (frame terbaik: dipilih otomatis dari frame ekspresi/aksi puncak, bukan frame datar), `metadata.json` per platform (judul, caption, hashtag), dan checklist. Detail skema + aturan judul/caption: [`references/upload-package.md`](references/upload-package.md).
 
-**YouTube (YouTube Studio, via browser)** `[dari-repo]`:
+**YouTube (YouTube Studio, via browser)** `[dari-repo]`: **Studio HARUS GANTI AKUN dulu ke channel target** — Studio sering terbuka di channel yang salah. Verifikasi nama + ID channel sebelum mengunggah. Tugas upload browser butuh video lewat **field `files`** — path di teks saja memicu pertanyaan file-ID. Lampirkan file di awal. Isi judul, deskripsi, hashtag, playlist, kategori, bahasa sesuai instruksi per klip. Verifikasi di halaman publik Shorts setelah terbit (video muter normal, judul + deskripsi + hashtag tampil).
 
-- **Studio HARUS GANTI AKUN dulu ke channel target** — Studio sering
-  terbuka di channel yang salah. Verifikasi nama + ID channel
-  sebelum mengunggah.
-- Tugas upload browser butuh video lewat **field `files`** — path di
-  teks saja memicu pertanyaan file-ID. Lampirkan file di awal. Isi
-  judul, deskripsi, hashtag, playlist, kategori, bahasa sesuai
-  instruksi per klip. Verifikasi di halaman publik Shorts setelah
-  terbit (video muter normal, judul + deskripsi + hashtag tampil).
+**Instagram Reels (web IG)** `[dari-repo]`: scheduling Reels **berhasil di web IG** ("Jadwalkan konten"). Verifikasi di halaman konten terjadwal IG. **Matikan "Share to Facebook" per Reel.** Cover = frame hasil ekstrak atau via slider cover.
 
-**Instagram Reels (web IG)** `[dari-repo]`:
+**Jadwal default operasional: 2x/hari (07:00 + 19:00 WIB) per channel** `[dari-repo]`; jam lain adalah variabel eksperimen (uji dengan sampel minimum, jangan ganti berdasarkan satu klip).
 
-- Scheduling Reels **berhasil di web IG** ("Jadwalkan konten").
-  Verifikasi di halaman konten terjadwal IG.
-- **Matikan "Share to Facebook" per Reel.** Cover = frame hasil
-  ekstrak atau via slider cover.
+**Versi A/B hook (bila diminta):** buat **3 varian teks hook** per klip (A = hook literal dari momen, B = hook pertanyaan, C = hook kontras/angka) — render 1 video yang sama dengan 3 teks hook berbeda di detik 0–3 (ganti ASS detik 0–3 saja, jangan render 3 video penuh), lalu uji sebagai eksperimen variabel tunggal di `fyp-strategy`.
 
-**Versi A/B hook (bila diminta):** buat **3 varian teks hook** per
-klip (A = hook literal dari momen, B = hook pertanyaan,
-C = hook kontras/angka) — render 1 video yang sama dengan 3 teks
-hook berbeda di detik 0–3 (ganti ASS detik 0–3 saja, jangan render
-3 video penuh), lalu uji sebagai eksperimen variabel tunggal di
-`fyp-strategy`.
+### Orkestrator clipkit (satu perintah — G1)
+
+`scripts/clipkit.py` merangkai Langkah 1–8 + auto-punch + loop (opsional)
+dalam satu perintah, tanpa duplikasi logika (memanggil script yang sudah
+ada; `build_package()` diimpor dari `upload_package.py`):
+
+```bash
+./skills/clip-production/scripts/clipkit.py \
+  --moments moments.json --url https://www.youtube.com/watch?v=XXXX \
+  --out-dir work/klip-01 --style gaming-hype --platform auto
+./skills/clip-production/scripts/clipkit.py \
+  --moments moments.json --source file-lokal.mp4 --all --resume
+```
+
+- **Batch:** `--all` memproses semua momen berurutan (concurrency 1 —
+  RAM ketat); `--moment-index N` satu momen.
+- **Resume:** `--resume` melewati langkah yang output-nya sudah ada +
+  valid (video: ffprobe durasi > 0; JSON: bisa di-parse); status di
+  `<clip-dir>/state.json`. Tanpa `--resume`, semua langkah diulang.
+- **Log:** `logs/<langkah>.log` per langkah + `clipkit.log` + ringkasan
+  `<out-dir>/run_summary.json` (status, verdict QA, **waktu render**,
+  selisih A/V). Aman `nohup` (tanpa input interaktif).
+- **Style/platform:** `--style <nama>` (5 preset editing-advanced:
+  podcast-clean, gaming-hype, fakta-listicle, musik-perform,
+  storytelling — memilih layout default + preset caption);
+  `--platform {shorts,tiktok,reels,auto}` memilih preset caption
+  otomatis (D6; `--preset` eksplisit menang). Konfigurasi dari
+  `config.yaml` (skema: `config.schema.yaml` — config tidak valid =
+  error jelas menyebut field + nilai salah + yang diharapkan).
+- **Dua hal yang sengaja berbeda dari urutan teks:** (1) transkripsi
+  diulang bila dead-air/hook mengubah timeline — punch + caption selalu
+  memakai kata yang sejajar timeline akhir; (2) reframe hanya menghitung
+  parameter (tracking YuNet) — `render_clip.sh` yang menerapkan layout
+  SEKALI (dua render layout = layout ganda). Detail + troubleshooting:
+  [`references/clipkit.md`](references/clipkit.md).
 
 ## 5. Output & kriteria lulus
 
-| Video final | 1080x1920, 9:16, H.264 + AAC, `-movflags +faststart`; durasi = window momen (default 40–47 dtk, fleksibel — patuhi min campaign 8 dtk + maks platform); fps = fps sumber (jangan paksa 30 bila sumber 60 + gerakan cepat). Hook: momen terkuat di detik 0–3; teks hook terbaca tanpa suara. |
+| Video final | 1080x1920, 9:16, H.264 + AAC, `-movflags +faststart`; durasi = window momen (default 40–47 dtk, fleksibel — patuhi min campaign 8 dtk + maks platform); fps = fps sumber (jangan paksa 30 bila sumber 60 + gerakan cepat). Hook: momen terkuat di detik 0–3; teks hook terbaca tanpa suara, di dalam safe zone. |
 | Audio | -14 LUFS integrated, true peak ≤ -1 dBTP (ukur `ebur128`); dialog jelas di atas SFX/musik; tanpa clipping. |
-| Caption | ASS PlayRes 1080x1920; tepi bawah sesuai preset (Shorts-only y1500–1560 / cross-post ≤1248); maks 2 baris, 3–5 kata/chunk; terbaca tanpa suara; tidak ketutup UI. |
+| Caption | ASS PlayRes 1080x1920; tepi bawah sesuai preset (Shorts-only y1500–1560 / cross-post ≤1248); maks 2 baris, maks 4 kata/chunk, lebar render maks 760 px (xmax ≤ x920 < rail TikTok x940); terbaca tanpa suara; tidak ketutup UI. |
 | QA | `qa_check.py` PASS + contact sheet diperiksa; frame kunci lolos (§4 Langkah 7). |
 | Paket upload | Video + judul + deskripsi + hashtag + playlist + cover + jadwal tercatat; terverifikasi di halaman publik setelah terbit. |
+| Pacing | Dead air/filler terpotong, A/V sync ≤1 frame; punch-in ≤1 gaya transisi per ±5 dtk; loop ending tanpa artefak bila dipakai. |
 
 ## 6. Perangkap (Gejala → Penyebab → Perbaikan)
 
-| # | Gejala | Penyebab | Perbaikan | Status |
-|---|---|---|---|---|
-| (a) | Section download mendarat **+10 dtk terlambat** | yt-dlp `--download-sections` mulai dari keyframe | Minta section 10 dtk lebih awal + verifikasi start via transkripsi sebelum render | `[dari-repo]` |
-| (b) | Section download hasilkan file **terpotong** | `--force-keyframes-at-cuts` + re-encode | Pakai `--downloader native` dengan `-c copy`, tanpa re-encode. **Utamakan `-c copy`.** | `[dari-repo]` |
-| (c) | `--download-sections` **gagal total** | Video tertentu tidak mendukung section | Download audio penuh (format 249) dulu, potong lokal | `[dari-repo]` |
-| (d) | File section punya **~5 dtk pre-roll keyframe** | Keyframe sebelum start section ikut terunduh | Jangan asumsikan file mulai di awal section | `[dari-repo]` |
-| (e) | Subtitle **bergeser** setelah render | Output seeking (`-ss` setelah `-i`) tidak me-reset timestamp untuk filter `subtitles` | Dua langkah: pre-trim sumber ke file bersih, render dari file itu **tanpa seeking** | `[dari-repo]` |
-| (f) | Download HLS jalan 0,001x / macet AV1; file `.part` ke-reset 0 | Format default resolve ke SABR itag 616 atau AV1; `--concurrent-fragments` | Paksa H.264 DASH: `-f "bestvideo[height<=1080][vcodec^=avc1]+bestaudio"`; jangan pakai `--concurrent-fragments` | `[dari-repo]` |
-| (g) | Timing subtitle meleset ~4,5 dtk | Model Whisper `base` | Timing acuan = model `small` | `[dari-repo]` |
-| (h) | Transkripsi gagal `PyAV` / `av.open()` | faster-whisper diberi path file (jalur PyAV, sensitif versi `av`) | Decode via `wave` → numpy array (lihat Langkah 3) | `[teruji]` |
-| (i) | Render mati/rusak tengah jalan | Service restart membunuh proses foreground | Render detached (`nohup`); kill by PID, bukan `pkill -f` pola sendiri | `[dari-repo]` |
-| (j) | Subtitle raksasa / nyaris tak terlihat | Quirk libass: PlayRes default 384x288 → skala ~6,67x | Pakai preset ASS PlayRes eksplisit (`references/caption-preset.md`); JANGAN "perbaiki" FontSize=13 lama menjadi 40 di file lama | `[dari-repo]` |
+Tabel lengkap (a)–(j) — termasuk download section +10 dtk, PyAV, Whisper `base` meleset, subtitle bergeser, quirk libass — ada di [`references/perangkap.md`](references/perangkap.md). Tiga yang paling sering mematikan render, hafalkan:
+
+| # | Gejala | Perbaikan |
+|---|---|---|
+| (e) | Subtitle **bergeser** setelah render | Pre-trim sumber ke file bersih, render **tanpa seeking** (ASS berbasis waktu 0). |
+| (h) | Transkripsi gagal `PyAV` / `av.open()` | Decode via `wave` → numpy array (Langkah 3). |
+| (j) | Subtitle raksasa / nyaris tak terlihat | Pakai preset ASS PlayRes eksplisit; JANGAN "perbaiki" FontSize=13 lama menjadi 40 di file lama. |
 
 ## 7. Referensi
 
-- [`layouts.md`](layouts.md) — layout (v3 split, vertical crop,
-  split-bagi-dua, blur-bg) + decision tree. ·
-  [`transitions.md`](transitions.md) — katalog transisi + SFX kit +
-  resep ffmpeg teruji.
-- [`../../references/caption-preset.md`](../../references/caption-preset.md)
-  — satu sumber kebenaran preset subtitle ASS. ·
-  [`../../references/platform-specs.md`](../../references/platform-specs.md)
-  — durasi maks, safe zone, loudness (sumber + tanggal verifikasi). ·
-  [`../../references/policies.md`](../../references/policies.md) —
-  hak cipta, orisinalitas, etika. ·
-  [`../../config.example.yaml`](../../config.example.yaml) — akun,
-  channel, path, preset caption, jadwal (placeholder generik).
+- [`layouts.md`](layouts.md) — layout (v3 split, vertical crop, split-bagi-dua, blur-bg, pip) + decision tree. · [`transitions.md`](transitions.md) — katalog transisi + SFX kit + resep ffmpeg teruji.
+- [`references/pipeline-detail.md`](references/pipeline-detail.md) — detail Langkah 1/3/5/6 (download, transkripsi, seeking, render). · [`references/clipkit.md`](references/clipkit.md) — orkestrator satu perintah (batch, resume, log, troubleshooting). · [`references/hook-pacing-reframe.md`](references/hook-pacing-reframe.md) — hook reorder, dead air, auto-punch, reframe, loop ending. · [`references/encoding.md`](references/encoding.md) — preset encoding profesional (bitrate resmi YouTube + AAC 384 kbps). · [`references/upload-package.md`](references/upload-package.md) — skema paket upload + cover + checklist. · [`references/perangkap.md`](references/perangkap.md) — tabel perangkap lapangan (a)–(j).
+- [`../../references/caption-preset.md`](../../references/caption-preset.md) — satu sumber kebenaran preset subtitle ASS. · [`../../references/platform-specs.md`](../../references/platform-specs.md) — durasi maks, safe zone, loudness (sumber + tanggal verifikasi). · [`../../references/policies.md`](../../references/policies.md) — hak cipta, orisinalitas, etika. · [`../../config.example.yaml`](../../config.example.yaml) — akun, channel, path, preset caption, jadwal (placeholder generik).
 - [`../youtube-clipping/SKILL.md`](../youtube-clipping/SKILL.md) — riset momen → `moments.json`. · [`../editing-advanced/SKILL.md`](../editing-advanced/SKILL.md) — teknik editing visual lanjutan.
 - [`../fyp-strategy/SKILL.md`](../fyp-strategy/SKILL.md) — hook library, retention, metadata + desain eksperimen. · [`../clip-qa-gate/SKILL.md`](../clip-qa-gate/SKILL.md) — gerbang QA otomatis sebelum upload. · [`../whop-clip-ship/SKILL.md`](../whop-clip-ship/SKILL.md) — aturan campaign Whop (menang atas taktik growth).

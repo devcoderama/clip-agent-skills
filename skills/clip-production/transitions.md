@@ -85,6 +85,15 @@ ffmpeg -i seg1.mp4 -i seg2.mp4 -filter_complex \
 
 - `offset` = detik saat transisi MULAI (di segmen pertama, harus
   **< durasi segmen pertama**). `duration` = lama transisi.
+- **PERINGATAN — margin 1 frame [teruji 4 Des 2026]:** `offset`
+  + `duration` TIDAK BOLEH melewati durasi *frame-rounded* segmen
+  pertama. Durasi nominal (mis. 0,918 dtk) dibulatkan trim ke grid
+  frame (55 frame @60fps = 0,9167 dtk); bila akhir transisi melewati
+  durasi aktual walau <1 frame, `xfade` MEMBUANG segmen pertama —
+  teruji di klip nyata B1 60fps (rantai 2 xfade tanpa margin: video
+  7,03 dtk vs audio 10,09 dtk). Aturan: `offset` ≤ durasi_aktual −
+  `duration` − 1/fps; `remove_deadair.py` menerapkan ini otomatis
+  (offset = total − durasi − 1/fps, acrossfade d = durasi + 1/fps).
 - **Syarat:** kedua input harus sama fps dan resolusi; `acrossfade d`
   harus = durasi `xfade`.
 - **Audio:** selalu pasangkan `xfade` dengan `acrossfade` (d sama)
