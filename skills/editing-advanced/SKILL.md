@@ -34,7 +34,8 @@ yang penuh efek tapi berantakan.
 5. **Transisi mengikuti beat, bukan asal potong.** Potongan di ketukan musik,
    di akhir kalimat, atau di punchline — bukan di tengah kata.
 6. **Suara ikut visual.** Whoosh/riser/hit di tiap perubahan besar
-   (teknik (n) + `transitions.md` §SFX). Transisi tanpa suara terasa "kering".
+   (teknik (n) + (o) + `transitions.md` §SFX). Transisi tanpa suara terasa
+   "kering" — dan SFX harus di SETIAP transisi, bukan hanya beberapa.
 7. **Pola pikir BEFORE/AFTER.** Sebelum render, tanyakan per detik: "apa
    yang berubah di layar dibanding detik sebelumnya?" Kalau jawabannya
    "tidak ada", tambahkan sesuatu (potongan, teks, zoom, grafik) — atau
@@ -351,26 +352,60 @@ membingungkan — hapus kedipnya, cukup ganti warna. Warna aktif boleh
 bersiklus (kuning→cyan→pink→lime), tapi perubahannya harus instan/halus,
 bukan kedip.
 
-**Aturan safe zone (Shorts, frame 1080x1920):**
-- **Sisi bawah caption minimal 350px di atas bawah frame** (area caption
-  maksimal sampai y≈1400). Jangan letakkan caption di strip bawah.
-- Jangan tutup wajah pembicara atau objek yang sedang bergerak.
-- Kalau aksi sedang di bawah, pindahkan caption ke ATAS (y≈200–400).
-- Kalau aksi sedang di atas, caption boleh di tengah-bawah (y≈1100–1400).
-- Uji dengan screenshot HP: buka video di aplikasi Shorts, cek apakah
-  caption ketutup judul/deskripsi.
+**Aturan posisi FINAL (Shorts, frame 1080x1920) — zona "tangan":**
+- **Tepi bawah caption y≈1500–1560 (~360–420px dari bawah frame).** Ini
+  zona tengah-bawah frame — di bawah wajah/dada subjek, di atas judul
+  Shorts. Tiga syarat: (a) tidak menutupi wajah/badan subjek (wajah
+  umumnya di 2/3 atas frame); (b) tidak menyentuh overlay judul/deskripsi
+  Shorts (mulai ~y1620 — jaga jarak ≥~50px); (c) tidak lebih tinggi dari
+  y1450 (terlalu tinggi = menutupi gambar lagi).
+- Kalau aksi sedang di bawah (tangan/objek di zona caption), pindahkan
+  caption ke ATAS (y≈200–400) untuk segmen itu saja.
+- Kalau memakai caption tengah (Ref 5), lihat alternatif di atas — zona
+  tengah butuh komposisi ruang kosong, bukan sekadar posisi.
+
+**Metode lingkaran hijau — cara tercepat mengunci posisi caption:**
+jangan tebak-tebak "naik/turun berapa px" — minta reviewer (pemilik video)
+menandai posisi yang dia mau LANGSUNG di screenshot HP (lingkaran/corak di
+area yang diinginkan), lalu terjemahkan posisi screenshot ke koordinat
+frame. Dua putaran revisi posisi (v3 hewan: caption terlalu bawah, ketutup
+judul → dinaikkan ke maks y≈1400; Gen Z v1/v2: terlalu tinggi, menutupi
+gambar) diselesaikan SATU screenshot: pemilik melingkari area tangan
+wanita memegang HP di tengah-bawah frame — zona frame y≈1470–1720,
+tengah ~y1600 — dan dari situlah aturan final di atas ditetapkan.
+- Rumus: `frame_y = (screenshot_y - video_top) / video_height × 1920`
+  (`video_top`/`video_height` = tepi atas + tinggi area video di
+  screenshot, px screenshot).
+- Contoh: screenshot HP 1080x2400, area video y=300–2220 (tinggi 1920px),
+  lingkaran hijau y=1770–2020 → frame_y = (1770-300)/1920×1920 = 1470
+  sampai (2020-300)/1920×1920 = 1720. (Angka contoh — ukur dari
+  screenshot aslinya.)
+- Setelah diterjemahkan, bulatkan ke aturan final (tepi bawah 1500–1560)
+  dan verifikasi dari frame render (di bawah).
+
+**Verifikasi posisi caption — ukur dari frame render, bukan perkiraan:**
+ekstrak frame di tiap segmen, ukur tepi bawah teks caption (analisis
+bright-pixel: baris piksel terang terakhir dari teks). **PASS: tepi bawah
+1500–1600. FAIL: >1620 (menyentuh judul) atau <1450 (terlalu tinggi,
+menutupi gambar).** Uji juga dengan screenshot HP: buka video di aplikasi
+Shorts, cek apakah caption ketutup judul/deskripsi.
 
 **Remotion:** posisi caption digerakkan konfigurasi per segmen — mis.
-`CAPTION_POS = { hook: { top: 900 }, fact1: { top: 1150 }, fact2: { top: 300 }, cta: { top: 1000 } }`
-(`top` = posisi atas container caption, px, frame 1080x1920; jangan pernah
-set `top` > 1400 — melanggar safe zone bawah).
+`CAPTION_POS = { hook: { top: 1330 }, fact1: { top: 1350 }, fact2: { top: 300 }, cta: { top: 1330 } }`
+(`top` = posisi atas container caption, px, frame 1080x1920. Nilai default
+1330–1380 menempatkan tepi bawah caption 2 baris di y≈1500–1560 = zona
+final. `fact2: top 300` = pengecualian saat aksi di bawah — caption pindah
+ke atas untuk segmen itu saja. Jangan pernah set `top` > 1450 — tepi bawah
+caption akan menyentuh judul Shorts.)
 
 **ffmpeg:** posisi subtitle per segmen = render segmen terpisah dengan
 MarginV berbeda, lalu rangkai dengan `xfade` (filter `subtitles` tidak bisa
-ganti MarginV di tengah jalan). Caption atas: `Alignment=8` + MarginV=200;
-caption tengah-bawah: `Alignment=2` + MarginV=350 (aman dari judul Shorts).
-Ingat quirk libass: FontSize DAN MarginV diskalakan ~6,67x di video 1920p
-(FontSize=13 itu BENAR; lihat `../clip-production/SKILL.md` §3.2).
+ganti MarginV di tengah jalan). Caption atas: `Alignment=8` + MarginV=200.
+Caption zona final: `Alignment=2` + MarginV yang menempatkan tepi bawah
+di y≈1500–1560 — mulai dari MarginV=350, lalu UKUR dari frame render dan
+sesuaikan sampai masuk rentang PASS (1500–1600). Ingat quirk libass:
+FontSize DAN MarginV diskalakan ~6,67x di video 1920p (FontSize=13 itu
+BENAR; lihat `../clip-production/SKILL.md` §3.2).
 
 ### (m) Color grading per-segmen
 
@@ -416,6 +451,92 @@ tidak ditutupi.
 **Remotion:** SFX sebagai `<Audio src={staticFile("whoosh.mp3")}
 startFrom={transitionFrame} volume={0.35} />`.
 
+### (o) SFX transisi — sound effect di SETIAP ganti scene
+
+**APA:** Setiap ganti scene/transisi diberi sound effect yang cocok dengan
+jenis transisinya. Bukan hiasan — SFX adalah yang membuat potongan cepat
+terasa "mulus" dan disengaja, bukan kasar. Review pemilik mengonfirmasi:
+"setiap ganti transisi di kasih sound efek lebih bagus tuh" — dan skor
+video naik setelah SFX ditambahkan (lihat §9).
+
+**KAPAN:** Di SETIAP transisi — bukan hanya beberapa. Kalau ada 8 scene,
+ada 7 transisi, berarti ada 7 SFX. Transisi tanpa suara terasa "kering"
+(prinsip §1.6).
+
+**Tabel pemetaan (satu jenis SFX per jenis transisi, konsisten di seluruh
+video):**
+
+| Transisi | SFX | Durasi | Catatan |
+|---|---|---|---|
+| Whip pan / slide | Whoosh (desis naik) | ~0,5 dtk | Paling umum — pakai di mayoritas transisi. |
+| Punch / circle / iris | Pop (letup pendek) | ~0,12 dtk | Tajam, tepat di titik potong. |
+| Blur crossfade | Swoosh (desis lembut, panjang) | ~0,8 dtk | Lebih halus dari whoosh — cocok untuk transisi lembut. |
+| Dip / fade ke hitam | Thump lembut (dengung rendah) | ~0,25 dtk | Jangan pakai whoosh di fade — terlalu keras untuk momen tenang. |
+| Sebelum punchline | Riser (nada naik) | ~0,6 dtk | Membangun ketegangan 0,6 dtk sebelum punchline. |
+| Di punchline | Hit / thump | ~0,25 dtk | Titik impak — bareng dengan flash/angka besar. |
+
+**Volume — subtil, di bawah narasi:** SFX mempertegas transisi, BUKAN
+menutupi narasi. Target: SFX ~-18 sampai -12 dB DI BAWAH level narasi.
+Di ffmpeg: `volume=0.2–0.3` per SFX (di contoh mixing di bawah). Di
+Remotion: `volume={0.25–0.35}`. Kalau SFX terdengar lebih keras dari
+narasi, turunkan — bukan naikkan narasi.
+
+**Sumber SFX:**
+1. **Pixabay sound effects** (pixabay.com/sound-effects) — gratis, tanpa
+   login, link CDN langsung — download via curl. Cari "whoosh", "pop",
+   "swoosh", "thump", "riser".
+2. **Freesound** (freesound.org) — gratis, pakai link file langsung.
+3. **Fallback: sintesis dengan ffmpeg** — kalau tidak ada file SFX, buat
+   sendiri (perintah di bawah sudah diuji — semuanya me-render dengan
+   benar). Kualitasnya cukup untuk transisi; kalau mau whoosh dengan
+   sweep frekuensi beneran, pakai file SFX asli (filter `bandpass` /
+   `lowpass` ffmpeg TIDAK menerima sweep frekuensi — `t` bukan variabel
+   yang valid di opsi `f`).
+
+```bash
+# whoosh — noise + bandpass tetap + fade masuk/keluar (0,5 dtk)
+ffmpeg -y -f lavfi -i "anoisesrc=color=white:duration=0.5" -af "bandpass=f=1200:width_type=h:width=300,afade=t=in:st=0:d=0.08,afade=t=out:st=0.3:d=0.2,volume=0.4" whoosh.wav
+# pop — burst sine pendek + fade keluar cepat (0,12 dtk)
+ffmpeg -y -f lavfi -i "sine=frequency=700:duration=0.12" -af "afade=t=out:st=0.04:d=0.08,volume=0.5" pop.wav
+# swoosh — noise + bandpass rendah, lebih panjang + lembut (0,8 dtk)
+ffmpeg -y -f lavfi -i "anoisesrc=color=white:duration=0.8" -af "bandpass=f=900:width_type=h:width=400,afade=t=in:st=0:d=0.2,afade=t=out:st=0.5:d=0.3,volume=0.3" swoosh.wav
+# thump — sine rendah 120 Hz + fade (0,25 dtk)
+ffmpeg -y -f lavfi -i "sine=frequency=120:duration=0.25" -af "afade=t=in:st=0:d=0.02,afade=t=out:st=0.12:d=0.13,volume=0.6" thump.wav
+# riser — chirp naik (frekuensi 300 Hz → ~2700 Hz) via aevalsrc (0,6 dtk)
+ffmpeg -y -f lavfi -i "aevalsrc=sin(2*PI*(300*t+2000*t*t)):s=48000:d=0.6" -af "afade=t=in:st=0:d=0.1,afade=t=out:st=0.35:d=0.25,volume=0.35" riser.wav
+```
+
+**Mencampur — post-render, TANPA re-render video:** SFX dicampur ke video
+yang SUDAH jadi (narasi + gambar sudah final) dengan `adelay` (menempatkan
+tiap SFX di timestamp batas scene) + `amix` + `loudnorm`. Kalau SFX
+salah/tidak pas, cukup ulangi mixing ini (detik) — tidak perlu re-render
+video (menit). Contoh: transisi di t=5,0 / 12,3 / 20,1 dtk.
+```bash
+ffmpeg -y -i video-narasi.mp4 -i whoosh.wav -i pop.wav -i swoosh.wav -filter_complex "[1:a]adelay=5000|5000,volume=0.25[w1];[2:a]adelay=12300|12300,volume=0.25[p1];[3:a]adelay=20100|20100,volume=0.25[w2];[0:a][w1][p1][w2]amix=inputs=4:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11[a]" -map 0:v -map "[a]" -c:v copy -c:a aac out.mp4
+```
+- `adelay` dalam milidetik, satu nilai per channel dipisah `|` (stereo →
+  `5000|5000`, mono → `5000`). ffmpeg menangani beda sample rate /
+  mono-stereo otomatis.
+- `-c:v copy` = video TIDAK di-encode ulang (cepat, tanpa penurunan
+  kualitas). `loudnorm` menormalkan hasil akhir dan mencegah clipping.
+- **Verifikasi (sudah diuji):** `silencedetect` pada hasil mixing
+  membuktikan SFX tepat di timestamp (suara hanya di 5,0 / 12,3 / 20,1
+  dtk, hening di antaranya); `volumedetect` max_volume -10,2 dB = tidak
+  ada clipping. Cek yang sama di video sendiri: `volumedetect`
+  max_volume harus < 0 dB, dan narasi harus tetap jelas di semua titik.
+
+**Aturan:**
+- SFX di SETIAP transisi (bukan hanya beberapa). Satu jenis SFX per jenis
+  transisi — jangan acak (whip selalu whoosh, punch selalu pop).
+- Jangan pakai SFX yang sama dua kali berturut-turut untuk transisi yang
+  berbeda jenis — penonton merasakan pengulangan.
+- Untuk campaign Whop (audio live): SFX boleh, ASALKAN audio live tidak
+  ditutupi (sama seperti teknik (n)).
+
+**Remotion:** BISA pakai `<Audio>` seperti teknik (n) — tapi LEBIH BAIK
+campur di ffmpeg setelah render (lihat di atas). Kalau SFX sudah final
+sebelum render dan tidak akan diubah, `<Audio>` di Remotion boleh dipakai.
+
 ---
 
 ## 3. Resep kombinasi per jenis video
@@ -435,7 +556,7 @@ Contoh: Shorts narasi "3 Sifat..." / "3 Hewan..." (fakta unik, gaya Gen Z).
 | Kartu intro per fakta | Pill caption + kartu 3D miring ringan (atau slide masuk) | 0,7 detik; nama fakta + emoji; font Poppins ExtraBold. |
 | Isi fakta | B-roll cutaway per kata penting + caption posisi dinamis (safe zone!) | Ganti gambar tiap scene (aturan: ganti scene = ganti gambar). |
 | Angka besar | Kinetic typography (Anton) + grow effect (scale masuk) + flash | "70%", "400 TAHUN", "2X" — angka harus jadi momen. |
-| Transisi antar fakta | Whip pan/slide + blur (1 gaya saja, konsisten) | Tambah whoosh 0,2 dtk. |
+| Transisi antar fakta | Whip pan/slide + blur (1 gaya saja, konsisten) | SFX di SETIAP transisi (teknik (o)): whoosh untuk whip, pop untuk punch — volume subtil. |
 | CTA | Mockup UI (tombol komentar) + pill "TULIS DI KOMENTAR!" | Emoji 💬 + panah ke bawah (arah tombol komentar asli). |
 | Sepanjang video | Karaoke warna bersiklus (kuning→cyan→pink→lime) + color grading beda per fakta | 3 font: Montserrat ExtraBold (karaoke), Anton (angka), Poppins ExtraBold (kartu + CTA). |
 
@@ -469,13 +590,17 @@ Contoh: campaign Whop Clip Ship (live performance, duet, music video).
 
 ## 4. Checklist sebelum render
 
-- [ ] Caption tidak ketutup judul/deskripsi/nama channel? (safe zone: sisi
-      bawah caption min 350px dari bawah frame 1920; cek dengan screenshot HP.)
+- [ ] Caption tidak ketutup judul/deskripsi/nama channel? (zona final: tepi
+      bawah caption y≈1500–1560; ukur dari frame render — PASS 1500–1600,
+      FAIL >1620 atau <1450; cek juga dengan screenshot HP.)
 - [ ] Tiap 4 detik ada perubahan visual? (potongan / B-roll / teks / gerakan /
       grading — kalau tidak ada, tambahkan atau buang detik itu.)
 - [ ] Maksimal 1 transisi per ~5 detik; 2–3 gaya saja per video?
 - [ ] Setiap kata penting dapat visual? (B-roll / teks raksasa / grafik.)
 - [ ] Audio sinkron? (kata yang diucapkan = visual yang tampil di saat yang sama.)
+- [ ] SFX di SETIAP transisi? (teknik (o): satu jenis SFX per jenis transisi,
+      volume subtil, tidak ada clipping — cek `volumedetect` max_volume < 0 dB,
+      narasi tetap jelas.)
 - [ ] On-screen text terbaca selama transisi? (tidak ketutup efek/blur/takeover.)
 - [ ] Tidak ada watermark tambahan? (kecuali watermark brand sendiri: kecil,
       konsisten, di pojok yang sama — seperti Ref 3.)
@@ -489,7 +614,7 @@ Contoh: campaign Whop Clip Ship (live performance, duet, music video).
 ## 5. Batasan + kejujuran — apa yang BISA dan TIDAK BISA
 
 **BISA di Remotion (versi sederhana dari teknik di atas):**
-- Semua teknik (a)–(n) dalam bentuk sederhana: freeze + scale (bukan
+- Semua teknik (a)–(o) dalam bentuk sederhana: freeze + scale (bukan
   rotoscope mask), tilt CSS 2.5D (bukan 3D camera), cutout PNG siap-pakai
   (bukan masking otomatis), mockup UI dari div, matchcut dari pemilihan
   momen (bukan motion tracking).
@@ -499,6 +624,10 @@ Contoh: campaign Whop Clip Ship (live performance, duet, music video).
   reveal (§7): zoom-out dengan `interpolate` scale di frame akhir.
 - Kinetic typography, pill caption, B-roll, overlay grafik, blur, grading,
   caption dinamis, sound design — semua bisa penuh di Remotion.
+- SFX transisi (teknik (o)): BISA di Remotion (`<Audio>`, lihat teknik
+  (n)), tapi LEBIH BAIK dicampur di ffmpeg SETELAH render — kalau SFX
+  salah/tidak pas, cukup ulangi mixing ffmpeg (detik) tanpa re-render
+  video (menit). Perintah mixing lengkap di teknik (o).
 
 **TIDAK BISA 1:1 di Remotion (butuh After Effects / Premiere):**
 - **Rotoscope penuh** — masking objek frame-by-frame dengan mask animasi.
@@ -767,3 +896,21 @@ problem → solusi (fakta = masalah, penjelasan = solusi). Contoh: fakta
 "Gen Z takut nelpon" → masalah: "ditelepon mendadak, langsung panik" →
 solusi: "lebih milih chat". Struktur mini ini bikin fakta terasa seperti
 cerita, bukan seperti daftar.
+
+---
+
+## 9. Catatan: loop review → skor naik (bukti)
+
+Skor review pemilik untuk video fakta listicle (skala 0–100, dinilai dari
+tontonan di HP):
+- v3 hewan abadi: **70** — transisi + animasi bagus, subtitle terlalu
+  bawah (ketutup judul).
+- Gen Z v1: **75** (+5) — caption dinaikkan + transisi/animasi makin kaya,
+  tapi caption terlalu tinggi (menutupi gambar) + karaoke berkedip.
+- Gen Z v2: **77** (+2) — setelah feedback posisi caption (metode
+  lingkaran hijau, teknik (l)) + SFX di tiap transisi (teknik (o)).
+
+Pelajaran: loop "review pemilik → perbaiki SATU masalah spesifik → skor
+naik" bekerja. Setiap putaran hanya memperbaiki 1–2 hal yang ditunjuk
+pemilik — bukan merombak semuanya. Catat skor tiap versi; kalau skor
+berhenti naik, masalahnya bukan lagi di teknik, tapi di naskah/hook.
