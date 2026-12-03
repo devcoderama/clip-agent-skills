@@ -17,7 +17,7 @@ git clone https://github.com/devcoderama/clip-agent-skills.git
 | **Produksi klip** | `skills/clip-production/SKILL.md` | Render klip: yt-dlp, faster-whisper, ffmpeg, subtitle, verifikasi frame, upload |
 | Layout klip | `skills/clip-production/layouts.md` | v3 split (facecam), vertical crop, split bagi dua (podcast) + kapan pakai yang mana |
 | Transisi klip | `skills/clip-production/transitions.md` | Transisi gaya video AI: zoom punch-in, whip pan, flash, speed ramp, blur, shake, glitch + resep ffmpeg & Remotion + SFX |
-| **Editing lanjutan** | `skills/editing-advanced/SKILL.md` | 14 teknik editing dari referensi (kinetic typography, B-roll takeover, mockup UI, matchcut split screen, freeze frame, grow effect, caption dinamis + safe zone) + resep per jenis video + checklist |
+| **Editing lanjutan** | `skills/editing-advanced/SKILL.md` | 14 teknik editing dari referensi (kinetic typography, B-roll takeover, mockup UI, matchcut split screen, freeze frame, grow effect, caption dinamis + safe zone) + resep per jenis video + format storytelling 3D (problem → solusi, cross-section, progressive reveal) + checklist |
 | **Riset YouTube clipping** | `skills/youtube-clipping/SKILL.md` | Cari momen viral: heatmap, transkripsi, pilih window 40–47 detik |
 | **Shopee affiliate** | `skills/shopee-affiliate/SKILL.md` | Pipeline posting IG + Threads (rotasi produk/konten tiap 3 jam, antrean, rekonsiliasi) |
 | Linktree | `skills/shopee-affiliate/linktree.md` | Kelola link Linktree (tambah + verifikasi halaman publik) |

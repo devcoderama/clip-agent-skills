@@ -2,9 +2,10 @@
 
 Katalog teknik editing visual tingkat lanjut untuk Shorts / Reels — yang bikin
 video terasa "AI-edited" (padat, halus, susah di-skip). Teknik-teknik di sini
-diambil dari analisis frame-by-frame 4 video tutorial BEFORE/AFTER
-(lihat §6 Referensi): edit podcast (grid background), marksoy (Premiere Pro +
-After Effects), dan Gaku Lange ("Recent Visual Editing Trends").
+diambil dari analisis frame-by-frame 5 video referensi (lihat §6 Referensi):
+4 tutorial BEFORE/AFTER — edit podcast (grid background), marksoy (Premiere
+Pro + After Effects), dan Gaku Lange ("Recent Visual Editing Trends") — plus
+1 storytelling 3D (WarStoriesID, "Markas Bawah Tanah", lihat §7–§8).
 
 Dipakai bersama:
 - `../clip-production/SKILL.md` (render + subtitle + verifikasi frame)
@@ -329,6 +330,27 @@ listicle: caption yang ditaruh terlalu bawah KETUTUP judul/deskripsi/nama
 channel di UI Shorts (screenshot pemilik: caption "BARU DEWASA DI UMUR 150"
 tertutup teks judul).
 
+**Alternatif: caption tengah + komposisi ruang kosong (Ref 5).** Caption
+tidak harus di bawah — Ref 5 (WarStoriesID) meletakkan karaoke di TENGAH
+vertikal frame. Kuncinya bukan "naik/turun", tapi KOMPOSISI: visual sengaja
+dibuat dengan RUANG KOSONG di tengah (mis. tanah oranye polos), karakter di
+atas/bawah, dan caption duduk di ruang kosong itu. Kalau memakai cara ini,
+rencanakan zona caption DULU saat mengomposisi scene (foto atau 3D), baru
+tempatkan subjek di luar zona itu. Caption tengah cocok untuk video
+storytelling (lihat §7) — untuk listicle yang subjeknya memenuhi frame,
+tetap pakai posisi dinamis + safe zone di bawah.
+
+**ATURAN KARAOKE — kata aktif HANYA berubah warna.** Tanpa blink, tanpa
+pop-in scale, tanpa animasi apa pun pada kata. Bukti Ref 5: kata aktif
+berwarna (cyan "LUBANG", pink "TETAP"/"GAS"/"KECIL", merah "DARI"/"CURIGA",
+hijau "ADA", kuning "DIMASUKI"), kata lain putih, outline hitam, ALL CAPS,
+2–3 kata per baris, rata tengah — hanya warna yang berubah saat kata
+diucapkan. Review lapangan mengonfirmasi: karaoke yang BERKEDIP saat ganti
+warna (pop-in scale + ganti warna bersamaan) bikin mata sakit dan
+membingungkan — hapus kedipnya, cukup ganti warna. Warna aktif boleh
+bersiklus (kuning→cyan→pink→lime), tapi perubahannya harus instan/halus,
+bukan kedip.
+
 **Aturan safe zone (Shorts, frame 1080x1920):**
 - **Sisi bawah caption minimal 350px di atas bawah frame** (area caption
   maksimal sampai y≈1400). Jangan letakkan caption di strip bawah.
@@ -400,6 +422,8 @@ startFrom={transitionFrame} volume={0.35} />`.
 
 Jangan pakai katalog di atas satu per satu secara acak — pakai resep ini.
 Setiap resep memakai 2–3 teknik saja, konsisten dari awal sampai akhir.
+Untuk video STORYTELLING (bukan listicle) — struktur problem → solusi +
+format 3D — lihat §7–§8, bukan resep di bawah ini.
 
 ### (a) Fakta listicle — hook + 3 fakta + CTA
 
@@ -469,6 +493,10 @@ Contoh: campaign Whop Clip Ship (live performance, duet, music video).
   rotoscope mask), tilt CSS 2.5D (bukan 3D camera), cutout PNG siap-pakai
   (bukan masking otomatis), mockup UI dari div, matchcut dari pemilihan
   momen (bukan motion tracking).
+- Cross-section / potongan melintang (§7): bukan 3D beneran — buat sebagai
+  diagram SVG/CSS berlapis (permukaan, tanah, lorong) dengan elemen yang
+  muncul per beat; atau pakai foto/diagram potongan siap-pakai. Progressive
+  reveal (§7): zoom-out dengan `interpolate` scale di frame akhir.
 - Kinetic typography, pill caption, B-roll, overlay grafik, blur, grading,
   caption dinamis, sound design — semua bisa penuh di Remotion.
 
@@ -499,8 +527,8 @@ kerjakan di After Effects — jangan memaksakan Remotion/ffmpeg.
 
 ## 6. Referensi
 
-Teknik-teknik di skill ini dianalisis frame-by-frame dari 4 video tutorial
-BEFORE/AFTER berikut (semua publik, semua kreator tutorial editing):
+Teknik-teknik di skill ini dianalisis frame-by-frame dari 5 video referensi
+berikut (4 tutorial BEFORE/AFTER + 1 storytelling 3D, semua publik):
 
 1. **Podcast edit — BEFORE/AFTER, grid background** (B-roll cutaway, label
    BEFORE/AFTER besar). https://youtube.com/shorts/V3XkiRzyIZI
@@ -516,7 +544,226 @@ BEFORE/AFTER berikut (semua publik, semua kreator tutorial editing):
    Rotoscope, Grow Effect, Match Cut Split Screen; mockup UI iOS/YouTube/
    Pinterest; ikon lingkaran melayang; caption posisi dinamis; vinyl
    berputar). https://youtube.com/shorts/SmsNAtaLR9I
+5. **WarStoriesID — "Markas Bawah Tanah"** (storytelling 3D low-poly, 51,5
+   dtk: dunia konsisten satu karakter + satu palet; cross-section potongan
+   melintang; caption di TENGAH frame + komposisi ruang kosong; karaoke
+   ganti warna saja tanpa blink/pop-in; struktur problem → solusi →
+   eskalasi; progressive reveal zoom-out di akhir; teks minimal hanya
+   karaoke; satu shot per ide). Detail lengkap di §7–§8.
+   https://youtube.com/shorts/OUWMR938jVs
 
 Kreator publik lain yang disebut sebagai CONTOH saja (bukan channel
 pembaca): IShowSpeed (streamer viral), MrBeast (kreator challenge viral),
 Windah Basudara (streamer gaming Indonesia), Nike (iklan matchcut).
+
+---
+
+## 7. Format Storytelling 3D (referensi: WarStoriesID "Markas Bawah Tanah")
+
+Video 51,5 detik, Bahasa Indonesia, tentang membangun markas bawah tanah
+yang tidak bisa dimasuki tentara. Ceritanya: menggali lubang → banjir →
+lorong naik-turun → granat → belokan tajam → gas beracun → kolam air →
+penyusup → jebakan bambu runcing → kehabisan udara → pipa bambu → anjing
+pelacak → mandi sabun musuh → pintu masuk dari bawah sungai → markas terus
+membesar. https://youtube.com/shorts/OUWMR938jVs
+
+Delapan teknik yang terbukti dari video ini (analisis 8 frame: 02, 09, 16,
+25, 31, 38, 45, 50):
+
+### 7.1 Animasi 3D low-poly + dunia konsisten
+
+**APA:** Semua visual adalah render 3D gaya low-poly/stylized — SATU karakter
+utama, SATU palet warna (tanah oranye/cokelat, hutan hijau, langit biru),
+SATU gaya visual di seluruh video. Terasa seperti satu serial, bukan kumpulan
+klip acak.
+
+**KAPAN:** Video storytelling/serial — kalau penonton sudah kenal dunianya,
+mereka kembali untuk episode berikutnya. Dunia yang konsisten = identitas
+channel.
+
+**CONTOH:** Ref 5 — karakter pria yang sama di semua shot; tanah oranye yang
+sama; hutan hijau yang sama; tentara + anjing dengan gaya yang sama.
+
+**Adaptasi (Remotion/ffmpeg):** Render 3D low-poly beneran butuh Blender —
+di luar Remotion. Yang BISA di Remotion: (a) pakai SATU set aset visual yang
+konsisten (karakter PNG yang sama, palet warna yang sama, background yang
+sama) di semua scene satu serial; (b) render visual 3D-nya di Blender, lalu
+rakit + beri caption + transisi di Remotion/ffmpeg. Jangan campur gaya
+(foto realistis + ilustrasi + 3D) dalam satu video — pilih satu, konsisten.
+
+### 7.2 Cross-section / cutaway — potongan melintang
+
+**APA:** Adegan bawah tanah ditampilkan dari SAMPING seperti sarang semut —
+permukaan di atas, lorong + ruangan + jebakan + kolam di bawah, semua
+terlihat SEKALIGUS dalam satu frame.
+
+**KAPAN:** Saat harus menjelaskan struktur yang TERSEMBUNYI: bawah tanah,
+dalam tubuh, dalam mesin, dalam bangunan. Satu gambar cross-section lebih
+jelas daripada 10 kalimat.
+
+**CONTOH:** Ref 5 — lorong yang turun lalu naik (air terjebak di bawah,
+ruangan tetap kering); belokan tajam (ledakan tertahan di tikungan); kolam
+air di tengah lorong (gas tidak bisa lewat); lantai amruk + bambu runcing di
+bawahnya; pipa bambu sampai ke permukaan — semua terlihat dalam potongan
+melintang yang sama.
+
+**Remotion:** bangun cross-section sebagai diagram SVG/CSS berlapis
+(permukaan → tanah → lorong → ruangan), tiap lapisan elemen muncul per beat
+(`isInRange` + fade/spring). Atau pakai foto/diagram potongan siap-pakai
+sebagai `<Img>`.
+
+**ffmpeg:** overlay gambar/diagram cross-section siap-pakai; animasi
+kemunculan elemen = overlay beberapa gambar di rentang waktu berbeda.
+```bash
+ffmpeg -i base.mp4 -i cross-section.png -filter_complex "[1:v]scale=1080:1920[cs];[0:v][cs]overlay=0:0:enable='between(t,4,12)'[v]" -map "[v]" -c:a copy out.mp4
+```
+
+### 7.3 Caption di TENGAH frame + komposisi ruang kosong
+
+**APA:** Karaoke diletakkan di TENGAH vertikal frame, BUKAN di bawah. Visual
+dikomposisi dengan RUANG KOSONG di tengah khusus untuk caption (mis. tanah
+oranye polos di tengah, karakter di atas/bawah).
+
+**KAPAN:** Video storytelling di mana visualnya "dirancang" (3D, ilustrasi,
+diagram) — komposisi bisa diatur. Untuk video foto/talking-head yang
+subjeknya memenuhi frame, tetap pakai caption posisi dinamis + safe zone
+(teknik (l)).
+
+**CONTOH:** Ref 5 — caption duduk di tanah oranye polos di tengah frame;
+karakter menggali di atas, lorong di bawah; caption tidak menutupi apa pun.
+
+**Pelajaran:** posisi caption bukan cuma soal "naik/turun" — tapi soal
+KOMPOSISI. Rencanakan zona caption DULU saat mengomposisi scene, baru
+tempatkan subjek di luar zona itu. Di Remotion: tentukan `CAPTION_ZONE`
+(y tengah, mis. 800–1100) sebelum menata elemen visual lain.
+
+### 7.4 Karaoke GANTI WARNA SAJA — tanpa blink, tanpa pop-in (konfirmasi)
+
+**APA:** Kata aktif berwarna, kata lain putih, outline hitam, ALL CAPS,
+2–3 kata per baris, rata tengah. TANPA blink, TANPA pop-in scale, TANPA
+animasi apa pun pada kata — hanya warna yang berubah saat kata diucapkan.
+
+**KAPAN:** Selalu. Ini aturan karaoke yang benar (lihat teknik (l)).
+
+**CONTOH:** Ref 5 — kata aktif: cyan "LUBANG", pink "TETAP"/"GAS"/"KECIL",
+merah "DARI"/"CURIGA", hijau "ADA", kuning "DIMASUKI". Kata lain tetap
+putih. Tidak ada kata yang membesar, berkedip, atau bergerak — hanya warna
+yang berubah. Video ini MEMBUKTIKAN aturan tersebut: 51,5 detik penuh,
+karaoke tetap terbaca dengan tenang.
+
+**Remotion:** kata aktif = ganti `color` saja (dan warna boleh bersiklus
+kuning→cyan→pink→lime). JANGAN pakai `transform: scale` / `opacity` pada kata
+aktif. Perubahan warna instan (atau crossfade ≤50ms), bukan kedip.
+
+**ffmpeg:** `subtitles` filter dengan `force_style` — warna kata aktif
+tidak bisa di-ASS per kata tanpa karaoke tag (`{\1c&H00FFFF&}` per kata di
+file .ass). Cara paling mudah: render caption sebagai ASS dengan tag warna
+per kata, tanpa tag animasi (`\t`, `\move`, `\fad` di kata aktif).
+
+### 7.5 Struktur problem → solusi → eskalasi → payoff
+
+**APA:** Setiap kalimat = satu masalah baru + satu solusi cerdik. Ritme ini
+yang bikin penonton bertahan sampai akhir — selalu ada "lalu apa?".
+
+**KAPAN:** Video storytelling apa pun (bukan hanya 3D). Resep lengkap di §8.
+
+**CONTOH:** Ref 5 — banjir → lorong naik-turun; granat → belokan tajam; gas
+→ kolam air; penyusup → jebakan bambu; kehabisan udara → pipa bambu; anjing
+pelacak → sabun musuh. Setiap solusi memunculkan masalah BARU yang lebih
+berat — eskalasi terus naik sampai payoff akhir.
+
+### 7.6 Progressive reveal / zoom-out payoff
+
+**APA:** Video membangun sesuatu sedikit demi sedikit (tiap shot hanya
+menunjukkan satu bagian), lalu di AKHIR kamera menarik jauh dan menampilkan
+SELURUH hasil sekaligus — payoff visual yang memuaskan.
+
+**KAPAN:** Penutup video listicle/storytelling apa pun: setelah semua bagian
+dijelaskan satu per satu, tunjukkan semuanya sekaligus.
+
+**CONTOH:** Ref 5 — shot akhir menampilkan SELURUH markas sekaligus (ruangan
++ hemok + lentera + jebakan + pipa + hutan di atas) setelah 50 detik hanya
+menunjukkan satu bagian per shot.
+
+**Remotion:** zoom-out dengan `interpolate` scale (mis. 2→1) di 30–60 frame
+terakhir, atau tampilkan wide shot final (gambar utuh) setelah rangkaian
+close-up. **ffmpeg:** `zoompan` keluar (`z='max(1.2,2-0.5*on/30)'`).
+```bash
+ffmpeg -i wide.jpg -vf "zoompan=z='max(1,2-0.03*on)':d=90:s=1080x1920:fps=30" -c:v libx264 -t 3 out.mp4
+```
+
+### 7.7 Teks minimal di layar — visual yang membawa cerita
+
+**APA:** HANYA karaoke — tanpa pill, tanpa badge, tanpa angka besar, tanpa
+overlay lain. Visual 3D yang membawa cerita; teks hanya menuntun narasi.
+
+**KAPAN:** Saat visualnya sudah kaya (3D, ilustrasi detail, adegan yang
+"bercerita sendiri"). Jangan tutupi visual yang bagus dengan teks yang
+tidak perlu.
+
+**CONTOH:** Ref 5 — tidak ada satu pun pill/badge/angka besar di 51,5 detik.
+Kontras dengan gaya marksoy (banyak overlay) — dua kutub yang sama-sama
+valid. Pilih sesuai jenis video: visual kaya → teks minimal; visual
+sederhana (foto, talking head) → teks boleh lebih kaya (pill, kinetic
+typography, overlay).
+
+### 7.8 Satu shot per ide — kamera mengikuti ide baru
+
+**APA:** Setiap kalimat/ide mendapat shot BARU (ganti sudut kamera: close-up
+menggali → cross-section lorong → permukaan + tentara → jebakan dari atas →
+wide shot markas). Kamera bergerak (pan, zoom, cut) mengikuti ide baru —
+tidak ada shot diam lebih dari ~3 detik.
+
+**KAPAN:** Selalu — ini versi storytelling dari prinsip dasar §1 ("potong
+tiap 1–2 detik"). Di storytelling, potongan mengikuti IDE, bukan hanya beat.
+
+**CONTOH:** Ref 5 — 51,5 detik dengan belasan shot; tiap kalimat narasi =
+sudut kamera baru. Tidak ada satu pun shot yang diam lebih dari ~3 detik.
+
+**Remotion:** tiap ide = satu `<Sequence>`/scene dengan komposisi kamera
+berbeda (zoom/pan/crop berbeda); jangan pakai satu gambar statis untuk dua
+ide berturut-turut. **ffmpeg:** potong per ide, rangkai dengan hard cut /
+whip / zoom (lihat `transitions.md`).
+
+---
+
+## 8. Resep: video storytelling "problem → solusi"
+
+Pakai resep ini untuk video yang bercerita (bukan listicle). Struktur naskah
++ teknik dari §7 yang dipakai di tiap bagian.
+
+| Bagian | Isi naskah | Teknik (§7) | Durasi |
+|---|---|---|---|
+| **Hook masalah (0–3 dtk)** | Nyatakan masalahnya LANGSUNG, orang kedua ("kamu"), present tense. Penonton harus tahu taruhannya dalam 3 detik. | 7.1 dunia konsisten (kenalkan dunia + karakter) + 7.4 karaoke warna saja | 0–3 dtk |
+| **Solusi 1** | Solusi cerdik pertama untuk masalah hook. Satu kalimat = satu ide = satu shot. | 7.2 cross-section (tunjukkan cara kerjanya) + 7.8 satu shot per ide | ~5–8 dtk |
+| **Eskalasi 1** | Masalah BARU yang lebih berat, muncul karena/dari solusi 1. | 7.8 ganti sudut kamera + 7.5 ritme problem→solusi | ~5–8 dtk |
+| **Solusi 2 … N** | Ulangi 3–5 kali: solusi → eskalasi yang lebih berat. Tiap solusi harus lebih cerdik dari sebelumnya. | 7.2 cross-section per solusi + 7.3 caption tengah + 7.7 teks minimal | ~5–8 dtk per beat |
+| **Reveal akhir / payoff** | Zoom-out: tunjukkan SELURUH hasil sekaligus. Satu kalimat penutup yang membingkai ulang seluruh cerita. | 7.6 progressive reveal (zoom-out) + 7.1 dunia konsisten (tampilkan dunia utuh) | ~5–8 dtk |
+| **CTA (opsional, 2–3 dtk)** | Satu ajakan singkat (komen/subscribe) — jangan panjang, payoff sudah jadi penutup emosionalnya. | Pill CTA (teknik (b)) | 2–3 dtk |
+
+**Aturan eskalasi:** setiap masalah baru HARUS lebih berat dari sebelumnya
+(banjir < granat < gas < penyusup < kehabisan udara < anjing pelacak).
+Eskalasi yang datar = penonton bosan; eskalasi yang naik = penonton
+bertahan sampai payoff.
+
+**Narasi:** orang kedua ("kamu") — penonton ADALAH protagonisnya. Present
+tense, kalimat pendek, satu ide per kalimat. Contoh Ref 5: "Awalnya kamu
+cuma menggali lubang untuk bersembunyi, tapi saat hujan deras, lubangmu
+langsung banjir. Jadi kamu buat lorong yang turun lalu naik lagi."
+
+**Kapan pakai format ini vs listicle:**
+
+| | Storytelling problem → solusi (§8) | Listicle 3 fakta (§3a) |
+|---|---|---|
+| Topik | PROSES / cerita / "gimana cara X bekerja" / anekdot sejarah / "what if" | Kumpulan fakta/tips yang TIDAK berhubungan sebab-akibat |
+| Struktur | Rantai sebab-akibat (solusi → masalah baru → solusi) | Fakta 1, 2, 3 — masing-masing berdiri sendiri |
+| Dunia visual | SATU dunia konsisten (3D / ilustrasi / satu set foto se-gaya) | Foto boleh beda-beda per fakta (asal beda beneran) |
+| Teks di layar | Minimal — hanya karaoke (§7.7) | Boleh kaya — pill, angka besar, kinetic typography |
+| Penutup | Progressive reveal / zoom-out (§7.6) | CTA pill + pertanyaan ke penonton |
+| Contoh | "Markas Bawah Tanah" (Ref 5) | "3 Sifat Gen Z..." / "3 Hewan..." |
+
+**Hybrid (boleh):** tiap fakta di listicle bisa diceritakan sebagai mini
+problem → solusi (fakta = masalah, penjelasan = solusi). Contoh: fakta
+"Gen Z takut nelpon" → masalah: "ditelepon mendadak, langsung panik" →
+solusi: "lebih milih chat". Struktur mini ini bikin fakta terasa seperti
+cerita, bukan seperti daftar.
