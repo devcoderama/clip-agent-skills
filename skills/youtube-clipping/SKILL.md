@@ -5,10 +5,10 @@ menentukannya menjadi klip Shorts 40–47 detik. Dipakai bersama
 `clip-production/SKILL.md` (render) dan `clip-production/layouts.md`
 (layout).
 
-- **Akun:** youtube.lynk@gmail.com
-- **Channel:** Media Reactor (`@MediaReactor`, Inggris, Speed + MrBeast),
-  LoopDriftID (`@LoopDriftID`, Indonesia, Windah),
-  ClipRush Clips (`@ClipRushClips-f7y`, Whop Clip Ship).
+- **Akun:** akun YouTube kamu (email yang terhubung ke channel kamu)
+- **Channel:** your English clips channel (Inggris, IShowSpeed + MrBeast),
+  your Indonesian clips channel (Indonesia, Windah Basudara),
+  your clipping channel (Whop Clip Ship).
 
 ---
 
@@ -115,9 +115,9 @@ waspadai SABR itag 616 dan AV1 — paksa H.264 DASH, lihat
   YouTube Studio / IG (bukan cron posting).
 - Setiap klip juga ke **Instagram Reels di jam yang sama**.
 - Pembagian channel:
-  - **Media Reactor** (`@MediaReactor`) — Inggris, klip IShowSpeed + MrBeast.
-  - **LoopDriftID** (`@LoopDriftID`) — Indonesia, klip Windah Basudara.
-  - **ClipRush Clips** (`@ClipRushClips-f7y`) — klip Whop Clip Ship.
+  - **your English clips channel** — Inggris, klip IShowSpeed + MrBeast.
+  - **your Indonesian clips channel** — Indonesia, klip Windah Basudara.
+  - **your clipping channel** — klip Whop Clip Ship.
 
 ---
 

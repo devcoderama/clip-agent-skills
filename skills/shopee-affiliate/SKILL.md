@@ -1,7 +1,7 @@
 # Shopee Affiliate — Pipeline Posting Otomatis
 
 > Panduan lengkap pipeline posting otomatis Shopee Affiliate untuk akun
-> Instagram + Threads `@loopdriftid`. Satu postingan per run, rotasi 1:1
+> Instagram + Threads kamu (`@your-account`). Satu postingan per run, rotasi 1:1
 > produk ↔ konten, dengan rekonsiliasi sebelum posting agar tidak ada
 > duplikat.
 
@@ -10,30 +10,31 @@
 ### Aturan sumber link (mutlak)
 
 - **SEMUA link affiliate berasal dari Facebook "Kemitraan afiliasi" milik
-  Afif M.** Tidak ada sumber link lain.
-- **ID affiliate Afif M: `an_11351381079`.**
+  partner affiliate kamu.** Tidak ada sumber link lain.
+- **ID affiliate partner kamu: `an_XXXXXXXXXXX`** (contoh format — ganti
+  dengan ID affiliate kamu sendiri).
 - Verifikasi sebuah link affiliate sebelum dipakai:
 
   ```bash
   curl -s "<URL s.shopee.co.id>" | grep -o 'utm_source=an_[0-9]*'
-  # harus keluar: utm_source=an_11351381079
+  # harus keluar: utm_source=an_XXXXXXXXXXX (ID affiliate kamu sendiri)
   ```
 
-- **Login Shopee Affiliate dalam keadaan LOGGED OUT atas perintah pemilik.**
-  Produk hanya berasal dari pemilik/Afif M. **JANGAN login ulang Shopee
-  tanpa instruksi pemilik.**
+- **Login Shopee Affiliate dalam keadaan LOGGED OUT atas perintah pemilik
+  akun.** Produk hanya berasal dari pemilik akun / partner affiliate kamu.
+  **JANGAN login ulang Shopee tanpa instruksi pemilik akun.**
 
 ### Akun
 
 | Platform | Akun | Keterangan |
 |---|---|---|
-| Instagram | `@loopdriftid` | Login di cloud browser |
-| Threads | `@loopdriftid` | Login di cloud browser (sign-in via Instagram) |
-| Linktree | https://linktr.ee/loopdriftid | 10 link |
+| Instagram | `@your-account` | Login di cloud browser |
+| Threads | `@your-account` | Login di cloud browser (sign-in via Instagram) |
+| Linktree | https://linktr.ee/your-username | Ganti dengan halaman Linktree kamu |
 
 ### Diversifikasi konten
 
-Pemilik menyetujui (2 Des 15:04): konten tidak harus selalu affiliate —
+Pemilik akun menyetujui: konten tidak harus selalu affiliate —
 boleh posting poster anime yang sedang viral, atau membahas alur anime,
 film, ataupun donghua. Inilah alasan antrean dibagi dua: **produk** dan
 **konten**.
@@ -98,7 +99,7 @@ daripada telat.
 |---|---|
 | IG | Kalau `queue.json` sudah punya `ig_url`, cek apakah postingan IG itu masih ada. Masih ada → **LEWATI posting IG**. Sudah tidak ada (dihapus) → posting IG. |
 | Threads | Sama: kalau `threads_url` ada dan postingan masih ada → **LEWATI**. Kalau sudah tidak ada → posting. |
-| Linktree | Cek halaman publik https://linktr.ee/loopdriftid sudah menampilkan judul link produk ini. Sudah ada → **LEWATI**. Belum ada → tambahkan. |
+| Linktree | Cek halaman publik Linktree kamu (https://linktr.ee/your-username) sudah menampilkan judul link produk ini. Sudah ada → **LEWATI**. Belum ada → tambahkan. |
 
 **Posting HANYA bagian yang masih hilang.**
 
@@ -183,8 +184,8 @@ Setiap run melaporkan:
 | Threads dialihkan ke `threads.com/accounts/suspended/` dan minta verifikasi nomor HP (kode SMS/WhatsApp) | **HANYA pemilik akun yang bisa mengisi.** Jangan lakukan upaya verifikasi. Biarkan item tetap `pending` untuk bagian Threads; run berikutnya hanya memposting bagian Threads (IG tidak diulang). Cron tetap jalan tiap 3 jam dan mencoba lagi. |
 | Browser minta login / 2FA baru saat posting | **BERHENTI dan laporkan.** Jangan minta login atau kode baru. |
 | IG/Threads memblokir komentar | Itu masalah engagement, bukan posting — lihat `../social-engagement/SKILL.md`. Posting foto/Threads biasanya tetap jalan; laporkan bila posting ikut terblokir. |
-| Antrean kosong | Laporkan "antrean kosong" — jangan posting apa pun. Isi ulang antrean hanya atas persetujuan pemilik (produk baru harus berasal dari Afif M). |
-| Link affiliate tidak lolos verifikasi `utm_source` | Jangan pakai link itu. Minta link baru dari Afif M. |
+| Antrean kosong | Laporkan "antrean kosong" — jangan posting apa pun. Isi ulang antrean hanya atas persetujuan pemilik akun (produk baru harus berasal dari partner affiliate kamu). |
+| Link affiliate tidak lolos verifikasi `utm_source` | Jangan pakai link itu. Minta link baru dari partner affiliate kamu. |
 
 ## Referensi terkait
 

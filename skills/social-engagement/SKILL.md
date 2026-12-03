@@ -1,6 +1,6 @@
 # Social Engagement — Panduan
 
-> Engagement otomatis untuk akun `@loopdriftid` (Instagram + Threads).
+> Engagement otomatis untuk akun kamu (`@your-account`, Instagram + Threads).
 > Cron berjalan **tiap 6 jam**. Tujuannya: membalas komentar / menjawab
 > pertanyaan dan mengarahkan pembeli ke link affiliate lewat self-reply.
 
@@ -17,7 +17,7 @@
 
 ## Alur sesi
 
-1. Buka Instagram + Threads (`@loopdriftid`, sudah login di cloud browser).
+1. Buka Instagram + Threads (`@your-account`, sudah login di cloud browser).
 2. **Reply-back dulu:** balas komentar/balasan yang masuk ke postingan kita.
 3. Cari postingan akun Indonesia yang relevan (niche produk/anime),
    beri komentar yang natural (bukan spam), dan bila ada yang bertanya
@@ -37,7 +37,7 @@
   tiap 6 jam dan mencoba lagi; bila masih terblokir, catat di log dan
   lanjutkan ke Threads saja.
 - **Yang tidak boleh:** membuat akun baru untuk menghindari blokir, atau
-  memakai tool otomatis lain tanpa persetujuan pemilik.
+  memakai tool otomatis lain tanpa persetujuan pemilik akun.
 
 ### Threads — verifikasi nomor HP
 
@@ -52,30 +52,29 @@
 
 ### Facebook — SAAT INI DIJEDA
 
-> **Status: DIJEDA sejak 3 Des 12:59.** Jangan menjalankan engagement
-> atau posting Facebook sampai pemilik menyatakan lanjut.
+> **Status: DIJEDA.** Jangan menjalankan engagement
+> atau posting Facebook sampai pemilik akun menyatakan lanjut.
 
-- Page: **"RACUN Shopee UNDER 1000"** —
-  https://www.facebook.com/profile.php?id=61591263131833 (6 followers),
-  dikelola Afif M.
+- Page: **Page Facebook kamu** — dikelola partner affiliate kamu.
 - **Penyebab jeda:** Meta security checkpoint ("amankan akun Anda",
-  meminta security check + password baru). **HANYA pemilik yang bisa
+  meminta security check + password baru). **HANYA pemilik akun yang bisa
   menyelesaikan** checkpoint ini.
 - **Workflow posting yang TERBUKTI (untuk saat dilanjutkan nanti):**
   tempel link `s.shopee.co.id` **LANGSUNG di caption**; **JANGAN**
   pakai dialog "Tambahkan tautan produk"/Monetisasi (rusak 2/2);
   tutup kartu otomatis "Membagikan tautan afiliasi?".
-- Group share ke **Grup Shopee Affiliate (315K)** + **Sharing Shopee
-  Affiliate Indonesia (121K)** berstatus **"Menunggu persetujuan"**.
-- **Jangan kirim join request grup tanpa go-ahead pemilik.**
-- Login Facebook HANYA lewat takeover pemilik sendiri (tanpa kartu vault).
+- Group share ke grup-grup Facebook untuk berbagi link affiliate (contoh:
+  grup berbagi affiliate Shopee) — status share bisa **"Menunggu
+  persetujuan"** bila grup memoderasi postingan anggota.
+- **Jangan kirim join request grup tanpa go-ahead pemilik akun.**
+- Login Facebook HANYA lewat takeover pemilik akun sendiri (tanpa kartu vault).
 
 ## Yang tidak boleh dilakukan
 
 - Jangan membalas/mengomentari dengan bahasa yang bukan ID Gen Z / EN casual.
 - Jangan memposting item di luar antrean saat engagement.
 - Jangan mengubah bio, jangan hapus postingan/komentar orang lain.
-- Jangan meminta pemilik memasukkan kode/OTP ke chat.
+- Jangan meminta pemilik akun memasukkan kode/OTP ke chat.
 - Jangan mengulang aksi yang sudah gagal di sesi yang sama (tunggu sesi berikutnya).
 
 ## Referensi terkait

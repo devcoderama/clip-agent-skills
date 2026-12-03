@@ -57,7 +57,7 @@ Artinya: kamu **tidak bisa menilai penuh** sebuah campaign sebelum join. Pilih b
 
 ### 2.1 Akun Whop
 
-- Daftar / login Whop (contoh akun: **@ablerprophet**, email `youtube.lynk@gmail.com`).
+- Daftar / login Whop dengan akun kamu (gunakan email yang terhubung ke akun Whop kamu).
 - Gabung komunitas **The Clip Ship** (gratis).
 - Di dalam Whop, buka app **Content Rewards**.
 
@@ -112,7 +112,7 @@ Jangan menganggap akun sudah terhubung hanya karena terlihat terhubung di satu s
 
 Untuk menghubungkan Instagram ke Whop:
 
-1. Di Whop, pilih hubungkan Instagram — Whop memberi **kode verifikasi** (contoh: `RFUQJH`).
+1. Di Whop, pilih hubungkan Instagram — Whop memberi **kode verifikasi** (contoh: `XXXXXX`).
 2. Tambahkan kode itu ke **bio Instagram** akun yang mau dihubungkan.
 3. Kembali ke Whop, klik **Verifikasi** — Whop membaca bio dan mengonfirmasi.
 4. **SETELAH terverifikasi, HAPUS kode dari bio** (bio dikembalikan seperti semula).
@@ -220,7 +220,7 @@ Lihat `campaign-rules.md` di skill ini untuk referensi aturan campaign yang suda
 3. **Pilih akun + klip lewat pemilih klip bawaan form** (clip picker): pilih akun sosial yang sesuai, lalu pilih klip yang sudah diposting.
 4. **Kalau klip tidak muncul di pemilih** (terutama YouTube): batalkan pilihan pemilih, lalu **tempel URL publik klip langsung di kotak tautan** form. Ini cara yang terbukti berhasil.
 5. Kirim. Dialog **"Klip terkirim"** akan muncul bila berhasil.
-6. **Catat ID submission** (format UUID, mis. `36265daf-243e-4a48-ba25-510431af3877`) dan tanggal submit.
+6. **Catat ID submission** (format UUID) dan tanggal submit.
 7. Verifikasi di daftar Kiriman: https://contentrewards.com/c/submissions — submission baru harus muncul di baris teratas (urutan Terbaru dulu) dengan status **MENUNGGU REVIEW**.
 
 ### Langkah 6 — Setelah submit

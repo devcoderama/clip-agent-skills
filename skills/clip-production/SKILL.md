@@ -2,13 +2,26 @@
 
 Panduan lengkap untuk mengubah satu momen viral dari video/stream YouTube menjadi
 klip vertikal 1080x1920 siap posting. Dipakai bersama `youtube-clipping/SKILL.md`
-(riset momen), `layouts.md` (referensi layout), dan `transitions.md` (transisi gaya video AI).
+(riset momen), `layouts.md` (referensi layout), `transitions.md` (transisi gaya video AI),
+dan `../editing-advanced/SKILL.md` (teknik editing visual lanjutan: kinetic typography,
+B-roll takeover, mockup UI, freeze frame, grow effect, caption posisi dinamis, dan lain-lain
+— dianalisis dari 4 video tutorial BEFORE/AFTER).
 
 - **Output:** video vertikal 1080x1920, durasi 40–47 detik (Shorts), H.264 + AAC.
-- **Akun:** youtube.lynk@gmail.com
-- **Channel:** Media Reactor (`@MediaReactor`, Inggris, Speed + MrBeast),
-  LoopDriftID (`@LoopDriftID`, Indonesia, Windah),
-  ClipRush Clips (`@ClipRushClips-f7y`, Whop Clip Ship).
+- **Akun:** email YouTube kamu (mis. `<your-email>`)
+- **Channel:** channel klip Inggris kamu (konten streamer viral),
+  channel klip Indonesia kamu (konten streamer gaming Indonesia),
+  channel clipping kamu (campaign Whop Clip Ship).
+
+> **Kalau transisi saja tidak cukup:** teknik editing visual lanjutan —
+> kinetic typography (kata raksasa + font campuran), pill caption, B-roll
+> takeover, overlay grafik, kartu 3D miring, cutout + background ilustrasi,
+> mockup UI, matchcut split screen, freeze frame, grow effect, caption posisi
+> dinamis + safe zone Shorts — ada di
+> [`../editing-advanced/SKILL.md`](../editing-advanced/SKILL.md).
+> Skill itu dianalisis dari 4 video tutorial BEFORE/AFTER (edit podcast,
+> marksoy, Gaku Lange) dan tiap teknik dilengkapi cara buat di Remotion +
+> ffmpeg. Pilih 2–3 teknik per video, jangan semua sekaligus.
 
 ---
 
@@ -35,17 +48,16 @@ ffmpeg -ss <start> -t <dur> -i <opus> -ac 1 -ar 16000 <out.wav>
 - Model Whisper:
   - `"small"` = subtitle akurat (timing-nya yang jadi acuan).
   - `"base"` = cari momen.
-  - **PERINGATAN:** timing model `base` bisa meleset ~4,5 detik (terbukti pada
-    transkrip Cheetah). Selalu verifikasi timing dengan model `small`
+  - **PERINGATAN:** timing model `base` bisa meleset ~4,5 detik (terbukti pada satu transkrip video challenge). Selalu verifikasi timing dengan model `small`
     sebelum render.
 
 ---
 
 ## 2. Download sumber
 
-### 2.1 Video MrBeast (kasus khusus)
+### 2.1 Video kreator challenge viral (contoh: MrBeast)
 
-Video MrBeast bisa 30fps — **format 299 mungkin TIDAK ada**.
+Video kreator challenge viral bisa 30fps — contoh: video MrBeast, **format 299 mungkin TIDAK ada**.
 Format default bisa resolve ke SABR itag 616 (ffmpeg HLS jalan 0,001x =
 mustahil — kill saja) atau macet di AV1.
 
@@ -73,7 +85,7 @@ Hasil: 137+251, merge ke `.mkv`.
 
 ---
 
-## 3. Subtitle — standar ClipRush
+## 3. Subtitle — standar subtitle
 
 ### 3.1 Font
 
@@ -101,8 +113,8 @@ Nilai MarginV di bawah ini sudah memperhitungkan skala tersebut:
 | Layout | FontSize | MarginV |
 |---|---|---|
 | v3 split (facecam bawah) | 13 | 85 |
-| Vertical crop (MrBeast) | 13 | 50 |
-| Standar ClipRush (umum) | 13 | 50 |
+| Vertical crop (kreator challenge) | 13 | 50 |
+| Standar subtitle (umum) | 13 | 50 |
 
 ---
 
@@ -185,21 +197,19 @@ sebelum menentukan crop (lihat `layouts.md`).
 ## 7. Copyright
 
 - Edit transformatif, klip pendek, beri kredit sumber.
-- **MrBeast sangat kena Content ID** — klaim kemungkinan besar (bukan
-  strike; monetisasi bisa ke pemilik).
-- Semua 10 Shorts yang di-upload 3 Des lolos copyright check
-  ("Tidak ditemukan masalah").
+- Video kreator besar (contoh: MrBeast) sangat kena Content ID — klaim kemungkinan besar (bukan strike; monetisasi bisa ke pemilik).
+- Klip yang dibuat dengan resep ini lolos copyright check ("Tidak ditemukan masalah") — klaim Content ID mungkin tetap muncul, tapi itu bukan strike.
 
 ---
 
 ## 8. Checklist perangkap (baca sebelum tiap render)
 
 - [ ] Download pakai yt-dlp dulu (jangan ffmpeg langsung ke URL Google Video).
-- [ ] MrBeast: paksa H.264 DASH, jangan `--concurrent-fragments`, waspadai SABR 616 / AV1.
+- [ ] Video produksi panjang (contoh: MrBeast): paksa H.264 DASH, jangan `--concurrent-fragments`, waspadai SABR 616 / AV1.
 - [ ] Section download: minta 10 detik lebih awal; verifikasi start via transkripsi.
 - [ ] Section download: utamakan `-c copy` + `--downloader native` (tanpa re-encode).
 - [ ] Transkripsi: timing acuan = model `small`, bukan `base`.
-- [ ] Subtitle: FontSize=13 (bukan 40), force_style standar ClipRush.
+- [ ] Subtitle: FontSize=13 (bukan 40), force_style standar subtitle.
 - [ ] Render: dua langkah (pre-trim bersih, render tanpa seeking).
 - [ ] Render: jalankan detached (`nohup`); kill by PID, bukan `pkill -f` pola sendiri.
 - [ ] Verifikasi frame kunci sebelum upload.

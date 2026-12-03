@@ -17,18 +17,19 @@ git clone https://github.com/devcoderama/clip-agent-skills.git
 | **Produksi klip** | `skills/clip-production/SKILL.md` | Render klip: yt-dlp, faster-whisper, ffmpeg, subtitle, verifikasi frame, upload |
 | Layout klip | `skills/clip-production/layouts.md` | v3 split (facecam), vertical crop, split bagi dua (podcast) + kapan pakai yang mana |
 | Transisi klip | `skills/clip-production/transitions.md` | Transisi gaya video AI: zoom punch-in, whip pan, flash, speed ramp, blur, shake, glitch + resep ffmpeg & Remotion + SFX |
+| **Editing lanjutan** | `skills/editing-advanced/SKILL.md` | 14 teknik editing dari referensi (kinetic typography, B-roll takeover, mockup UI, matchcut split screen, freeze frame, grow effect, caption dinamis + safe zone) + resep per jenis video + checklist |
 | **Riset YouTube clipping** | `skills/youtube-clipping/SKILL.md` | Cari momen viral: heatmap, transkripsi, pilih window 40–47 detik |
 | **Shopee affiliate** | `skills/shopee-affiliate/SKILL.md` | Pipeline posting IG + Threads (rotasi produk/konten tiap 3 jam, antrean, rekonsiliasi) |
 | Linktree | `skills/shopee-affiliate/linktree.md` | Kelola link Linktree (tambah + verifikasi halaman publik) |
 | **Engagement sosmed** | `skills/social-engagement/SKILL.md` | Engagement IG/Threads (komentar, reply-back) + masalah umum (blokir, verifikasi HP, checkpoint) |
-| **Remotion Shorts** | `skills/remotion-shorts/SKILL.md` | Shorts gaya Fakta Unik: Remotion + Piper TTS, karaoke caption, overlay, aturan ganti scene |
+| **Remotion Shorts** | `skills/remotion-shorts/SKILL.md` | Shorts gaya fakta unik: Remotion + Piper TTS, karaoke caption, overlay, aturan ganti scene |
 
 ## Mulai cepat
 
 ### Whop Clip Ship (clipping berbayar)
 1. Baca `skills/whop-clip-ship/SKILL.md` — siapkan akun Whop + Content Rewards, hubungkan TikTok/Instagram/YouTube.
 2. Cari campaign di The Clip Ship, baca aturannya di `skills/whop-clip-ship/campaign-rules.md`.
-3. Produksi klip dengan `skills/clip-production/SKILL.md` (render + layout di `layouts.md`, transisi di `transitions.md`, riset momen di `skills/youtube-clipping/SKILL.md`).
+3. Produksi klip dengan `skills/clip-production/SKILL.md` (render + layout di `layouts.md`, transisi di `transitions.md`, riset momen di `skills/youtube-clipping/SKILL.md`). Untuk teknik editing lanjutan (tipografi kinetik, B-roll takeover, mockup UI, matchcut, freeze frame, grow effect, caption dinamis) — lihat `skills/editing-advanced/SKILL.md`.
 4. Posting ke platform yang ditentukan, lalu submit via Content Rewards. Review 24–48 jam; views dihitung setelah disetujui.
 
 ### Shopee affiliate (posting otomatis)
@@ -39,7 +40,7 @@ git clone https://github.com/devcoderama/clip-agent-skills.git
 
 ## Prasyarat umum
 
-- **Akun:** Whop + Content Rewards (clipping), Instagram/Threads @loopdriftid + Linktree (affiliate), YouTube (upload Shorts).
+- **Akun:** Whop + Content Rewards (clipping), Instagram/Threads + Linktree (affiliate), YouTube (upload Shorts).
 - **Tooling (produksi klip):** `yt-dlp`, `ffmpeg`, `faster-whisper`, Python 3.12, Node.js 24 + Remotion 4.0 (untuk Shorts narasi).
 - **Browser:** tugas upload/posting dilakukan lewat browser (YouTube Studio, Instagram web, TikTok, Content Rewards). Sesi login bisa kadaluarsa — pemilik akun yang login ulang.
 
@@ -64,6 +65,8 @@ clip-agent-skills/
     │   ├── SKILL.md
     │   ├── layouts.md
     │   └── transitions.md
+    ├── editing-advanced/      # 14 teknik editing lanjutan dari referensi
+    │   └── SKILL.md
     ├── youtube-clipping/      # riset momen viral
     │   └── SKILL.md
     ├── shopee-affiliate/      # posting affiliate IG/Threads

@@ -1,6 +1,6 @@
-# Remotion Shorts — Workflow Fakta Unik
+# Remotion Shorts — Workflow Shorts Listicle (niche fakta unik)
 
-> Workflow pembuatan YouTube Shorts niche Fakta Unik (Indonesia) dengan
+> Workflow pembuatan YouTube Shorts niche fakta unik (Indonesia) dengan
 > **Remotion + Piper TTS**. Terbukti menghasilkan video yang lolos review
 > pemilik (v2 Remotion, 3 Des 2026) setelah v1 ffmpeg/gTTS ditolak.
 > Output target: vertikal **1080x1920, 30fps, H.264 + AAC**.
@@ -9,9 +9,9 @@
 
 | Item | Detail |
 |---|---|
-| Channel | **Fakta Unik Official** — `@faktaunik-v7` (281 subs) |
+| Channel | Channel fakta unik kamu (isi dengan nama + handle channel kamu) |
 | Niche | Video listicle Indonesia format **"7..."** — misteri, tempat terlarang, penemuan, tempat angker, teknologi retro |
-| Nada | Kasual Indonesia ("Sobat Fakta Unik", "Lu") — target Gen Z |
+| Nada | Kasual Indonesia ("sobat fakta unik", "Lu") — target Gen Z |
 | Upload | **PRIVATE dulu**; pemilik review, baru approve ke Public |
 
 ## Prasyarat
@@ -37,7 +37,7 @@
 
 > **Saat scene BERGANTI, GAMBAR harus berganti juga — foto yang
 > benar-benar berbeda, BUKAN hanya re-zoom / re-tint foto yang sama.**
-> Berlaku untuk semua Shorts Fakta Unik (workflow Remotion) ke depan.
+> Berlaku untuk semua Shorts fakta unik (workflow Remotion) ke depan.
 
 Jangan memakai foto yang sama di dua scene berurutan walau dengan zoom
 atau perubahan warna berbeda.
@@ -56,7 +56,7 @@ atau perubahan warna berbeda.
 
 | Elemen | Detail |
 |---|---|
-| Badge | Pill kuning **"⚡ FAKTA UNIK"** |
+| Badge | Pill kuning "⚡ [NAMA CHANNEL]" (teks badge — isi dengan nama channel kamu) |
 | Pill per fakta | Satu pill per fakta (mis. 🪼 FAKTA 1 • UBUR-UBUR ABADI) |
 | Kartu intro fakta | **0,7 detik** per fakta |
 | Progress bar | Gradien + thumb |
@@ -154,7 +154,7 @@ berurutan.
 
 ## Upload
 
-1. Upload sebagai **PRIVATE** ke Fakta Unik Official.
+1. Upload sebagai **PRIVATE** ke channel fakta unik kamu.
 2. Judul + deskripsi + tag sesuai naskah; kategori **Pendidikan
    (Education)**, bahasa **Indonesia**.
 3. Pemilik review. Bila ditolak, hapus dan buat ulang (jangan

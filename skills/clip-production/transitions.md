@@ -2,7 +2,7 @@
 
 Transisi yang bikin klip terasa "AI-edited" (halus, profesional, viral): **bukan transisi yang paling ramai, tapi yang paling pas di momennya** — halus, cepat, dan selaras dengan beat/audio. Satu transisi per ~5 detik maksimal; kalau tiap potongan pakai transisi, videonya malah terasa murahan.
 
-> Aturan ini berlaku untuk semua klip (Speed/MrBeast/Windah, Clip Ship, Fakta Unik). Untuk campaign Whop (Mumford/Ella), transisi adalah edit VISUAL — boleh dipakai, selama: audio live tetap dipertahankan, on-screen text wajib tetap terbaca, dan tidak ada watermark tambahan.
+> Aturan ini berlaku untuk semua klip (klip streamer viral, klip challenge, klip gaming Indonesia, Clip Ship, shorts fakta listicle). Untuk campaign Whop (Mumford/Ella), transisi adalah edit VISUAL — boleh dipakai, selama: audio live tetap dipertahankan, on-screen text wajib tetap terbaca, dan tidak ada watermark tambahan.
 
 ## Prinsip (kenapa video AI terasa halus)
 
@@ -18,20 +18,20 @@ Transisi yang bikin klip terasa "AI-edited" (halus, profesional, viral): **bukan
 |---|---|---|---|---|
 | **Zoom punch-in** | Energi naik, fokus ke momen | 0,3 dtk | Punchline, reaksi, gol/kejadian penting | Semua klip (paling sering dipakai) |
 | **Zoom punch-out** | Napas, ganti topik | 0,3 dtk | Akhir segmen, sebelum scene baru | Semua klip |
-| **Whip pan / slide** | Cepat, dinamis | 0,25–0,35 dtk | Ganti scene / ganti pembicara | Fakta Unik, podcast, split bagi dua |
-| **Flash (putih)** | Hentakan, beat drop | 0,1–0,15 dtk | Beat drop, gol, momen "wow" | Musik/live, MrBeast |
+| **Whip pan / slide** | Cepat, dinamis | 0,25–0,35 dtk | Ganti scene / ganti pembicara | Shorts fakta listicle, podcast, split bagi dua |
+| **Flash (putih)** | Hentakan, beat drop | 0,1–0,15 dtk | Beat drop, gol, momen "wow" | Musik/live, klip challenge viral |
 | **Dip to black** | Emosional, jeda | 0,3 dtk | Momen sedih/serius, sebelum punchline | Mumford/Ella (live) |
-| **Crossfade / dissolve** | Halus, mengalir | 0,3–0,5 dtk | Ganti scene yang temanya nyambung | Fakta Unik, live |
-| **Speed ramp** | Dramatis, sinematik | 0,5–1 dtk | Aksi cepat → slow-mo di momen kunci | Sport, MrBeast, COD |
+| **Crossfade / dissolve** | Halus, mengalir | 0,3–0,5 dtk | Ganti scene yang temanya nyambung | Shorts fakta listicle, live |
+| **Speed ramp** | Dramatis, sinematik | 0,5–1 dtk | Aksi cepat → slow-mo di momen kunci | Sport, klip challenge viral, COD |
 | **Blur in/out** | Modern, bersih | 0,25 dtk | Ganti scene tanpa potongan kasar | Semua klip |
-| **Shake (impact)** | Hentakan keras | 0,15–0,2 dtk | Pukulan, gol, ledakan, "MATI!" | Gaming, Windah |
-| **Glitch / RGB split** | Energik, Gen Z | 0,15–0,2 dtk | Momen kocak / absurd | Fakta Unik, meme |
-| **Circle open / iris** | Klasik, fokus | 0,4 dtk | Pembuka klip, reveal | Pembuka Fakta Unik |
-| **Spin** | Playful | 0,3–0,4 dtk | Transisi antar fakta | Fakta Unik (hemat — maks 1x/klip) |
+| **Shake (impact)** | Hentakan keras | 0,15–0,2 dtk | Pukulan, gol, ledakan, "MATI!" | Gaming, klip streamer Indonesia |
+| **Glitch / RGB split** | Energik, Gen Z | 0,15–0,2 dtk | Momen kocak / absurd | Shorts fakta listicle, meme |
+| **Circle open / iris** | Klasik, fokus | 0,4 dtk | Pembuka klip, reveal | Pembuka shorts fakta |
+| **Spin** | Playful | 0,3–0,4 dtk | Transisi antar fakta | Shorts fakta listicle (hemat — maks 1x/klip) |
 
 **JANGAN dipakai di klip Whop:** transisi yang menutup audio live, menutupi on-screen text wajib, atau menambah watermark. **JANGAN dipakai berlebihan:** spin + glitch + flash dalam satu klip = norak.
 
-## Resep ffmpeg (pipeline klip: Speed / MrBeast / Windah / Clip Ship)
+## Resep ffmpeg (pipeline klip: streamer viral / challenge / gaming Indonesia / Clip Ship)
 
 ### 1. Scene-to-scene: `xfade` (dua segmen → satu)
 
@@ -104,14 +104,14 @@ ffmpeg -i in.mp4 -vf \
 - Hanya untuk momen SANGAT pendek (0,15–0,2 dtk) — potong segmennya dulu, terapkan shake, lalu rangkai kembali. Shake di sepanjang klip = bikin pusing.
 - Alternatif yang lebih terkontrol: shake di **Remotion** (lihat §4).
 
-## Resep Remotion (Fakta Unik / Shorts narasi)
+## Resep Remotion (shorts fakta listicle / Shorts narasi)
 
 Remotion adalah tempat transisi paling mudah dan paling halus — pakai `interpolate` + `spring` dari `remotion`.
 
 ```tsx
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 
-// 1. Slide antar scene (0,3 detik, ganti scene = ganti gambar — aturan Rams 18:52)
+// 1. Slide antar scene (0,3 detik, ganti scene = ganti gambar — aturan pemilik channel)
 const slide = interpolate(frame, [0, 9], [100, 0], { extrapolateRight: "clamp" }); // geser dari kanan
 // style: transform: `translateX(${slide}%)`
 
@@ -133,8 +133,8 @@ const shake = Math.sin(frame * 2.5) * 6 * (frame < 6 ? 1 : 0);
 // style: transform: `translateX(${shake}px)`
 ```
 
-- **Standar yang sudah terbukti di v2 Fakta Unik:** transisi slide 0,3 detik + Ken Burns + color grading per fakta. Tambahkan punch-in (spring) di punchline dan flash di beat — itu yang bikin terasa seperti video AI.
-- Aturan scene Rams (18:52) tetap berlaku: **ganti scene = ganti gambar** (foto benar-benar berbeda, bukan re-zoom/re-tint).
+- **Standar yang sudah terbukti di video fakta listicle v2:** transisi slide 0,3 detik + Ken Burns + color grading per fakta. Tambahkan punch-in (spring) di punchline dan flash di beat — itu yang bikin terasa seperti video AI.
+- Aturan scene tetap berlaku: **ganti scene = ganti gambar** (foto benar-benar berbeda, bukan re-zoom/re-tint).
 
 ## Suara transisi (SFX — separuh dari "rasa halus")
 
@@ -159,6 +159,27 @@ ffmpeg -i video.mp4 -i whoosh.wav -filter_complex \
 "[1:a]adelay=5000|5000[whoosh];[0:a][whoosh]amix=inputs=2:duration=first[a]" \
 -map 0:v -map "[a]" -c:v copy -c:a aac out.mp4
 ```
+
+## Teknik lanjutan dari referensi
+
+Teknik editing visual tingkat lanjut — kinetic typography, pill caption,
+B-roll takeover, overlay grafik, blur-untuk-fokus, kartu 3D miring, cutout +
+background ilustrasi, mockup UI, matchcut split screen, freeze frame, grow
+effect, caption posisi dinamis + safe zone Shorts, color grading per-segmen,
+sound design — ada di **`../editing-advanced/SKILL.md`**.
+
+Teknik-teknik itu dianalisis frame-by-frame dari 4 video tutorial
+BEFORE/AFTER (edit podcast, marksoy di Premiere Pro + After Effects, Gaku
+Lange "Recent Visual Editing Trends"). Setiap teknik dilengkapi contoh dari
+referensi + cara buat di Remotion dan di ffmpeg + resep kombinasi per jenis
+video (fakta listicle, podcast/talking-head, musik/perform).
+
+**Kapan pakai:** kalau transisi di skill ini sudah tidak cukup — mis. video
+butuh kata raksasa, B-roll yang mengilustrasikan tiap kata, caption yang
+berpindah posisi mengikuti aksi, atau mockup UI. Aturan yang sama berlaku:
+pilih 2–3 teknik per video, jangan semua sekaligus. Dan ingat safe zone
+Shorts (teknik (l) di skill itu): sisi bawah caption minimal 350px di atas
+bawah frame 1920 — jangan sampai caption ketutup judul video.
 
 ## Checklist sebelum render
 

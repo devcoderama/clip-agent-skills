@@ -8,7 +8,7 @@ Aturan umum:
 
 - **Posisi facecam BERBEDA tiap video — selalu cek frame dulu** sebelum
   menentukan crop.
-- **Subtitle standar ClipRush:** Montserrat ExtraBold, ALL CAPS, putih,
+- **Subtitle standar:** Montserrat ExtraBold, ALL CAPS, putih,
   Outline=3, FontSize=13 (lihat `SKILL.md` §3 untuk `force_style` dan
   quirk libass — FontSize=13 itu BENAR, FontSize=40 = teks raksasa).
 - MarginV berbeda per layout (lihat tabel di bawah).
@@ -19,15 +19,15 @@ Aturan umum:
 
 | Konten | Layout | Alasan |
 |---|---|---|
-| Stream dengan facecam (Speed, Windah) | **v3 split** | Gameplay + wajah streamer sama-sama terlihat. |
-| Video produksi tanpa facecam (MrBeast) | **Vertical crop** | Tidak ada facecam; crop vertikal mengikuti subjek. |
+| Stream dengan facecam (streamer viral / streamer gaming Indonesia) | **v3 split** | Gameplay + wajah streamer sama-sama terlihat. |
+| Video produksi tanpa facecam (kreator challenge viral) | **Vertical crop** | Tidak ada facecam; crop vertikal mengikuti subjek. |
 | Seseorang sedang BICARA / gaya podcast (bukan stream facecam gameplay) | **Split bagi dua** | Orang yang bicara harus tampil penuh. |
 
 ---
 
 ## 1. v3 Split — stream dengan facecam
 
-Untuk klip **stream yang ADA facecam** (IShowSpeed, Windah Basudara).
+Untuk klip **stream yang ADA facecam** (contoh: streamer viral seperti IShowSpeed, streamer gaming Indonesia seperti Windah Basudara).
 
 | Elemen | Spesifikasi |
 |---|---|
@@ -42,10 +42,10 @@ Posisi facecam berbeda tiap video — contoh-contoh ini hanya titik awal,
 
 | Video | Posisi facecam | Crop |
 |---|---|---|
-| Speed (GTA 6) | kiri-bawah | `crop=858:540:0:540` |
-| Windah — Junji Ito | kanan-bawah | `crop=858:540:1062:540` |
-| Windah — COD MW4 | kiri-bawah | `crop=858:540:0:540` |
-| Windah — Among Us 3D | kanan-bawah | `crop=858:540:1062:540` |
+| Streamer viral — GTA 6 | kiri-bawah | `crop=858:540:0:540` |
+| Streamer gaming Indonesia — game horor | kanan-bawah | `crop=858:540:1062:540` |
+| Streamer gaming Indonesia — COD MW4 | kiri-bawah | `crop=858:540:0:540` |
+| Streamer gaming Indonesia — Among Us 3D | kanan-bawah | `crop=858:540:1062:540` |
 
 ### Optimasi render v3 (terbukti)
 
@@ -56,7 +56,7 @@ Jalankan render detached (`nohup`) — lihat `SKILL.md` §4.
 
 ## 2. Vertical Crop — video produksi tanpa facecam
 
-Untuk video **produksi tanpa facecam** (MrBeast).
+Untuk video **produksi tanpa facecam** (contoh: kreator challenge viral seperti MrBeast).
 
 Filter (contoh):
 
@@ -72,16 +72,16 @@ Filter (contoh):
 
 | Klip | x |
 |---|---|
-| MrBeast — Grocery | 1200 |
-| MrBeast — Cheetah v2 | 656 |
-| MrBeast — Neymar setup | 656 |
-| MrBeast — Neymar finale | 750 |
+| Klip challenge — Grocery | 1200 |
+| Klip challenge — Cheetah v2 | 656 |
+| Klip challenge — Neymar setup | 656 |
+| Klip challenge — Neymar finale | 750 |
 
 ---
 
 ## 3. Split Bagi Dua — bicara / podcast
 
-**Aturan format (Rams, 3 Des 15:07):**
+**Aturan format (keputusan pemilik channel):**
 
 > Untuk klip di mana seseorang sedang **BICARA / gaya podcast**
 > (BUKAN stream facecam gameplay): **JANGAN** pakai split
