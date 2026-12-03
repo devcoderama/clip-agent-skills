@@ -1,0 +1,325 @@
+"""Test skill remotion-shorts (§5.6 upgrade v3).
+
+Cakupan:
+  - unit murni: align/read_script sync_words, speech_intervals +
+    duck_expression duck_music (tanpa model/render).
+  - duck_music end-to-end di audio sintetis (ffmpeg saja).
+  - sync_words model `small` di audio TTS NYATA (Piper draf + ElevenLabs
+    Senandika produksi) — SKIP bila file audio/naskah tidak ada di mesin
+    ini (file ada di folder kerja faktaunik, BUKAN di repo).
+  - render penuh 4 komposisi baru di 540p (concurrency 1) + cek frame
+    kunci tidak hitam + frame count sesuai + qa_check.py (subset cek
+    yang bermakna untuk komposisi Remotion — lihat test_qa_check_remotion).
+
+Jalankan tertarget: ./run_tests.sh tests/test_remotion.py
+Render penuh 4 komposisi ~3 menit di VM ini (540p, concurrency 1).
+"""
+
+import json
+import math
+import re
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from conftest import REPO_ROOT, load_script, run_script, script_env
+
+SKILL = REPO_ROOT / "skills" / "remotion-shorts"
+TEMPLATE = SKILL / "template"
+SYNC_WORDS = "skills/remotion-shorts/scripts/sync_words.py"
+DUCK_MUSIC = "skills/remotion-shorts/scripts/duck_music.py"
+QA_CHECK = "skills/clip-qa-gate/scripts/qa_check.py"
+
+# Audio TTS nyata (folder kerja di luar repo — bukan fixture commit).
+FAKTAUNIK = Path.home() / "workspace" / "youtube" / "faktaunik"
+PIPER_WAV = FAKTAUNIK / "tts-test" / "narasi-piper.wav"
+PIPER_TXT = FAKTAUNIK / "tts-test" / "narasi.txt"
+ELEVEN_MP3 = FAKTAUNIK / "narasi-genz-elevenlabs.mp3"
+ELEVEN_MD = FAKTAUNIK / "naskah-gen-z.md"
+ELEVEN_WORDS_PROD = FAKTAUNIK / "narasi-genz-words.json"
+
+# Komposisi baru §5.6: (id, frame yang diharapkan @30fps, detik kunci).
+NEW_COMPOSITIONS = [
+    ("QuoteShort", 300, [0.5, 5.0, 9.5]),
+    ("RankingShort", 480, [1.0, 8.0, 15.0]),
+    ("StoryShort", 510, [1.0, 8.0, 16.0]),
+    ("ReactionOverlay", 300, [0.5, 5.0, 9.5]),
+]
+
+
+def _ffprobe(path: Path):
+    r = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries",
+         "format=duration", "-show_entries", "stream=codec_name,width,"
+         "height,r_frame_rate", "-of", "json", str(path)],
+        capture_output=True, text=True)
+    assert r.returncode == 0, f"ffprobe gagal: {r.stderr}"
+    return json.loads(r.stdout)
+
+
+def _frame_count(path: Path) -> int:
+    info = _ffprobe(path)
+    dur = float(info["format"]["duration"])
+    num, den = info["streams"][0]["r_frame_rate"].split("/")
+    return round(dur * int(num) / int(den))
+
+
+def _mean_brightness(png: Path) -> float:
+    from PIL import Image
+    import numpy as np
+    arr = np.asarray(Image.open(png).convert("L"), dtype=float)
+    return float(arr.mean())
+
+
+def _extract_frame(video: Path, t: float, out: Path) -> None:
+    r = subprocess.run(
+        ["ffmpeg", "-y", "-v", "error", "-ss", str(t), "-i", str(video),
+         "-frames:v", "1", str(out)],
+        capture_output=True, text=True)
+    assert r.returncode == 0, f"ekstrak frame t={t} gagal: {r.stderr}"
+    assert out.stat().st_size > 1000, f"frame t={t} terlalu kecil"
+
+
+# ---------------------------------------------------------------------------
+# Unit: sync_words.py (fungsi murni)
+# ---------------------------------------------------------------------------
+
+def test_sync_words_align_uses_script_text():
+    mod = load_script(SYNC_WORDS)
+    script = [("Ubur-ubur", 0), ("abadi", 0), ("bisa", 0), ("kembali", 0)]
+    heard = [{"word": "Ubudu", "start": 0.0, "end": 0.4},
+             {"word": "abadi", "start": 0.4, "end": 0.9},
+             {"word": "bisa", "start": 0.9, "end": 1.2},
+             {"word": "kembali", "start": 1.2, "end": 1.7}]
+    timed = mod.align(script, heard)
+    # Teks tampilan SELALU dari naskah ("Ubur-ubur", bukan "Ubudu").
+    assert [w["word"] for w in timed] == ["Ubur-ubur", "abadi", "bisa", "kembali"]
+    assert timed[1]["start"] == 0.4 and timed[1]["end"] == 0.9
+    # Monotonik, tidak ada None.
+    assert all(w["start"] is not None and w["end"] is not None for w in timed)
+    assert all(timed[i]["end"] <= timed[i + 1]["start"] + 0.001
+               for i in range(len(timed) - 1))
+
+
+def test_sync_words_align_interpolates_missing_words():
+    mod = load_script(SYNC_WORDS)
+    script = [("satu", 0), ("dua", 0), ("tiga", 0)]
+    heard = [{"word": "satu", "start": 0.0, "end": 0.5},
+             {"word": "tiga", "start": 1.0, "end": 1.5}]
+    timed = mod.align(script, heard)
+    assert timed[1]["start"] == 0.5 and timed[1]["end"] == 1.0
+
+
+def test_sync_words_read_script_fact_markers(tmp_path):
+    mod = load_script(SYNC_WORDS)
+    md = tmp_path / "naskah.md"
+    md.write_text("# Judul\n\nFAKTA 1\nUbur-ubur abadi.\n\nFAKTA 2\nHiu Greenland.\n",
+                  encoding="utf-8")
+    words = mod.read_script(str(md))
+    assert [w for w, _ in words] == ["Ubur-ubur", "abadi.", "Hiu", "Greenland."]
+    assert [f for _, f in words] == [0, 0, 1, 1]
+
+
+def test_sync_words_chunks_max_five():
+    words = [{"word": f"k{i}", "start": i * 0.3, "end": (i + 1) * 0.3,
+              "fact": 0} for i in range(12)]
+    chunks = [words[i:i + 5] for i in range(0, len(words), 5)]
+    assert len(chunks) == 3 and max(len(c) for c in chunks) == 5
+
+
+# ---------------------------------------------------------------------------
+# Unit + e2e sintetis: duck_music.py
+# ---------------------------------------------------------------------------
+
+def test_duck_music_expression_and_intervals():
+    mod = load_script(DUCK_MUSIC)
+    expr = mod.duck_expression([(0.0, 1.0), (2.0, 3.0)], 0.2512)
+    assert "between(t,0.000,1.000)" in expr and "0.2512" in expr
+    assert mod.duck_expression([], 0.2512) == "1"
+
+
+def test_duck_music_synthetic(tmp_path):
+    """Narasi burst 2 dtk on/off + musik kontinu -> rasio terukur ~-12 dB.
+
+    [teruji] — toleransi ±2 dB (tepi frame audio ~21 ms di batas segmen
+    membuat segmen pendek meleset ~0,5 dB; lihat music-bed.md).
+    """
+    nar = tmp_path / "narasi.wav"
+    mus = tmp_path / "music.wav"
+    out = tmp_path / "mix.wav"
+    for path, freq, filt in [
+            (nar, 440, "volume='if(between(t,0,2)+between(t,4,6),0.5,0)':eval=frame"),
+            (mus, 880, "volume=0.5")]:
+        r = subprocess.run(
+            ["ffmpeg", "-y", "-v", "error", "-f", "lavfi",
+             "-i", f"sine=frequency={freq}:duration=8",
+             "-af", filt, str(path)],
+            capture_output=True, text=True)
+        assert r.returncode == 0, r.stderr
+    r = run_script(DUCK_MUSIC, ["--narration", str(nar), "--music", str(mus),
+                                 "--output", str(out)], timeout=120)
+    assert r.returncode == 0, r.stderr
+    m = re.search(r"rasio=(-?[\d.]+) dB", r.stdout)
+    assert m, f"rasio tidak terlapor: {r.stdout}"
+    assert -14.0 <= float(m.group(1)) <= -10.0, r.stdout
+    assert math.isclose(float(_ffprobe(out)["format"]["duration"]), 8.0, abs_tol=0.1)
+
+
+# ---------------------------------------------------------------------------
+# sync_words di audio TTS nyata, model `small` (G11 — menutup item
+# [perlu-verifikasi]; SKIP bila file kerja tidak ada di mesin ini)
+# ---------------------------------------------------------------------------
+
+def _genz_narration_text() -> str:
+    text = ELEVEN_MD.read_text(encoding="utf-8")
+    m = re.search(r"> (Ada 3 sifat.*?)\n", text, re.S)
+    assert m, "paragraf narasi tidak ketemu di naskah-gen-z.md"
+    return m.group(1).strip()
+
+
+@pytest.mark.parametrize("audio,script_path,script_text,n_words", [
+    pytest.param(PIPER_WAV, PIPER_TXT, None, 97,
+                 id="piper-small"),
+    pytest.param(ELEVEN_MP3, None, "genz", 98,
+                 id="elevenlabs-small"),
+])
+def test_sync_words_real_tts_small(tmp_path, audio, script_path, script_text, n_words):
+    if not audio.exists():
+        pytest.skip(f"audio TTS nyata tidak ada di mesin ini: {audio}")
+    if script_text == "genz":
+        if not ELEVEN_MD.exists():
+            pytest.skip(f"naskah tidak ada: {ELEVEN_MD}")
+        script = tmp_path / "genz-narasi.md"
+        script.write_text(_genz_narration_text() + "\n", encoding="utf-8")
+    else:
+        if not script_path.exists():
+            pytest.skip(f"naskah tidak ada: {script_path}")
+        script = script_path
+    out = tmp_path / "words.json"
+    r = run_script(SYNC_WORDS, ["--audio", str(audio), "--script", str(script),
+                                 "--output", str(out), "--model", "small",
+                                 "--resample"], timeout=600)
+    assert r.returncode == 0, r.stderr
+    data = json.loads(out.read_text(encoding="utf-8"))
+    assert data["model"] == "small" and data["sample_rate_hz"] == 16000
+    assert data["warnings"] == [], data["warnings"]
+    words = data["words"]
+    assert len(words) == n_words, f"diharapkan {n_words} kata, dapat {len(words)}"
+    assert all(w["start"] is not None for w in words)
+    assert all(words[i]["end"] <= words[i + 1]["start"] + 0.001
+               for i in range(len(words) - 1))
+    assert max(len(c) for c in data["chunks"]) <= 5
+    dur = float(_ffprobe(audio)["format"]["duration"])
+    assert words[-1]["end"] <= dur + 0.01
+
+
+def test_sync_words_elevenlabs_matches_production_words(tmp_path):
+    """Alignment ElevenLabs cocok dengan words.json produksi lama.
+
+    [teruji] — 67 kata yang posisinya sama persis cocok start-nya dalam
+    0,3 dtk (100%). Perbedaan teks (mis. "nelfon" vs "nelpon") adalah
+    ejaan transkrip lama, bukan kesalahan timing — sync_words memakai
+    teks naskah asli.
+    """
+    if not (ELEVEN_MP3.exists() and ELEVEN_WORDS_PROD.exists()
+            and ELEVEN_MD.exists()):
+        pytest.skip("file ElevenLabs/naskah/words produksi tidak ada")
+    script = tmp_path / "genz-narasi.md"
+    script.write_text(_genz_narration_text() + "\n", encoding="utf-8")
+    out = tmp_path / "words.json"
+    r = run_script(SYNC_WORDS, ["--audio", str(ELEVEN_MP3),
+                                 "--script", str(script), "--output", str(out),
+                                 "--model", "small", "--resample"], timeout=600)
+    assert r.returncode == 0, r.stderr
+    new = json.loads(out.read_text(encoding="utf-8"))["words"]
+    old = json.loads(ELEVEN_WORDS_PROD.read_text(encoding="utf-8"))["words"]
+    import difflib
+    norm = lambda w: re.sub(r"[^\w]", "", w.lower())
+    sm = difflib.SequenceMatcher(a=[norm(w["word"]) for w in new],
+                                 b=[norm(w["word"]) for w in old],
+                                 autojunk=False)
+    equal = within = 0
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        if tag == "equal":
+            for k in range(i2 - i1):
+                equal += 1
+                if abs(new[i1 + k]["start"] - old[j1 + k]["start"]) <= 0.3:
+                    within += 1
+    assert equal >= 60, f"kata sejajar hanya {equal}"
+    assert within == equal, f"{equal - within} kata sejajar meleset >0,3 dtk"
+
+
+# ---------------------------------------------------------------------------
+# Komposisi baru §5.6: registrasi + render penuh 540p + frame kunci
+# ---------------------------------------------------------------------------
+
+def test_new_compositions_registered():
+    root = (TEMPLATE / "src" / "Root.tsx").read_text(encoding="utf-8")
+    for comp_id, frames, _ in NEW_COMPOSITIONS:
+        assert f'id="{comp_id}"' in root, f"{comp_id} tidak terdaftar di Root.tsx"
+        assert f"durationInFrames={{{frames}}}" in root
+        assert (TEMPLATE / "src" / "compositions" / f"{comp_id}.tsx").exists()
+    assert (TEMPLATE / "src" / "data" / "formats.ts").exists()
+    # FactsShort tetap terdaftar (regresi: Root lama tidak hilang).
+    assert 'id="FactsShort"' in root
+
+
+def _render(comp_id: str, out_name: str, tmp_path: Path) -> Path:
+    out = TEMPLATE / "out" / out_name
+    if out.exists():
+        try:
+            _ffprobe(out)
+            return out
+        except AssertionError:
+            out.unlink()
+    env = script_env()
+    r = subprocess.run(
+        ["npx", "remotion", "render", "src/index.ts", comp_id,
+         f"out/{out_name}", "--scale=0.5", "--concurrency=1"],
+        cwd=str(TEMPLATE), capture_output=True, text=True,
+        timeout=600, env=env)
+    assert r.returncode == 0, f"render {comp_id} gagal:\n{r.stdout[-2000:]}\n{r.stderr[-2000:]}"
+    assert out.exists()
+    return out
+
+
+@pytest.mark.parametrize("comp_id,frames,key_times", NEW_COMPOSITIONS)
+def test_render_new_composition_540p(tmp_path, comp_id, frames, key_times):
+    out = _render(comp_id, f"test-56-{comp_id.lower()}-540.mp4", tmp_path)
+    assert _frame_count(out) == frames, (
+        f"{comp_id}: frame count {_frame_count(out)} != {frames}")
+    info = _ffprobe(out)
+    assert info["streams"][0]["width"] == 540
+    assert info["streams"][0]["height"] == 960
+    for t in key_times:
+        png = tmp_path / f"{comp_id}-{t}.png"
+        _extract_frame(out, t, png)
+        mean = _mean_brightness(png)
+        assert 10 < mean < 250, f"{comp_id} t={t}: brightness {mean:.1f}"
+
+
+def test_qa_check_remotion(tmp_path):
+    """qa_check.py pada render QuoteShort 540p — subset yang bermakna.
+
+    Batasan jujur (dicatat, bukan disembunyikan): gate ini dirancang
+    untuk klip footage, bukan komposisi motion-graphics Remotion —
+    `audio_stream` FAIL (render uji tanpa audio TTS), `resolusi` FAIL
+    (uji 540p, bukan 1080p final), `freezedetect` FAIL (gradien statis
+    + teks = "beku" bagi detektor footage). Yang di-assert di sini
+    adalah cek yang tetap bermakna: codec/fps/blackdetect PASS.
+    """
+    out = _render("QuoteShort", "test-56-quoteshort-540.mp4", tmp_path)
+    report_dir = tmp_path / "qa"
+    r = run_script(QA_CHECK, [str(out), "--out-dir", str(report_dir),
+                               "--caption-preset", "shorts-only",
+                               "--no-contact-sheet"], timeout=300)
+    report = json.loads((report_dir / "test-56-quoteshort-540_qa_report.json")
+                        .read_text(encoding="utf-8"))
+    by_name = {c["check"]: c["status"] for c in report["checks"]}
+    assert by_name.get("codec_pixfmt") == "PASS", by_name
+    assert by_name.get("fps") == "PASS", by_name
+    assert by_name.get("blackdetect") == "PASS", by_name
+    # FAIL yang diharapkan + alasannya (batas gate, bukan cacat render):
+    assert by_name.get("audio_stream") == "FAIL", by_name
+    assert by_name.get("resolusi") == "FAIL", by_name

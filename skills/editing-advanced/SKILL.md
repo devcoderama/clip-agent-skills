@@ -1,7 +1,7 @@
 ---
 name: editing-advanced
 description: "Teknik editing visual lanjutan untuk Shorts/Reels (kinetic typography, B-roll takeover, mockup UI, freeze frame, grow effect, caption posisi dinamis, color grading, SFX transisi dan matched SFX) — dipakai saat klip dasar sudah jadi dan perlu dipadatkan agar susah di-skip. Pemicu: editing lanjutan, teknik visual, kinetic typography, caption dinamis, SFX transisi, storytelling 3D."
-version: 2.0.0
+version: 2.1.0
 last_verified: 2026-12-04
 ---
 
@@ -105,7 +105,7 @@ Setiap teknik punya file sendiri di `references/` dengan isi lengkap (definisi, 
 
 > **Batas dengan `transitions.md`:** editing-advanced = KAPAN pakai teknik + emosi yang dituju; `../clip-production/transitions.md` = katalog transisi + resep mixing SFX. Untuk (o)/(p), resep mixing lengkap ada di file tekniknya; katalog + ducking + `volumedetect` ada di `transitions.md` — jangan duplikasi resep mixing di dua tempat.
 
-## 5. Storytelling 3D + resep kombinasi
+## 5. Storytelling 3D + resep kombinasi + library siap pakai (v2.1.0)
 
 - **Storytelling 3D (§7 lama, lengkap):** `references/storytelling-3d.md` — 8 teknik dari WarStoriesID "Markas Bawah Tanah": dunia konsisten (7.1), cross-section (7.2), caption tengah + ruang kosong (7.3), karaoke ganti warna saja (7.4), struktur problem → solusi → eskalasi (7.5), progressive reveal (7.6), teks minimal (7.7), satu shot per ide (7.8).
 - **Resep kombinasi (dipindah + dirapikan dari §8 dan §3 lama):**
@@ -113,11 +113,79 @@ Setiap teknik punya file sendiri di `references/` dengan isi lengkap (definisi, 
   - `recipes/podcast-talking-head.md` — split bagi dua + B-roll + kinetic typography.
   - `recipes/musik-perform.md` — keep live audio + overlay + hashtag (campaign Whop Clip Ship).
   - Resep storytelling problem → solusi ada di `references/storytelling-3d.md` §8.
+- **Resep baru (v2.1.0, masing-masing dengan beat sheet per detik):**
+  - `recipes/gaming-stream-reaction.md` — clutch + freeze + overlay (preset `gaming-hype`).
+  - `recipes/tutorial-before-after.md` — kartu miring + reveal hasil (preset `storytelling`).
+  - `recipes/quote-motivasi.md` — kata raksasa + grading emosional + loop close.
+  - `recipes/review-produk-singkat.md` — hook masalah + demo + verdict jujur.
+
+### 5.1 Library komponen Remotion [teruji]
+
+Delapan teknik kini punya komponen ber-props di
+`../../remotion-shorts/template/src/components/` (bukan hanya dokumentasi).
+Masing-masing ter-render contohnya di 540p + frame diperiksa (4 Des 2026,
+Remotion 4.0.548, Node 24 — demo 8 dtk, 240/240 frame; komposisi demo hanya
+di salinan uji, bukan di repo):
+
+| Teknik | Komponen | Props kunci |
+|---|---|---|
+| (a) kinetic typography | `KineticType.tsx` | `words[{text, font?, color?, size?}]`, `top`, `gap` |
+| (b) pill caption | `PillCaption.tsx` | `text`, `top`, `fontSize`, `accent?`, `durationInFrames` |
+| (d) overlay grafik | `OverlayGraphic.tsx` | `kind` (heart/pin/arrow/magnifier/cube/vinyl/check), `x`, `y`, `label?`, `spin?` |
+| (e) blur-fokus | `BlurFocus.tsx` | `children` (background), `keyword`, `blur` (default 8), `keywordSize` |
+| (f) kartu 3D miring | `TiltCard.tsx` | `children`, `label?`, `rotateY` (default -10°), `radius` |
+| (j) freeze frame | `FreezeFrame.tsx` | `src` (frame ekstrak), `arrow?`, `circle?`, `caption?` |
+| (k) grow effect | `GrowEffect.tsx` | `src` (PNG cutout), `children` (clean plate), `width`, `label?` |
+| (l) caption dinamis | `DynamicCaption.tsx` | `words`, `fps`, `preset`, `segments[{start, end, top}]` |
+
+Catatan render: `BlurFocus` butuh `keywordSize` kecil untuk kata tunggal
+panjang ("INCORPORATE" 140px terpotong; 100px lolos). `FreezeFrame` butuh
+`src` = frame hasil ekstrak ffmpeg `select` (sudut sama persis dengan klip).
+Ikon `OverlayGraphic` digambar SVG inline (bukan emoji teks) supaya tampil
+sama di render headless. Teknik lain (c, g, h, i, m, n, o, p) tetap
+dokumentasi + resep ffmpeg/SFX — implementasinya sudah [teruji] di jalurnya
+masing-masing (ffmpeg / SFX kit), bukan komponen Remotion baru di v2.1.0.
+
+### 5.2 Preset gaya (`styles/*.yaml`)
+
+Lima preset memetakan jenis konten → 2–3 teknik + caption + pacing + SFX:
+`podcast-clean`, `gaming-hype`, `fakta-listicle`, `musik-perform`,
+`storytelling`. Skema field + aturan validasi: `styles/README.md`
+(clipkit Wave C memakai `clipkit.py --style <nama>`). Status preset:
+[perlu-verifikasi] di klip nyata — pemetaannya dari matriks §3 [dari-repo].
+
+### 5.3 SFX kit (`sfx/`)
+
+- `sfx/synth_sfx.sh` — sintesis ffmpeg 7 SFX (whoosh/swoosh/pop/thump/
+  riser/ding/error-sting); 7/7 LULUS verifikasi durasi + peak < 0 dB
+  (4 Des 2026). Lima pertama = resep `teknik-o.md` [teruji]; ding +
+  error-sting = resep baru [teruji] skrip ini.
+- `sfx/assets.yaml` — aset berlisensi aman per peran (Pixabay + Mixkit +
+  Freesound-CC0 SAJA; entri [perlu-verifikasi] sampai file spesifik diunduh
+  + sha256 dicatat).
+- `sfx/README.md` — aturan mixing + ducking [teruji]: SFX 0,2–0,3 di bawah
+  narasi (-18 s.d. -12 dB); ducking dialog pakai volume-envelope (bukan
+  `sidechaincompress` — lambat untuk SFX pendek); mixing post-render
+  `adelay` + `amix` + `loudnorm`; verifikasi akhir `volumedetect`
+  max_volume < 0 dB. Bukti mixing kit: klip sintetis 6 dtk + 3 SFX →
+  max_volume -3,9 dB. Resep lengkap: `../clip-production/transitions.md`.
+
+### 5.4 Pacing report (`scripts/pacing_report.py`)
+
+Ukur pacing dari daftar shot/cut atau video (`--video` = scene detection
+ffmpeg): cut/menit, shot terpanjang, interval tanpa perubahan visual,
+cut/ transisi berefek terbanyak per 5 dtk. Peringatan: shot diam >3 dtk
+(`LONG_STATIC_SHOT`), >1 transisi berefek per 5 dtk (`TOO_MANY_TRANSITIONS`),
+interval tanpa perubahan >4 dtk (`SPARSE_VISUAL_CHANGE`). Hard cut rapat
+tiap 1–2 dtk BOLEH — yang dibatasi hanya transisi berefek. Output JSON +
+ringkasan; `--fail-on-warning` untuk qa-gate. Uji:
+`tests/test_pacing_report.py` (12 tes, hijau 4 Des 2026).
 
 ## 6. Checklist sebelum render
 
 - [ ] Caption tidak ketutup judul/deskripsi/nama channel? (Preset caption: `../clip-production/references/caption-preset.md`; Shorts-only tepi bawah y1500–1560, cross-post ≤1248 — lihat `../../references/platform-specs.md` §2.4. Ukur dari frame render, jangan perkiraan.)
 - [ ] Tiap 4 detik ada perubahan visual? (potongan / B-roll / teks / gerakan / grading — kalau tidak ada, tambahkan atau buang detik itu.)
+- [ ] Pacing terukur (`scripts/pacing_report.py` dari daftar shot/cut): tanpa `LONG_STATIC_SHOT` / `TOO_MANY_TRANSITIONS` / `SPARSE_VISUAL_CHANGE`?
 - [ ] Maksimal 1 transisi per ~5 detik; 2–3 gaya saja per video?
 - [ ] Setiap kata penting dapat visual? (B-roll / teks raksasa / grafik.)
 - [ ] Audio sinkron? (kata yang diucapkan = visual yang tampil di saat yang sama.)
@@ -170,6 +238,25 @@ Pelajaran: loop "review reviewer → perbaiki SATU masalah spesifik → skor nai
 | 5 | Payoff / ending | Outro panjang, tidak ada penutup | Ada penutup tapi datar | Loop ke awal / punchline cepat / progressive reveal |
 
 **Cara pakai:** nilai tiap item 0–5, total maksimal 25. **Total <15 → kembali ke edit, bukan render final.** Catat skor + 1–2 hal yang diperbaiki per putaran (seperti anekdot §8.1) supaya loop review bisa dilacak.
+
+### 8.3 Rubrik BUKAN bukti — performance loop yang menguji (v2.1.0)
+
+Rubrik §8.2 adalah **alat kerja** (checklist sebelum render final), bukan
+bukti bahwa satu teknik menaikkan retention. Skor rubrik, skor anekdot
+§8.1, dan "terasa lebih bagus" TIDAK BOLEH ditulis sebagai bukti
+efektivitas teknik. Yang menguji teknik adalah **performance loop**
+(`../clip-performance-loop/`):
+
+1. **Satu variabel per uji.** Variasikan SATU hal (mis. preset `gaming-hype`
+   vs `podcast-clean`, atau freeze frame ada vs tidak), tahan sisanya.
+2. **Bandingkan dengan median kanal sendiri**, bukan ambang universal
+   (tidak ada ambang persen resmi — RESEARCH-2026-12 §2.4). Ukur: hook 1–3
+   dtk (viewed vs swiped away), average percentage viewed, completion,
+   rewatch/loop, share, komentar.
+3. **Catat pemenang di `winners.md`** performance-loop + usulan bobot rubrik
+   HANYA bila sampel memenuhi syarat kalibrasi (jangan mengarang bobot dari
+   1–2 video). **Teknik yang kalah uji A/B dibuang.** Teknik yang menang di
+   2+ uji sejenis boleh naik ke [teruji] — dengan data uji dicatat.
 
 ## 9. Referensi
 

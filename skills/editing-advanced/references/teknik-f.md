@@ -96,8 +96,7 @@ ffmpeg -i in.mp4 -vf "perspective=x0=60:y0=0:x1=1020:y1=0:x2=0:y2=1920:x3=1080:y
 
 - ffmpeg 8.1.2 [teruji] — filter `perspective` (input sintetis 270x480,
   4 Des 2026); koordinat 1080x1920 [perlu-verifikasi].
-- Remotion 4.0.548 [dari-repo] — contoh CSS di atas belum di-render ulang
-  di refactor ini [perlu-verifikasi]. Rounded corner + drop shadow:
+- Remotion 4.0.548 [teruji] — komponen `TiltCard.tsx` ter-render contoh 4 Des 2026 (demo 540p, frame diperiksa). Rounded corner + drop shadow:
   Remotion adalah jalur yang disarankan [dari-repo].
 
 ## Referensi

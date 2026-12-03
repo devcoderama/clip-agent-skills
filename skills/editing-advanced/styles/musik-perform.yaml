@@ -1,0 +1,46 @@
+name: musik-perform
+version: 1
+description: "Musik / perform live: performer tetap raja — overlay ringan, grading ikut chorus, caption dinamis minimal."
+content_type: musik-perform
+techniques:
+  - id: d
+    name: overlay-graphic
+    when: lirik kunci / reaksi penonton — ringan, tidak menutupi wajah performer
+  - id: m
+    name: color-grading
+    when: chorus / momen emosional — grading beda per segmen
+  - id: l
+    name: dynamic-caption
+    when: selalu — caption pindah mengikuti aksi, tidak menutupi performer
+caption:
+  style: dynamic
+  font: Montserrat ExtraBold
+  size_px: 60
+  active_color: "#FFFFFF"
+  preset: cross-post
+  max_words_per_chunk: 5
+pacing:
+  cuts_per_minute: "12-20"
+  max_static_shot_sec: 3
+  max_transitions_per_5s: 1
+  visual_change_every_sec: 4
+sfx:
+  transition: whoosh
+  moment_map:
+    chorus_masuk: riser
+    punchline_lirik: hit
+  ducking_db: -18
+  max_volume_db: -1
+  music_bed_volume: null
+colors:
+  primary: "#FFFFFF"
+  accent: "#FFD60A"
+  background: "#000000"
+fonts:
+  headline: Montserrat ExtraBold
+  body: Montserrat ExtraBold
+notes:
+  - "JANGAN PERNAH ganti audio live dengan musik (aturan campaign Whop + kebijakan)."
+  - "Potongan mengikuti beat, bukan asal potong — jangan potong di tengah frasa vokal."
+  - "Overlay grafik HANYA di intro/outro bila takeover tekstur dipakai (teknik (c))."
+  - "Caption putih polos saja — jangan warna-warni di atas perform."

@@ -1,0 +1,46 @@
+name: podcast-clean
+version: 1
+description: "Podcast / talking-head: bersih, kata kunci besar di atas speaker yang di-blur, tanpa efek yang menutupi wajah."
+content_type: podcast
+techniques:
+  - id: a
+    name: kinetic-typography
+    when: kata kunci / punchline / angka di hook dan tiap pergantian topik
+  - id: e
+    name: blur-focus
+    when: kata kunci muncul — speaker di-blur, kata tajam di depan
+  - id: b
+    name: pill-caption
+    when: frasa yang harus diingat (kutipan, istilah, 2-4 kata)
+caption:
+  style: karaoke
+  font: Montserrat ExtraBold
+  size_px: 64
+  active_color: "#FFD60A"
+  preset: cross-post
+  max_words_per_chunk: 5
+pacing:
+  cuts_per_minute: "20-30"
+  max_static_shot_sec: 3
+  max_transitions_per_5s: 1
+  visual_change_every_sec: 2
+sfx:
+  transition: whoosh
+  moment_map:
+    punchline: hit
+    angka_besar: pop
+    pergantian_topik: riser
+  ducking_db: -18
+  max_volume_db: -1
+  music_bed_volume: null
+colors:
+  primary: "#FFFFFF"
+  accent: "#FFD60A"
+  background: "#111111"
+fonts:
+  headline: Anton
+  body: Montserrat ExtraBold
+notes:
+  - "Jangan tutupi wajah pembicara dengan teks raksasa — turunkan ukuran atau pindah ke zona kosong."
+  - "Blur hanya di momen kata kunci (0,5-2 dtk), bukan sepanjang klip."
+  - "Split bagi dua untuk 2 pembicara (lihat layouts.md); preset ini untuk 1 pembicara."

@@ -218,8 +218,7 @@ eksplisit (lihat preset; uji PlayRes [perlu-verifikasi]).
 
 - ffmpeg 8.1.2 [dari-repo] — filter `subtitles` + MarginV di atas adalah
   klaim lama; uji ASS PlayRes eksplisit [perlu-verifikasi] (audit §11.2).
-- Remotion 4.0.548 [dari-repo] — konfigurasi `CAPTION_POS` di atas belum
-  di-render ulang di refactor ini [perlu-verifikasi].
+- Remotion 4.0.548 [teruji] — komponen `DynamicCaption.tsx` ter-render contoh 4 Des 2026 (demo 540p, frame diperiksa; caption pindah atas saat segmen 2). Konfigurasi `CAPTION_POS` lama digantikan prop `segments`.
 
 ## Referensi
 
