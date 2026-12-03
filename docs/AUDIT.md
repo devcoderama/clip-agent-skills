@@ -666,3 +666,148 @@ tidak ditegakkan; codec AAC menaikkan TP ~0,3 dB; qa_check.py `check_ass`
 mengabaikan Alignment; contact sheet `tile` tanpa label → 4/5 tile hitam;
 frame akhir gagal diekstrak (durasi format vs stream video). Semua sudah
 diperbaiki + diuji ulang sampai PASS 14/14.
+
+---
+
+## Addendum Fase 2 (v3.0.0 — 4 Des 2026)
+
+> **Status:** addendum repo-level (§5.9) — HANYA MENAMBAH, tidak mengubah
+> isi audit fase 1 di atas. Disusun dari file repo hasil Fase 2 +
+> `docs/UPGRADE-PLAN.md` (§0 baseline, §1 gap, §7 keputusan) +
+> `docs/RESEARCH-2026-12.md` (§1.7, §6) + `docs/TESTING.md`.
+> Label fakta sama seperti audit fase 1: `[teruji]` = dijalankan/diukur;
+> `[dari-repo]` = klaim lama, belum diuji ulang; `[perlu-verifikasi]` =
+> belum bisa dipastikan. Tidak ada klaim jaminan FYP/viral di addendum ini.
+>
+> **Catatan proses:** Fase 2 dikerjakan agen paralel per skill + Wave C
+> (clipkit) di branch `upgrade/skills-v3`. Selama penulisan addendum ini,
+> agen Wave C mendaratkan `clipkit.py` + `references/clipkit.md` dan
+> menaikkan `clip-production` 2.1.0 → 2.2.0 — versi di bawah sudah
+> mencerminkan kondisi repo saat addendum ditulis, bukan saat tugas §5.9
+> dibuka.
+
+### A1. Perubahan per skill (versi lama → baru)
+
+Baseline v2.0.0 dari UPGRADE-PLAN §0.1 (semua `last_verified: 2026-12-04`).
+
+| Skill | v2 → v3 | Yang berubah (ringkas) |
+|---|---|---|
+| `clip-production` | 2.0.0 → **2.2.0** | SKILL.md 300 → 137 baris (detail pindah ke `references/`); orkestrator `clipkit.py` + `references/clipkit.md` (G1 — fetch → window → transcribe → deadair → hook → punch → reframe → caption → render → loop → loudnorm → qa → package; batch dari `moments.json`; resume; log per langkah); skrip baru `hook_reorder.py`, `remove_deadair.py`, `auto_punch.py`, `reframe.py`, `loop_ending.py`, `upload_package.py`; penekanan kata kunci caption + varian niche + pilih preset otomatis dari target platform (G5, D6); `references/encoding.md` (target export H.264 High 8 Mbps @30fps / 12 Mbps @60fps, AAC-LC 48 kHz 384 kbps, faststart) |
+| `editing-advanced` | 2.0.0 → **2.1.0** | `styles/*.yaml` 5 preset (`podcast-clean`, `gaming-hype`, `fakta-listicle`, `musik-perform`, `storytelling` — pemetaan dari matriks, `[perlu-verifikasi]` di klip nyata); SFX kit rapi (`sfx/assets.yaml` + `synth_sfx.sh`, sumber Pixabay + Mixkit + Freesound-CC0, tiap file bermetadata lisensi); `scripts/pacing_report.py`; resep 3 → 7 (`recipes/`); 12 komponen Remotion ber-props di template (`KineticType`, `DynamicCaption`, `FactCard`, dst.) |
+| `youtube-clipping` | 2.0.0 → **2.1.0** | `scripts/find_moments.py` multi-sinyal (G7): heatmap + energi audio + tawa/teriakan + kepadatan kata/intonasi + scene change (scenedetect) + komentar bertimestamp; bobot di `config.yaml` + `references/calibration.md` (prosedur kalibrasi dari performance-loop — bobot TIDAK dikarang, kalibrasi menunggu data); `references/moments-schema.md`; rubrik momen tambah dimensi orisinalitas (klip tanpa edit kreatif = risiko FYF-ineligible / YPP-reused, RESEARCH §1.3) |
+| `remotion-shorts` | 2.0.0 → **3.0.0** | Komposisi 1 → 5 (`FactsShort` + `QuoteShort`, `RankingShort`, `StoryShort`, `ReactionOverlay`); `scripts/duck_music.py` (perbaiki ducking `sidechaincompress` yang terbukti lambat); `references/tts-id.md` (ElevenLabs utama; Piper `news_tts` DILARANG untuk konten monetisasi — non-komersial, RESEARCH §5.1) + `references/music-bed.md` + `references/formats.md`; `sync_words.py` model `small` diuji di audio TTS nyata (Piper 97 kata + ElevenLabs 98 kata, 0 warning — G11 **tertutup**, TESTING.md) |
+| `fyp-strategy` | 1.0.0 → **2.0.0** | Hook library 11 → **33 pola** + 4 niche (reviewer: pemilik, D12); `scripts/score_hook.py` (checklist + 3 varian A/B, skor ≥60); `references/series-playbook.md` (episode 30–45 dtk, recap 2–3 dtk, cliffhanger spesifik, konversi Ep1→2 sebagai vital sign); `references/trend-research.md` + `metadata-playbook.md` + `experiment-playbook.md`; sinyal ranking resmi masuk sebagai FAKTA (RESEARCH §2.1–§2.2); ambang persen universal DIHAPUS/dilarang (tidak ada angka resmi — RESEARCH §2.4) |
+| `clip-qa-gate` | 0.1.0 → **0.2.0** | Cek caption UKUR PIKSEL (render frame → deteksi area teks, bukan lagi estimasi ASS saja — G9); overlay mock UI TikTok/Reels/Shorts di contact sheet; cek hook heuristik + pacing (WARN saja, tidak pernah FAIL); cek keterbacaan; cek WARN "reused" (watermark orang lain / tanpa edit kreatif); definisi hitung RESMI (lihat A2) |
+| `clip-performance-loop` | 0.1.0 → **0.2.0** | `scripts/import_metrics.py` (impor CSV YouTube Analytics / TikTok Studio / IG → normalisasi ke `metrics-log.csv`; mulai dari ekspor CSV manual, D5); `scripts/retention_curve.py` (kurva retensi → tandai drop-off → saran edit per detik); `analyze_metrics.py` diperluas (median + IQR, deteksi outlier pagar IQR 1,5x, uji antar varian, laporan mingguan Markdown); `winners.md` ditulis OTOMATIS begitu ada data nyata (status awal 4 Des 2026: 0 klip nyata, belum ada pemenang); target pembanding = median kanal sendiri |
+| `whop-clip-ship` | 2.0.0 → **2.1.0** | Perbaiki bug watermark preflight (lihat A2); `campaign_calc.py` ROI = rentang 3 skenario (pesimis/realistis/optimis) vs jam kerja; tracker multi-akun `references/submission-tracker.csv` (kolom `account`, `submitted_at`, `review_status`, `payout_actual_usd`, `rejection_reason`) + baris nyata (Mumford "Here" + 3 Ella, 3 Des 2026); preflight tambah cek akun terhubung + duplikasi (baca tracker) + probe file nyata (ffprobe durasi/audio) |
+
+Repo-level (G13): `tests/` pytest (18 file test; 257 fungsi test) + CI
+`.github/workflows/ci.yml` (lint + pytest + cek tautan, jalan di PR) +
+eval pemicu skill (`docs/EVAL.md` + `tests/test_eval.py` — 8/8 deskripsi
+COCOK, 1 temuan xfail: `youtube-clipping` tidak menyebut `moments.json`)
++ test konsistensi antar-skill (`tests/test_cross_skill_consistency.py`)
++ lint diperluas (cek 6–8: label resep baru, `last_verified` >120 hari,
+larangan klaim jaminan — `scripts/lint_skills.py`).
+
+### A2. Bug yang ditemukan / diperbaiki di Fase 2
+
+| # | Bug / temuan | Status |
+|---|---|---|
+| 1 | **Preflight watermark over-strict** (UPGRADE-PLAN §1.1.1): `preflight.py` FAIL untuk watermark apa pun kecuali `"none"` — termasuk `"clip-ship"`, padahal Ella mengizinkan watermark The Clip Ship (`campaign-rules.md` §4.2, §6). | **DIPERBAIKI [teruji]** — `ALLOWED_WATERMARKS` per-campaign (Ella: none+clip-ship; Mumford/Slash: none) + regression test (`tests/test_preflight.py`); `qa_check.py` `CAMPAIGN_WATERMARK_OK` sudah sama nilainya. CATATAN: komentar di `qa_check.py:169-172` masih menulis "preflight.py MASIH menolak 'clip-ship'" — komentar itu BASI (bug sudah diperbaiki) dan perlu dirapikan pemilik `clip-qa-gate`; isi map-nya sudah konsisten (diuji `tests/test_cross_skill_consistency.py`). |
+| 2 | **Default preset caption tidak konsisten** (UPGRADE-PLAN §1.1.2): `make_ass.py --preset` default `shorts-only` (tepi bawah ~y1546) vs `qa_check.py --caption-preset` default `cross-post` (batas y1248) → klip render-default FAIL palsu di QA-default (dan sebaliknya lolos palsu di TikTok/Reels). | **DIPERBAIKI [teruji]** — kontrak preset D6: kedua default kini `cross-post`; `PLATFORM_PRESETS` identik di kedua file + `resolve_preset` berperilaku sama; dikunci `tests/test_cross_skill_consistency.py`. |
+| 3 | **Hitung cek QA "14 cek" vs 16 nama** (UPGRADE-PLAN §1.1.3): prompt menyebut 14 cek; hitungan 16 berasal dari penghitungan ganda sub-cek (`check_container` = 5 sub-cek, `check_true_peak_and_clipping` = 2). | **DITETAPKAN [dari-repo]** — definisi resmi v0.2.0 (SKILL.md §3): satu cek = satu nama `check` di output JSON — run lengkap v2 = **14 nama**, v3 = **20 nama** (14 lama + 6 baru: caption piksel, keterbacaan, overlay UI, hook heuristik, pacing, compliance). Bukan bug — beda cara hitung, kini dipatok. |
+| 4 | **Concat AAC priming** (temuan Fase 2, `hook-pacing-reframe.md:43`): merangkai segmen dengan encode per segmen mengakumulasi priming AAC — 3 segmen memberi selisih A/V 0,046 dtk. | **DIPERBAIKI [teruji]** — `hook_reorder.py` (+ `auto_punch.py`) merangkai timeline dulu lalu encode SEKALI (satu pass = tanpa akumulasi priming); diuji `tests/test_hook_reorder.py`. |
+| 5 | **xfade margin 1 frame** (temuan Fase 2, `transitions.md` §1): `offset` + `duration` melewati durasi *frame-rounded* segmen pertama → `xfade` MEMBUANG segmen pertama. Teruji di klip nyata B1 60fps (rantai 2 xfade tanpa margin: video 7,03 dtk vs audio 10,09 dtk). | **DIPERBAIKI [teruji]** — aturan `offset` ≤ durasi_aktual − `duration` − 1/fps; `remove_deadair.py` menerapkan otomatis (offset = total − durasi − 1/fps, acrossfade d = durasi + 1/fps). |
+| 6 | **Color flags ffmpeg 8.1.2 diabaikan** (temuan Fase 2, `render_clip.sh` + `encoding.md`): flag CLI `-color_primaries` / `-color_trc` DIABAIKAN ffmpeg 8.1.2 (stream tetap `unknown`) — colorspace bt709 tidak tercatat. | **DIPERBAIKI [teruji]** — untuk libx264 pakai `-x264-params colorprim=bt709:transfer=bt709:colormatrix=bt709` (teruji: ketiganya bt709); `-colorspace` tetap dipakai (berfungsi) + flag CLI dipertahankan untuk encoder HW. |
+| 7 | **YuNet confidence di indeks salah** (RESEARCH §4.4, perangkap baru): di cv2 5.1.0, baris hasil YuNet berbentuk `[x, y, w, h, landmark×10, confidence]` — confidence ada di elemen TERAKHIR (indeks 14), bukan `f[4]` (itu koordinat landmark, 271,6 pada uji Lena). | **DIDOKUMENTASIKAN [teruji]** — `reframe.py` WAJIB membaca elemen terakhir sebagai skor (uji Lena: 1 wajah, skor 0,909, 0,09 dtk). |
+| 8 | **faster-whisper API path-file RUSAK** (RESEARCH §4.1, konfirmasi ulang): `transcribe('/tmp/x.wav')` gagal (`TypeError: av.open() ... 'metadata_errors'` — PyAV tidak cocok dengan faster-whisper 1.2.1). | **WORKAROUND [teruji]** — decode via ffmpeg ke PCM 16 kHz mono numpy, lalu `transcribe(ndarray)`; skrip Fase 2 WAJIB memakai jalur numpy, bukan path file (sudah didokumentasikan di TESTING.md §3.1). |
+| 9 | **Klaim prompt v3 yang dikoreksi Fase 0** (UPGRADE-PLAN §1.2): (a) "Hook library banyak contoh Inggris/placeholder" — TIDAK TERBUKTI (dari 11 pola: 9 Indonesia natural penuh, 0 Inggris penuh); kelemahan sebenarnya = jumlah + niche hilang. (b) Jumlah skill 8, bukan 9. | **DIDOKUMENTASIKAN** — tidak ada yang perlu diperbaiki di kode; dicatat agar tidak terulang. |
+
+### A3. Status AUDIT §11 (15 item `[perlu-verifikasi]`) — setelah Fase 1
+
+Ringkasan RESEARCH §6 (riset Fase 1, 4 Des 2026): **tertutup penuh 6,
+tertutup-sebagian 6, tetap terbuka 3.** Fase 2 TIDAK mengubah status
+riset ini — yang berubah hanya uji klip nyata Fase 3 yang bisa menutup
+sisanya (lihat A4).
+
+| # | Item | Status akhir Fase 1 |
+|---|---|---|
+| 1 | Zoompan `d=1` di footage nyata | Tetap terbuka — hanya tertutup via uji klip nyata Fase 3 |
+| 2 | Quirk libass ASS PlayRes eksplisit | **TERTUTUP** (TESTING.md §3.1: FontSize=88 → cap 43 px; MarginV=672 → tepi bawah glyph y1223 ≤1248) |
+| 3 | Safe zone ORGANIK per platform | **TERTUTUP-SEBAGIAN** — Shorts organik ada pengukuran Nov 2026 (Fernya, iOS v21.44.4: atas ~221, bawah ~317, kanan ~135 — "preliminary estimate"); TikTok/Reels organik tetap terbuka |
+| 4 | Bitrate + batas ukuran file (organik) | **TERTUTUP-SEBAGIAN** — bitrate rekomendasi YouTube + batas file TikTok Studio web & YouTube terverifikasi; TikTok/IG organik tetap terbuka |
+| 5 | Mumford: deadline/budget/sisa live | **TERTUTUP** (cek live 4 Des 2026 00:10: AKTIF, sisa $9.649, 58 kreator; "31 Mei 2026" TIDAK BISA dipakai sebagai deadline — §15) |
+| 6 | Ella: deadline + creators live | **TERTUTUP** (cek live 4 Des: AKTIF, sisa $2.478, 30 kreator; tanpa deadline) |
+| 7 | Slash: apply-only + syarat 200rb+ views/bulan | **TERTUTUP-SEBAGIAN** (cek live 4 Des: AKTIF, sisa $765, 5 kreator; syarat 200rb+ tetap tidak bisa diverifikasi dari halaman publik — brief terkunci) |
+| 8 | Aturan monetisasi reused/unoriginal terbaru | **TERTUTUP** (halaman resmi YouTube dibaca langsung, RESEARCH §1.3: "inauthentic content" 15 Jul 2025; TikTok CG 24 Sep 2026; IG 30 Apr 2026) |
+| 9 | TikTok Studio web 30 vs 60 mnt | **TERTUTUP-SEBAGIAN** (konflik diverifikasi masih ada; aturan praktis: rencanakan upload web ≤30 mnt dan <10 GB) |
+| 10 | −14 LUFS sebagai target RESMI TikTok/IG | **TERTUTUP-SEBAGIAN** (YouTube −14 LUFS terverifikasi sebagai preferred level; TikTok/IG tetap praktik umum — jangan tulis "resmi" di skill) |
+| 11 | Montserrat "61% / 34,8%" | **TERTUTUP** (RESEARCH §3.4 — kedua angka bersumber dari Submagic; jangan gabungkan jadi satu klaim) |
+| 12 | Versi tool terbaru saat refactor | **TERTUTUP-SEBAGIAN** (opencv 5.1.0, pytest 9.2.0, scenedetect 0.7.3, mediapipe 1.2.3, whisperx 3.8.6, faster-whisper 1.2.1, piper-tts 1.8.0 terverifikasi; Remotion/Node/yt-dlp tidak dicek ulang di riset) |
+| 13 | Durasi minimum efektif Shorts (<15 dtk?) | **TERTUTUP-SEBAGIAN** (YouTube TIDAK menetapkan minimum resmi; "efektif untuk distribusi" tetap pertanyaan data → uji via performance-loop) |
+| 14 | "Review 24–48 jam" + "views dihitung setelah disetujui" (Whop) | Tetap terbuka — butuh brief campaign berikutnya |
+| 15 | `fadewhite`/`fadeblack` xfade | Tetap terbuka — butuh uji ffmpeg Fase 2/3 |
+
+Keputusan audit §12 yang SUDAH terjawab di v3: (d) durasi fleksibel —
+"40–47 detik" jadi default awal, bukan aturan kaku; (e) safe zone dua
+preset tetap (D6) + pilih otomatis dari target platform; (f) ElevenLabs
+ditambah sebagai opsi resmi (dipakai lapangan Gen Z v3); (g) skor review
+§9 dipertahankan sebagai "anekdot" + rubrik kuantitatif 0–5; (h) jadwal
+07:00+19:00 tetap default + variabel eksperimen. Yang masih menunggu
+pemilik repo: (a) layout split-bagi-dua (lihat A4); (b) workflow PR vs
+push langsung (kerja Fase 2 di branch `upgrade/skills-v3`, PR di akhir);
+(c) arsip campaign — TIDAK ADA yang diarsip (ketiganya AKTIF, §15).
+
+### A4. Yang masih `[perlu-verifikasi]` (terbuka setelah Fase 2)
+
+1. **Hook library ID menunggu review Rams (D12).** 33 pola ditulis dalam
+   Bahasa Indonesia dan diberi label `[menunggu-review-penutur-asli]` —
+   tanpa review penutur asli, klaim "natural" tidak bisa ditulis
+   `[teruji]`. Pemilik repo (atau 1 reviewer yang ditunjuknya) yang
+   memutuskan.
+2. **Split-bagi-dua masih `[draft]`.** Opsi 1 (dua panel 1080×960
+   atas+bawah, D8) baru bisa dipatok setelah diuji di 1 klip podcast
+   nyata Fase 3 sampai reviewer setuju.
+3. **Kalibrasi bobot rubrik momen = n=0.** Prosedur kalibrasi ditulis
+   (`references/calibration.md`); bobot TIDAK dikarang. Kalibrasi hanya
+   dari performance-loop setelah sampel memenuhi syarat — belum ada data
+   nyata (0 klip tayang terhitung di `winners.md`).
+4. **Ekspor nyata pertama performance-loop.** Impor CSV + retention curve
+   + `winners.md` otomatis teruji di data sintetis/contoh; belum ada
+   ekspor Analytics/TikTok/IG nyata yang diimpor end-to-end.
+5. **Angka Slash.** Campaign AKTIF (sisa $765, 5 kreator, cek live 4 Des)
+   tapi syarat 200rb+ views/bulan tetap tidak bisa diverifikasi dari
+   halaman publik (brief terkunci sampai diterima); tetap KANDIDAT —
+   jangan klaim apa pun soal syarat itu.
+6. **Sisa AUDIT §11 yang tetap terbuka:** #1 zoompan di footage nyata;
+   #14 "review 24–48 jam" Whop; #15 `fadewhite`/`fadeblack` xfade;
+   safe zone organik TikTok/Reels (butuh screenshot HP sendiri); bitrate
+   + batas ukuran file organik TikTok/IG.
+7. ~~**`sync_words.py` model `small` di audio TTS nyata.**~~ **TERTUTUP di Wave B (remotion-shorts v3.0.0):** `sync_words.py` model `small` diuji di audio TTS nyata — Piper 97 kata + ElevenLabs Senandika 98 kata, 0 warning, timing monotonik, 67/67 kata cocok `words.json` produksi lama dalam 0,3 dtk (100%). Item G11 tertutup.
+8. **Keputusan tooling yang DITUNDA (RESEARCH §4.8):** MediaPipe 1.2.3
+   (cadangan — YuNet sudah cukup; butuh apt `libegl1`+`libgles2` yang
+   tidak persisten di VM baru + Tasks API, `solutions` API hilang);
+   WhisperX 3.8.6 (install gagal 2x: /tmp tmpfs penuh di 225/888 MB
+   torch, retry >13 mnt 0 paket terpasang — jangan pakai di VM ini);
+   pyannote diarization (model GATED — butuh token HF + persetujuan
+   syarat oleh pemilik; token TIDAK PERNAH masuk repo).
+9. **Catatan untuk koordinator (temuan §5.9, di luar skill):**
+   `references/clipkit.md` merujuk `tests/test_clipkit.py` sebagai bukti
+   uji clipkit — file test itu BELUM ADA di copy repo saat addendum ini
+   ditulis. Verifikasi keberadaannya sebelum merge (atau perbaiki rujukan).
+   Komentar basi di `qa_check.py:169-172` (lihat A2 #1) juga perlu
+   dirapikan pemilik `clip-qa-gate`.
+
+### A5. Kejujuran Fase 2 (batasan addendum ini)
+
+- Hampir semua `[teruji]` v3 = sintetis ATAU 1–2 klip nyata (B1 Speed,
+  A3 Robyn Grant) — bukan bukti distribusi. Satu-satunya bukti nyata
+  sebelum Fase 3: heatmap + 1 unduhan + 1 foto + klip uji clipkit.
+  Jangan promosikan `[perlu-verifikasi]` jadi `[teruji]` tanpa uji klip
+  nyata Fase 3 (3 klip, upload PRIVATE ke ClipRush Clips — revisi D10).
+- Angka campaign di skill (Mumford $9.649 / Ella $2.478 / Slash $765,
+  4 Des 2026 00:10) adalah baseline — budget bergerak harian (Mumford
+  naik $2.693→$2.782 dalam sehari saat audit). Refresh angka live sebelum
+  merge (R7); `last_verified` + prosedur refresh sudah ditulis.
+- Addendum ini tidak mengubah satu pun file skill dan tidak menulis
+  `CHANGELOG.md` (koordinator yang menulis v3.0.0).

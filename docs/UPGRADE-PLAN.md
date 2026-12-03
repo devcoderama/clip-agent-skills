@@ -6,6 +6,12 @@
 > Branch: `upgrade/skills-v3` (dari main `d562b003`). Kerja di branch, commit
 > kecil per skill, PR di akhir. **JANGAN push langsung ke `main`.**
 >
+> **Revisi D10 (4 Des 2026 01:31, perintah pemilik):** klip validasi Fase 3
+> DIUPLOAD sebagai video PRIVATE ke channel ClipRush Clips (@ClipRushClips-f7y)
+> supaya pemilik bisa menontonnya; koordinator hanya melaporkan path file +
+> judul/deskripsi `[TEST v3] `, upload dilakukan pemilik via YouTube Studio.
+> Lihat §7 D10.
+>
 > Label fakta: `[teruji]` = dijalankan/diukur; `[dari-repo]` = dibaca dari
 > isi file v2.0.0; `[perlu-verifikasi]` = belum bisa dipastikan.
 > Aturan tertinggi: kebijakan campaign & platform menang atas taktik growth
@@ -294,7 +300,7 @@ catat URL + tanggal; bedakan pernyataan resmi vs dugaan komunitas:
 | D7 | Jadwal default 07:00+19:00 WIB? | Tetap default + variabel eksperimen (keputusan v2) vs ubah | **Tetap** — sudah diputuskan v2; performance-loop yang menguji |
 | D8 | Split-bagi-dua — uji opsi 1 di klip podcast nyata? | (i) Uji opsi 1 (dua panel 1080×960) di klip (a) Fase 3, hapus `[draft]` bila reviewer setuju; (ii) tunggu pemilik mematok layout lain | **(i)** — sesuai rekomendasi audit v2 yang sudah disetujui pemilik ("gas semua sesuai rekomendasi", 4 Des 2026) |
 | D9 | Urutan kerja — dahulukan CI + tests? | (i) Kerangka CI + pytest dulu, baru P1; (ii) ikuti §9 apa adanya (P1 dulu) | **(i)** — menahan regresi (risiko R1); kerangka CI murah, dikerjakan paralel dengan riset Fase 1 |
-| D10 | Validasi nyata — 3 klip dari fixture CC + lokal (b)? | Setuju / ada keberatan (mis. jangan pakai materi (b) tertentu) | **Setuju** — hasil uji (angka + tabel v2 vs v3) dicatat di TESTING.md; klip uji TIDAK dipublikasikan ke channel tanpa perintah terpisah |
+| D10 | Validasi nyata — 3 klip dari fixture CC + lokal (b)? | Setuju / ada keberatan (mis. jangan pakai materi (b) tertentu) | **Setuju** — hasil uji (angka + tabel v2 vs v3) dicatat di TESTING.md. **REVISI 4 Des 2026 01:31 (perintah pemilik): klip uji DIUPLOAD sebagai video PRIVATE ke channel ClipRush Clips (@ClipRushClips-f7y) supaya pemilik bisa menontonnya** — koordinator hanya melaporkan path file lokal + durasi + hasil QA + judul/deskripsi usulan (judul diawali `[TEST v3] `); upload dilakukan pemilik via YouTube Studio. Semua klip tetap PRIVATE; jangan ubah visibilitas tanpa perintah pemilik. |
 | D11 | Bug watermark Ella di preflight — perbaiki per-campaign? | (i) Ya, Ella boleh `clip-ship`, Mumford tetap `none`; (ii) biarkan | **(i)** — ini bug, bukan pilihan desain; jadikan regression test |
 | D12 | Reviewer hook library ID (≥30 pola)? | Pemilik sendiri / orang yang ditunjuk pemilik | **Pemilik sendiri** (penutur asli) — atau tunjuk 1 reviewer; tanpa review penutur asli, klaim "natural" tidak bisa ditulis `[teruji]` |
 
