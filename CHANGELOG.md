@@ -30,7 +30,7 @@ Branch: `upgrade/skills-v3.0.1` (dari main `fdc38b3`). PR #3.
   = HTTP 400; `category=music` tidak menyaring lisensi.
 - Perbaikan CI (PR #3): `check_links.py` tidak lagi crash pada URL
   malformed — `UnicodeError`/`ValueError` (IDNA) jadi FAIL per-URL
-  (penyebab: URL contoh `https://rr...googlevideo.com/...` di
+  (penyebab: URL contoh `https://rr<...>.googlevideo.com/<...>` di
   yt-dlp-download, label host kosong); URL contoh diubah jadi
   placeholder `<...>`; + 2 tes regresi. Sinkronisasi 5 skill baru ke
   README (v3.0.1), `TRIGGER_KEYWORDS` (`test_eval.py`), `docs/EVAL.md`
