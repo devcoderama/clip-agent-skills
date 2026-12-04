@@ -20,9 +20,11 @@ jobs:
           python-version: "3.12"
       - name: Install test deps
         # pyyaml: dibutuhkan lint_skills.py + test frontmatter.
+        # pillow: dibutuhkan 4 file test (test_auto_punch, test_hook_reorder,
+        #   test_reframe, test_upload_package mengimpor PIL).
         # opencv-python-headless: dibutuhkan skrip Fase 2 (reframe/QA piksel)
         # dan sudah dipakai kerangka test; tanpa GUI (headless = ringan).
-        run: pip install pytest pyyaml opencv-python-headless
+        run: pip install pytest pyyaml pillow opencv-python-headless
       - name: Lint skills (harus 0 gagal)
         run: python3 scripts/lint_skills.py
       - name: Pytest (tanpa test jaringan)
