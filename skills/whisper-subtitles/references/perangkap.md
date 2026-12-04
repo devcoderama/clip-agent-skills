@@ -1,0 +1,18 @@
+# Perangkap — gejala → penyebab → perbaikan
+
+> Label fakta: `[teruji]` = dijalankan/diukur sendiri;
+> `[dari-repo]` = dari pemakaian pipeline repo / dokumen uji repo.
+
+| # | Gejala | Penyebab | Perbaikan | Status |
+|---|---|---|---|---|
+| (a) | Timing karaoke melar ~1,378x (kata terlambat) | faster-whisper mengasumsikan audio 16 kHz; audio TTS 22,05 kHz (22.050/16.000 = 1,378) | Resample ke **16 kHz mono** SEBELUM transkripsi | `[dari-repo]` |
+| (b) | Transkripsi gagal `PyAV` / `av.open() ... metadata_errors` | faster-whisper diberi path file (jalur PyAV, sensitif versi `av`) | Decode via modul `wave` → numpy array; JANGAN beri path file | `[teruji]` |
+| (c) | Timing subtitle meleset ~4,5 dtk | Model Whisper `base` | Timing acuan = model `small` | `[dari-repo]` |
+| (d) | `ImportError: No module named 'faster_whisper'` padahal sudah terpasang | Paket user-site di luar `sys.path` python3 sistem | Jalankan dengan `PYTHONPATH=$HOME/.local/lib/python3.12/site-packages` (lihat SKILL.md §3) | `[teruji]` |
+| (e) | Subtitle bergeser setelah render | Output seeking (`-ss` setelah `-i`) tidak me-reset timestamp untuk filter `subtitles`/`ass` | Pre-trim sumber ke file bersih, render **tanpa seeking**, ASS berbasis waktu 0 | `[dari-repo]` |
+| (f) | Subtitle raksasa / nyaris tak terlihat | Quirk libass: PlayRes default 384x288 → skala ~6,67x | Pakai preset ASS PlayRes eksplisit (lihat `caption-ass.md`); JANGAN "perbaiki" FontSize=13 lama menjadi 40 di file lama | `[dari-repo]` |
+| (g) | Kata halusinasi di keheningan akhir | Whisper mengisi silence trailing dengan kata (C2 Bassoons, musik non-vokal: 2 kata karakter Khmer "្្្្", bahasa terdeteksi `la`, di 42,06–43,46 dtk — yaitu keheningan akhir) | Potong silence trailing sebelum transkripsi, atau abaikan kata di luar segmen bicara; JANGAN percaya kata di ujung diam | `[dari-repo]` |
+| (h) | `hook_reorder` gagal rc=2 di konten non-vokal (**Defect 5**, ditemukan Fase 3, TIDAK diperbaiki — di luar scope) | Tiga sebab sekaligus: (1) `auto_hook_window` memakai kepadatan kata sebagai proxy hook — di musik non-vokal hanya ada kata halusinasi (g); (2) clipkit memberi hook step `words.json` PRA-deadair tapi inputnya file PASCA-deadair — timestamp tidak sejajar bila deadair memotong timeline (C2: kata halusinasi terpotong, file tinggal 41,91 dtk); (3) tidak ada validasi/clamp jendela ke durasi file — jendela 42,06–45,06 di luar durasi 41,91 dtk. Bila 0 kata, `auto_hook_window` kembalikan None → "tidak ada kata di words.json" (rc=2) | Mitigasi tanpa ubah kode: resume `--skip-steps hook` (hook langkah SKIPPABLE di clipkit); isi hook manual dari judul karya bila non-vokal. Perbaikan permanen (belum dikerjakan): transkripsi ulang setelah deadair (clipkit sudah melakukannya di `transcribe-final` untuk punch) + clamp jendela hook ke durasi file + tolak kata halusinasi di silence | `[dari-repo]` |
+| (i) | words.json PRA-deadair dipakai di file PASCA-deadair (caption/hook/punch bergeser) | `remove_deadair` memotong timeline; timestamp kata lama tidak sejajar file baru | **Transkripsi ulang setelah deadair** (clipkit: `transcribe-final` → `words_final.json`) bila `timeline_changed`; JANGAN pakai words.json lama untuk langkah sesudah deadair | `[dari-repo]` |
+| (j) | Kata berdurasi 0 dtk di words.json | Model `tiny`: kata sangat pendek membulat jadi 0 ms setelah pembulatan 3 desimal (B1: 5 dari 29 kata, mis. `1.82–1.82`) | Bukan error — toleransi validator (diloloskan sebagai peringatan); untuk subtitle final pakai `small` (0 kata durasi-0 di B1) | `[teruji]` |
+| (k) | Render/Whisper mati tengah jalan / OOM | RAM VM ketat; dua proses berat bersamaan | Satu proses berat dalam satu waktu; cek `free -m` dulu; jalankan detached (nohup) + log bila lama | `[dari-repo]` |
