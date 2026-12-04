@@ -1,0 +1,114 @@
+# assets.yaml — daftar aset SFX berlisensi aman (metadata lisensi per file).
+# Aturan: HANYA Pixabay + Mixkit + Freesound-CC0 (RESEARCH-2026-12 §5.2).
+# Entri di bawah ini adalah PERAN + kata kunci pencarian di library resmi —
+# status [perlu-verifikasi] sampai file spesifik diunduh, lalu isi
+# `file_url` (URL halaman file), `sha256`, dan `downloaded_at`.
+# JANGAN isi file_url dengan tebakan — hanya URL halaman yang benar-benar dibuka.
+# Lisensi diverifikasi per file; bila lisensi file bukan yang tercantum, JANGAN pakai.
+version: 1
+last_verified: 2026-12-04
+sources:
+  - name: Pixabay
+    library_url: https://pixabay.com/sound-effects/
+    license: Pixabay Content License
+    commercial: true
+    attribution_required: false
+    notes: "Tidak boleh dijual/dibagikan ulang as-is. Simpan License Certificate bila kena klaim Content ID."
+  - name: Mixkit
+    library_url: https://mixkit.co/free-sound-effects/
+    license: Mixkit Free License
+    commercial: true
+    attribution_required: false
+    notes: "Tidak boleh di-upload ulang standalone atau didaftarkan ke Content ID."
+  - name: Freesound
+    library_url: https://freesound.org/
+    license: CC0 1.0 (hanya file CC0)
+    commercial: true
+    attribution_required: false
+    notes: "HANYA file CC0. CC BY-NC / Sampling+ DILARANG untuk konten monetisasi. Akun gratis diperlukan untuk unduh."
+# Peran -> kata kunci pencarian. `synth_fallback` = file hasil synth_sfx.sh bila belum ada file unduhan.
+assets:
+  - role: whoosh
+    use: transisi whip pan / slide
+    search_terms: ["whoosh", "swoosh transition"]
+    preferred_source: Mixkit
+    synth_fallback: whoosh.wav
+    status: perlu-verifikasi
+    file_url: null
+    sha256: null
+    downloaded_at: null
+  - role: swoosh
+    use: transisi lembut (blur crossfade)
+    search_terms: ["swoosh", "soft whoosh"]
+    preferred_source: Pixabay
+    synth_fallback: swoosh.wav
+    status: perlu-verifikasi
+    file_url: null
+    sha256: null
+    downloaded_at: null
+  - role: pop
+    use: punch / angka besar muncul
+    search_terms: ["pop", "click pop"]
+    preferred_source: Mixkit
+    synth_fallback: pop.wav
+    status: perlu-verifikasi
+    file_url: null
+    sha256: null
+    downloaded_at: null
+  - role: thump
+    use: dip / fade ke hitam; impak punchline
+    search_terms: ["thump", "deep impact", "boom"]
+    preferred_source: Pixabay
+    synth_fallback: thump.wav
+    status: perlu-verifikasi
+    file_url: null
+    sha256: null
+    downloaded_at: null
+  - role: hit
+    use: impak punchline (teknik (n)) — nama peran yang dipakai preset
+      style + SKILL.md; bunyinya SAMA dengan `thump` (satu file kit
+      `thump.wav`, bukan file baru — jangan sintesis hit.wav terpisah)
+    search_terms: ["hit", "impact hit", "punch impact"]
+    preferred_source: Pixabay
+    synth_fallback: thump.wav
+    status: perlu-verifikasi
+    file_url: null
+    sha256: null
+    downloaded_at: null
+  - role: riser
+    use: 0,6 dtk sebelum punchline
+    search_terms: ["riser", "build up", "tension riser"]
+    preferred_source: Pixabay
+    synth_fallback: riser.wav
+    status: perlu-verifikasi
+    file_url: null
+    sha256: null
+    downloaded_at: null
+  - role: ding
+    use: fakta baru / notifikasi muncul
+    search_terms: ["ding", "notification bell", "chime"]
+    preferred_source: Mixkit
+    synth_fallback: ding.wav
+    status: perlu-verifikasi
+    file_url: null
+    sha256: null
+    downloaded_at: null
+  - role: error-sting
+    use: momen seram / ejekan / glitch (matched SFX, teknik (p))
+    search_terms: ["error", "horror sting", "glitch"]
+    preferred_source: Freesound
+    license_note: "Freesound: pastikan file-nya CC0 (bukan CC BY-NC)."
+    synth_fallback: error-sting.wav
+    status: perlu-verifikasi
+    file_url: null
+    sha256: null
+    downloaded_at: null
+  - role: cash-register
+    use: angka uang / harga muncul (matched SFX)
+    search_terms: ["cash register", "money"]
+    preferred_source: Pixabay
+    synth_fallback: null
+    status: perlu-verifikasi
+    file_url: null
+    sha256: null
+    downloaded_at: null

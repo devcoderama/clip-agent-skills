@@ -1,7 +1,7 @@
 ---
 name: remotion-shorts
-description: Membuat YouTube Shorts listicle fakta unik (Indonesia) dengan Remotion + TTS — pakai saat membuat Shorts narasi fakta (hook → fakta → CTA), karaoke word-level, dan render vertikal 1080x1920.
-version: 2.0.0
+description: Membuat YouTube Shorts fakta unik (Indonesia) dengan Remotion + TTS — pakai saat membuat Shorts narasi fakta, kutipan, ranking, cerita, atau reaksi berkomentar, karaoke word-level, dan render vertikal 1080x1920.
+version: 3.0.0
 last_verified: 2026-12-04
 expires: 2027-03-04
 ---
@@ -20,17 +20,17 @@ expires: 2027-03-04
 Menghasilkan Shorts listicle ("7...") yang: hook-nya terbaca dalam ≤3 detik,
 setiap scene memakai gambar yang benar-benar berbeda, narasi tersinkron
 kata-per-kata (karaoke), dan lolos verifikasi frame + review reviewer
-sebelum tayang publik.
+sebelum tayang publik. Sejak v3.0.0 ada **5 komposisi** (§5.6):
+`FactsShort`, `QuoteShort`, `RankingShort`, `StoryShort`, `ReactionOverlay` — semua berbasis props/JSON, dibuat dari naskah.
 
 ## 2. Kapan dipakai
 
-**Pakai saat:** membuat Shorts narasi fakta/listicle berbahasa Indonesia
-(misteri, tempat terlarang, penemuan, tempat angker, teknologi retro);
-butuh karaoke word-level, progress bar, dan kartu intro per fakta.
-**Jangan pakai saat:** klip bersumber dari stream/gameplay (pakai skill
-`clip-production`); campaign Whop dengan aturan audio-live (pakai skill
-`whop-clip-ship` — kebijakan campaign menang atas taktik di skill ini);
-konten yang butuh footage asli panjang, bukan gambar statis + narasi.
+**Pakai saat:** membuat Shorts narasi fakta/listicle berbahasa Indonesia (misteri,
+tempat terlarang, penemuan, tempat angker, teknologi retro); kutipan, ranking top-N,
+cerita 3 babak, atau reaksi berkomentar; butuh karaoke word-level dan progress bar.
+**Jangan pakai saat:** klip bersumber dari stream/gameplay (pakai skill `clip-production`);
+campaign Whop dengan aturan audio-live (pakai skill `whop-clip-ship` — kebijakan campaign
+menang atas taktik di skill ini); konten yang butuh footage asli panjang, bukan gambar statis + narasi.
 
 ## 3. Input yang dibutuhkan
 
@@ -38,10 +38,11 @@ konten yang butuh footage asli panjang, bukan gambar statis + narasi.
 |---|---|
 | Topik + 3–7 fakta | Tiap fakta sudah diverifikasi dari sumber tepercaya |
 | `naskah-<topik>.md` | Naskah final (lihat §5 rumus naskah) |
-| `sources.md` | WAJIB per video — URL sumber tiap fakta, lisensi tiap gambar, atribusi bila diperlukan (lihat §6) |
+| `sources.md` | WAJIB per video — URL sumber tiap fakta, lisensi tiap gambar, atribusi bila diperlukan (lihat §6 + `references/sources-template.md`) |
 | Gambar per scene | Foto ASLI (bukan AI), satu gambar berbeda per scene (lihat §6) |
 | Voice TTS | Pilihan dari tabel §7 + lisensinya sudah dicek |
 | Music bed (opsional) | Hanya dari sumber berlisensi aman (lihat §8) |
+| Props/JSON format | Untuk §5.6: isi `template/src/data/formats.ts` (kutipan/ranking/cerita/reaksi) dari naskah — jangan tulis data pribadi |
 | Konfigurasi | Isi `config.example.yaml` → `config.yaml` (channel, path kerja, voice, preset caption) — jangan tulis data pribadi di teks skill |
 
 ## 4. Prasyarat
@@ -91,7 +92,7 @@ Target durasi mengikuti isi, bukan angka tetap: potong sependek mungkin tanpa me
 - Setiap fakta di naskah harus punya sumber tepercaya (contoh: museum,
   lembaga riset, jurnal, Wikipedia sebagai titik awal — bukan satu-satunya
   sumber).
-- `sources.md` per video berisi: URL sumber tiap fakta; lisensi tiap gambar (Creative Commons / domain publik / stok berlisensi); atribusi bila lisensi memintanya.
+- `sources.md` per video berisi: URL sumber tiap fakta; lisensi tiap gambar (Creative Commons / domain publik / stok berlisensi); atribusi bila lisensi memintanya. Template + contoh terisi: `references/sources-template.md`.
 - **Foto asli ≠ bebas pakai.** Foto jurnalistik / museum / arsip tetap punya pemegang hak cipta — cek lisensi SEBELUM dipakai, simpan buktinya di `sources.md`. Gambar tanpa lisensi yang jelas = jangan dipakai.
 
 ### 5.3 Siapkan gambar — aturan scene (mutlak)
@@ -114,12 +115,15 @@ Target durasi mengikuti isi, bukan angka tetap: potong sependek mungkin tanpa me
 Alur wajib (jangan dilewati): resample audio ke **16 kHz mono** → `faster-whisper` word timestamps → teks tampilan diambil dari **naskah asli**, bukan dari hasil transkripsi mentah (agar ejaan benar) [dari-repo].
 
 ```bash
-# [dari-repo] — resample dulu (lihat perangkap Whisper 16 kHz di §10); lalu sinkronisasi kata
-ffmpeg -i narasi.wav -ar 16000 -ac 1 narasi-16k.wav && python3 scripts/sync_words.py --audio narasi-16k.wav --script naskah-<topik>.md --output words.json
+# [teruji] — resample dulu (lihat perangkap Whisper 16 kHz di §10); model small untuk timing final
+python3 scripts/sync_words.py --audio narasi.wav --script naskah-<topik>.md --output words.json --model small --resample
 ```
 
 Output `words.json` dipakai komponen karaoke di template (`template/`).
 Detail pemakaian + cara uji: lihat `scripts/sync_words.py`.
+**Bukti [teruji, 4 Des 2026]:** model `small` di audio TTS nyata — Piper 97 kata (35,9 dtk,
+0 warning) + ElevenLabs Senandika 98 kata (42,19 dtk, 0 warning); 67 kata sejajar cocok
+start-nya dalam 0,3 dtk (100%). Detail: `references/tts-id.md`; item G11 kini **tertutup**.
 
 ### 5.6 Susun komposisi (template `template/`)
 
@@ -134,18 +138,23 @@ Detail pemakaian + cara uji: lihat `scripts/sync_words.py`.
 - **Font:** Montserrat ExtraBold (judul/caption) via `@font-face` dengan file TTF lokal; muat font dengan `delayRender` / `document.fonts.load` sebelum render. **Catatan:** `loadFont` dan `Config.setChromiumOpenGl` **TIDAK ADA** di Remotion 4.0.548 — jangan pakai [dari-repo].
 - **Caption di dalam safe zone:** pakai preset caption di `../../config.example.yaml` (Shorts-only tepi bawah y1500–1560; cross-post y≤1248). Detail angka + sumber: `../../references/platform-specs.md`.
 
-### 5.7 Render
+**Komposisi baru v3.0.0 [teruji — render penuh 540p, 4 Des 2026]:** `QuoteShort`
+(300f), `RankingShort` (60 + N×120 + 60f), `StoryShort` (N×150 + 60f),
+`ReactionOverlay` (300f) — berbasis props/JSON dari `template/src/data/formats.ts`,
+terdaftar di `template/src/Root.tsx`, memakai komponen Wave-A (jangan ubah).
+Detail tabel + aturan komponen + frame kunci per format: `references/formats.md`.
+
+### 5.7 Render — optimasi (RAM ketat, CPU-only)
 
 ```bash
-# [dari-repo] — render uji resolusi rendah dulu (cepat), baru render penuh
-npx remotion render src/index.ts FactsShort out/test-540.mp4 --scale=0.5 --frames=0-89 && npx remotion render src/index.ts FactsShort out/final.mp4
+# [teruji] — render uji 540p dulu (cepat), baru render penuh 1080p
+npx remotion render src/index.ts FactsShort out/test-540.mp4 --scale=0.5 --concurrency=1 --frames=0-89 && npx remotion render src/index.ts FactsShort out/final.mp4 --concurrency=1
 ```
 
-- Render penuh bisa lama (contoh lapangan: ~1256 frame, ~11 menit,
-  concurrency 2) [dari-repo]. Render bisa mati bila mesin restart —
-  jalankan detached (nohup) dengan log persisten, dan render ulang bila
-  terpotong di tengah jalan.
-- Periksa output dengan `ffprobe` (durasi, resolusi 1080x1920, 30fps, H.264 + AAC) dan cek level audio (contoh lapangan: mean -18,5 dB, max -2,9 dB) [dari-repo]. Target loudness kerja: -14 LUFS, true peak ≤ -1 dBTP `[perlu-verifikasi]` sebagai spek resmi — lihat `../../references/platform-specs.md`.
+- **Concurrency 1 + `--scale=0.5` untuk uji.** RAM VM ketat (sisa ~600 MB–1,7 GB bebas); jangan jalankan render + Whisper + QA bersamaan. Cek `free -m` sebelum render.
+- Waktu render uji 540p [teruji, 4 Des 2026, concurrency 1]: QuoteShort ~45 dtk, RankingShort
+  ~69 dtk, StoryShort ~80 dtk, ReactionOverlay ~75 dtk. Render 1080p lebih lama — detached (nohup) + log; render ulang bila terpotong.
+- Periksa output dengan `ffprobe` (durasi, 1080x1920, 30fps, H.264 + AAC) [dari-repo]; target loudness kerja -14 LUFS, true peak ≤ -1 dBTP `[perlu-verifikasi]` (lihat `../../references/platform-specs.md`).
 
 ### 5.8 Verifikasi frame (WAJIB sebelum upload)
 
@@ -157,8 +166,15 @@ Periksa frame kunci dan pastikan **SEMUA lolos** sebelum upload:
   (aturan scene §5.3).
 - Tiap overlay angka besar — terbaca penuh, tidak overflow.
 - Frame CTA (akhir) — teks + ajakan tampil jelas.
+- Format baru: Quote — kata kunci + penulis + sumber terbaca; Ranking — tiap peringkat
+  (#N → #1) + CTA; Story — headline + kata kunci + karaoke (tanpa duplikasi); Reaction — panel sumber + karaoke komentar tampil.
 
 **Tidak boleh ada:** frame hitam/kosong, teks terpotong/overflow, gambar AI, watermark sumber, atau gambar yang sama dipakai di dua scene berurutan.
+
+**Batasan jujur `clip-qa-gate` [teruji]:** gate itu dirancang untuk klip footage — pada render
+Remotion, `audio_stream` FAIL (tanpa audio TTS), `resolusi` FAIL (uji 540p), `freezedetect` FAIL
+(gradien statis = "beku"). Yang harus PASS: `codec_pixfmt`, `fps`, `blackdetect`; final 1080p +
+audio TTS menutup dua FAIL pertama; `freezedetect` tidak berlaku untuk motion-graphics.
 
 ### 5.9 Upload
 
@@ -175,33 +191,41 @@ Periksa frame kunci dan pastikan **SEMUA lolos** sebelum upload:
 | `sources.md` | Semua fakta + semua gambar punya URL sumber + lisensi |
 | `words.json` | Timing kata dari audio 16 kHz; teks tampilan = naskah asli |
 | Video final 1080x1920 30fps | `ffprobe` lolos; semua frame kunci lolos §5.8; tanpa frame hitam/teks terpotong |
+| Komposisi baru §5.6 | Render penuh (frame count sesuai); frame kunci diperiksa; `tests/test_remotion.py` hijau; `mix.wav` ducking dalam ±2 dB dari target |
 | Upload | PRIVATE dulu → review reviewer → baru Public; halaman publik terverifikasi muter |
 
 **Cara mengukur (bukan klaim):** retention per detik di YouTube Studio (di mana penonton cabut), completion rate, rewatch/loop, share, komentar. Bandingkan antar video dengan SATU variabel yang diubah (mis. hook) — bukan semuanya sekaligus.
 
 ## 7. Tabel TTS — pilih voice + cek lisensinya
 
-> Keputusan 4 Des 2026: **ElevenLabs adalah opsi TTS resmi** di samping Piper. Narasi Piper-only sudah kedaluwarsa — lapangan sudah pindah ke ElevenLabs (voice Senandika) untuk video Gen Z v3 (3 Des 2026) [dari-repo].
+> Keputusan 4 Des 2026: **ElevenLabs adalah opsi TTS utama** (voice Senandika
+> dipakai produksi Gen Z v3, 3 Des 2026). Perbandingan lengkap + bukti uji:
+> `references/tts-id.md`. **Tidak ada TTS open-weight berlisensi permisif
+> berbahasa Indonesia** (Kokoro & Qwen3-TTS tidak mencakup ID) [teruji — riset].
 
 | Tool | Biaya | Kualitas (Indonesia) | Batasan / lisensi |
 |---|---|---|---|
-| **Piper TTS** (`rhasspy/piper`, MIT) | Gratis, offline, CPU-only | News-reader, cukup natural; `length-scale` mengatur kecepatan | Voice `id_ID-news_tts-medium` umumnya **non-komersial** — cek sebelum dipakai di channel monetisasi [dari-repo] |
-| **ElevenLabs** (cloud) | Berbayar / kuota akun — cek harga + kuota terbaru sebelum pakai `[perlu-verifikasi]` | Sangat natural; voice Senandika dipakai lapangan untuk Gen Z v3 [dari-repo] | **Periksa ketentuan lisensi voice yang dipakai** (voice kloning vs voice bawaan) sebelum dipakai di konten komersial `[perlu-verifikasi]`; jangan meniru suara orang nyata tanpa izin |
-| Libra-TTS | Gratis, ONNX CPU, Apache 2.0 [dari-repo] | 16 bahasa incl. Indonesia, 8 suara, gaya "documentary" [dari-repo] | Cek lisensi per voice sebelum dipakai komersial |
-| pocket-tts-indonesian | Gratis, CPU-friendly [dari-repo] | Voice cloning, 4 suara CC0 [dari-repo] | CC0 = bebas, tapi verifikasi di repo sumber sebelum pakai |
-| F5-TTS | Gratis (self-host) [dari-repo] | Zero-shot voice cloning, sangat natural [dari-repo] | Komputasi lebih berat; voice kloning = izin suara sumber wajib |
-| edge-tts | Gratis (cloud Microsoft) | Natural | **Jangan pakai bila jaringanmu memblokir WebSocket** ke layanan speech Microsoft — gagal total tanpa fallback [dari-repo] |
+| **ElevenLabs** (cloud) | Berbayar / kuota akun — cek harga + kuota terbaru sebelum pakai `[perlu-verifikasi]` | Sangat natural; voice Senandika dipakai produksi [teruji] | **Periksa ketentuan lisensi voice yang dipakai** (voice kloning vs voice bawaan) sebelum dipakai di konten komersial `[perlu-verifikasi]`; jangan meniru suara orang nyata tanpa izin |
+| **Piper TTS** (`rhasspy/piper`, MIT) | Gratis, offline, CPU-only | News-reader, cukup natural; `length-scale` mengatur kecepatan | Voice `id_ID-news_tts-medium` **NON-KOMERSIAL** — JANGAN pakai untuk konten monetisasi; boleh untuk draf internal / uji timing [teruji — riset] |
+| **Google Cloud TTS (id-ID)** | Standard/WaveNet $4/1 jt karakter (4 jt gratis/bln); Neural2 $16/1 jt | Baik (Neural2/WaveNet); tanpa kloning suara | Ketentuan Google Cloud (komersial, bayar per pakai); daftar suara id-ID persisnya `[perlu-verifikasi]` |
+| Lainnya — Libra-TTS, pocket-tts-indonesian, edge-tts | Gratis | Lihat `references/tts-id.md` | F5-TTS + Coqui XTTS v2 = NON-KOMERSIAL, JANGAN PAKAI; edge-tts gagal bila WebSocket diblokir [dari-repo] |
 
 Aturan lisensi voice (detail: `../../references/policies.md` §3): engine boleh gratis (MIT/Apache) tapi **voice-nya bisa punya lisensi terpisah** — selalu cek lisensi voice, bukan hanya lisensi engine.
 
 ## 8. Music bed + ducking
 
-- Hanya musik berlisensi aman (YouTube Audio Library, Pixabay, Freesound).
+- Hanya musik berlisensi aman (YouTube Audio Library, Pixabay, Mixkit,
+  Freesound-CC0 — detail + template atribusi: `references/music-bed.md`).
   Cek lisensi PER FILE sebelum dipakai; atribusi bila lisensi memintanya.
-  Jangan pernah memakai musik berhak cipta tanpa izin.
-- Music bed = latar, bukan pemeran utama: volume musik **-18 s.d. -24 dB di bawah narasi** (ducking) — narasi harus tetap jelas di atas musik. Perintah ducking (sidechain) ada di `template/README.md` [dari-repo].
+  Jangan pernah memakai musik berhak cipta tanpa izin. Freesound CC BY-NC /
+  Sampling+ DILARANG untuk komersial.
+- Music bed = latar, bukan pemeran utama: volume musik **-18 s.d. -24 dB di bawah narasi** (ducking) — narasi harus tetap jelas di atas musik.
+- **Ducking = volume envelope via `scripts/duck_music.py`, BUKAN `sidechaincompress`** [teruji]:
+  sidechain bereaksi lambat (sidechain 1 dtk yang di-delay hanya menurunkan dialog ~1,5 dB).
+  Skrip mendeteksi segmen bicara, menurunkan musik dengan faktor tetap, lalu mengukur ulang RMS
+  bicara vs jeda: segmen 2 dtk → -11,5 dB (target -12 dB); segmen 1 dtk → -10,2 dB.
 - Jangan menaruh musik di atas hook 3 detik pertama bila mengganggu keterbacaan hook — hook harus bekerja tanpa suara.
-- Target loudness akhir: -14 LUFS, true peak ≤ -1 dBTP `[perlu-verifikasi]` sebagai spek resmi (lihat `../../references/platform-specs.md` §3).
+- Target loudness akhir: -14 LUFS, true peak ≤ -1 dBTP sebagai **target kerja** (bukan spek resmi TikTok/IG — RESEARCH §1.7 #10).
 
 ## 9. Referensi
 
@@ -209,7 +233,12 @@ Aturan lisensi voice (detail: `../../references/policies.md` §3): engine boleh 
 - Kebijakan (hak cipta, orisinalitas, lisensi, larangan etika): `../../references/policies.md`
 - Konfigurasi (channel, path, voice, preset caption): `../../config.example.yaml`
 - Template proyek Remotion (bisa di-clone + di-render): `template/README.md`
-- Alat sinkronisasi timing kata: `scripts/sync_words.py`
+- Alat sinkronisasi timing kata: `scripts/sync_words.py`; ducking musik: `scripts/duck_music.py`
+- Perbandingan TTS Indonesia + bukti uji: `references/tts-id.md`
+- Detail komposisi §5.6 (tabel + aturan komponen + frame kunci): `references/formats.md`
+- Musik latar + template atribusi: `references/music-bed.md`
+- Template + contoh `sources.md`: `references/sources-template.md`
+- Test (render komposisi + sync_words nyata + ducking): `../../tests/test_remotion.py`
 - Contoh komponen transisi Remotion (skill `clip-production`):
   [`../clip-production/examples/Transitions.tsx`](../clip-production/examples/Transitions.tsx).
 
@@ -222,13 +251,15 @@ Aturan lisensi voice (detail: `../../references/policies.md` §3): engine boleh 
 | Render mati di tengah jalan | Mesin restart / proses terputus | Jalankan detached (nohup) + log persisten; render ulang bila terpotong [dari-repo] |
 | Font tidak termuat / fallback | Font belum siap saat render | Muat dengan `delayRender` / `document.fonts.load`; jangan pakai `loadFont` (tidak ada di Remotion 4.0.548) [dari-repo] |
 | TTS cloud gagal total | Layanan memakai WebSocket yang diblokir jaringanmu [dari-repo] | Pakai TTS offline (Piper) sebagai fallback; jangan mengandalkan satu layanan cloud |
-| Musik menenggelamkan narasi | Music bed terlalu keras / tanpa ducking | Ducking §8; ukur level akhir sebelum upload |
+| Musik menenggelamkan narasi | Music bed terlalu keras / tanpa ducking | Ducking §8 (`duck_music.py`); ukur level akhir sebelum upload |
+| Karaoke / teks hilang dari frame | Elemen absolut di DALAM panel: `top` dihitung dari panel, bukan frame [teruji — ReactionOverlay] | Letakkan overlay absolut sebagai sibling panel (top dari frame), atau hitung top relatif panel |
+| Teks tampil dua kali (headline + karaoke) | `StoryShort`: `scene.text` = kalimat narasi penuh [teruji] | `text` = headline pendek; narasi lengkap hanya di `words` karaoke |
 | Video ditolak reviewer | Gambar sama di dua scene / teks terpotong / frame hitam | Kembali ke §5.3 + §5.8 — jangan upload versi yang ditolak |
 
 ## 11. Yang tidak boleh dilakukan
 
 - Jangan memakai gambar AI; jangan memakai foto yang sama di dua scene berurutan (re-zoom/re-tint); jangan memakai gambar tanpa lisensi jelas.
-- Jangan memakai voice Piper `news_tts` di channel monetisasi sebelum lisensinya dicek; jangan meniru suara orang nyata tanpa izin.
+- Jangan memakai voice Piper `news_tts` di channel monetisasi (non-komersial); jangan meniru suara orang nyata tanpa izin.
 - Jangan memakai TTS cloud bila jaringannya memblokir layanannya (tanpa fallback offline).
 - Jangan melewati verifikasi frame — video yang belum dicek frame-nya tidak boleh di-upload.
 - Jangan mempublikasikan sebelum reviewer approve (upload pertama selalu PRIVATE).
@@ -236,12 +267,13 @@ Aturan lisensi voice (detail: `../../references/policies.md` §3): engine boleh 
 
 ## 12. Peringatan produksi massal — risiko tidak orisinal
 
-Konten fakta dengan template yang repetitif (hook sama, struktur sama, visual sama, hanya fakta diganti) berisiko dinilai **tidak orisinal** oleh platform (risiko monetisasi reused/unoriginal content `[perlu-verifikasi]` sumber resmi terbaru). Checklist variasi — WAJIB sebelum render video ke-N dalam satu niche:
+Konten fakta dengan template yang repetitif (hook sama, struktur sama, visual sama, hanya fakta diganti) berisiko dinilai **tidak orisinal** oleh platform. YouTube (Channel monetization policies, dibaca 4 Des 2026 — RESEARCH §1.3): sejak 15 Jul 2025 kebijakan "repetitious content" bernama **"inauthentic content"** — konten yang "looks like it's made with a template" = tidak bisa dimonetisasi. TikTok (CG 24 Sep 2026) dan Instagram (30 Apr 2026) punya aturan setara. Checklist variasi — WAJIB sebelum render video ke-N dalam satu niche:
 
 - [ ] Hook memakai pola berbeda dari 2 video terakhir (lihat tabel §5.1).
 - [ ] Urutan fakta / sudut pandang berbeda (bukan sekadar ganti topik).
 - [ ] Minimal 1 fakta dengan bukti yang kamu verifikasi sendiri dari sumber primer (bukan salin dari video/artikel lain).
 - [ ] Visual: gaya grading / komposisi kartu berbeda dari video sebelumnya.
+- [ ] **Format berbeda dari video sebelumnya** (ganti komposisi §5.6: Facts → Quote → Ranking → Story → Reaction) — jangan render 3 video berurutan dengan komposisi yang sama.
 - [ ] Nilai tambah nyata: konteks, perbandingan angka, atau koreksi miskonsepsi — bukan sekadar membacakan daftar.
 - [ ] Naskah ditulis ulang dengan kalimat sendiri, bukan template copy-paste dengan kata diganti.
 

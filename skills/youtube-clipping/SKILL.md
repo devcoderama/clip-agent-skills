@@ -1,7 +1,7 @@
 ---
 name: youtube-clipping
 description: Riset momen viral dari video/stream YouTube lewat heatmap, transkrip Whisper, dan rubrik skor — menemukan 5–10 kandidat klip Shorts terurut sebelum render. Dipakai saat memilih momen dari video panjang/stream, sebelum serah terima ke clip-production.
-version: 2.0.0
+version: 2.1.0
 last_verified: 2026-12-04
 ---
 
@@ -19,8 +19,7 @@ short-form, lalu menyerahkannya ke produksi sebagai `moments.json`:
 5–10 kandidat TERURUT dengan skor + alasan — bukan satu pilihan.
 
 Skill ini HANYA riset (pilih momen + window). Render, caption, dan upload
-ada di `clip-production` — lihat
-[clip-production/SKILL.md](../clip-production/SKILL.md).
+ada di `clip-production` — lihat [clip-production/SKILL.md](../clip-production/SKILL.md).
 
 ## 2. Kapan dipakai
 
@@ -37,8 +36,7 @@ ada di `clip-production` — lihat
 - Jenis konten: stream ber-facecam / video produksi tanpa facecam /
   konten bicara/podcast (menentukan layout yang disarankan).
 - Channel tujuan + aturan campaign yang berlaku (bila klip untuk campaign)
-  — identitas channel/akun ada di
-  [config.example.yaml](../../config.example.yaml), bukan di skill ini.
+  — identitas channel/akun ada di [config.example.yaml](../../config.example.yaml).
 - Bila ada: brief campaign (durasi minimum, teks wajib, larangan) —
   kebijakan campaign/platform SELALU menang atas taktik growth.
 
@@ -48,10 +46,13 @@ ada di `clip-production` — lihat
 
 1. **Cari video/stream viral** dari channel besar (sumber contoh generik
    di `references/examples-2026-12-03.md` — lampiran bertanggal).
-2. **Baca heatmap** video — puncak heatmap = momen viral (§4.2).
+2. **Baca heatmap** video — puncak heatmap = momen viral (§4.2). Bila
+   mau otomatis, jalankan `find_moments.py` (§4.7) yang menggabungkan
+   heatmap + 5 sinyal lain.
 3. **Unduh audio penuh** dengan yt-dlp (aturan download di
    `clip-production/SKILL.md` §1–§2).
-4. **Transkripsi dengan Whisper** untuk mencari momen (§4.3).
+4. **Transkripsi dengan Whisper** untuk mencari momen (§4.3) — atau
+   beri transkrip yang sudah ada ke `find_moments.py` (§4.7).
 5. **Tentukan window adaptif** di sekitar momen terbaik (§4.5).
 6. **Serahkan ke produksi** (§6): `moments.json` + transkrip + layout.
 
@@ -68,35 +69,18 @@ yt-dlp --dump-json --no-download "https://www.youtube.com/watch?v=<VIDEO_ID>"
 ```
 
 Hasil yang diharapkan `[teruji]`: output JSON berisi field `heatmap` —
-list segmen dengan kunci `start_time` / `end_time` / `value` (0–1).
-Pada uji 2026-12-04: 100 segmen, puncak tertinggi `value=1.0`.
-Angka puncak tiap video berbeda — contoh angka nyata yang bertanggal ada di
+list segmen `{start_time, end_time, value}` (0–1); pada uji 2026-12-04:
+100 segmen, puncak tertinggi `value=1.0`. Urutkan puncak dari `value`
+tertinggi, ambil 5–10 puncak teratas — `find_moments.py` (§4.7) melakukan
+ini otomatis beserta 5 sinyal lain. Angka puncak tiap video berbeda —
+contoh angka nyata yang bertanggal ada di
 [references/examples-2026-12-03.md](references/examples-2026-12-03.md),
 JANGAN pakai angka itu sebagai aturan.
 
-Urutkan puncak dari `value` tertinggi, ambil 5–10 puncak teratas:
-
-```python
-import json, subprocess
-raw = subprocess.check_output(
-    ["yt-dlp", "--dump-json", "--no-download",
-     "https://www.youtube.com/watch?v=<VIDEO_ID>"], text=True)
-data = json.loads(raw)
-peaks = sorted(data.get("heatmap") or [],
-               key=lambda s: s["value"], reverse=True)[:10]
-for s in peaks:
-    print(f"{s['start_time']:.0f}–{s['end_time']:.0f}  value={s['value']:.3f}")
-```
-
-Catatan:
-
-- `value` adalah intensitas relatif (0–1) di video itu, BUKAN jumlah
-  penonton absolut — puncak 0,6 di satu video tidak sebanding dengan
-  puncak 0,6 di video lain.
-- Bila field `heatmap` tidak ada pada video tertentu, lanjut ke sinyal
-  fallback (§4.4) — jangan memaksa memakai heatmap yang tidak ada.
-- Heatmap hanya menunjukkan "banyak ditonton ulang", bukan "layak klip":
-  tiap puncak tetap dinilai dengan rubrik §4.6.
+Catatan: `value` itu intensitas relatif (0–1) di video itu, BUKAN jumlah
+penonton absolut. Bila field `heatmap` tidak ada, lanjut ke sinyal
+fallback (§4.4). Heatmap hanya menunjukkan "banyak ditonton ulang",
+bukan "layak klip": tiap puncak tetap dinilai dengan rubrik §4.6.
 
 ### 4.3 Transkripsi & cari momen `[dari-repo]`
 
@@ -107,13 +91,11 @@ Perintah berikut `[dari-repo]`:
 ffmpeg -ss <start> -t <dur> -i <input.opus> -ac 1 -ar 16000 <out.wav>
 ```
 
-Model Whisper `[dari-repo]`:
-
-- `"base"` = **cari momen** (cepat, cukup untuk berburu momen).
-- `"small"` = **timing final** — subtitle akurat, timing-nya yang jadi acuan.
-- **PERINGATAN:** timing model `base` bisa meleset ~4,5 detik (terbukti
-  pada transkrip Cheetah). Jangan tentukan window final dari timing
-  `base` saja — verifikasi dengan `small`.
+Model Whisper `[dari-repo]`: `"base"` = **cari momen** (cepat, cukup
+untuk berburu momen); `"small"` = **timing final** — subtitle akurat,
+timing-nya yang jadi acuan. **PERINGATAN:** timing model `base` bisa
+meleset ~4,5 detik (terbukti pada transkrip Cheetah). Jangan tentukan
+window final dari timing `base` saja — verifikasi dengan `small`.
 
 Cari di transkrip: kalimat dengan emosi tinggi, punchline, reaksi,
 angka/taruhan ("$1M", "kalah", "menang"), dan momen yang bisa dikutip.
@@ -124,50 +106,43 @@ Pakai bila field `heatmap` tidak tersedia, dikombinasikan (bukan satu sinyal
 saja). Semua sinyal di bawah ini `[perlu-verifikasi]` sebagai prediktor
 momen — catat mana yang dipakai per kandidat di field `alasan`:
 
-1. **Lonjakan energi audio** — bagian audio yang jelas lebih keras/ramai
-   dari sekitarnya (teriakan, sorakan, tawa penonton).
-2. **Tawa / teriakan** — deteksi dari transkrip (penanda `[tawa]`,
-   `[teriakan]`) atau dari lonjakan energi audio.
-3. **Kata kunci emosional di transkrip** — kata seru, makian, nama orang,
-   angka taruhan, "tidak mungkin", "gila", dan sejenisnya.
-4. **Chat replay bila ada** — lonjakan pesan/donasi pada stream (bila
-   tersedia); chat ramai ≠ momen bagus bila isinya spam — baca isinya.
+1. **Lonjakan energi audio** — bagian audio yang jelas lebih keras/ramai dari sekitarnya (teriakan, sorakan, tawa penonton).
+2. **Tawa / teriakan** — deteksi dari transkrip (penanda `[tawa]`, `[teriakan]`) atau dari lonjakan energi audio.
+3. **Kata kunci emosional di transkrip** — kata seru, makian, nama orang, angka taruhan, "tidak mungkin", "gila", dan sejenisnya.
+4. **Chat replay bila ada** — lonjakan pesan/donasi pada stream (bila tersedia); chat ramai ≠ momen bagus bila isinya spam — baca isinya.
 
 ### 4.5 Window adaptif
 
 - **Default awal 40–47 detik** untuk klip stream/challenge `[dari-repo]`
   — ini DEFAULT, BUKAN aturan kaku. Durasi mengikuti isi.
-- **Batas minimum campaign:** patuhi minimum campaign yang berlaku
-  (contoh: Whop min 8 detik) — lihat
-  [platform-specs.md](../../references/platform-specs.md).
-- **Batas maksimum platform:** YouTube Shorts 3 menit — lihat
+- **Batas minimum campaign & maksimum platform:** patuhi minimum campaign
+  (contoh: Whop min 8 detik) dan maks Shorts 3 menit — lihat
   [platform-specs.md](../../references/platform-specs.md).
 - **Cari batas kalimat/beat:** window dimulai tepat sebelum kalimat/beat
-  hook dan berakhir tepat sesudah payoff. Tambah **pre-roll** secukupnya
-  (biasanya 1–3 detik sebelum hook) agar hook tidak terpotong, lalu
-  **trim** kelebihan di ujung.
-- Window HARUS memuat satu busur lengkap: hook di awal, isi, dan penutup
-  yang memuaskan (punchline / reaksi / hasil). Jangan potong di tengah
-  kalimat atau di tengah momen.
+  hook dan berakhir tepat sesudah payoff (tambah pre-roll 1–3 detik agar
+  hook tidak terpotong, lalu trim kelebihan di ujung). Window HARUS memuat
+  satu busur lengkap (hook–isi–penutup); jangan potong di tengah kalimat/momen.
 - Kalau `--download-sections` gagal atau section mendarat tidak tepat,
   lihat perangkap di `clip-production/SKILL.md` §2.2 (minta 10 detik lebih
   awal, pre-roll keyframe ~5 detik, dst.) `[dari-repo]`.
 
 ### 4.6 Rubrik skor kandidat momen
 
-Nilai SETIAP kandidat pada 7 kriteria di bawah. Skor total 0–100.
-Hasilkan **5–10 kandidat TERURUT** (skor tertinggi dulu), masing-masing
-dengan skor + alasan — bukan satu pilihan.
+Nilai SETIAP kandidat pada 7 kriteria di bawah (total 0–100) dan
+hasilkan **5–10 kandidat TERURUT** (skor tertinggi dulu), masing-masing
+dengan skor + alasan — bukan satu pilihan. Detail cara menilai tiap
+kriteria + pemetaan dari rubrik transkrip 6 dimensi ada di
+[references/find-moments.md](references/find-moments.md) §3.
 
-| # | Kriteria | Bobot | Cara menilai |
-|---|---|---|---|
-| 1 | Hook kuat | 0–20 | 1–3 detik pertama langsung menarik tanpa konteks (kalimat mengejutkan, reaksi besar, taruhan jelas) |
-| 2 | Puncak emosi | 0–20 | Ada emosi puncak yang terasa (kaget, tawa, kecewa, kemenangan) — bukan datar |
-| 3 | Berdiri sendiri tanpa konteks | 0–15 | Penonton baru paham tanpa menonton video penuh |
-| 4 | Payoff jelas | 0–15 | Ada hasil/penutup yang memuaskan di dalam window (bukan menggantung tanpa jawaban) |
-| 5 | Bisa dikutip | 0–10 | Ada kalimat yang bisa jadi teks hook / judul / caption |
-| 6 | Dinamika visual | 0–10 | Ada perubahan visual (reaksi wajah, gerakan, pergantian adegan) — bukan satu frame diam |
-| 7 | Risiko hak cipta | 0–10 | Rendah = 10, sedang = 5, tinggi = 0. Musik/lagu penuh, cuplikan film, atau klip orang lain tanpa transformasi = risiko tinggi |
+| # | Kriteria | Bobot |
+|---|---|---|
+| 1 | Hook kuat | 0–20 |
+| 2 | Puncak emosi | 0–20 |
+| 3 | Berdiri sendiri tanpa konteks | 0–15 |
+| 4 | Payoff jelas | 0–15 |
+| 5 | Bisa dikutip | 0–10 |
+| 6 | Dinamika visual | 0–10 |
+| 7 | Risiko hak cipta (rendah = 10, sedang = 5, tinggi = 0) | 0–10 |
 
 Aturan skor:
 
@@ -179,6 +154,34 @@ Aturan skor:
 - Tulis alasan per kandidat dalam 1–2 kalimat: momen apa, mengapa skornya
   begitu, dan apa risikonya. Alasan kosong = kandidat belum dinilai.
 
+### 4.7 `find_moments.py` — riset otomatis multi-sinyal `[teruji]`
+
+Skrip `scripts/find_moments.py` (v1.0.0) menghasilkan `moments.json` dari
+gabungan 6 sinyal: heatmap yt-dlp, energi audio, transkrip (kepadatan kata +
+intonasi), tawa/teriakan/jeda-lalu-ledakan, scene change (scenedetect), dan
+komentar bertimestamp. Bobot tiap sinyal diatur di `config.yaml` bagian
+`find_moments` — bobot default adalah titik awal yang BELUM dikalibrasi
+(prosedur: [references/calibration.md](references/calibration.md)). Detail
+lengkap ada di [references/find-moments.md](references/find-moments.md).
+
+Perintah berikut `[teruji]` (2026-12-04, 3 video lokal + 1 heatmap live):
+
+```bash
+python3 scripts/find_moments.py --url "https://www.youtube.com/watch?v=<ID>" \
+    --layout v3-split --out moments.json
+python3 scripts/find_moments.py --input clip.mp4 --transcript clip.srt \
+    --layout v3-split --out moments.json
+```
+
+Hasil yang diharapkan `[teruji]`: `moments.json` valid + ringkasan kandidat
+di stdout. Uji 2026-12-04: Speed GTA 6 (17.550 dtk, heatmap saja) → 8 kandidat,
+puncak 1,0 jadi #1; klip lokal 46–49 dtk (SRT + audio + scene) → 2–3 kandidat
+valid tiap video; `--transcribe tiny` pada audio 43,5 dtk → momen puncak
+`He died!` jadi kandidat #1. Penilaian reviewer (agen, bukan Rams): 7/10
+kandidat teratas layak klip (70%, ambang 60%) — rincian di
+`references/find-moments.md` §8. Video pendek (< 60 dtk) umumnya menghasilkan
+2–4 kandidat, bukan 5–10 — itu sah; aturan 5–10 berlaku untuk video panjang.
+
 ## 5. Output & kriteria lulus
 
 ### 5.1 Output standar: `moments.json`
@@ -187,9 +190,10 @@ Satu file JSON per video sumber. Skema dimiliki skill ini — definisi
 lengkap + contoh + cara validasi ada di
 [references/moments-schema.md](references/moments-schema.md).
 Ringkasnya: `video_id`, `video_title`, `generated_at`, dan list `moments`
-(`start`, `end`, `score`, `alasan`, `hook`, `layout`,
-`risiko_hak_cipta`). Field/nama tidak boleh diubah sepihak — skema ini
-disepakati dengan `clip-production` yang mengonsumsinya.
+(`start`, `end`, `score`, `alasan`, `hook`, `layout`, `risiko_hak_cipta`).
+Field/nama tidak boleh diubah sepihak — skema ini disepakati dengan
+`clip-production` yang mengonsumsinya. `find_moments.py` boleh menambah field
+OPSIONAL (sinyal, rubrik, potong, risiko — lihat skema §2.4); field wajib tidak berubah.
 
 ### 5.2 Serah terima ke produksi
 
@@ -197,19 +201,17 @@ Serahkan ke [clip-production/SKILL.md](../clip-production/SKILL.md):
 
 - `moments.json` (5–10 kandidat terurut).
 - Transkrip model `small` untuk subtitle.
-- Layout yang disarankan per momen (lihat
-  [clip-production/layouts.md](../clip-production/layouts.md)):
-  `v3-split` untuk stream ber-facecam, `vertical-crop` untuk video
-  produksi tanpa facecam, `split-bagi-dua` untuk konten bicara/podcast,
-  `blur-bg` untuk konten 16:9.
+- Layout yang disarankan per momen ([layouts.md](../clip-production/layouts.md)):
+  `v3-split` (stream facecam), `vertical-crop` (produksi), `split-bagi-dua`
+  (bicara/podcast), `blur-bg` (16:9).
 - Judul, deskripsi, hashtag, playlist, dan channel tujuan (dari config).
 
 ### 5.3 Kriteria lulus (riset selesai bila semua terpenuhi)
 
 - [ ] `moments.json` valid (lolos `python3 -m json.tool`, lihat
   [moments-schema.md](references/moments-schema.md)).
-- [ ] 5–10 kandidat, terurut skor tertinggi dulu, tiap kandidat punya
-  skor + alasan + hook yang disarankan + layout + risiko hak cipta.
+- [ ] 5–10 kandidat, terurut skor tertinggi dulu, tiap kandidat punya skor +
+  alasan + hook yang disarankan + layout + risiko hak cipta.
 - [ ] Tiap window memuat busur lengkap (hook–isi–penutup), tidak memotong
   tengah kalimat/momen.
 - [ ] Durasi tiap window mematuhi minimum campaign dan maksimum platform.
@@ -223,15 +225,13 @@ Ringkasan yang berlaku untuk riset momen (bukan pengganti file itu):
 
 - **Transformatif atau tidak sama sekali.** Klip harus transformatif:
   potongan pendek + edit sendiri (caption, reframing, pacing, konteks
-  baru) + atribusi sumber. Repost video orang lain tanpa transformasi
-  DILARANG.
+  baru) + atribusi sumber. Repost tanpa transformasi DILARANG.
 - **JANGAN menjanjikan "lolos copyright".** Content ID claim bisa muncul
   kapan saja; klaim ≠ strike. Klip musik live sangat rawan kena klaim
   melodi/lirik `[dari-repo]`. Baca notifikasi platform sebelum panik.
 - **Risiko monetisasi reused/unoriginal content** (YouTube): konten
   template repetitif tanpa nilai tambah berisiko dinilai tidak orisinal
-  `[perlu-verifikasi]` sumber resmi terbaru — variasikan hook, pacing,
-  dan sudut pandang tiap klip.
+  `[perlu-verifikasi]` — variasikan hook, pacing, dan sudut pandang.
 - **Musik berhak cipta tanpa izin DILARANG.** Jangan ganti audio live
   (campaign Whop) dengan musik. Hanya musik/SFX bebas lisensi.
 - **Larangan etika (eksplisit):** tidak ada fake engagement/views; tidak
@@ -253,10 +253,10 @@ Ringkasan yang berlaku untuk riset momen (bukan pengganti file itu):
 - **"40–47 detik" bukan aturan kaku** — itu default awal untuk klip
   stream/challenge `[dari-repo]`; patuhi minimum campaign dan maksimum
   platform, potong sependek mungkin tanpa merusak busur cerita.
-- **Views dan puncak heatmap berubah.** Contoh angka spesifik (ID video,
-  views, puncak) cepat basi — semuanya dipindah ke lampiran bertanggal
-  [references/examples-2026-12-03.md](references/examples-2026-12-03.md).
-  Jangan salin angka dari lampiran ke badan skill.
+- **Views dan puncak heatmap berubah.** Contoh angka spesifik cepat basi —
+  semuanya di lampiran bertanggal
+  [references/examples-2026-12-03.md](references/examples-2026-12-03.md);
+  jangan salin angka dari lampiran ke badan skill.
 - **Video MrBeast: waspadai SABR itag 616 dan AV1 `[dari-repo]`** — paksa
   H.264 DASH; video bisa 30fps (format 299 mungkin TIDAK ada). Detail di
   `clip-production/SKILL.md` §2.1.
@@ -266,6 +266,8 @@ Ringkasan yang berlaku untuk riset momen (bukan pengganti file itu):
 ## 8. Referensi
 
 - [references/moments-schema.md](references/moments-schema.md) — skema `moments.json` (pemilik: skill ini) + contoh + validasi.
+- [references/find-moments.md](references/find-moments.md) — prosedur `find_moments.py`: 6 sinyal, format config, rubrik transkrip, titik potong, risiko, bukti uji `[teruji]`.
+- [references/calibration.md](references/calibration.md) — prosedur kalibrasi bobot/rubrik dari `clip-performance-loop` (tanpa angka karangan).
 - [references/examples-2026-12-03.md](references/examples-2026-12-03.md) — lampiran bertanggal: contoh spesifik (ID, views, puncak heatmap).
 - [references/platform-specs.md](../../references/platform-specs.md) — durasi maksimum, safe zone, loudness (sumber + tanggal verifikasi).
 - [references/policies.md](../../references/policies.md) — hak cipta, orisinalitas, larangan etika (satu sumber kebenaran).

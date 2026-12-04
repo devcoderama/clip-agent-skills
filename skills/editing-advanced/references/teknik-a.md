@@ -103,8 +103,7 @@ ffmpeg -i in.mp4 -vf "drawtext=text='QUALITY':fontfile=/path/Anton-Regular.ttf:f
 ## Versi yang berjalan
 
 - ffmpeg 8.1.2 [teruji] — perintah di atas (input sintetis, 4 Des 2026).
-- Remotion 4.0.548 [dari-repo] — contoh `spring` di atas belum di-render
-  ulang di refactor ini [perlu-verifikasi].
+- Remotion 4.0.548 [teruji] — komponen `KineticType.tsx` ter-render contoh 4 Des 2026 (demo 540p, frame diperiksa).
 
 ## Referensi
 

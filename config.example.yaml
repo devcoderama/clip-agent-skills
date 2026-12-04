@@ -51,6 +51,58 @@ caption:
       # Tayang di >1 platform (TikTok/Reels/Shorts). Tepi bawah y<=1248.
       bottom_edge_y_max: 1248
 
+# --- Pipeline clipkit (orkestrator satu perintah — lihat
+#     skills/clip-production/references/clipkit.md; skema: config.schema.yaml) ---
+pipeline:
+  workdir: "~/workspace/clips"   # folder output bila --out-dir tidak diberi
+  concurrency: 1                 # HARUS 1 — RAM ketat; jangan render + Whisper bersamaan
+  whisper_model: "small"         # acuan timing subtitle ("base" meleset ~4,5 dtk; "tiny" hanya uji cepat)
+  whisper_language: null         # null = deteksi otomatis (en/id/dll)
+  layout_default: "v3-split"
+  preroll_seconds: 10.0          # fetch minta start 10 dtk lebih awal (perangkap (a))
+  encoding: "crf"                # crf | bitrate (bitrate = target resmi YouTube)
+  skip_steps: []                 # langkah opsional yang dilewati (deadair, hook, punch, reframe, loop)
+  keep_intermediates: true       # false = hapus file antara setelah klip sukses
+
+# --- find_moments (bobot W1 — belum dikalibrasi; lihat references/calibration.md) ---
+find_moments:
+  weights:
+    heatmap: 0.30
+    audio_energy: 0.20
+    transcript: 0.20
+    laugh_shout_burst: 0.10
+    scene_change: 0.10
+    comments: 0.10
+  window:
+    target_seconds: 45.0
+    min_seconds: 8.0              # minimum campaign Whop
+    max_seconds: 180.0            # maksimum Shorts 3 menit
+    preroll_seconds: 1.5
+  layout_default: "v3-split"
+  content_type: null              # stream | podcast | production | wide
+  yt_dlp: null                    # null = cari di PATH (atau paths.yt_dlp di atas)
+
+# --- Preset gaya (editing-advanced/styles/*.yaml) ---
+styles:
+  default: "podcast-clean"       # dipakai bila --style tidak diberi
+  dir: null                      # null = skills/editing-advanced/styles/
+
+# --- Encoding (target resmi YouTube — lihat references/encoding.md) ---
+encoding:
+  mode: "crf"                    # crf | bitrate
+  crf: 18
+  audio_bitrate_kbps: 384        # AAC-LC 384 kbps
+  target_lufs: -14.0             # target loudnorm (praktik umum, bukan spek resmi platform)
+  true_peak_db: -1.0             # BATAS pengiriman <= -1 dBTP (clipkit teruskan --tp = -1.5 ke loudnorm.sh; AAC menaikkan TP ~0,3 dB)
+
+# --- QA gate ---
+qa:
+  min_duration: 8.0
+  loudness_target: -14.0
+  loudness_tol: 2.0
+  caption_preset: null           # null = dipilih dari --platform (D6)
+  fail_on_warn: false            # true = PASS_WITH_WARNINGS dianggap gagal
+
 # --- Jadwal posting (default operasional; variabel eksperimen di
 #     clip-performance-loop — uji jam lain dengan sampel minimum) ---
 posting:

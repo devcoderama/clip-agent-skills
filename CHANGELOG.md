@@ -4,6 +4,174 @@ Semua perubahan penting dicatat di sini. Format: versi + tanggal + ringkasan.
 Label fakta: `[teruji]` = dijalankan + diukur; `[dari-repo]` = klaim lama;
 `[perlu-verifikasi]` = belum bisa dipastikan. Bukti uji: `docs/TESTING.md`.
 
+## [3.0.0] — 2026-12-04 — Upgrade besar v3 (prompt upgrade v3 + Fase 0–3)
+
+Refactor + orkestrasi menyeluruh atas perintah pemilik repo ("kalo
+menurutmu bagus buat upgrade gas aja", 4 Des 2026; gerbang D1–D12
+disetujui "gas semua sesuai rekomendasi"). Branch: `upgrade/skills-v3`
+(dari main `d562b003`). Fase 0: `docs/UPGRADE-PLAN.md` (baseline +
+gap G1–G13 terverifikasi: 8 TERBUKA / 5 TERTUTUP-SEBAGIAN / 0 TERTUTUP).
+Fase 1: `docs/RESEARCH-2026-12.md`. Fase 2: upgrade per skill.
+Fase 3: validasi 3 klip nyata lewat clipkit (lihat bawah + TESTING §10).
+Lint akhir: **0 gagal, 0 peringatan (85 file .md)**. Suite: lihat
+TESTING §9.
+
+### Fondasi (baru)
+- `tests/` (pytest 9.2.0) — 20 file uji + `conftest.py` + `README.md`;
+  358 item terkumpul, 3 deselected (marker network). `run_tests.sh` +
+  `pytest.ini` (default `-m "not network"`). `TMPDIR` wajib di disk
+  home (suite gagal di /tmp tmpfs 512 MB — `OSError: No space left`,
+  lihat TESTING §9).
+- `.github/workflows/ci.yml` — lint + pytest di CI (D9, didahulukan
+  sebelum P1 untuk menahan regresi).
+- `docs/EVAL.md` — prompt uji per skill + kata kunci pemicu (8 skill,
+  diuji `test_eval.py`).
+- `tests/fixtures/` — `manifest.yaml` + `fetch-fixtures.sh` +
+  `verify-fixtures.sh` + `ATTRIBUTION.md`; video TIDAK di-commit.
+  Fixture CC BY terverifikasi sha256: A1 Ton Roosendaal (+ `.srt`
+  Inggris = ground truth), A3 Robyn Grant, C1 Daryl Braithwaite,
+  C2 Burn – 24 Bassoons.
+- `config.schema.yaml` (baru) + `config.example.yaml` (diperbarui).
+
+### Orkestrator — `clip-production` 2.2.1
+- `clipkit.py` v3.0.0 (baru): satu perintah URL/moments.json → klip
+  final + paket upload; `--all` batch (concurrency 1); `--resume`;
+  `--source` lokal; `--find-moments`; `--layout`; `--platform` →
+  preset caption otomatis (D6); `--campaign`; `--loop-mode`;
+  `--encoding` (crf/bitrate); `--whisper-model` (default small).
+- Script baru: `remove_deadair.py` (deteksi hening + filler, dramatic
+  pause dipertahankan), `auto_punch.py` (penekanan kata kunci by
+  energi), `hook_reorder.py` (reorder cold open + window hook
+  terpadat), `reframe.py` (tracking pembicara + EMA smoothing +
+  split-bagi-dua + blur-bg), `loop_ending.py`, `upload_package.py`.
+- **Default preset caption disamakan** (temuan Fase 0 #2):
+  `make_ass.py` ↔ `qa_check.py` sama-sama `cross-post`.
+- Target export: H.264 High Profile 1080p SDR 8 Mbps @30 / 12 Mbps
+  @60, AAC-LC 48 kHz 384 kbps, MP4 faststart (RESEARCH §1.7).
+- SKILL.md 300 → 180 baris (dokumentasi pindah ke `references/`).
+
+### Riset momen — `youtube-clipping` 2.1.0
+- `find_moments.py` (baru): multi-sinyal — heatmap, energi audio,
+  transkrip (SRT/words), komentar, scene change (scenedetect);
+  rubrik + dimensi orisinalitas (klip tanpa edit kreatif = risiko
+  FYF-ineligible / YPP-reused, bukan sekadar skor rendah); smart cut
+  (awal kalimat, saran cold open); bobot config ternormalisasi.
+- Kalibrasi bobot tetap prosedur (bukan angka karangan — R8).
+
+### Editing — `editing-advanced` 2.1.0
+- Library komponen Remotion (9 baru): BlurFocus, DynamicCaption,
+  FreezeFrame, GrowEffect, KineticType, OverlayGraphic, PillCaption,
+  ProgressBar, TiltCard. Resep baru (4): gaming-stream-reaction,
+  quote-motivasi, review-produk-singkat, tutorial-before-after.
+- Style preset (5 YAML): fakta-listicle, gaming-hype, musik-perform,
+  podcast-clean, storytelling. `pacing_report.py` (baru).
+- SFX kit (`sfx/`): `assets.yaml` per peran + lisensi (Pixabay /
+  Mixkit / Freesound-CC0) + `synth_sfx.sh` fallback. Peran `hit`
+  ditambahkan (lihat "Defect" di bawah).
+
+### Strategi — `fyp-strategy` 2.0.0
+- Hook library Indonesia: **33 pola** — status
+  `[menunggu-review-penutur-asli]` (D12): klaim "natural" TIDAK
+  ditulis `[teruji]` sampai pemilik repo mereview. `score_hook.py`
+  (baru): skor + saran + penalti clickbait + varian satu variabel.
+- Ambang persen universal DIHAPUS (tidak ada angka resmi).
+  Playbook seri (episode 30–45 dtk, recap 2–3 dtk, cliffhanger
+  spesifik, konversi Ep1→2). Jadwal 07:00+19:00 tetap eksperimen.
+
+### QA — `clip-qa-gate` 0.2.1
+- Cek caption **ukur piksel** (`caption_pixels` + `_glyph_x_range`,
+  BUKAN OCR) + mock UI platform (`ui_overlay`, angka organik Fernya
+  Nov 2026 + mode ketat template iklan) + cek hook heuristik +
+  pacing + cek WARN "reused". Total cek terdefinisi konsisten: 20
+  (temuan Fase 0 #3 — "14 cek" v2 = cara hitung lama).
+- SKILL.md 278 baris; `references/qa-checks-detail.md` (baru).
+
+### Performa — `clip-performance-loop` 0.2.0
+- `import_metrics.py` + `retention_curve.py` (baru): impor CSV manual
+  (D5, tanpa kredensial); retention curve → saran edit per detik;
+  pemenang → `winners.md` + usulan bobot rubrik (prosedur saja).
+  Pembanding = median kanal sendiri. SKILL.md 294 → 280 baris.
+
+### Remotion — `remotion-shorts` 3.0.0
+- Komposisi baru: QuoteShort, RankingShort, StoryShort,
+  ReactionOverlay (total 5). `duck_music.py` (baru).
+  `sync_words.py`: align dari teks naskah + interpolasi + chunk
+  maks 5 kata.
+- TTS ID: ElevenLabs tetap utama; **Piper `news_tts` DILARANG untuk
+  konten monetisasi** (non-komersial, RESEARCH §5.1).
+
+### Whop — `whop-clip-ship` 2.1.0
+- **Bug watermark Ella DIPERBAIKI** (temuan Fase 0 #1 + D11):
+  preflight lama FAIL untuk watermark apa pun kecuali `"none"`,
+  termasuk `"clip-ship"` — padahal Ella mengizinkan watermark The
+  Clip Ship. Kini per-campaign + regression test
+  (`test_ella_clipship_watermark_allowed`).
+- Preflight tambah: watermark orang lain + label AI, cek akun,
+  duplikasi (ID/URL/tracker nyata), batas harian, probe file nyata.
+  ROI = payout ÷ jam + 3 skenario (pesimis/realistis/optimis).
+- Data campaign `last_verified: 2026-12-04` (cek live 4 Des 00:10):
+  Mumford AKTIF sisa $9.649 / 58 kreator; Ella AKTIF sisa $2.478 /
+  30 kreator; Slash AKTIF sisa $765 / 5 kreator (kandidat).
+  "31 Mei 2026" TIDAK BISA dipakai sebagai deadline (AUDIT §15).
+
+### Defect QA (sesudah Fase 2 — bukti TESTING §8)
+- **Defect 1 — chunk caption lebar piksel (`make_ass.py`):**
+  chunking lama (4 kata / 42 karakter) tidak membatasi lebar piksel
+  ("whiskers because Harry" ter-render ~722 px, xmax ~x901, 39 px
+  dari rail TikTok x940). Kini `MAX_CHUNK_RENDER_PX = 760` +
+  `RENDER_WIDTH_FACTOR = 0.66` (faktor terukur 0,641–0,645).
+  Terbukti level unit + regresi window A3 60–70. Catatan jujur:
+  baseline 60–70 TIDAK mereproduksi FAIL `ui_overlay` — Defect 1
+  end-to-end PASS→PASS, bukan FAIL→PASS.
+- **Defect 2 — `ui_overlay` FAIL palsu (`qa_check.py`):**
+  bbox piksel terlalu lebar (bulu latar ikut terhitung, x_range
+  (300, 1023) padahal teks x300–500). Kini `_glyph_x_range`
+  (ambang kolom + klaster terpadat menang). Terbukti FAIL→PASS
+  end-to-end (a3test-01: FAIL → PASS, auto_score 19,0/19).
+- **Defect 3 — peran SFX `hit` tidak ada di `assets.yaml`:**
+  4 preset style + SKILL.md merujuk `hit`, hanya ada alias
+  `hit`→`thump` di clipkit.py. Kini entri `hit` ditambahkan
+  (bunyi sama dengan `thump`, satu file `thump.wav`).
+- **Defect 4 — loudnorm two-pass divergen pada input keras
+  (`loudnorm.sh`, ditemukan + diperbaiki di Fase 3):** input B1
+  sudah keras (I=-16,14 LUFS, TP=-0,17 dBTP) — two-pass (measured_*
+  + offset + linear) divergen: TP terukur NAIK saat --tp diturunkan
+  (-1,5 -> -0,88; -2,5 -> -0,82; -3,5 -> +0,63; -4,5 -> +0,79;
+  meleset 5,3 dB; 4x retry clipkit gagal). Kini fallback single-pass
+  (tanpa measured/offset) bila verifikasi two-pass gagal + sekali
+  lagi dengan --tp 0,5 dB lebih rendah. Terbukti: B1 resume lolos
+  percobaan pertama (fallback single-pass --tp -1,5 -> I=-14,63,
+  TP=-1,20); C2 juga lolos via fallback (attempt 2, --tp -2,5 ->
+  I=-15,15, TP=-1,82); input normal tetap two-pass (A1, B2).
+  Two-pass tetap default — single-pass tidak diganti sebagai default.
+
+### Fase 3 — validasi 3 klip nyata (lihat TESTING §10)
+- (a) Podcast A1 Ton Roosendaal (CC BY) — split-bagi-dua (D8),
+  29,80 dtk, QA PASS_WITH_WARNINGS (18,5/19). Percobaan 1 gagal
+  render: split-bagi-dua tidak tahan input 720p (BUG, mitigasi
+  upscale window -> 1080p; kode tidak diubah).
+- (b) Stream+facecam B1 Speed GTA 6 — v3-split, 10,40 dtk, QA
+  PASS_WITH_WARNINGS (18,5/19). Gagal loudnorm 4x (Defect 4),
+  lolos setelah fallback single-pass.
+- (c) Musik C2 Burn – 24 Bassoons (CC BY, non-vokal) —
+  vertical-crop, 42,00 dtk, QA PASS_WITH_WARNINGS (17/19). Hook
+  dilewati (--skip-steps; Defect 5 — hook_reorder gagal di konten
+  non-vokal, tidak diperbaiki di Fase 3).
+- Cadangan B2 Windah COD — v3-split, 19,60 dtk, QA
+  PASS_WITH_WARNINGS (18,5/19) (two-pass lulus duluan).
+- Semua di-upload PRIVATE ke ClipRush Clips (judul `[TEST v3] `)
+  atas perintah pemilik (revisi D10, 4 Des 2026).
+
+### Yang BELUM (terbuka — lihat TESTING §11)
+- `references/platform-specs.md` + `references/policies.md` BELUM
+  diperbarui dari RESEARCH §1 (masih `last_verified: 2026-12-03`).
+- Hook library ID (33 pola) menunggu review penutur asli (Rams, D12).
+- Tetap terbuka: zoompan `d=1` di footage nyata; "review 24–48 jam"
+  Whop; `fadewhite`/`fadeblack` xfade; safe zone organik TikTok/Reels;
+  syarat Slash 200rb+ views/bulan.
+- Alias SFX `hit`→`thump` di clipkit.py masih ada (redundan pasca
+  Defect 3 — kandidat bersih-bersih).
+
 ## [2.0.0] — 2026-12-04 — Upgrade besar (prompt upgrade + audit fase 1)
 
 Refactor menyeluruh atas perintah pemilik repo ("gas semua sesuai rekomendasi",

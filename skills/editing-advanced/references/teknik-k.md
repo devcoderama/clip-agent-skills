@@ -105,8 +105,7 @@ not valid in init eval_mode") [teruji].
 - ffmpeg 8.1.2 [teruji] — versi perbaikan di atas (input sintetis,
   4 Des 2026). Resep lama (dengan `shortest=1`) [teruji] GAGAL — jangan
   dipakai.
-- Remotion 4.0.548 [dari-repo] — contoh `spring` (damping 14, stiffness
-  160) di atas belum di-render ulang di refactor ini [perlu-verifikasi].
+- Remotion 4.0.548 [teruji] — komponen `GrowEffect.tsx` ter-render contoh 4 Des 2026 (demo 540p, frame diperiksa; spring damping 14, stiffness 160).
 
 ## Referensi
 

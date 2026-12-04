@@ -49,18 +49,49 @@ OTP/login ke siapa pun untuk mengeceknya.
 siap pakai (lihat `archive/README.md`) untuk campaign yang benar-benar sudah
 berakhir — dibuktikan cek live, bukan dari tanggal brief lama.
 
+**Refresh 4 Des 2026 02:39 WIB (cek ulang halaman publik Content Rewards,
+tanpa login — crawl langsung, bukan dari ingatan):**
+
+- **Mumford: AKTIF, menerima klip** — terpakai $2.782 → **$2.785**, sisa
+  **$9.646** (total $12.431, min $3, maks $600, rate $2/1K, 58 kreator).
+  ClippingAlpha (cermin halaman yang sama, crawl 3 Des 19:17 UTC):
+  sisa $9.645, laju bakar ~$58/hari → sisa budget ~52 hari (proyeksi,
+  BUKAN deadline), $1.265 dibayar ke clipper dalam 7 hari.
+- **Ella: AKTIF, menerima klip** — terpakai $1.666 → **$1.673**, sisa
+  **$2.471** (total $4.144, min $4,50, maks $400, rate $3/1K, kreator
+  30 → **31**). ClippingAlpha: sisa $2.477, laju bakar ~$46/hari → sisa
+  budget ~38 hari (proyeksi, BUKAN deadline), $429 dibayar dalam 7 hari.
+- **Slash: MASIH LIVE menurut ClippingAlpha** ("Slash · Press Circuit
+  Clips", $3/1K) — TAPI budget diperkirakan habis **~2–3 hari** pada laju
+  bakar saat ini. Angka repo (terpakai $1.060, sisa $765, 5 kreator)
+  **[perlu-verifikasi]**: URL halaman Content Rewards Slash tidak ada di
+  repo sehingga sisa budget/creator tidak bisa dicek ulang dari sumber
+  primer. Jangan kerjakan Slash tanpa cek live dulu.
+- **Fee platform 10% (baru dicatat):** payout di dokumen ini adalah BRUTO.
+  Content Rewards memotong fee 10% — bersih: Mumford $1,80/1K (maks
+  $540/klip), Ella/Slash $2,70/1K (maks Ella $360/klip, Slash $180/klip).
+  Sumber: ClippingAlpha + dev.to + clipsdk (meringkas ketentuan Content
+  Rewards), crawl 3 Des 2026.
+- Deadline ketiga campaign tetap **[perlu-verifikasi]** — tidak tercantum
+  di halaman campaign mana pun.
+
 ---
 
 ## 1. Tabel Perbandingan
 
 | Campaign | Rate (per 1K views) | Min payout / klip | Max payout / klip | Budget (total / terpakai / sisa) | Deadline | Creators | Klip sama lintas platform? |
 |---|---|---|---|---|---|---|---|
-| Mumford & Sons / Chris Stapleton | **$2** | **$3** (1.500 views) | **$600** (300.000 views) | $12.431 / $2.782 / **$9.649** | [perlu-verifikasi] | 58 | **BOLEH** (1x per platform) |
-| Ella Langley x Kameron Marlowe | **$3** | **$4,50** (1.500 views) | **$400** (≈133.333 views) | $4.144 / $1.666 / **$2.478** | [perlu-verifikasi] | 30 | **DILARANG** (1 klip = 1 platform) |
-| Slash | **$3** | **$6** (2.000 views) | **$200** (≈66.667 views) | $1.825 / $1.060 / **$765** | [perlu-verifikasi] | 5 | [perlu-verifikasi] |
+| Mumford & Sons / Chris Stapleton | **$2** | **$3** (1.500 views) | **$600** (300.000 views) | $12.431 / $2.785 / **$9.646** | [perlu-verifikasi] | 58 | **BOLEH** (1x per platform) |
+| Ella Langley x Kameron Marlowe | **$3** | **$4,50** (1.500 views) | **$400** (≈133.333 views) | $4.144 / $1.673 / **$2.471** | [perlu-verifikasi] | 31 | **DILARANG** (1 klip = 1 platform) |
+| Slash | **$3** | **$6** (2.000 views) | **$200** (≈66.667 views) | $1.825 / $1.060 / **$765** [perlu-verifikasi] | [perlu-verifikasi] | 5 [perlu-verifikasi] | [perlu-verifikasi] |
 
 Angka budget + creators di tabel ini `[teruji]` dari halaman publik Content
-Rewards, **last_verified: 2026-12-04**.
+Rewards, **last_verified: 2026-12-04** — kecuali Slash (lihat §0 refresh
+4 Des: angka Slash tidak bisa dicek ulang tanpa URL halaman campaign-nya).
+
+**Fee platform 10%:** payout di tabel ini BRUTO. Bersih setelah fee:
+Mumford $1,80/1K (maks $540/klip), Ella $2,70/1K (maks $360/klip),
+Slash $2,70/1K (maks $180/klip). Lihat §0.
 
 **Cara membaca ambang views:**
 
@@ -136,18 +167,18 @@ rate: $2 per 1.000 views
 min_payout: $3
 max_payout: $600
 budget_total: $12.431
-budget_terpakai: $2.782
-budget_sisa: $9.649
+budget_terpakai: $2.785
+budget_sisa: $9.646
 creators: 58
 ```
 
 | Item | Keterangan |
 |---|---|
 | Campaign page | https://contentrewards.com/c/campaigns/ab601e43-9404-4375-8e1e-2b49db1aef26 |
-| Rate | **$2 / 1.000 views** |
+| Rate | **$2 / 1.000 views** (bersih setelah fee 10%: $1,80/1K) |
 | Min payout / klip | **$3** (1.500 views) |
-| Max payout / klip | **$600** (300.000 views) |
-| Budget | **$12.431** total; terpakai **$2.782**; sisa **$9.649** `[teruji]` 2026-12-04 |
+| Max payout / klip | **$600** (300.000 views; bersih $540) |
+| Budget | **$12.431** total; terpakai **$2.785**; sisa **$9.646** `[teruji]` 2026-12-04 (cek ulang 02:39 WIB; laju bakar ~$58/hari → sisa ~52 hari, proyeksi ClippingAlpha, BUKAN deadline) |
 | Deadline | **[perlu-verifikasi]** — tidak tercantum di halaman campaign. Brief lama menyebut 31 Mei 2026 (atau sampai budget habis), TAPI campaign live + menerima klip + budget terus terpakai (lihat koreksi §0). Perlakukan sebagai "sampai anggaran habis" sampai ada bukti lain |
 | Creators | **58** (naik dari 56 saat join) `[teruji]` 2026-12-04 |
 | Maks payout per clipper | **30% dari budget** |
@@ -200,20 +231,20 @@ rate: $3 per 1.000 views
 min_payout: $4.50
 max_payout: $400
 budget_total: $4.144
-budget_terpakai: $1.666
-budget_sisa: $2.478
-creators: 30
+budget_terpakai: $1.673
+budget_sisa: $2.471
+creators: 31
 ```
 
 | Item | Keterangan |
 |---|---|
 | Campaign page | https://contentrewards.com/c/campaigns/73994536-d25c-4577-b351-ddfee2e18586 |
-| Rate | **$3 / 1.000 views** |
+| Rate | **$3 / 1.000 views** (bersih setelah fee 10%: $2,70/1K) |
 | Min payout / klip | **$4,50** (1.500 views) |
-| Max payout / klip | **$400** (≈133.333 views) |
-| Budget | **$4.144** total; terpakai **$1.666**; sisa **$2.478** `[teruji]` 2026-12-04 |
+| Max payout / klip | **$400** (≈133.333 views; bersih $360) |
+| Budget | **$4.144** total; terpakai **$1.673**; sisa **$2.471** `[teruji]` 2026-12-04 (cek ulang 02:39 WIB; laju bakar ~$46/hari → sisa ~38 hari, proyeksi ClippingAlpha, BUKAN deadline) |
 | Deadline | **[perlu-verifikasi]** — tidak ada tanggal di halaman campaign maupun brief |
-| Creators | **30** (naik dari 29) `[teruji]` 2026-12-04 |
+| Creators | **31** (naik dari 30) `[teruji]` 2026-12-04 |
 | Diluncurkan | 2 bulan lalu (per halaman campaign, 2026-12-04) |
 
 ### 4.1 Aturan DO (lakukan)
@@ -264,19 +295,20 @@ rate: $3 per 1.000 views
 min_payout: $6
 max_payout: $200
 budget_total: $1.825
-budget_terpakai: $1.060
-budget_sisa: $765
-creators: 5
+budget_terpakai: $1.060  # [perlu-verifikasi]
+budget_sisa: $765  # [perlu-verifikasi] — ClippingAlpha: habis ~2-3 hari
+creators: 5  # [perlu-verifikasi]
 ```
 
 | Item | Keterangan |
 |---|---|
-| Rate | **$3 / 1.000 views** |
+| Campaign page | **[perlu-verifikasi]** — URL halaman Content Rewards Slash belum ada di repo; angka di blok ini tidak bisa dicek ulang dari sumber primer |
+| Rate | **$3 / 1.000 views** (bersih setelah fee 10%: $2,70/1K) |
 | Min payout / klip | **$6** (2.000 views) |
-| Max payout / klip | **$200** (≈66.667 views) |
-| Budget | **$1.825** total; terpakai **$1.060**; sisa **$765** `[teruji]` 2026-12-04 |
+| Max payout / klip | **$200** (≈66.667 views; bersih $180) |
+| Budget | **$1.825** total; terpakai **$1.060**; sisa **$765** `[perlu-verifikasi]` 2026-12-04 — ClippingAlpha 3 Des: "Slash · Press Circuit Clips" masih live, TAPI budget diperkirakan habis **~2–3 hari**; jangan kerjakan tanpa cek live dulu |
 | Deadline | **[perlu-verifikasi]** — tidak ditampilkan di halaman campaign |
-| Creators | **5** `[teruji]` 2026-12-04 |
+| Creators | **5** `[perlu-verifikasi]` 2026-12-04 |
 | Tipe | **Apply-only** (butuh persetujuan sebelum materials terbuka) |
 | Diluncurkan | 3 hari lalu (per halaman campaign, 2026-12-04) |
 

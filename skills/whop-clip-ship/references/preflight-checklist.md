@@ -31,7 +31,12 @@
   "duration_sec": 36,
   "watermark": "none",
   "overlay_format_used": true,
-  "platforms": ["youtube", "instagram", "tiktok"]
+  "platforms": ["youtube", "instagram", "tiktok"],
+  "file_path": "clip.mp4",
+  "accounts_connected": {"whop": true, "content_rewards": true},
+  "submission_id": "UUID-dari-Content-Rewards",
+  "url": "https://www.youtube.com/shorts/....",
+  "posts_today": 1
 }
 ```
 
@@ -47,9 +52,14 @@
 | `title_unique` | boolean | `true` bila judul ini belum dipakai klip lain |
 | `caption` | string | Caption postingan (opsional; dipakai cek kata wajib) |
 | `duration_sec` | number | Durasi klip dalam detik |
-| `watermark` | string | `none` \| `clip-ship` \| `other` |
+| `watermark` | string | `none` \| `clip-ship` \| `other` — izinnya PER-CAMPAIGN (lihat C4) |
 | `overlay_format_used` | boolean | `true` bila memakai format dari folder ClipShip_Overlays |
 | `platforms` | list string | Platform tempat klip diposting |
+| `file_path` | string | (opsional, v2.1.0) Path file klip untuk probe ffprobe — durasi/audio/vertikal dicek dari FILE NYATA, bukan deklarasi. Alias: `video_path`. Tanpa ini, probe jadi WARN |
+| `accounts_connected` | dict/list | (opsional, v2.1.0) `{"whop": true, "content_rewards": true}` atau `["whop", "content_rewards"]`. Tanpa ini, cek akun jadi WARN |
+| `submission_id` | string | (opsional, v2.1.0) UUID submission Content Rewards — dipakai cek duplikasi di tracker |
+| `url` | string | (opsional, v2.1.0) URL publik postingan — dipakai cek duplikasi bila tanpa submission_id |
+| `posts_today` | integer | (opsional, v2.1.0) Jumlah klip campaign ini yang sudah diposting hari ini di platform ini (maks 3) |
 
 ---
 
@@ -60,7 +70,11 @@
 | C1 | Footage dari folder resmi | `footage_from_official_folder` = true | Sumber di luar folder = ditolak |
 | C2 | Judul unik per klip | `title` terisi dan `title_unique` = true | Judul kosong/sama = bisa ditolak |
 | C3 | Durasi minimum | `duration_sec` >= 8 | Di bawah min 8 detik |
-| C4 | Tanpa watermark | `watermark` = `none` | Watermark terdeteksi (kecuali campaign mengizinkan eksplisit — cek brief, lalu sesuaikan field ini) |
+| C4 | Watermark diizinkan campaign | `watermark` ada di daftar izin campaign itu — **Mumford: `none` saja; Ella: `none` atau `clip-ship`; Slash: `none` saja** (brief terkunci, default ketat) | Watermark di luar daftar izin campaign itu. Dulu (bug §1.1.1 UPGRADE-PLAN) semua watermark selain `none` di-FAIL termasuk `clip-ship` di Ella — sudah diperbaiki v2.1.0 + regression test |
+| C5 | Probe file nyata (ffprobe) | `file_path` diisi DAN durasi file ≈ deklarasi (toleransi maks 2 dtk / 5%) DAN file punya audio stream DAN resolusi vertikal (tinggi > lebar) | File tidak ditemukan / durasi file ≠ deklarasi / tanpa audio stream / bukan vertikal. Tanpa `file_path` atau bila ffprobe tidak ada → **WARN** (periksa manual), bukan FAIL |
+| C6 | Akun terhubung (Whop + Content Rewards) | `accounts_connected` menyatakan Whop DAN Content Rewards terhubung | Salah satu belum terhubung. Tanpa field → **WARN** (periksa manual di kedua Settings — daftarnya TERPISAH) |
+| C7 | Duplikasi submit (tracker) | `submission_id`/`url` belum ada di `references/submission-tracker.csv` | Sudah ada di tracker = submit ulang → FAIL. Tanpa `submission_id`/`url` atau tracker tidak ditemukan → **WARN** |
+| C8 | Batas posting harian | `posts_today` (bila diisi) < 3 | Sudah 3 klip hari ini di platform ini. Tanpa field, item ini dilewati |
 
 ---
 
@@ -119,14 +133,23 @@ sebelum approved dan brief dibaca.
 # Dari folder skill whop-clip-ship:
 python3 scripts/preflight.py clip.json
 python3 scripts/preflight.py clip.json --json   # output JSON
+python3 scripts/preflight.py clip.json --tracker path/ke/tracker.csv
+python3 scripts/preflight.py clip.json --no-probe  # lewati probe file nyata
 
 # Exit 0 = LOLOS (boleh submit). Exit 1 = DITOLAK (perbaiki item FAIL dulu).
 # Exit 2 = file JSON tidak bisa dibaca / pemakaian salah.
+# WARN tidak menggagalkan — tapi wajib diperiksa manual sebelum submit.
 ```
 
-**Contoh lolos** (Mumford, 9/9 item): lihat contoh JSON di §1 dengan
+**Contoh lolos** (Mumford, 10 item + 3 WARN bila tanpa `file_path` /
+`accounts_connected` / `submission_id`): lihat contoh JSON di §1 dengan
 `audio_live_kept: true`, `hook_word_count: 6`, keempat hashtag wajib,
 `overlay_format_used: true`, `watermark: "none"`, durasi 36 dtk.
+
+**Contoh lolos Ella dengan watermark** (regression test bug §1.1.1):
+`campaign: "ella"`, `watermark: "clip-ship"`, hashtag Ella lengkap,
+judul mengandung "Strangers", `platforms: ["tiktok"]` (tepat 1),
+durasi 36 dtk → LOLOS. Watermark yang sama di Mumford → FAIL (C4).
 
 **Contoh gagal** (Ella, 2/8 item lolos): `on_screen_text: false`,
 `duration_sec: 5`, `watermark: "other"`, hashtag hanya `#country`,

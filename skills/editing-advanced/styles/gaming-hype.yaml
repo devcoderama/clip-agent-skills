@@ -1,0 +1,47 @@
+name: gaming-hype
+version: 1
+description: "Gaming / stream reaction: padat, keras, momen clutch dibekukan + ditunjuk panah, overlay reaksi di tiap momen."
+content_type: gaming
+techniques:
+  - id: a
+    name: kinetic-typography
+    when: teriakan / clutch / skor — kata raksasa di hook 1-3 dtk
+  - id: j
+    name: freeze-frame
+    when: detail clutch yang harus dianalisis (kill, kesalahan, Easter egg)
+  - id: d
+    name: overlay-graphic
+    when: reaksi / angka (like, skor, lokasi) — maks 1-2 overlay per scene
+caption:
+  style: karaoke
+  font: Montserrat ExtraBold
+  size_px: 70
+  active_color: "#FF3B30"
+  preset: cross-post
+  max_words_per_chunk: 4
+pacing:
+  cuts_per_minute: "30-40"
+  max_static_shot_sec: 2
+  max_transitions_per_5s: 1
+  visual_change_every_sec: 1
+sfx:
+  transition: whoosh
+  moment_map:
+    clutch_kill: hit
+    gagal_lucu: error-sting
+    skor_naik: pop
+    momen_seram: riser
+  ducking_db: -12
+  max_volume_db: -1
+  music_bed_volume: 0.3
+colors:
+  primary: "#FFFFFF"
+  accent: "#FF3B30"
+  background: "#0B0B0B"
+fonts:
+  headline: Anton
+  body: Montserrat ExtraBold
+notes:
+  - "Freeze frame maks 1x per video; lebih dari itu penonton mengira video macet."
+  - "Audio live stream/game JANGAN diganti musik — SFX hanya di bawah audio live."
+  - "Kata raksasa jangan menutupi facecam / HUD penting."

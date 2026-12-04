@@ -6,6 +6,11 @@ Template proyek Remotion yang bisa di-clone untuk YouTube Shorts listicle
 
 - Komposisi: **1080x1920, 30fps**, alur hook → kartu intro fakta → fakta → CTA
 - Karaoke word-level (maks 5 kata/chunk), progress bar, kartu intro 0,7 detik
+- Komposisi v3.0.0 (§5.6, semua terdaftar di `src/Root.tsx`): `FactsShort`
+  (573f), `QuoteShort` (300f), `RankingShort` (480f, 3 item), `StoryShort`
+  (510f, 3 babak), `ReactionOverlay` (300f) — props/JSON contoh di
+  `src/data/formats.ts`; render uji: `npx remotion render src/index.ts
+  <Komposisi> out/test-540.mp4 --scale=0.5 --concurrency=1` [teruji]
 - Versi tool: Remotion **4.0.548**, Node 24.x, npm 10.9.4, ffmpeg 8.1.2
   (`last_verified: 2026-12-03`, `expires: 2027-03-04`) [dari-repo]
 
@@ -42,6 +47,11 @@ persisten bila mesin bisa restart di tengah jalan.
 | `src/index.ts` | Entry point Remotion |
 | `src/Root.tsx` | `RemotionRoot` + komposisi `FactsShort` |
 | `src/compositions/FactsShort.tsx` | Alur hook → fakta → CTA + transisi slide 0,3 dtk |
+| `src/compositions/QuoteShort.tsx` | Kutipan + kata kunci + penulis + sumber (300f) |
+| `src/compositions/RankingShort.tsx` | Ranking top-N, #N → #1 + CTA (480f, 3 item) |
+| `src/compositions/StoryShort.tsx` | Cerita 3 babak + karaoke narasi (510f) |
+| `src/compositions/ReactionOverlay.tsx` | Reaksi berkomentar di atas klip sumber (300f) |
+| `src/data/formats.ts` | Props/JSON contoh keempat komposisi §5.6 |
 | `src/components/Karaoke.tsx` | Caption kata-per-kata (chunk ≤5 kata) |
 | `src/components/ProgressBar.tsx` | Progress bar gradien + thumb |
 | `src/components/IntroCard.tsx` | Kartu intro per fakta (0,7 detik) |
@@ -73,14 +83,21 @@ persisten bila mesin bisa restart di tengah jalan.
 
 ## Music bed + ducking (opsional)
 
-Hanya musik berlisensi aman (YouTube Audio Library, Pixabay, Freesound).
-Campur musik di bawah narasi (-18 s.d. -24 dB) — perintah ducking
-sidechain dengan ffmpeg [dari-repo]:
+Hanya musik berlisensi aman (YouTube Audio Library, Pixabay, Mixkit,
+Freesound-CC0 — lihat `../references/music-bed.md`).
+Campur musik di bawah narasi (-18 s.d. -24 dB) dengan volume envelope —
+**JANGAN pakai `sidechaincompress`**: deteksi RMS-nya bereaksi lambat
+(sidechain 1 dtk yang di-delay hanya menurunkan dialog ~1,5 dB) [teruji].
+Pakai `../scripts/duck_music.py`:
 
 ```bash
-# [dari-repo] — sidechaincompress: musik ditekan saat narasi berbunyi
-ffmpeg -i narasi.wav -i music.wav -filter_complex "[1:a][0:a]sidechaincompress=threshold=0.03:ratio=8:attack=50:release=400[ducked];[0:a][ducked]amix=inputs=2:duration=first" -c:a aac mix.wav
+# [teruji] — musik -12 dB dasar, -12 dB lagi saat narasi bicara (total ~-24 dB)
+python3 ../scripts/duck_music.py --narration narasi.wav --music music.wav --output mix.wav
 ```
+
+Skrip mendeteksi segmen bicara (silencedetect), menurunkan musik dengan
+faktor tetap selama segmen itu, lalu mengukur ulang RMS musik di jendela
+bicara vs jeda (segmen 2 dtk → -11,5 dB dari target -12 dB) [teruji].
 
 Periksa level akhir dengan `volumedetect` / `loudnorm` sebelum render
 final. Target loudness kerja: -14 LUFS, true peak ≤ -1 dBTP

@@ -91,8 +91,7 @@ ffmpeg -i in.mp4 -filter_complex "[0:v]gblur=sigma=8[blurred];[blurred]drawtext=
 ## Versi yang berjalan
 
 - ffmpeg 8.1.2 [teruji] — perintah di atas (input sintetis, 4 Des 2026).
-- Remotion 4.0.548 [dari-repo] — contoh `interpolate` blur di atas belum
-  di-render ulang di refactor ini [perlu-verifikasi].
+- Remotion 4.0.548 [teruji] — komponen `BlurFocus.tsx` ter-render contoh 4 Des 2026 (demo 540p, frame diperiksa; kata panjang butuh keywordSize kecil).
 
 ## Referensi
 

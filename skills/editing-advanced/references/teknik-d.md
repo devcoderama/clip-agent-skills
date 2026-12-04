@@ -92,8 +92,7 @@ ffmpeg -i in.mp4 -i heart.png -filter_complex "[1:v]scale=160:160[icon];[0:v][ic
 ## Versi yang berjalan
 
 - ffmpeg 8.1.2 [teruji] — pola overlay di atas (input sintetis, 4 Des 2026).
-- Remotion 4.0.548 [dari-repo] — contoh sinus/vinyl di atas belum di-render
-  ulang di refactor ini [perlu-verifikasi].
+- Remotion 4.0.548 [teruji] — komponen `OverlayGraphic.tsx` ter-render contoh 4 Des 2026 (demo 540p, frame diperiksa; ikon SVG inline, bukan emoji).
 
 ## Referensi
 

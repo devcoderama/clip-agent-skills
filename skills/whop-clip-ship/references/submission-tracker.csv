@@ -1,2 +1,7 @@
-campaign,submission_id,platform,url,posted_at,status,views_24h,views_48h,views_7d,payout_estimate_usd
-ella-langley-kameron-marlowe,CONTOH-0001,youtube,https://www.youtube.com/shorts/CONTOH,2026-12-04T19:00:00+07:00,MENUNGGU REVIEW,0,0,0,0.00
+campaign,submission_id,platform,clip_title,account,url,posted_at,submitted_at,status,review_status,views_24h,views_48h,views_7d,payout_estimate_usd,payout_actual_usd,rejection_reason
+mumford-sons-chris-stapleton,36265daf-243e-4a48-ba25-510431af3877,youtube,Here — Live at CMA Awards 2026,[perlu-verifikasi],,2026-12-03,2026-12-03,MENUNGGU REVIEW,menunggu review 24–48 jam,,,,,,
+mumford-sons-chris-stapleton,a33c81fa-524f-4b4b-99be-7900847ff07f,instagram,Here — Live at CMA Awards 2026,[perlu-verifikasi],,2026-12-03,2026-12-03,MENUNGGU REVIEW,menunggu review 24–48 jam,,,,,,
+mumford-sons-chris-stapleton,0a3175ae-6a9f-4e66-910f-c861a409b60b,tiktok,Here — Live at CMA Awards 2026,[perlu-verifikasi],,2026-12-03,2026-12-03,MENUNGGU REVIEW,menunggu review 24–48 jam,,,,,,
+ella-langley-kameron-marlowe,a6d48313-16e4-40b4-9dd8-c889ebfe9311,tiktok,Strangers — [perlu-verifikasi],[perlu-verifikasi],,2026-12-03,2026-12-03,MENUNGGU REVIEW,menunggu review 24–48 jam,,,,,,
+ella-langley-kameron-marlowe,fa1644c7-7859-4dd6-b231-72725464394b,youtube,Strangers — [perlu-verifikasi],[perlu-verifikasi],,2026-12-03,2026-12-03,MENUNGGU REVIEW,menunggu review 24–48 jam,,,,,,
+ella-langley-kameron-marlowe,dbac1156-ea5e-481f-95a1-4882bc364138,instagram,Strangers — [perlu-verifikasi],[perlu-verifikasi],,2026-12-03,2026-12-03,MENUNGGU REVIEW,menunggu review 24–48 jam,,,,,,

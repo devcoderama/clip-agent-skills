@@ -93,8 +93,7 @@ ffmpeg -i clip2.mp4 -i freeze.jpg -filter_complex "[1:v]scale=864:1536[fr];[0:v]
 
 - ffmpeg 8.1.2 [teruji] — kedua perintah di atas (input sintetis,
   4 Des 2026).
-- Remotion 4.0.548 [dari-repo] — contoh `<Img>` + spring di atas belum
-  di-render ulang di refactor ini [perlu-verifikasi].
+- Remotion 4.0.548 [teruji] — komponen `FreezeFrame.tsx` ter-render contoh 4 Des 2026 (demo 540p, frame diperiksa; panah + caption terbaca).
 
 ## Referensi
 

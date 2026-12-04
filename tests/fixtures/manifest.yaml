@@ -1,0 +1,209 @@
+# manifest.yaml — SATU sumber kebenaran fixture uji clip-agent-skills v3
+#
+# Aturan:
+# - Video TIDAK PERNAH di-commit. File video + subtitle hasil unduhan hidup
+#   di downloads/ (gitignored). Yang di-commit: file ini + skrip + README +
+#   ATTRIBUTION.md.
+# - sha256 / size_bytes / duration_sec / resolution / fps di bawah ini
+#   DIUKUR dari file yang benar-benar diunduh pada 2026-12-04 (bukan dari
+#   klaim halaman sumber). Bila file di Commons berubah, fetch-fixtures.sh
+#   akan GAGAL verifikasi — perbarui entri ini secara eksplisit, jangan
+#   longgarkan pengecekan.
+# - Semua fixture CC di bawah ini dirilis SEBELUM 1 Agu 2025, jadi versi
+#   lisensinya CC BY 3.0 (YouTube baru beralih CC BY 3.0 -> 4.0 pada
+#   1 Agu 2025, tidak retroaktif). Versi dipin per file + license_proof_url
+#   menunjuk halaman Commons masing-masing.
+# - Fixture local_only: materi komersial/stream — HANYA input uji lokal,
+#   tanpa download_url, TIDAK BOLEH di-commit atau didistribusikan.
+# - local_path memakai "~" (= $HOME agen). JANGAN ganti dengan path absolut
+#   mesin tertentu bila memindahkan repo ke mesin lain.
+
+version: 1
+fetched_at: "2026-12-04"
+
+fixtures:
+  - id: a1
+    category: podcast
+    title: "Interview: Ton Roosendaal introducing Project Gooseberry"
+    file: a1-ton-roosendaal-gooseberry.ogv
+    source_url: "https://commons.wikimedia.org/wiki/File:Interview_with_Ton_Roosendaal_introducing_Project_Gooseberry.ogv"
+    download_url: "https://upload.wikimedia.org/wikipedia/commons/e/e1/Interview_with_Ton_Roosendaal_introducing_Project_Gooseberry.ogv"
+    youtube_id: G5CAAY-unN4
+    youtube_url: "https://www.youtube.com/watch?v=G5CAAY-unN4"
+    license: "CC BY 3.0"
+    license_url: "https://creativecommons.org/licenses/by/3.0"
+    license_proof_url: "https://commons.wikimedia.org/wiki/File:Interview_with_Ton_Roosendaal_introducing_Project_Gooseberry.ogv"
+    attribution: "\"Interview: Ton Roosendaal introducing Project Gooseberry\" by Blender Foundation, licensed under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0). Source: https://www.youtube.com/watch?v=G5CAAY-unN4"
+    sha256: 0f18164be7d968159ab5065204c52ac4bed0358c89dd61c39d5824d15c9b7ec8
+    size_bytes: 173560060
+    duration_sec: 701.241
+    resolution: "1280x720"
+    fps: 25.0
+    video_codec: theora
+    audio_codec: vorbis
+    subtitle_file: a1-ton-roosendaal-gooseberry.en.srt
+    subtitle_download_url: "https://commons.wikimedia.org/w/index.php?title=TimedText:Interview_with_Ton_Roosendaal_introducing_Project_Gooseberry.ogv.en.srt&action=raw"
+    subtitle_sha256: 0a67ce80d703b3b8b2f06d5050aebcb324548a9df78a9dc22f7770f8200054e9
+    subtitle_size_bytes: 12713
+    subtitle_note: "Subtitle Inggris (TimedText Commons, 110 cue) = ground truth transkrip."
+    local_only: false
+    local_path: null
+    expected:
+      role: "primary podcast / talking-head"
+      speakers: 2
+      notes: "Wawancara 2 orang, talking-head, Q&A panjang, ada jeda/filler. Pewawancara sering off-camera, jadi uji speaker-switch visual lebih lemah. Dipakai untuk: hook reorder, hapus dead air, reframe, caption, kalibrasi momen."
+
+  - id: a3
+    category: podcast
+    title: "Interview with biologist Dr Robyn Grant - Five things you never knew about whiskers"
+    file: a3-robyn-grant-whiskers.webm
+    source_url: "https://commons.wikimedia.org/wiki/File:Interview_with_biologist_Dr_Robyn_Grant_-_Five_things_you_never_knew_about_whiskers_%E2%80%93_The_Royal_Society.webm"
+    download_url: "https://upload.wikimedia.org/wikipedia/commons/c/c8/Interview_with_biologist_Dr_Robyn_Grant_-_Five_things_you_never_knew_about_whiskers_%E2%80%93_The_Royal_Society.webm"
+    youtube_id: q3h2CRhie3g
+    youtube_url: "https://www.youtube.com/watch?v=q3h2CRhie3g"
+    license: "CC BY 3.0"
+    license_url: "https://creativecommons.org/licenses/by/3.0"
+    license_proof_url: "https://commons.wikimedia.org/wiki/File:Interview_with_biologist_Dr_Robyn_Grant_-_Five_things_you_never_knew_about_whiskers_%E2%80%93_The_Royal_Society.webm"
+    attribution: "\"Five things you never knew about whiskers\" by The Royal Society, licensed under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0). Source: https://www.youtube.com/watch?v=q3h2CRhie3g"
+    sha256: 1ea49c0fd14c86b0a7018d80e10074233e1838dfec8bf38faae2ea7bf5d9ec12
+    size_bytes: 51084309
+    duration_sec: 342.948
+    resolution: "1920x1080"
+    fps: 25.0
+    video_codec: vp9
+    audio_codec: opus
+    subtitle_file: null
+    subtitle_download_url: null
+    subtitle_sha256: null
+    subtitle_size_bytes: null
+    subtitle_note: null
+    local_only: false
+    local_path: null
+    expected:
+      role: "smoke test podcast"
+      speakers: 1
+      notes: "Terpendek & teringan di (a). Format '5 hal' = momen terstruktur, mudah dinilai. Dipakai untuk: smoke test pipeline end-to-end sebelum A1."
+
+  - id: c1
+    category: music
+    title: "Daryl Braithwaite 'Love Songs' recorded live at MEMO Music Hall"
+    file: c1-daryl-braithwaite-love-songs.webm
+    source_url: "https://commons.wikimedia.org/wiki/File:Daryl_Braithwaite_%27Love_Songs%27_recorded_live_at_MEMO_Music_Hall.webm"
+    download_url: "https://upload.wikimedia.org/wikipedia/commons/b/b2/Daryl_Braithwaite_%27Love_Songs%27_recorded_live_at_MEMO_Music_Hall.webm"
+    youtube_id: fmIGLv2IkjU
+    youtube_url: "https://www.youtube.com/watch?v=fmIGLv2IkjU"
+    license: "CC BY 3.0"
+    license_url: "https://creativecommons.org/licenses/by/3.0"
+    license_proof_url: "https://commons.wikimedia.org/wiki/File:Daryl_Braithwaite_%27Love_Songs%27_recorded_live_at_MEMO_Music_Hall.webm"
+    attribution: "\"Daryl Braithwaite 'Love Songs' recorded live at MEMO Music Hall\" by MEMO Music Hall, licensed under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0). Source: https://www.youtube.com/watch?v=fmIGLv2IkjU"
+    sha256: 6120e4730000700bec781d46be33f374b6430290a929d579ebd0b0e63e27fca3
+    size_bytes: 31642980
+    duration_sec: 197.061
+    resolution: "1280x720"
+    fps: 25.0
+    video_codec: vp9
+    audio_codec: opus
+    subtitle_file: null
+    subtitle_download_url: null
+    subtitle_sha256: null
+    subtitle_size_bytes: null
+    subtitle_note: null
+    local_only: false
+    local_path: null
+    expected:
+      role: "smoke test music / live performance"
+      speakers: 1
+      notes: "Terpendek & teringan di (c). Live audio asli, vokalis + band. Dipakai untuk: smoke test pipeline pada materi musik sebelum C2."
+
+  - id: c2
+    category: music
+    title: "Burn - The Grand Concerto for 24 Bassoons"
+    file: c2-burn-24-bassoons.webm
+    source_url: "https://commons.wikimedia.org/wiki/File:Burn_-_The_Grand_Concerto_for_24_Bassoons.webm"
+    download_url: "https://upload.wikimedia.org/wikipedia/commons/1/14/Burn_-_The_Grand_Concerto_for_24_Bassoons.webm"
+    youtube_id: Wh1HyKEpljQ
+    youtube_url: "https://www.youtube.com/watch?v=Wh1HyKEpljQ"
+    license: "CC BY 3.0"
+    license_url: "https://creativecommons.org/licenses/by/3.0"
+    license_proof_url: "https://commons.wikimedia.org/wiki/File:Burn_-_The_Grand_Concerto_for_24_Bassoons.webm"
+    attribution: "\"Burn - The Grand Concerto for 24 Bassoons\" by theheckelerOtt, licensed under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0). Source: https://www.youtube.com/watch?v=Wh1HyKEpljQ"
+    sha256: e2ff4484cbbfe765d51048b5b0e33b5413da9fd82c5ca83d6517af296b787271
+    size_bytes: 65442989
+    duration_sec: 333.465
+    resolution: "1920x1080"
+    fps: 29.97
+    video_codec: vp8
+    audio_codec: vorbis
+    subtitle_file: null
+    subtitle_download_url: null
+    subtitle_sha256: null
+    subtitle_size_bytes: null
+    subtitle_note: null
+    local_only: false
+    local_path: null
+    expected:
+      role: "primary music / live performance"
+      speakers: 0
+      notes: "Ensemble 24 pemain, gerakan panggung nyata, audio polifonik live. Menguji deteksi momen NON-vokal — persis kelemahan pipeline berbasis speech. Musik klasik tanpa vokal/lirik: tidak menguji clipping berbasis lirik/hook vokal (disengaja, uji ketahanan). Jangan jadikan satu-satunya fixture (c)."
+
+  - id: b1
+    category: stream
+    title: "IShowSpeed GTA 6 stream + facecam (sumber lokal)"
+    file: speed-clip-source.mp4
+    source_url: null
+    download_url: null
+    youtube_id: null
+    youtube_url: null
+    license: "NONE - local test input only, NOT redistributable"
+    license_url: null
+    license_proof_url: null
+    attribution: "n/a - materi stream komersial, input uji lokal saja; JANGAN didistribusikan, JANGAN di-commit."
+    sha256: 9dd648527e320b8bd7daf1b8cddbce23ee44030409da83fa19561607d4c3d4fc
+    size_bytes: 42527225
+    duration_sec: 52.0
+    resolution: "1920x1080"
+    fps: 60.0
+    video_codec: h264
+    audio_codec: aac
+    subtitle_file: null
+    subtitle_download_url: null
+    subtitle_sha256: null
+    subtitle_size_bytes: null
+    subtitle_note: null
+    local_only: true
+    local_path: "~/workspace/youtube/media-reactor/speed-clip-source.mp4"
+    expected:
+      role: "primary stream / gameplay + facecam"
+      speakers: 1
+      notes: "Stream GTA 6 + facecam, 60 fps. Sumber utama kategori (b). Transkrip tidak tersedia di samping file sumber — generate via faster-whisper bila perlu."
+
+  - id: b2
+    category: stream
+    title: "Windah CoD + facecam (sumber lokal)"
+    file: windah-cod-source.mp4.mkv
+    source_url: null
+    download_url: null
+    youtube_id: null
+    youtube_url: null
+    license: "NONE - local test input only, NOT redistributable"
+    license_url: null
+    license_proof_url: null
+    attribution: "n/a - materi stream komersial, input uji lokal saja; JANGAN didistribusikan, JANGAN di-commit."
+    sha256: a1fb393c6ed43626b0be2304ba0387b556b5f73f2e3360c167f98b84aeb3d1bf
+    size_bytes: 18434715
+    duration_sec: 48.003
+    resolution: "1920x1080"
+    fps: 60.0
+    video_codec: h264
+    audio_codec: vorbis
+    subtitle_file: null
+    subtitle_download_url: null
+    subtitle_sha256: null
+    subtitle_size_bytes: null
+    subtitle_note: null
+    local_only: true
+    local_path: "~/workspace/youtube/media-reactor/windah/windah-cod-source.mp4.mkv"
+    expected:
+      role: "stream / gameplay + facecam"
+      speakers: 1
+      notes: "Windah CoD + facecam, 60 fps. Transkrip ADA sebagai sidecar lokal di folder yang sama: windah-cod-subs.srt (746 byte, sha256 3f96888f507f45de886d45f94d2a3f1cd34a546f1badebc94170cf950957f56a) + windah-cod-clip-transcript.txt (760 byte, sha256 7d3ebacd67bcd830b5854af0eed2b6b99f356c91f684e74cb737cb6c7dbb0802) — faster-whisper model small, bahasa Indonesia, mencakup 0–43,79 dtk dari sumber 48 dtk. (Koreksi 2026-12-04: klaim awal 'tidak ditemukan transkrip' salah; file-file itu ada. Sidecar tidak dicek mesin fetch-fixtures.sh karena hidup di luar downloads/.)"

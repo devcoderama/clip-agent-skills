@@ -1,0 +1,193 @@
+# config.schema.yaml — skema validasi config.yaml clip-agent-skills v3.
+#
+# Dipakai clipkit.py `validate_config()` (pesan error menyebut nama field +
+# nilai yang salah + yang diharapkan). File ini DOKUMENTASI skema; penegak
+# aturannya ada di clipkit.py — bila menambah field di sini, tambah juga
+# validasinya di sana (dan sebaliknya).
+#
+# Aturan umum:
+# - Bagian yang tidak ada = pakai default (lihat config.example.yaml).
+# - Field yang tidak dikenal DI DALAM bagian yang dikenal = error.
+# - Bagian top-level di luar daftar ini (accounts, channels, paths, tools,
+#   posting, tts — warisan config.example.yaml) ditoleransi, tidak divalidasi.
+# - `null` berarti "tidak diatur / deteksi otomatis" bila disebut di bawah.
+#
+# last_verified: 2026-12-04
+
+schema_version: 1
+
+pipeline:
+  description: "Orkestrator clipkit: jalan kerja per klip."
+  workdir:
+    type: string
+    default: "clipkit-out"
+    description: "Folder output bila --out-dir tidak diberi."
+  concurrency:
+    type: integer
+    allowed: [1]
+    default: 1
+    description: "HARUS 1 — RAM ketat; jangan render + Whisper bersamaan."
+  whisper_model:
+    type: string
+    allowed: [tiny, base, small, medium, large]
+    default: "small"
+    description: "'small' = acuan timing subtitle; 'base' meleset ~4,5 dtk; 'tiny' hanya untuk uji cepat."
+  whisper_language:
+    type: [string, null]
+    default: null
+    description: "Kode bahasa (en/id/dll); null = deteksi otomatis."
+  layout_default:
+    type: string
+    allowed: [v3-split, vertical-crop, split-bagi-dua, blur-bg, pip]
+    default: "v3-split"
+    description: "Dipakai bila momen/style/--layout tidak memberi layout."
+  preroll_seconds:
+    type: number
+    range: [0, 10]
+    default: 10.0
+    description: "Fetch minta start 10 dtk lebih awal (perangkap (a))."
+  encoding:
+    type: string
+    allowed: [crf, bitrate]
+    default: "crf"
+    description: "'bitrate' = target resmi YouTube (8 Mbps <=30fps / 12 Mbps >30fps)."
+  skip_steps:
+    type: list
+    allowed_items: [deadair, hook, punch, reframe, loop]
+    default: []
+    description: "Langkah opsional yang dilewati. Inti pipeline (fetch/window/transcribe/caption/render/loudnorm/qa/package) tidak boleh di-skip."
+  keep_intermediates:
+    type: boolean
+    default: true
+    description: "Bila false, file antara (source/window/deadair/hook/punch/rendered/looped) dihapus setelah klip sukses; final.mp4 + logs + qa + paket tetap ada."
+
+find_moments:
+  description: "Bobot + window youtube-clipping/find_moments.py (W1). Bobot dinormalisasi otomatis bila jumlahnya bukan 1.0."
+  weights:
+    type: mapping
+    keys: [heatmap, audio_energy, transcript, laugh_shout_burst, scene_change, comments]
+    value_range: [0, 1]
+    default: {heatmap: 0.30, audio_energy: 0.20, transcript: 0.20, laugh_shout_burst: 0.10, scene_change: 0.10, comments: 0.10}
+    description: "Bobot W1 (belum dikalibrasi — lihat references/calibration.md). Jumlah harus > 0; di luar 0..1 = error."
+  window:
+    type: mapping
+    target_seconds:
+      type: number
+      default: 45.0
+      description: "Durasi target klip; harus di antara min_seconds dan max_seconds."
+    min_seconds:
+      type: number
+      default: 8.0
+      description: "Minimum campaign Whop = 8 dtk; di bawah itu = peringatan."
+    max_seconds:
+      type: number
+      range_max: 180
+      default: 180.0
+      description: "Maksimum Shorts 3 menit."
+    preroll_seconds:
+      type: number
+      default: 1.5
+      description: "Pre-roll sebelum momen (find_moments)."
+  layout_default:
+    type: string
+    allowed: [v3-split, vertical-crop, split-bagi-dua, blur-bg, pip]
+    default: "v3-split"
+  content_type:
+    type: [string, null]
+    allowed: [stream, podcast, production, wide]
+    default: null
+    description: "Memilih layout_default via LAYOUT_BY_CONTENT bila diisi."
+  yt_dlp:
+    type: [string, null]
+    default: null
+    description: "Path/binary yt-dlp; null = cari di PATH (atau paths.yt_dlp)."
+
+styles:
+  description: "Preset gaya editing-advanced/styles/*.yaml."
+  default:
+    type: string
+    allowed: [podcast-clean, gaming-hype, fakta-listicle, musik-perform, storytelling]
+    default: "podcast-clean"
+    description: "Dipakai bila --style tidak diberi."
+  dir:
+    type: [string, null]
+    default: null
+    description: "Folder preset; null = skills/editing-advanced/styles/."
+
+caption:
+  description: "Caption ASS (satu sumber kebenaran: references/caption-preset.md). Field `presets` = detail dua varian (warisan config.example.yaml), tidak divalidasi isinya di sini."
+  preset:
+    type: [string, null]
+    allowed: [shorts-only, cross-post]
+    default: null
+    description: "Null = dipilih dari --platform (D6): shorts -> shorts-only; tiktok/reels/auto -> cross-post. --preset CLI menang."
+  font:
+    type: string
+    default: "Montserrat ExtraBold"
+  size_px:
+    type: integer
+    range: [40, 200]
+    default: 88
+    description: "Ukuran caption preset gaya (divalidasi); make_ass v3 me-render FontSize=88 tetap — lihat clipkit.md § batasan."
+  max_words_per_chunk:
+    type: integer
+    range: [1, 5]
+    default: 4
+  playres_x:
+    type: integer
+    range_min: 1
+    default: 1080
+  playres_y:
+    type: integer
+    range_min: 1
+    default: 1920
+
+encoding:
+  description: "Encoding render + loudnorm (lihat references/encoding.md)."
+  mode:
+    type: string
+    allowed: [crf, bitrate]
+    default: "crf"
+  crf:
+    type: integer
+    range: [0, 51]
+    default: 18
+  audio_bitrate_kbps:
+    type: integer
+    range: [96, 384]
+    default: 384
+    description: "Target resmi YouTube: AAC-LC 384 kbps."
+  target_lufs:
+    type: number
+    range: [-30, 0]
+    default: -14.0
+    description: "Target loudnorm (praktik umum, bukan spek resmi platform)."
+  true_peak_db:
+    type: number
+    range: [-3, 0]
+    default: -1.0
+    description: "Batas true peak pengiriman (<= -1 dBTP). clipkit meneruskan --tp = batas - 0,5 dB ke loudnorm.sh, karena encode AAC menaikkan TP ~0,3 dB (lihat loudnorm.sh)."
+
+qa:
+  description: "Gerbang QA clip-qa-gate/qa_check.py."
+  min_duration:
+    type: number
+    range_min: 1
+    default: 8.0
+  loudness_target:
+    type: number
+    range: [-30, 0]
+    default: -14.0
+  loudness_tol:
+    type: number
+    range: [0, 5]
+    default: 2.0
+  caption_preset:
+    type: [string, null]
+    allowed: [shorts-only, cross-post]
+    default: null
+    description: "Null = dipilih dari --platform (sama seperti caption.preset)."
+  fail_on_warn:
+    type: boolean
+    default: false
+    description: "Bila true, qa_check PASS_WITH_WARNINGS dianggap gagal (klip tidak lanjut ke paket upload)."
