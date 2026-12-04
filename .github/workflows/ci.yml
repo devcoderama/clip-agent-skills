@@ -25,6 +25,28 @@ jobs:
         # opencv-python-headless: dibutuhkan skrip Fase 2 (reframe/QA piksel)
         # dan sudah dipakai kerangka test; tanpa GUI (headless = ringan).
         run: pip install pytest pyyaml pillow opencv-python-headless
+      - name: Install ffmpeg
+        # ffmpeg + ffprobe: dibutuhkan 43 dari 49 kegagalan pytest CI
+        # (test_auto_punch, test_remove_deadair, test_reframe,
+        # test_hook_reorder, test_clipkit, test_find_moments,
+        # test_qa_check fixture golden, test_upload_package).
+        # Runner ubuntu-latest TIDAK memasang ffmpeg bawaan.
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install Remotion deps
+        # remotion: dibutuhkan 5 test render (test_remotion.py memanggil
+        # `npx remotion render` dari skills/remotion-shorts/template).
+        # node_modules TIDAK di-commit; install dari package-lock.json.
+        run: npm ci
+        working-directory: skills/remotion-shorts/template
+      - name: Fetch fixture A3
+        # A3 (a3-robyn-grant-whiskers.webm, CC BY, ~51 MB): dibutuhkan
+        # test_batch_two_moments_a3; fixture lain dilewati (skip) bila
+        # tidak ada. fetch-fixtures.sh butuh ffprobe + PyYAML.
+        run: bash tests/fixtures/fetch-fixtures.sh --only a3
       - name: Lint skills (harus 0 gagal)
         run: python3 scripts/lint_skills.py
       - name: Pytest (tanpa test jaringan)
