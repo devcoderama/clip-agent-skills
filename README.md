@@ -77,7 +77,7 @@ langkah — lihat `skills/clip-production/SKILL.md` §4.
    submit ke Content Rewards bila klip campaign (lihat
    `skills/whop-clip-ship/SKILL.md`).
 
-## Daftar skill (v3.0.1)
+## Daftar skill (v3.0.2)
 
 | Skill | Versi | Path | Isi |
 |---|---|---|---|
@@ -94,6 +94,7 @@ langkah — lihat `skills/clip-production/SKILL.md` §4.
 | `openverse-audio` | 3.0.1 | `skills/openverse-audio/SKILL.md` | Cari + unduh audio berlisensi terbuka (SFX & musik latar) via API Openverse (tanpa key); aturan lisensi cc0/commercial, skip ND |
 | `whisper-subtitles` | 3.0.1 | `skills/whisper-subtitles/SKILL.md` | Transkripsi word-level + subtitle karaoke/ASS pakai faster-whisper; `words.json` untuk caption, hook, punch; aturan 16 kHz + jebakan 1,378x |
 | `yt-dlp-download` | 3.0.1 | `skills/yt-dlp-download/SKILL.md` | Download sumber + referensi video/audio dengan yt-dlp; format DASH, section, ekstraksi audio 16 kHz; fallback lokal |
+| `multi-speaker-tracker` | 3.0.2 | `skills/multi-speaker-tracker/SKILL.md` | Face tracking podcast 2+ orang → klip vertikal: YuNet 5 fps, crop-x kontinu + snap-on-cut, single terpusat vs split saat bicara barengan, hard cut, caption ASS + SFX whoosh; resep teruji v1–v7 |
 
 File pendukung per skill: `skills/whop-clip-ship/campaign-rules.md` (aturan
 detail per campaign — Mumford, Ella, Slash — `last_verified` 4 Des 2026 +

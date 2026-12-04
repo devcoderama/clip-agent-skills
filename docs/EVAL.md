@@ -40,6 +40,7 @@ frontmatter skill yang bersangkutan (pencocokan case-insensitive, substring).
 | `openverse-audio` | Openverse, audio berlisensi terbuka, SFX, musik latar |
 | `whisper-subtitles` | faster-whisper, transkripsi, subtitle, words.json |
 | `yt-dlp-download` | yt-dlp, Download, sumber, referensi |
+| `multi-speaker-tracker` | multi-speaker, face tracking, podcast, split, SFX |
 
 (*) **Temuan eval (dilaporkan, bukan dilonggarkan):** kata kunci
 `moments.json` TIDAK ADA di `description` `youtube-clipping` saat ini —

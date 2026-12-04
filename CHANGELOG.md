@@ -4,6 +4,38 @@ Semua perubahan penting dicatat di sini. Format: versi + tanggal + ringkasan.
 Label fakta: `[teruji]` = dijalankan + diukur; `[dari-repo]` = klaim lama;
 `[perlu-verifikasi]` = belum bisa dipastikan. Bukti uji: `docs/TESTING.md`.
 
+## [3.0.2] — 2026-12-04 — Skill multi-speaker tracker baru
+
+Atas permintaan pemilik repo (klip v7 di-upload private, lalu "tulis
+skill nya di repo github"). Branch: `upgrade/skills-v3.0.2` (dari main
+`fdc071dd`). PR menyusul; merge menunggu "gas merge" pemilik repo.
+
+- `multi-speaker-tracker` (baru, `[teruji]`): face tracking podcast 2+
+  orang → klip vertikal 1080x1920; YuNet sampling 5 fps, klaster
+  pembicara by center-x + greedy assignment, pembicara aktif via
+  aktivitas mulut (optical flow) + histeresis, crop-x kontinu
+  (median 0,75 dtk + dead zone 25 px + EMA 0,05 + pan-cap 15 px/frame),
+  snap-on-cut (>120 px, hold 9 frame), mode single terpusat vs split
+  saat bicara barengan, transisi hard cut, caption ASS (MarginV 135,
+  hook MarginV 60) + SFX whoosh 14× (CC0 via Openverse), loudnorm
+  −14 LUFS. Resep teruji lewat 7 iterasi satu jendela podcast 30 dtk
+  (skor pemilik repo 65 → 67 → 69 → 70 → 70 → 70 → v7 menunggu):
+  centering v7 mean 48,8 px / 60,4% dalam ±40 px; mean step 1,31
+  px/frame; kamera diem 55% frame single / 70% keseluruhan.
+  Script referensi: `skills/multi-speaker-tracker/scripts/` —
+  `smooth_track_v7.py` (final) + `smooth_track.py` (v1, dependensi;
+  `load_reframe()` dibuat portabel — cari `reframe.py` relatif
+  terhadap repo dulu).
+- Pelajaran kunci yang ditulis di skill: transisi slide/crossfade/
+  zoom-blur SEMUA berartefak (zoom-blur paling buruk, ghosting 3×
+  wajah — jangan dicoba lagi); caption MarginV 360 (y~1560) menutupi
+  wajah panel bawah split; hook MarginV 300 menutupi mata/mulut panel
+  atas; sampling 2 fps tidak menangkap osilasi kepala 2–4 Hz; loudnorm
+  single-pass gagal untuk SFX <0,4 dtk (normalisasi manual).
+- Sinkronisasi skill baru ke README (v3.0.2), `TRIGGER_KEYWORDS`
+  (`test_eval.py`), `docs/EVAL.md` §1, dan ekspektasi jumlah skill
+  13 → 14 (`test_frontmatter.py`, `test_cross_skill_consistency.py`).
+
 ## [3.0.1] — 2026-12-04 — 5 skill editing tools baru
 
 Atas permintaan pemilik repo (5 tools di screenshot: Remotion, HyperFrames,
