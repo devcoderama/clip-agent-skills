@@ -34,6 +34,26 @@ def test_skippable_localhost_and_examples():
 def test_skippable_placeholders():
     assert check_links.is_skippable("https://www.youtube.com/watch?v=<VIDEO_ID>") == "placeholder"
     assert check_links.is_skippable("https://api.contoh.com/{id}/detail") == "placeholder"
+    # URL Google Video di yt-dlp-download/SKILL.md — pola dengan <...> di-skip.
+    assert check_links.is_skippable("https://rr<...>.googlevideo.com/<...>") == "placeholder"
+
+
+def test_malformed_url_does_not_crash_checker(monkeypatch):
+    """URL dengan host tak valid tidak boleh menjatuhkan seluruh pengecekan.
+
+    Regresi: CI v3.0.1 PR #3 — check_links.py crash UnicodeError (IDNA,
+    'label empty or too long') pada https://rr...googlevideo.com/ karena
+    '...' membuat label host kosong. Harus jadi FAIL per-URL, bukan crash.
+    """
+    import urllib.request
+
+    def _boom(req, timeout=None):
+        raise UnicodeError("label empty or too long")
+
+    monkeypatch.setattr(urllib.request, "urlopen", _boom)
+    status, detail = check_links.check_url("https://rr...googlevideo.com/")
+    assert status == "fail"
+    assert "tidak valid" in detail
 
 
 def test_allowlisted_login_gated_urls_are_skipped():

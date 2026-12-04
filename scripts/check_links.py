@@ -128,6 +128,11 @@ def check_url(url: str, timeout: float = 8.0) -> tuple[str, str]:
             return "fail", f"tidak bisa dijangkau: {reason}"
         except (TimeoutError, OSError) as e:
             return "fail", f"tidak bisa dijangkau: {e}"
+        except (UnicodeError, ValueError) as e:
+            # URL malformed (mis. host berisi '...' -> label IDNA kosong,
+            # atau skema tak dikenal) — jangan jatuhkan seluruh pengecekan;
+            # laporkan sebagai FAIL per-URL agar penulis memperbaikinya.
+            return "fail", f"URL tidak valid: {e}"
     return "skip", "HEAD/GET ditolak"
 
 

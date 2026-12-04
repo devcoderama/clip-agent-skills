@@ -214,7 +214,7 @@ subtitle bawaan sebagai pembanding transkripsi `[perlu-verifikasi]`.
 | (h) | Ekstraksi audio gagal / timing melar | Audio di-copy mentah (`-c copy`) atau sample rate salah | Decode ke WAV 16 kHz mono (§8) | `[dari-repo]` |
 
 Perangkap (g): **ffmpeg TIDAK BISA download langsung dari URL Google
-Video** (proxy gagal) `[dari-repo]` — `ffmpeg -i "https://rr...googlevideo.com/..."`
+Video** (proxy gagal) `[dari-repo]` — `ffmpeg -i "https://rr<...>.googlevideo.com/<...>"`
 akan gagal. Selalu download dulu dengan yt-dlp, lalu beri ffmpeg **file lokal**.
 
 ## 8. Ekstraksi audio untuk transkripsi — decode, JANGAN `-c copy`
