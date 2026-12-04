@@ -123,11 +123,30 @@ def check_url(url: str, timeout: float = 8.0) -> tuple[str, str]:
             return "skip", f"HTTP {e.code}"
         except urllib.error.URLError as e:
             reason = str(getattr(e, "reason", e))
-            if "timed out" in reason.lower() or "timeout" in reason.lower():
-                return "skip", f"timeout ({reason})"
+            low = reason.lower()
+            if ("timed out" in low or "timeout" in low
+                    or "remote end closed connection" in low
+                    or "connection reset" in low
+                    or "connection aborted" in low):
+                # Situs menutup koneksi / masalah jaringan sesaat — flaky,
+                # bukan bukti tautan rusak (mis. openverse.org kadang 403,
+                # kadang menutup koneksi karena anti-bot).
+                return "skip", f"masalah jaringan sesaat ({reason})"
             return "fail", f"tidak bisa dijangkau: {reason}"
         except (TimeoutError, OSError) as e:
+            low = str(e).lower()
+            if ("remote end closed connection" in low
+                    or "connection reset" in low
+                    or "connection aborted" in low):
+                # Sama seperti di atas (URLError): RemoteDisconnected bisa
+                # muncul tanpa dibungkus URLError — masalah jaringan sesaat.
+                return "skip", f"masalah jaringan sesaat ({e})"
             return "fail", f"tidak bisa dijangkau: {e}"
+        except (UnicodeError, ValueError) as e:
+            # URL malformed (mis. host berisi '...' -> label IDNA kosong,
+            # atau skema tak dikenal) — jangan jatuhkan seluruh pengecekan;
+            # laporkan sebagai FAIL per-URL agar penulis memperbaikinya.
+            return "fail", f"URL tidak valid: {e}"
     return "skip", "HEAD/GET ditolak"
 
 

@@ -77,7 +77,7 @@ langkah — lihat `skills/clip-production/SKILL.md` §4.
    submit ke Content Rewards bila klip campaign (lihat
    `skills/whop-clip-ship/SKILL.md`).
 
-## Daftar skill (v3.0.0)
+## Daftar skill (v3.0.1)
 
 | Skill | Versi | Path | Isi |
 |---|---|---|---|
@@ -89,6 +89,11 @@ langkah — lihat `skills/clip-production/SKILL.md` §4.
 | `clip-qa-gate` | 0.2.1 | `skills/clip-qa-gate/SKILL.md` | Gerbang QA otomatis sebelum upload: `qa_check.py` (20 nama cek: 14 lama + 6 baru, ukur piksel caption + overlay UI) + contact sheet + rubrik 0–5 |
 | `clip-performance-loop` | 0.2.0 | `skills/clip-performance-loop/SKILL.md` | Belajar dari data: template metrik, impor CSV Analytics/TikTok/IG, retention curve, analisis mingguan, `winners.md` otomatis |
 | `whop-clip-ship` | 2.1.0 | `skills/whop-clip-ship/SKILL.md` | Workflow: cari campaign, join, baca rules, produksi klip, posting, submit ke Content Rewards |
+| `ffmpeg-cut-export` | 3.0.1 | `skills/ffmpeg-cut-export/SKILL.md` | Cookbook FFmpeg: potong/trim, scale/crop 5 layout, encode H.264 + AAC, verifikasi ffprobe, loudnorm EBU R128; perintah dari `render_clip.sh`/`loudnorm.sh` asli |
+| `hyperframes-graphics` | 3.0.1 | `skills/hyperframes-graphics/SKILL.md` | Motion graphics dari HTML (HeyGen HyperFrames): judul animasi, lower third, overlay gerak untuk klip statis; render nyata `burn-title.mp4` 1080x1920 |
+| `openverse-audio` | 3.0.1 | `skills/openverse-audio/SKILL.md` | Cari + unduh audio berlisensi terbuka (SFX & musik latar) via API Openverse (tanpa key); aturan lisensi cc0/commercial, skip ND |
+| `whisper-subtitles` | 3.0.1 | `skills/whisper-subtitles/SKILL.md` | Transkripsi word-level + subtitle karaoke/ASS pakai faster-whisper; `words.json` untuk caption, hook, punch; aturan 16 kHz + jebakan 1,378x |
+| `yt-dlp-download` | 3.0.1 | `skills/yt-dlp-download/SKILL.md` | Download sumber + referensi video/audio dengan yt-dlp; format DASH, section, ekstraksi audio 16 kHz; fallback lokal |
 
 File pendukung per skill: `skills/whop-clip-ship/campaign-rules.md` (aturan
 detail per campaign — Mumford, Ella, Slash — `last_verified` 4 Des 2026 +

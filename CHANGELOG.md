@@ -4,6 +4,40 @@ Semua perubahan penting dicatat di sini. Format: versi + tanggal + ringkasan.
 Label fakta: `[teruji]` = dijalankan + diukur; `[dari-repo]` = klaim lama;
 `[perlu-verifikasi]` = belum bisa dipastikan. Bukti uji: `docs/TESTING.md`.
 
+## [3.0.1] — 2026-12-04 — 5 skill editing tools baru
+
+Atas permintaan pemilik repo (5 tools di screenshot: Remotion, HyperFrames,
+FFmpeg, Whisper, yt-dlp) + Openverse (library audio gratis, diminta terpisah).
+Branch: `upgrade/skills-v3.0.1` (dari main `fdc38b3`). PR #3.
+
+- `hyperframes-graphics` (baru, `[teruji]`): motion graphics dari HTML
+  (HeyGen HyperFrames, Apache 2.0) — judul animasi / lower third / overlay
+  gerak untuk klip statis; render nyata `burn-title.mp4` 1080x1920 30fps
+  ("BURN / 24 Bassoons", jawaban C2 yang dinilai 40/100 karena statis).
+  GSAP 3.15.0 di-vendor lokal (`examples/burn-title/assets/`, offline).
+- `ffmpeg-cut-export` (baru, `[teruji]`): cookbook FFmpeg cut & export —
+  5 layout, loudnorm, ffprobe; smoke test 7/7 lolos; perintah dari
+  `render_clip.sh`/`loudnorm.sh` asli.
+- `whisper-subtitles` (baru, `[teruji]`): transkripsi word-level +
+  subtitle karaoke/ASS pakai faster-whisper; 3/3 test lolos.
+- `yt-dlp-download` (baru, `[teruji]`): download sumber + referensi
+  pakai yt-dlp; download nyata 2x terverifikasi.
+- `openverse-audio` (baru, `[teruji]`): cari + unduh audio berlisensi
+  terbuka (SFX & musik latar) via API Openverse (tanpa key); smoke test
+  lolos; aturan lisensi cc0/commercial, skip ND. Koreksi riset
+  `[teruji]`: `category=sound_effect` = 0 hasil (pakai
+  `source=freesound` + `length=shortest`); `license_type=all-commercial`
+  = HTTP 400; `category=music` tidak menyaring lisensi.
+- Perbaikan CI (PR #3): `check_links.py` tidak lagi crash pada URL
+  malformed — `UnicodeError`/`ValueError` (IDNA) jadi FAIL per-URL
+  (penyebab: URL contoh `https://rr<...>.googlevideo.com/<...>` di
+  yt-dlp-download, label host kosong); URL contoh diubah jadi
+  placeholder `<...>`; + 2 tes regresi. Sinkronisasi 5 skill baru ke
+  README (v3.0.1), `TRIGGER_KEYWORDS` (`test_eval.py`), `docs/EVAL.md`
+  §1, dan ekspektasi jumlah skill 8 → 13 (`test_frontmatter.py`,
+  `test_cross_skill_consistency.py`).
+- Lint akhir: **0 gagal, 0 peringatan (103 file .md)**.
+
 ## [3.0.0] — 2026-12-04 — Upgrade besar v3 (prompt upgrade v3 + Fase 0–3)
 
 Refactor + orkestrasi menyeluruh atas perintah pemilik repo ("kalo

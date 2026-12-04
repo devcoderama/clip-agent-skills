@@ -35,6 +35,11 @@ frontmatter skill yang bersangkutan (pencocokan case-insensitive, substring).
 | `clip-qa-gate` | QA, qa_check.py, safe zone, rubrik 0-5 |
 | `clip-performance-loop` | metrik, analisis mingguan, retention, lakukan lagi / hentikan / uji |
 | `whop-clip-ship` | Whop, Content Rewards, campaign, submit, dibayar per 1.000 views |
+| `ffmpeg-cut-export` | FFmpeg, cut, export, loudnorm, ffprobe |
+| `hyperframes-graphics` | HyperFrames, Motion graphics, judul animasi, lower third |
+| `openverse-audio` | Openverse, audio berlisensi terbuka, SFX, musik latar |
+| `whisper-subtitles` | faster-whisper, transkripsi, subtitle, words.json |
+| `yt-dlp-download` | yt-dlp, Download, sumber, referensi |
 
 (*) **Temuan eval (dilaporkan, bukan dilonggarkan):** kata kunci
 `moments.json` TIDAK ADA di `description` `youtube-clipping` saat ini —
