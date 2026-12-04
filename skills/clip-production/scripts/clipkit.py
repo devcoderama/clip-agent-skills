@@ -859,6 +859,16 @@ class ClipRunner:
         """Jalankan perintah; stdout+stderr -> logs/<step>.log. (rc, detik)."""
         log_path = self.logs_dir / f"{step}.log"
         t0 = time.monotonic()
+        # Skrip .sh dipanggil eksplisit via bash: bit executable (+x) bisa
+        # hilang saat file di-push lewat GitHub API / diunduh sebagai ZIP,
+        # sehingga eksekusi langsung ("./render_clip.sh") gagal dengan
+        # Permission denied (Errno 13) di CI. `bash script.sh` tidak
+        # bergantung pada bit +x dan perilakunya identik (shebang bash).
+        # Berlaku untuk ketiga skrip yang dipanggil clipkit:
+        # fetch_source.sh, render_clip.sh, loudnorm.sh.
+        cmd = list(cmd)
+        if cmd and str(cmd[0]).endswith(".sh"):
+            cmd = ["bash", str(cmd[0])] + [str(c) for c in cmd[1:]]
         with open(log_path, "w", encoding="utf-8") as lf:
             lf.write(f"$ {' '.join(str(c) for c in cmd)}\n")
             lf.flush()
