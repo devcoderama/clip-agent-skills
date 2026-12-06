@@ -92,7 +92,8 @@ resume if interrupted.
 | `fyp-strategy` | 2.0.0 | Honest, measurable distribution: 33-pattern hook library, retention, per-platform metadata, experiment design, series playbook |
 | `clip-qa-gate` | 0.2.1 | Automated QA gate before upload: `qa_check.py` (20 named checks: 14 old + 6 new, pixel-measured captions + platform UI overlay) + contact sheet + 0–5 rubric |
 | `clip-performance-loop` | 0.2.0 | Learn from data: metrics template, Analytics/TikTok/IG CSV import, retention curve, weekly analysis, automatic `winners.md` |
-| `whop-clip-ship` | 2.1.0 | Workflow: find a campaign, join, read the brief, produce the clip, post, submit to Content Rewards |
+| `whop-clip-ship` | 2.2.0 | Workflow: find a campaign, join, read the brief, produce the clip, post, submit to Content Rewards |
+| `konten-com` | 1.0.0 | Workflow: pick a konten.com campaign, read the brief, produce the clip from official material, post on KlipIndo, submit within 24 hours, track the admin review |
 
 Supporting files: `skills/whop-clip-ship/campaign-rules.md` (per-campaign
 rules — Mumford, Ella, Slash — `last_verified` 4 Dec 2026 + ROI calculator

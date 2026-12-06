@@ -75,6 +75,14 @@
 | C6 | Akun terhubung (Whop + Content Rewards) | `accounts_connected` menyatakan Whop DAN Content Rewards terhubung | Salah satu belum terhubung. Tanpa field → **WARN** (periksa manual di kedua Settings — daftarnya TERPISAH) |
 | C7 | Duplikasi submit (tracker) | `submission_id`/`url` belum ada di `references/submission-tracker.csv` | Sudah ada di tracker = submit ulang → FAIL. Tanpa `submission_id`/`url` atau tracker tidak ditemukan → **WARN** |
 | C8 | Batas posting harian | `posts_today` (bila diisi) < 3 | Sudah 3 klip hari ini di platform ini. Tanpa field, item ini dilewati |
+| C9 | Teks non-lirik ada (CEK MANUAL) | Produser menonton klip dan memastikan ada teks NON-LIRIK (hook/komentar/narasi) yang jelas — **bukan hanya lirik karaoke** `[teruji]` (penolakan 6 Des 2026: lirik tidak dihitung sebagai on-screen text) | Klip yang teksnya HANYA lirik karaoke = DITOLAK. **Item ini TIDAK diperiksa script** (script hanya memeriksa metadata `on_screen_text`, bukan isi teks) — wajib dicek manual sebelum submit |
+
+**Catatan C9:** `on_screen_text: true` di `clip.json` hanya menyatakan ADA teks
+di layar — script tidak bisa membedakan lirik karaoke dengan teks non-lirik.
+Karena itu C9 selalu dicek manual: tonton klip sampai habis, baca semua teks
+yang tampil, dan pastikan minimal satu teks hook/komentar/narasi yang jelas
+(mis. "how is Kameron Marlowe not bigger??"). Bila semua teks yang tampil
+adalah lirik lagu, JANGAN submit — tambah teks non-lirik dulu.
 
 ---
 
@@ -83,7 +91,7 @@
 | # | Item | Lolos bila | Gagal = |
 |---|---|---|---|
 | M1 | Audio live dipertahankan | `audio_live_kept` = true | Audio live ditutup/diganti musik — DILARANG |
-| M2 | On-screen text + hook | `on_screen_text` = true dan `hook_word_count` >= 5 | Tanpa teks / hook < 5 kata |
+| M2 | On-screen text + hook | `on_screen_text` = true dan `hook_word_count` >= 5 — DAN teksnya NON-LIRIK (lihat C9) | Tanpa teks / hook < 5 kata / teks HANYA lirik karaoke |
 | M3 | Format Overlays dipakai | `overlay_format_used` = true | Format Overlays WAJIB di campaign ini |
 | M4 | Hashtag wajib | `#mumfordandsons #chrisstapleton #cmas #performance` semua ada | Hashtag wajib hilang |
 | M5 | Lintas platform | Klip yang sama BOLEH 1x per platform (tidak dibatasi preflight) | — |
@@ -100,7 +108,7 @@ dan jangan memakai aturan campaign lain.
 
 | # | Item | Lolos bila | Gagal = |
 |---|---|---|---|
-| E1 | On-screen text WAJIB | `on_screen_text` = true | Tanpa teks = TIDAK DIBAYAR |
+| E1 | On-screen text WAJIB | `on_screen_text` = true — DAN teksnya NON-LIRIK (lihat C9) | Tanpa teks = TIDAK DIBAYAR; teks HANYA lirik karaoke = DITOLAK (6 Des 2026) |
 | E2 | Hashtag wajib | `#kameronmarlowe #country #ellalangley` semua ada | Hashtag wajib hilang |
 | E3 | Kata wajib di judul/caption | Kata `Strangers` ada di judul atau caption | Kata wajib hilang |
 | E4 | 1 klip = 1 platform | `platforms` berisi tepat 1 platform | Lintas platform DILARANG |

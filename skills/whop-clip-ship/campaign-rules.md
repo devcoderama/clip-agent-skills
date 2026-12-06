@@ -122,6 +122,7 @@ Slash $2,70/1K (maks $180/klip). Lihat §0.
 - Pakai **HANYA footage dari folder yang disetujui** campaign.
 - Baca brief / Google Doc campaign **sampai habis** sebelum membuat klip.
 - **On-screen text** tebal, kontras tinggi, mudah dibaca; hook di detik pertama (bila disyaratkan min 5 kata).
+- **On-screen text WAJIB teks NON-LIRIK** (hook/komentar/narasi) — **lirik karaoke TIDAK dihitung sebagai on-screen text** `[teruji]` (penolakan 6 Des 2026: Mumford Clip 1 + Ella Clip 1 ditolak, $10,08 dibalikkan; alasan Ella: "no on-screen text lyrics doesn't count as on-screen text"; Mumford: "on-screen text doesn't fit the requirement"). Karaoke lirik BOLEH tetap ada sebagai subtitle, tapi klip WAJIB punya teks non-lirik yang jelas.
 - Format **vertikal 9:16**, resolusi tinggi.
 - Buat **judul sendiri** untuk tiap klip.
 - Pakai **hashtag yang diwajibkan** campaign.
@@ -132,6 +133,7 @@ Slash $2,70/1K (maks $180/klip). Lihat §0.
 ### 2.2 Dilarang (umumnya tidak dibayar)
 
 - Watermark apa pun — **kecuali** campaign secara eksplisit mengizinkan watermark tertentu.
+- On-screen text yang **HANYA lirik lagu (karaoke)** — lirik tidak dihitung sebagai on-screen text (penolakan 6 Des 2026, lihat §2.1).
 - Teks asli dari sumber yang ikut tampil di klip.
 - Judul menyesatkan / tidak sesuai isi.
 - Judul yang sama untuk semua klip.
@@ -192,7 +194,7 @@ benar** `[teruji]` 2026-12-04.
 
 - **Pakai HANYA footage dari folder yang disetujui.**
 - **PERTAHANKAN AUDIO LIVE — jangan menutupnya dengan musik.** (Ini koreksi penting dari brief: "Keep the live performance audio... don't cover it with music".)
-- On-screen text **tebal, kontras tinggi**; **hook di 1 detik pertama**, minimal **5 kata**.
+- On-screen text **tebal, kontras tinggi**; **hook di 1 detik pertama**, minimal **5 kata**. **Teks WAJIB NON-LIRIK** (hook/komentar/narasi) — lirik karaoke TIDAK dihitung sebagai on-screen text (penolakan 6 Des 2026: Clip 1 ditolak, $4,09 dibalikkan, alasan "on-screen text doesn't fit the requirement").
 - Format **vertikal 9:16**, resolusi tinggi.
 - Posting **1–2 klip/hari** (maks **3/hari**).
 - **1 klip per platform** — klip yang sama **BOLEH lintas platform, 1x tiap platform** (mis. klip yang sama boleh diposting 1x di YouTube, 1x di Instagram, 1x di TikTok).
@@ -250,7 +252,7 @@ creators: 31
 ### 4.1 Aturan DO (lakukan)
 
 - **Pakai semua 3 folder asset** yang disediakan.
-- **On-screen text WAJIB di setiap klip** — teks diambil dari **daftar teks per folder** (tiap folder punya daftar teksnya sendiri).
+- **On-screen text WAJIB di setiap klip** — teks diambil dari **daftar teks per folder** (tiap folder punya daftar teksnya sendiri). **Teks WAJIB NON-LIRIK** (hook/komentar/narasi) — **lirik karaoke TIDAK dihitung sebagai on-screen text** `[teruji]` (penolakan 6 Des 2026: Clip 1 ditolak, $5,99 dibalikkan, alasan resmi: "no on-screen text lyrics doesn't count as on-screen text"). Karaoke lirik BOLEH tetap ada sebagai subtitle, tapi klip WAJIB punya teks non-lirik yang jelas.
 - **Buat judul sendiri** untuk tiap klip.
 - Hashtag wajib: **#kameronmarlowe #country #ellalangley** + kata **"Strangers"** di judul/caption.
 - Durasi **min 8 detik** (tabel posting: **15 detik – 2 menit**).

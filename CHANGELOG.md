@@ -4,11 +4,11 @@ Semua perubahan penting dicatat di sini. Format: versi + tanggal + ringkasan.
 Label fakta: `[teruji]` = dijalankan + diukur; `[dari-repo]` = klaim lama;
 `[perlu-verifikasi]` = belum bisa dipastikan. Bukti uji: `docs/TESTING.md`.
 
-## [3.0.2] — 2026-12-04 — Skill multi-speaker tracker baru
+## [3.0.2] — 2026-12-04 — Skill multi-speaker tracker + konten-com baru, aturan non-lirik Whop
 
 Atas permintaan pemilik repo (klip v7 di-upload private, lalu "tulis
 skill nya di repo github"). Branch: `upgrade/skills-v3.0.2` (dari main
-`fdc071dd`). PR menyusul; merge menunggu "gas merge" pemilik repo.
+`fdc071dd`). PR #4 terbuka; merge menunggu "gas merge" pemilik repo.
 
 - `multi-speaker-tracker` (baru, `[teruji]`): face tracking podcast 2+
   orang → klip vertikal 1080x1920; YuNet sampling 5 fps, klaster
@@ -35,6 +35,30 @@ skill nya di repo github"). Branch: `upgrade/skills-v3.0.2` (dari main
 - Sinkronisasi skill baru ke README (v3.0.2), `TRIGGER_KEYWORDS`
   (`test_eval.py`), `docs/EVAL.md` §1, dan ekspektasi jumlah skill
   13 → 14 (`test_frontmatter.py`, `test_cross_skill_consistency.py`).
+- `konten-com` (baru, `[teruji]`, 6 Des 2026): campaign clipping
+  konten.com (marketplace clipper Indonesia, Rupiah) — pilih campaign
+  dari rotasi (Teh Pucuk Rp8.000/1K → Miranda Rp5.000/1K → King Cello →
+  Monster Hunter → Milkow → Karomah Insani → David Wijaya → Cenli Yani
+  ×2), baca brief, produksi klip Shorts dari materi resmi (standar
+  KlipIndo: 1080×1920 30fps, hook 1–2 dtk, loudnorm −14 LUFS, karaoke
+  satu-event-per-kata), posting di KlipIndo, submit dalam 24 jam, pantau
+  review admin. Net = 80% tarif; dibayar dari 1.000 views, CPM penuh
+  dari 10.000, retroaktif. Brief Teh Pucuk + Miranda diringkas di
+  `references/`; tracker submission KlipIndo baru.
+- `whop-clip-ship` 2.1.0 → 2.2.0 (`[teruji]`, 6 Des 2026): aturan
+  on-screen text WAJIB NON-LIRIK — Content Rewards menolak Mumford
+  Clip 1 (36265daf, $4,09 dibalikkan, "on-screen text doesn't fit the
+  requirement") + Ella Clip 1 (fa1644c7, $5,99 dibalikkan, "no on-screen
+  text lyrics doesn't count as on-screen text"); total $10,08
+  dibalikkan → $0. Karaoke lirik boleh tetap sebagai subtitle, tapi
+  klip WAJIB punya teks non-lirik yang jelas. Cek manual baru (C9) di
+  `references/preflight-checklist.md` — script tidak bisa memeriksa isi
+  teks. Kedua penolakan dicatat di `references/submission-tracker.csv`.
+- Sinkronisasi `konten-com` ke README (+ README.en.md),
+  `TRIGGER_KEYWORDS` (`test_eval.py`), `docs/EVAL.md` §1, dan
+  ekspektasi jumlah skill 14 → 15 (`test_frontmatter.py`,
+  `test_cross_skill_consistency.py`); `whop-clip-ship` 2.2.0 disinkronkan
+  ke README (+ README.en.md).
 
 ## [3.0.1] — 2026-12-04 — 5 skill editing tools baru
 

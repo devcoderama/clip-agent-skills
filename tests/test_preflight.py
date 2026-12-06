@@ -406,14 +406,28 @@ def test_tracker_csv_has_new_columns_and_real_rows():
                 "clip_title"} <= set(reader.fieldnames or [])
         rows = list(reader)
     by_id = {r["submission_id"]: r for r in rows}
+    # Penolakan 6 Des 2026 (email resmi Content Rewards): dua submission
+    # Clip 1 DITOLAK — statusnya bukan lagi MENUNGGU REVIEW.
+    REJECTED = {
+        "36265daf-243e-4a48-ba25-510431af3877":
+            "on-screen text doesn't fit the requirement",
+        "fa1644c7-7859-4dd6-b231-72725464394b":
+            "no on-screen text lyrics doesn't count as on-screen text",
+    }
     for uid in REAL_SUBMISSION_IDS:
         assert uid in by_id, f"submission {uid} hilang dari tracker"
         row = by_id[uid]
         assert row["submitted_at"] == "2026-12-03"
-        assert row["status"] == "MENUNGGU REVIEW"
-        assert row["review_status"] == "menunggu review 24–48 jam"
-        assert row["payout_actual_usd"] in ("", "0", "0.00")  # belum ada
-        assert row["rejection_reason"] == ""
+        if uid in REJECTED:
+            assert row["status"] == "Ditolak"
+            assert row["review_status"] == "Rejected"
+            assert row["payout_actual_usd"] in ("0", "0.00")
+            assert row["rejection_reason"] == REJECTED[uid]
+        else:
+            assert row["status"] == "MENUNGGU REVIEW"
+            assert row["review_status"] == "menunggu review 24–48 jam"
+            assert row["payout_actual_usd"] in ("", "0", "0.00")  # belum ada
+            assert row["rejection_reason"] == ""
     mumford = [r for r in rows
                if r["campaign"] == "mumford-sons-chris-stapleton"]
     assert {r["platform"] for r in mumford} == {"youtube", "instagram",
