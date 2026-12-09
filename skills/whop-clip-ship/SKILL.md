@@ -1,8 +1,8 @@
 ---
 name: whop-clip-ship
 description: Mengerjakan campaign clipping The Clip Ship di Whop dan mengirim hasilnya lewat Content Rewards sampai dibayar per 1.000 views — pilih campaign, baca brief, buat klip dari folder resmi, posting, submit, dan pantau review. Dipakai saat memilih atau mengerjakan campaign clipping Whop/Content Rewards, saat submit klip, atau saat troubleshooting login dan submission.
-version: 2.2.0
-last_verified: 2026-12-06
+version: 2.3.0
+last_verified: 2026-12-09
 ---
 
 # Whop Clip Ship
@@ -124,7 +124,7 @@ python3 scripts/campaign_calc.py --campaign mumford --expected-views 5000 \
 1. **Gunakan HANYA footage dari folder yang disetujui.** Sumber lain (YouTube, TikTok orang lain, dsb.) = alasan penolakan.
 2. **Ikuti aturan audio campaign:** bila brief bilang pertahankan audio live, jangan menutupnya dengan musik.
 3. **On-screen text** (bila wajib): teks dari daftar yang disediakan campaign; tebal, kontras tinggi, hook di 1 detik pertama
-   (minimal 5 kata bila disyaratkan). **WAJIB teks NON-LIRIK** (hook/komentar/narasi) — **lirik karaoke TIDAK dihitung sebagai
+   (TIDAK ada aturan jumlah kata — koreksi 9 Des 2026: brief live tidak mensyaratkan min/maks kata hook). **WAJIB teks NON-LIRIK** (hook/komentar/narasi) — **lirik karaoke TIDAK dihitung sebagai
    on-screen text** `[teruji]` (penolakan 6 Des 2026: Mumford + Ella Clip 1 ditolak, $10,08 dibalikkan). Karaoke lirik BOLEH tetap
    ada sebagai subtitle, tapi klip WAJIB punya teks non-lirik yang jelas — klip yang teksnya HANYA lirik = DITOLAK.
 4. **Format vertikal 9:16**, resolusi tinggi. Jangan re-encode sampai kualitas turun.
@@ -147,6 +147,8 @@ python3 scripts/campaign_calc.py --campaign mumford --expected-views 5000 \
 5. Catat URL publik tiap postingan — URL ini yang akan di-submit.
 
 ### Langkah 5 — Submit ke Content Rewards (satu sumber cara submit)
+
+**Aturan submit universal 15 jam `[teruji]`** (keputusan pemilik repo 7 Des 2026, diperkuat 16:35 — Whop DAN konten.com): submit HANYA setelah klip mencapai **1.500 views DALAM 15 jam setelah posting**. Bila tidak nyentuh dalam 15 jam → **JANGAN submit otomatis** — laporkan angkanya ke pemilik repo, tunggu keputusan. Preflight menegakkan lewat `check_submit_window` (`views_now` + `hours_since_post`; tanpa data = WARN). Ambang 1.500 = min payout $4,50 @ $3/1K — beda dari ambang mulai menghasilkan 2.000 views (`campaign-rules.md` §4.4).
 
 1. Buka Content Rewards → halaman campaign → **Kiriman / Submit**.
 2. **Pilih akun + klip lewat pemilih klip bawaan form** (clip picker): pilih
@@ -212,6 +214,7 @@ Yang diperiksa v2.2.0 — bukan hanya metadata self-declared:
 - **Akun terhubung:** Whop DAN Content Rewards (daftarnya TERPISAH).
 - **Duplikasi submit:** `submission_id`/`url` dicocokkan ke tracker.
 - **Batas harian:** maks 3 klip/hari per platform (bila `posts_today` diisi).
+- **Jendela submit 15 jam (v2.3.0):** `views_now` + `hours_since_post` vs ambang 1.500 views — di bawah ambang = FAIL (<15 jam: "jangan submit dulu"; ≥15 jam: "jangan submit otomatis, laporkan ke pemilik repo"). Tanpa data = WARN.
 - Item yang datanya tidak tersedia jadi **WARN** (bukan FAIL) — tetap
   LOLOS, tapi wajib diperiksa manual sebelum submit.
 
@@ -246,7 +249,8 @@ Troubleshooting lengkap (§6.1–§6.8 lama, dirapikan):
    submission) sebelum menganggap selesai.
 4. Laporkan kegagalan apa adanya — tanpa retry di run yang sama bila
    kegagalan itu butuh tindakan pemilik akun (login, checkpoint, OTP).
-5. Aturan umum Whop (wajib/dilarang) + folder Overlays: satu sumber di
+5. **Submit HANYA setelah 1.500 views dalam 15 jam** (aturan universal 15 jam, Langkah 5) — di bawah ambang = laporkan ke pemilik repo, jangan submit otomatis.
+6. Aturan umum Whop (wajib/dilarang) + folder Overlays: satu sumber di
    `campaign-rules.md` — jangan menghafal dari sini.
 
 ---

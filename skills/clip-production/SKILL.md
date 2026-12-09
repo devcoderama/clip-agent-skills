@@ -1,8 +1,8 @@
 ---
 name: clip-production
 description: "Produksi klip vertikal 1080x1920 siap posting (Shorts/Reels/TikTok) dari satu momen video YouTube: download sumber, pilih window, transkripsi word-level, auto-reframe layout, caption ASS karaoke, render ffmpeg, QA gate, dan paket upload. Dipakai saat mengubah momen viral menjadi klip, merender ulang klip, atau memperbaiki download/transkripsi/subtitle yang bermasalah."
-version: 2.2.1
-last_verified: 2026-12-04
+version: 2.2.2
+last_verified: 2026-12-09
 ---
 
 # Clip Production — Pipeline Render Klip Vertikal
@@ -94,7 +94,7 @@ Jalankan `scripts/render_clip.sh` (parameterized: input, layout, preset caption,
 
 - **Pacing otomatis:** jalankan `scripts/auto_punch.py` sebelum render final — zoom punch-in / pattern interrupt pada kata penekanan, maks 1 gaya transisi per ±5 detik, HANYA resep teruji (`drawbox` flash/dip, speed ramp `atrim`, shake via segmentasi). Detail: [`references/hook-pacing-reframe.md`](references/hook-pacing-reframe.md) §3.
 - **Encoding profesional:** lihat [`references/encoding.md`](references/encoding.md) — target YouTube resmi: 1080p SDR **8 Mbps @24–30 fps / 12 Mbps @48–60 fps**, AAC-LC 48 kHz **384 kbps**, `-movflags +faststart`, `yuv420p`, colorspace bt709 konsisten; hwaccel opsional dengan fallback libx264. `render_clip.sh --encoding bitrate` memakai target ini otomatis dari fps sumber.
-- **Loop ending (opsional):** `scripts/loop_ending.py` — akhir menyambung ke awal (crossfade visual/audio singkat) atau kalimat penutup; ukur durasi + artefak sebelum dipakai. Detail: [`references/hook-pacing-reframe.md`](references/hook-pacing-reframe.md) §5.
+- **Loop ending (opsional):** `scripts/loop_ending.py` — akhir menyambung ke awal (crossfade visual/audio singkat) atau kalimat penutup; ukur durasi + artefak sebelum dipakai. Varian loop: **kalimat penutup = kalimat pembuka** supaya video mengulang mulus (trik retensi Reels/Shorts — Reel referensi @dikawbo, Des 2026). Detail: [`references/hook-pacing-reframe.md`](references/hook-pacing-reframe.md) §5.
 - Audio: normalisasi dua-pass ke **-14 LUFS, true peak ≤ -1 dBTP** dengan `scripts/loudnorm.sh` (target kerja praktik umum, BUKAN spek resmi TikTok/IG — lihat `platform-specs.md` §3). Teruji 4 Des 2026: -35,76 LUFS → -14,03 LUFS, true peak -9,52 dBTP.
 - Transisi (zoom punch-in, whip pan, flash, speed ramp, dsb.): [`transitions.md`](transitions.md). Semua resep berlabel status; yang berlabel `[teruji]` sudah diukur di input sintetis.
 
@@ -173,7 +173,7 @@ Tabel lengkap (a)–(j) — termasuk download section +10 dtk, PyAV, Whisper `ba
 
 ## 7. Referensi
 
-- [`layouts.md`](layouts.md) — layout (v3 split, vertical crop, split-bagi-dua, blur-bg, pip) + decision tree. · [`transitions.md`](transitions.md) — katalog transisi + SFX kit + resep ffmpeg teruji.
+- [`layouts.md`](layouts.md) — layout (v3 split, vertical crop, split-bagi-dua, blur-bg, pip, layout switching untuk talking-head statis) + decision tree. · [`transitions.md`](transitions.md) — katalog transisi + SFX kit + resep ffmpeg teruji.
 - [`references/pipeline-detail.md`](references/pipeline-detail.md) — detail Langkah 1/3/5/6 (download, transkripsi, seeking, render). · [`references/clipkit.md`](references/clipkit.md) — orkestrator satu perintah (batch, resume, log, troubleshooting). · [`references/hook-pacing-reframe.md`](references/hook-pacing-reframe.md) — hook reorder, dead air, auto-punch, reframe, loop ending. · [`references/encoding.md`](references/encoding.md) — preset encoding profesional (bitrate resmi YouTube + AAC 384 kbps). · [`references/upload-package.md`](references/upload-package.md) — skema paket upload + cover + checklist. · [`references/perangkap.md`](references/perangkap.md) — tabel perangkap lapangan (a)–(j).
 - [`../../references/caption-preset.md`](../../references/caption-preset.md) — satu sumber kebenaran preset subtitle ASS. · [`../../references/platform-specs.md`](../../references/platform-specs.md) — durasi maks, safe zone, loudness (sumber + tanggal verifikasi). · [`../../references/policies.md`](../../references/policies.md) — hak cipta, orisinalitas, etika. · [`../../config.example.yaml`](../../config.example.yaml) — akun, channel, path, preset caption, jadwal (placeholder generik).
 - [`../youtube-clipping/SKILL.md`](../youtube-clipping/SKILL.md) — riset momen → `moments.json`. · [`../editing-advanced/SKILL.md`](../editing-advanced/SKILL.md) — teknik editing visual lanjutan.

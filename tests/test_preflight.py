@@ -161,6 +161,48 @@ def test_mumford_none_watermark_passes():
     assert result["passed"] is True, result["failed_items"]
 
 
+def test_mumford_hook_word_count_no_longer_gated():
+    """KOREKSI 9 Des 2026: brief live TIDAK mensyaratkan jumlah kata
+    hook — hook 2 kata harus LOLOS M2 (dulu FAIL)."""
+    result = PREFLIGHT.run_preflight(mumford_clip(hook_word_count=2))
+    assert result["passed"] is True, result["failed_items"]
+
+
+# ---------------------------------------------------------------------------
+# Jendela submit 15 jam (aturan universal 15 jam, v2.3.0)
+# ---------------------------------------------------------------------------
+
+def test_submit_window_missing_data_warns_not_fails():
+    """Tanpa views_now / hours_since_post -> WARN, preflight tetap LOLOS."""
+    result = PREFLIGHT.run_preflight(mumford_clip())
+    assert result["passed"] is True, result["failed_items"]
+    assert "jendela submit 15 jam" in result["warnings"]
+
+
+def test_submit_window_below_threshold_before_15h_fails():
+    """Di bawah 1.500 views sebelum 15 jam -> FAIL (jangan submit dulu)."""
+    result = PREFLIGHT.run_preflight(
+        mumford_clip(views_now=100, hours_since_post=5))
+    assert result["passed"] is False
+    assert "jendela submit 15 jam" in result["failed_items"]
+
+
+def test_submit_window_below_threshold_after_15h_fails():
+    """15 jam lewat tanpa nyentuh 1.500 views -> FAIL (jangan submit
+    otomatis — laporkan ke pemilik repo)."""
+    result = PREFLIGHT.run_preflight(
+        mumford_clip(views_now=16, hours_since_post=20))
+    assert result["passed"] is False
+    assert "jendela submit 15 jam" in result["failed_items"]
+
+
+def test_submit_window_reached_passes():
+    """1.783 views dalam 12 jam -> PASS (boleh submit)."""
+    result = PREFLIGHT.run_preflight(
+        mumford_clip(views_now=1783, hours_since_post=12))
+    assert result["passed"] is True, result["failed_items"]
+
+
 def test_allowed_watermarks_table():
     assert PREFLIGHT.ALLOWED_WATERMARKS["ella"] == {"none", "clip-ship"}
     assert PREFLIGHT.ALLOWED_WATERMARKS["mumford"] == {"none"}
@@ -432,7 +474,8 @@ def test_tracker_csv_has_new_columns_and_real_rows():
                if r["campaign"] == "mumford-sons-chris-stapleton"]
     assert {r["platform"] for r in mumford} == {"youtube", "instagram",
                                                 "tiktok"}
-    assert all("Here" in r["clip_title"] for r in mumford)
+    assert all("Here" in r["clip_title"] or "Just A Woman" in r["clip_title"]
+               for r in mumford)
     ella = [r for r in rows
             if r["campaign"] == "ella-langley-kameron-marlowe"]
     assert {r["platform"] for r in ella} == {"youtube", "instagram",

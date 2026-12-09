@@ -46,10 +46,16 @@ TikTok/IG: TIDAK ada spek publik — semua sumber menyebutnya
 kerja repo (praktik umum), BUKAN spek resmi TikTok/IG.** Jangan
 tulis "resmi" di skill. (RESEARCH-2026-12 §1.7 #10.)
 
-Jalankan `scripts/loudnorm.sh` (dua-pass EBU R128). Catatan teruji:
-codec AAC bisa menaikkan TP ~0,3 dB setelah loudnorm — set `--tp`
-0,5 dB di bawah batas yang dibutuhkan (mis. `--tp -1,5` untuk batas
--1,0 dBTP).
+Jalankan `scripts/loudnorm.sh` (dua-pass EBU R128). Catatan teruji
+`[teruji]` (Teh Pucuk clip 6 §7 + clip 7 §7, 8 Des 2026 — dibuktikan via
+FLAC pre-encode): codec **AAC 192k menaikkan true peak ~+1,5 dB** setelah
+loudnorm (bukan ~0,3 dB seperti perkiraan lama). Karena itu **JANGAN paksa
+loudness lewat cap TP yang makin rendah** — cap rendah merusak loudness
+dan memperparah ringing AAC. Untuk mix yang peaky, **jinakkan transien
+sumbernya dulu** (turunkan volume segmen yang transient-nya tajam) baru
+loudnorm. Selalu pakai `alimiter=limit=-1.5dB:level=false` + `aresample=48000`
+sesudah loudnorm (lihat contoh perintah di `../konten-com/SKILL.md` §4
+Langkah 3).
 
 ## 3. Preset `render_clip.sh`
 

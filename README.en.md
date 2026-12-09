@@ -85,15 +85,15 @@ resume if interrupted.
 
 | Skill | Version | Contents |
 |---|---|---|
-| `clip-production` | 2.2.1 | Render pipeline: download → word-level transcription → reframe → ASS captions (explicit PlayRes) → render → loudnorm; tested `scripts/` + `clipkit.py` orchestrator |
-| `editing-advanced` | 2.1.0 | 16 techniques (a)–(p) + 3D storytelling + per-format recipes; `styles/*.yaml` + SFX kit |
+| `clip-production` | 2.2.2 | Render pipeline: download → word-level transcription → reframe → ASS captions (explicit PlayRes) → render → loudnorm; tested `scripts/` + `clipkit.py` orchestrator |
+| `editing-advanced` | 2.2.0 | 16 techniques (a)–(p) + 3D storytelling + per-format recipes; `styles/*.yaml` + SFX kit |
 | `youtube-clipping` | 2.1.0 | Find viral moments: tested heatmap procedure, 7-criteria scoring rubric, multi-signal `find_moments.py`, `moments.json` output |
 | `remotion-shorts` | 3.0.0 | Narrative Shorts: 5 cloneable + **rendered** Remotion compositions, TTS table (Piper vs ElevenLabs), script formula, `sources.md` |
-| `fyp-strategy` | 2.0.0 | Honest, measurable distribution: 33-pattern hook library, retention, per-platform metadata, experiment design, series playbook |
-| `clip-qa-gate` | 0.2.1 | Automated QA gate before upload: `qa_check.py` (20 named checks: 14 old + 6 new, pixel-measured captions + platform UI overlay) + contact sheet + 0–5 rubric |
+| `fyp-strategy` | 2.1.0 | Honest, measurable distribution: 34-pattern hook library, retention, per-platform metadata, experiment design, series playbook |
+| `clip-qa-gate` | 0.2.2 | Automated QA gate before upload: `qa_check.py` (20 named checks: 14 old + 6 new, pixel-measured captions + platform UI overlay) + contact sheet + 0–5 rubric |
 | `clip-performance-loop` | 0.2.0 | Learn from data: metrics template, Analytics/TikTok/IG CSV import, retention curve, weekly analysis, automatic `winners.md` |
-| `whop-clip-ship` | 2.2.0 | Workflow: find a campaign, join, read the brief, produce the clip, post, submit to Content Rewards |
-| `konten-com` | 1.0.0 | Workflow: pick a konten.com campaign, read the brief, produce the clip from official material, post on KlipIndo, submit within 24 hours, track the admin review |
+| `whop-clip-ship` | 2.3.0 | Workflow: find a campaign, join, read the brief, produce the clip, post, submit to Content Rewards (15-hour rule) |
+| `konten-com` | 1.1.0 | Workflow: pick a konten.com campaign, read the brief, produce the clip from official material, post on KlipIndo, submit after the view minimum within 15 hours (within 24 hours), track the admin review |
 
 Supporting files: `skills/whop-clip-ship/campaign-rules.md` (per-campaign
 rules — Mumford, Ella, Slash — `last_verified` 4 Dec 2026 + ROI calculator

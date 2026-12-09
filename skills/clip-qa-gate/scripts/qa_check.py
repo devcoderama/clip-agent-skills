@@ -1516,12 +1516,17 @@ def evaluate_compliance(dur, campaign, clip, required_words_extra, ass_text):
                 fails.append("audio live ditutup/diganti musik — DILARANG di Mumford (M1)")
             elif clip.get("audio_live_kept") is True:
                 notes.append("audio live dipertahankan (M1)")
+            # KOREKSI 9 Des 2026: brief live TIDAK mensyaratkan jumlah
+            # kata hook — aturan lama "hook >= 5 kata" SALAH dan dihapus.
+            # hook_word_count hanya informatif; teks NON-LIRIK dicek
+            # manual (C9).
             if clip.get("on_screen_text") is True:
-                hw = clip.get("hook_word_count", 0)
-                if isinstance(hw, (int, float)) and hw >= 5:
-                    notes.append(f"on-screen text + hook {hw} kata (M2)")
+                hw = clip.get("hook_word_count")
+                if isinstance(hw, (int, float)):
+                    notes.append(f"on-screen text ada; hook {hw} kata "
+                                 f"(informatif, M2)")
                 else:
-                    fails.append(f"hook hanya {hw} kata, minimum 5 kata (M2)")
+                    notes.append("on-screen text ada (M2)")
             else:
                 fails.append("tanpa on-screen text (M2)")
         if campaign == "ella":

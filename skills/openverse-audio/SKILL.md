@@ -1,8 +1,8 @@
 ---
 name: openverse-audio
 description: "Cari + unduh audio berlisensi terbuka (SFX & musik latar) via API Openverse — pakai saat butuh SFX asli pengganti sintesis, atau musik latar aman Content ID untuk Shorts dan klip."
-version: 3.0.1
-last_verified: 2026-12-04
+version: 3.0.2
+last_verified: 2026-12-09
 expires: 2027-03-04
 ---
 
@@ -178,6 +178,17 @@ Aturan penggantian:
    berubah — nama peran tetap sama, hanya isi filenya yang kini asli.
 4. Jangan ganti SEMUA peran sekaligus tanpa mendengar tiap file — satu
    peran per giliran, dengarkan preview-nya, cocokkan dengan momennya.
+
+**SFX untuk video yang diedit AI agent (sfx-sync):** Openverse adalah
+sumber SFX tambahan saat agent mengedit video — agent jago motion
+graphic tapi SFX-nya sering telat/kekencangan/numpuk (Reel @dikawbo,
+Des 2026). Alurnya: cari + unduh via API di skill ini, lalu tempatkan
+**frame-exact** — satu suara tepat di frame kejadian, volume pas —
+lihat `editing-advanced/references/teknik-o.md` § "Penempatan
+frame-exact (sfx-sync)". **Peringatan lisensi untuk proyek monetisasi:**
+aturan §3 WAJIB dipatuhi — lisensi tiap file beda-beda (ada yang wajib
+atribusi, ada yang tidak boleh komersial); cek tiap file sebelum dipakai,
+jangan pakai file NC/ND untuk video yang dimonetisasi.
 
 ## 7. Musik latar (bed)
 

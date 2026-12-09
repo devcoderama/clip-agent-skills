@@ -121,7 +121,7 @@ Slash $2,70/1K (maks $180/klip). Lihat §0.
 
 - Pakai **HANYA footage dari folder yang disetujui** campaign.
 - Baca brief / Google Doc campaign **sampai habis** sebelum membuat klip.
-- **On-screen text** tebal, kontras tinggi, mudah dibaca; hook di detik pertama (bila disyaratkan min 5 kata).
+- **On-screen text** tebal, kontras tinggi, mudah dibaca; hook di detik pertama.
 - **On-screen text WAJIB teks NON-LIRIK** (hook/komentar/narasi) — **lirik karaoke TIDAK dihitung sebagai on-screen text** `[teruji]` (penolakan 6 Des 2026: Mumford Clip 1 + Ella Clip 1 ditolak, $10,08 dibalikkan; alasan Ella: "no on-screen text lyrics doesn't count as on-screen text"; Mumford: "on-screen text doesn't fit the requirement"). Karaoke lirik BOLEH tetap ada sebagai subtitle, tapi klip WAJIB punya teks non-lirik yang jelas.
 - Format **vertikal 9:16**, resolusi tinggi.
 - Buat **judul sendiri** untuk tiap klip.
@@ -156,6 +156,18 @@ Slash $2,70/1K (maks $180/klip). Lihat §0.
 - **Maks payout per clipper** (mis. % dari budget).
 - Deadline campaign dan apa yang terjadi saat budget habis.
 - Syarat screening untuk campaign apply-only.
+
+### 2.4 Jendela submit 15 jam `[teruji]`
+
+**Aturan submit universal 15 jam (keputusan pemilik repo 7 Des 2026,
+diperkuat 16:35 — berlaku untuk Whop DAN konten.com):** submit HANYA
+setelah klip mencapai **1.500 views DALAM 15 jam setelah posting**.
+Bila tidak nyentuh 1.500 views dalam 15 jam → **JANGAN submit otomatis**
+— laporkan angkanya ke pemilik repo dan tunggu keputusannya. Ambang
+1.500 = ambang min payout ($4,50 pada rate $3/1K); ambang mulai
+menghasilkan menurut brief adalah 2.000 views (§4.4) — keduanya beda,
+jangan disamakan. Preflight menegakkan aturan ini
+(`check_submit_window`, `SKILL.md` Langkah 5).
 
 ---
 
@@ -194,7 +206,7 @@ benar** `[teruji]` 2026-12-04.
 
 - **Pakai HANYA footage dari folder yang disetujui.**
 - **PERTAHANKAN AUDIO LIVE — jangan menutupnya dengan musik.** (Ini koreksi penting dari brief: "Keep the live performance audio... don't cover it with music".)
-- On-screen text **tebal, kontras tinggi**; **hook di 1 detik pertama**, minimal **5 kata**. **Teks WAJIB NON-LIRIK** (hook/komentar/narasi) — lirik karaoke TIDAK dihitung sebagai on-screen text (penolakan 6 Des 2026: Clip 1 ditolak, $4,09 dibalikkan, alasan "on-screen text doesn't fit the requirement").
+- On-screen text **tebal, kontras tinggi**; **hook di 1 detik pertama**. **Teks WAJIB NON-LIRIK** (hook/komentar/narasi) — lirik karaoke TIDAK dihitung sebagai on-screen text (penolakan 6 Des 2026: Clip 1 ditolak, $4,09 dibalikkan, alasan "on-screen text doesn't fit the requirement"). **KOREKSI (9 Des 2026):** brief live TIDAK mensyaratkan jumlah kata hook — catatan lama "minimal 5 kata / maksimum 10–12 kata" SALAH dan sudah dihapus dari skill + preflight + QA gate.
 - Format **vertikal 9:16**, resolusi tinggi.
 - Posting **1–2 klip/hari** (maks **3/hari**).
 - **1 klip per platform** — klip yang sama **BOLEH lintas platform, 1x tiap platform** (mis. klip yang sama boleh diposting 1x di YouTube, 1x di Instagram, 1x di TikTok).
@@ -375,7 +387,9 @@ Contoh yang terbukti `[dari-repo]`:
 
 Detail lengkap cara submit adalah satu sumber di **`SKILL.md` Langkah 5**
 (clip picker → tempel URL bila klip tidak muncul → catat ID submission →
-verifikasi di daftar Kiriman). Ringkasan:
+verifikasi di daftar Kiriman). **Syarat sebelum submit: aturan jendela
+15 jam (§2.4) — klip harus sudah 1.500 views dalam 15 jam setelah
+posting; bila belum, JANGAN submit, laporkan ke pemilik repo.** Ringkasan:
 
 1. Buka campaign di https://contentrewards.com → **Kiriman / Submit**.
 2. Pilih akun + klip lewat **pemilih klip bawaan form**.

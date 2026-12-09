@@ -1,8 +1,8 @@
 ---
 name: konten-com
 description: Mengerjakan campaign clipping di konten.com (marketplace clipper Indonesia, dibayar Rupiah per 1.000 views) — pilih campaign, baca brief, buat klip Shorts dari materi resmi, posting di KlipIndo, submit, dan pantau review admin. Dipakai saat memilih atau mengerjakan campaign clipping konten.com, saat submit klip, atau saat troubleshooting login dan submission.
-version: 1.0.0
-last_verified: 2026-12-06
+version: 1.1.0
+last_verified: 2026-12-09
 ---
 
 # konten-com
@@ -102,10 +102,10 @@ clip 1–3 + Miranda clip 1):
 - **Tanpa jeda sepi > 2 detik** — potong dead air, isi dengan SFX/musik.
 - **SFX di setiap transisi.**
 - **Karaoke: SATU event Dialogue per kata**, baris penuh, hanya kata aktif
-  yang berwarna (kuning) — **JANGAN pakai `\t`** (sticky: warna menempel
-  ke kata-kata sesudahnya). Catatan: klip Teh Pucuk 1–3 memakai `\t` dan
-  lolos frame QA, tapi `\t` rawan sticky — default yang aman tetap
-  satu-event-per-kata.
+  yang berwarna (kuning, via `\1c`) — **`\t` DILARANG** (sticky: warna
+  menempel ke kata-kata sesudahnya — terbukti rusak di batch Windah +
+  Teh Pucuk) dan **`\k` + `\2c` juga terbukti bermasalah**; jangan pakai
+  keduanya. Verifikasi frame: tepat 1 kata kuning per frame karaoke.
 - **Frame QA per segmen** sebelum render final — cek tiap segmen: tepat
   1 kata kuning per frame karaoke, teks terbaca, tidak ada glitch.
 - **Loudness target −14 LUFS, TP ≤ −1,5 dBTP** `[teruji]` (Teh Pucuk clip 3:
@@ -114,6 +114,12 @@ clip 1–3 + Miranda clip 1):
 ```bash
 ffmpeg -i input.mp4 -af loudnorm=I=-14:TP=-1.5:LRA=11,alimiter=limit=-1.5dB:level=false,aresample=48000 -c:v copy output.mp4
 ```
+
+  Pelajaran AAC `[teruji]` (Teh Pucuk clip 6 §7 + clip 7 §7, 8 Des 2026):
+  encode AAC 192k menaikkan true peak ~+1,5 dB — untuk mix peaky,
+  jinakkan transien sumber dulu (volume segmen), JANGAN paksa lewat cap
+  TP yang makin rendah (merusak loudness + memperparah ringing AAC).
+  Detail: `../clip-production/references/encoding.md` §2.
 
 - **Caption + komentar pertanyaan** di setiap klip (pertanyaan yang
   mengundang balasan). **JANGAN di-pin** — pin butuh verifikasi nomor HP
@@ -132,9 +138,19 @@ ffmpeg -i input.mp4 -af loudnorm=I=-14:TP=-1.5:LRA=11,alimiter=limit=-1.5dB:leve
    channel yang sama (risiko spam) — beri jarak beberapa jam, kecuali
    pemilik channel bilang langsung rilis.
 4. Setelah tayang, catat URL + jam posting — jam ini menentukan batas
-   24 jam submit.
+   24 jam submit (platform) DAN jendela 15 jam (aturan submit §4
+   Langkah 5).
 
-### Langkah 5 — Submit ke konten.com (DALAM 24 JAM)
+### Langkah 5 — Submit ke konten.com (DALAM 24 JAM, SETELAH MIN VIEWS DALAM 15 JAM)
+
+**Aturan submit universal 15 jam `[teruji]` (keputusan pemilik repo
+7 Des 2026, diperkuat 16:35 — berlaku untuk konten.com DAN Whop):**
+submit HANYA setelah video mencapai **min views campaign DALAM 15 jam
+setelah posting** (Teh Pucuk 1.000, Miranda 500, King Cello 1.000,
+Milkow 1.000). Bila tidak nyentuh min views dalam 15 jam → **JANGAN
+submit otomatis** — laporkan angkanya ke pemilik repo dan tunggu
+keputusannya. Batas keras platform tetap 24 jam setelah posting; aturan
+15 jam ini LEBIH KETAT dan yang dipakai agen.
 
 1. Login konten.com (Google — akun pemilik channel KlipIndo).
 2. Buka halaman campaign → submit video dengan URL YouTube Shorts.
@@ -171,7 +187,7 @@ ffmpeg -i input.mp4 -af loudnorm=I=-14:TP=-1.5:LRA=11,alimiter=limit=-1.5dB:leve
 | Klip final | 1080×1920 30fps, 25–35 dtk, hook 1–2 dtk, tanpa jeda sepi > 2 dtk, loudness −14 LUFS, frame QA lolos |
 | Brief terpenuhi | Narasi wajib + CTA akhir persis + opening/penutup wajib + angka asli + hashtag sesuai brief; TANPA segmen terlarang |
 | Postingan | Tayang di KlipIndo (bukan channel lain), judul/deskripsi/tag sesuai brief |
-| Submission | Tersubmit dalam 24 jam, status Pending di konten.com, tercatat di tracker |
+| Submission | Tersubmit dalam 24 jam DAN setelah min views tercapai dalam 15 jam (aturan 15 jam §4 Langkah 5), status Pending di konten.com, tercatat di tracker |
 | Review | Keputusan Approved/Rejected tercatat di tracker beserta payout |
 
 ## 6. Perangkap
@@ -185,6 +201,7 @@ ffmpeg -i input.mp4 -af loudnorm=I=-14:TP=-1.5:LRA=11,alimiter=limit=-1.5dB:leve
 | Edit/hapus setelah review | DILARANG — setelah review, video tidak boleh diedit atau dihapus |
 | Re-upload konten yang sudah didistribusikan di konten.com | DILARANG — konten yang sudah pernah didistribusikan di konten.com tidak boleh di-upload ulang |
 | Submit > 24 jam setelah posting | Submission terlambat — submit SELALU dalam 24 jam setelah posting |
+| Submit sebelum min views tercapai dalam 15 jam | DILARANG submit otomatis — aturan universal 15 jam (§4 Langkah 5): video di bawah min views dalam 15 jam = laporkan angkanya ke pemilik repo, tunggu keputusan. Submit prematur = review tidak jalan + slot submit terbuang |
 | AI di campaign yang melarang | Teh Pucuk: AI DILARANG (footage + audio asli saja; text overlay boleh). Cek brief tiap campaign — aturannya per campaign |
 | Pakai segmen terlarang | Teh Pucuk: anakmamii_7 t=27–31 ("Bandung"), ninoniagaragara t=29,4–46,2 (harga "7.000/jam"), adityadarmawan33 t=37–41,6 ("gratis om") — pakai segmen ini = melanggar brief |
 | Pakai ulang momen klip sebelumnya | Momen yang sama dipakai 2 klip dalam satu campaign = klip terasa duplikat; catat momen terpakai di laporan klip |
@@ -198,7 +215,9 @@ ffmpeg -i input.mp4 -af loudnorm=I=-14:TP=-1.5:LRA=11,alimiter=limit=-1.5dB:leve
 1. **Brief dibaca sampai habis SEBELUM produksi** — narasi wajib, CTA,
    segmen terlarang, dan aturan AI semuanya ada di brief.
 2. **Satu video, satu platform, satu campaign** — tidak ada pengecualian.
-3. **Submit dalam 24 jam** — posting tanpa submit = tidak dibayar.
+3. **Submit dalam 24 jam, TAPI hanya setelah min views tercapai dalam
+   15 jam** — aturan universal 15 jam (§4 Langkah 5): posting tanpa
+   min views = jangan submit otomatis, laporkan dulu.
 4. **Jangan hapus, jangan edit setelah submit** — sampai campaign selesai.
 5. **Net = 80% dari tarif** — hitung payout pakai tarif NET, bukan tarif
    kotor.

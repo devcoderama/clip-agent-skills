@@ -29,7 +29,10 @@ Format clip.json (contoh lengkap ada di references/preflight-checklist.md):
       "accounts_connected": {"whop": true, "content_rewards": true},
       "submission_id": "UUID-dari-Content-Rewards",
       "url": "https://www.youtube.com/shorts/....",
-      "posts_today": 1                 // klip campaign ini hari ini, platform ini
+      "posts_today": 1,                // klip campaign ini hari ini, platform ini
+      // --- field opsional jendela submit 15 jam (v2.3.0) ---
+      "views_now": 1783,              // views saat ini (platform posting)
+      "hours_since_post": 12.5        // jam sejak posting
     }
 
 Cek tambahan v2.1.0 (di luar metadata self-declared):
@@ -42,6 +45,11 @@ Cek tambahan v2.1.0 (di luar metadata self-declared):
 - Duplikasi submit: baca references/submission-tracker.csv, cocokkan
   submission_id / url — submit ulang = FAIL.
 - Batas posting harian (maks 3/hari per platform) bila posts_today diisi.
+
+Cek tambahan v2.3.0:
+- Jendela submit 15 jam (aturan universal 15 jam [teruji]): views_now +
+  hours_since_post diperiksa terhadap ambang 1.500 views / 15 jam —
+  di bawah ambang = FAIL; tanpa data = WARN (periksa manual).
 
 Item yang datanya tidak tersedia TIDAK dihitung gagal, tapi dicatat
 sebagai WARN (severity "warn"): preflight tetap LOLOS, tapi agen wajib
@@ -102,6 +110,13 @@ ALLOWED_WATERMARKS = {
 }
 
 MAX_POSTS_PER_DAY = 3  # maks posting per platform per hari [dari-repo]
+
+# Aturan submit universal 15 jam [teruji] (keputusan pemilik repo
+# 7 Des 2026, diperkuat 16:35 — Whop DAN konten.com): submit HANYA
+# setelah klip mencapai ambang views DALAM 15 jam setelah posting.
+# Whop: 1.500 views (ambang min payout $4,50 pada rate $3/1K).
+SUBMIT_MIN_VIEWS = 1500
+SUBMIT_WINDOW_HOURS = 15
 
 # Toleransi selisih durasi file nyata vs deklarasi (detik).
 DURATION_TOLERANCE_SEC = 2.0
@@ -410,6 +425,45 @@ def check_daily_limit(clip: dict, checks: list) -> None:
               f"posts_today bukan angka: {n!r}")
 
 
+def check_submit_window(clip: dict, checks: list) -> None:
+    """Jendela submit 15 jam [teruji] (v2.3.0, aturan universal 15 jam).
+
+    Field opsional: views_now (int) + hours_since_post (number).
+    Tanpa keduanya -> WARN (periksa manual sebelum submit).
+    Di bawah ambang & <15 jam -> FAIL (jangan submit dulu).
+    Di bawah ambang & >=15 jam -> FAIL (JANGAN submit otomatis —
+    laporkan angkanya ke pemilik repo, tunggu keputusan).
+    Sudah >= ambang -> PASS.
+    """
+    views = clip.get("views_now")
+    hours = clip.get("hours_since_post")
+    if not isinstance(views, (int, float)) or not isinstance(
+            hours, (int, float)):
+        _warn(checks, "jendela submit 15 jam",
+              "views_now / hours_since_post tidak diisi — periksa manual: "
+              f"submit HANYA bila views >= {SUBMIT_MIN_VIEWS} dalam "
+              f"{SUBMIT_WINDOW_HOURS} jam setelah posting")
+        return
+    if views >= SUBMIT_MIN_VIEWS:
+        _pass(checks, "jendela submit 15 jam",
+              f"{views:.0f} views dalam {hours:.1f} jam "
+              f"(ambang {SUBMIT_MIN_VIEWS} views / "
+              f"{SUBMIT_WINDOW_HOURS} jam) — boleh submit")
+    elif hours < SUBMIT_WINDOW_HOURS:
+        _fail(checks, "jendela submit 15 jam",
+              f"baru {views:.0f} views setelah {hours:.1f} jam "
+              f"(ambang {SUBMIT_MIN_VIEWS} views / "
+              f"{SUBMIT_WINDOW_HOURS} jam) — JANGAN submit dulu, "
+              f"tunggu sampai ambang tercapai")
+    else:
+        _fail(checks, "jendela submit 15 jam",
+              f"hanya {views:.0f} views setelah {hours:.1f} jam "
+              f"(ambang {SUBMIT_MIN_VIEWS} views / "
+              f"{SUBMIT_WINDOW_HOURS} jam) — 15 jam LEWAT tanpa "
+              f"nyentuh ambang: JANGAN submit otomatis, laporkan "
+              f"angkanya ke pemilik repo dan tunggu keputusan")
+
+
 def check_mumford(clip: dict, checks: list) -> None:
     """Aturan khusus Mumford & Sons / Chris Stapleton [dari-repo]."""
     if clip.get("audio_live_kept") is True:
@@ -420,15 +474,21 @@ def check_mumford(clip: dict, checks: list) -> None:
               "audio live ditutup/diganti — DILARANG di campaign ini")
 
     if clip.get("on_screen_text") is True:
-        hook_words = clip.get("hook_word_count", 0)
-        if isinstance(hook_words, (int, float)) and hook_words >= 5:
-            _pass(checks, "on-screen text + hook >= 5 kata di detik pertama",
-                  f"hook {hook_words} kata")
+        # KOREKSI 9 Des 2026: brief live TIDAK mensyaratkan jumlah kata
+        # hook — aturan lama "hook >= 5 kata" SALAH dan dihapus.
+        # hook_word_count kini hanya informatif (bila diisi). Teks
+        # NON-LIRIK dicek manual lewat C9 (script tidak bisa memeriksa
+        # isi teks).
+        hook_words = clip.get("hook_word_count")
+        if isinstance(hook_words, (int, float)):
+            _pass(checks, "on-screen text ada (teks NON-LIRIK dicek manual, C9)",
+                  f"on-screen text ada; hook {hook_words} kata (informatif — "
+                  f"tidak ada aturan min kata)")
         else:
-            _fail(checks, "on-screen text + hook >= 5 kata di detik pertama",
-                  f"hook hanya {hook_words} kata (min 5 kata)")
+            _pass(checks, "on-screen text ada (teks NON-LIRIK dicek manual, C9)",
+                  "on-screen text ada")
     else:
-        _fail(checks, "on-screen text + hook >= 5 kata di detik pertama",
+        _fail(checks, "on-screen text ada (teks NON-LIRIK dicek manual, C9)",
               "tidak ada on-screen text")
 
     if clip.get("overlay_format_used") is True:
@@ -520,6 +580,7 @@ def run_preflight(clip: dict, tracker_path=None, probe: bool = True) -> dict:
     check_accounts(clip, checks)
     check_duplicates(clip, checks, tracker_path=tracker_path)
     check_daily_limit(clip, checks)
+    check_submit_window(clip, checks)
 
     failed = [c for c in checks if not c["passed"]]
     warnings = [c["item"] for c in checks if c.get("severity") == "warn"]

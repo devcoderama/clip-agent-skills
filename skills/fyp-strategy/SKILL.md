@@ -1,8 +1,8 @@
 ---
 name: fyp-strategy
 description: "Strategi distribusi short-form yang jujur dan terukur (TikTok FYP, Instagram Reels, YouTube Shorts): hook library, struktur retention, judul/caption/hashtag/cover per platform, dan desain eksperimen posting. Dipakai saat merencanakan klip baru, memilih hook, menulis metadata, atau menguji jam posting."
-version: 2.0.0
-last_verified: 2026-12-04
+version: 2.1.0
+last_verified: 2026-12-09
 ---
 
 # FYP Strategy — Distribusi Short-Form yang Jujur dan Terukur
@@ -84,8 +84,9 @@ bermakna **tanpa suara** — teks hook jelas di dalam safe zone
 - Pilih 1 pola dari [`references/hook-library.md`](references/hook-library.md)
   sesuai tipe konten. Tiap pola berisi contoh SEBELUM/SESUDAH, alasan
   mengapa bekerja, kapan TIDAK dipakai, dan cara ukur (retention 3 detik).
-  Library v3: **33 pola** (streamer 4, challenge 3, gaming 4, fakta 3,
-  musik 3, podcast 4, edukasi 4, review 4, motivasi 3, storytelling 1) —
+  Library v3: **34 pola** (streamer 4, challenge 3, gaming 4, fakta 3,
+  musik 3, podcast 4, edukasi 4, review 4, motivasi 3, storytelling 1,
+  umum 1) —
   status `[menunggu-review-penutur-asli]` (lihat §1, D12).
 - **Nilai teks hook sebelum render** dengan
   `scripts/score_hook.py --hook "..." --payoff` (checklist terukur:
@@ -250,7 +251,7 @@ ke §5, jangan upload dulu.
 
 ## 8. Referensi
 
-- [`references/hook-library.md`](references/hook-library.md) — 33 pola hook
+- [`references/hook-library.md`](references/hook-library.md) — 34 pola hook
   per tipe konten (contoh SEBELUM/SESUDAH + alasan + kapan tidak dipakai
   + cara ukur). Status `[menunggu-review-penutur-asli]` (D12).
 - [`references/metadata-playbook.md`](references/metadata-playbook.md) —

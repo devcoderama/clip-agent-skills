@@ -48,6 +48,26 @@ Ref 2 (marksoy): kata bertumpuk raksasa "QUALITY / QUANTITY"
 Ref 3 (marksoy): font CAMPURAN — "stays" sans bold, "consistent" script
 miring; kata kunci "their" berwarna merah.
 
+### Varian: highlight blok warna solid `[perlu-verifikasi]`
+
+Kata kunci diberi **highlight blok warna solid** (kotak warna penuh di
+belakang kata, mis. oranye) di atas teks besar kapital tebal — varian
+dari pewarnaan kata kunci biasa. Dipakai untuk SATU kata kunci per
+layar, terutama di hook (pola 11A di `fyp-strategy` hook-library:
+"CLAUDE UDAH JAGO / BIKIN MOTION GRAPHIC" — "MOTION GRAPHIC"
+di-highlight blok oranye; contoh dari Reel @dikawbo, Des 2026).
+Jangan highlight seluruh kalimat — blok kehilangan fungsi penanda bila
+dipakai di mana-mana.
+
+### Sinkron per frasa, bukan karaoke kata-per-kata
+
+Teks kinetik muncul **per frasa**, sinkron dengan kata kunci yang
+diucapkan — BUKAN karaoke kata-per-kata (satu kata menyala bergantian).
+Karaoke kata-per-kata adalah pekerjaan subtitle (`whisper-subtitles` /
+`clip-production`); kinetic typography adalah penanda makna: hanya
+frasa/kata kunci yang muncul besar, sisanya tidak ditampilkan sebagai
+teks sama sekali.
+
 ### Remotion
 
 Kata masuk dengan `spring` (scale 0.6→1, opacity 0→1); tiap kata boleh beda

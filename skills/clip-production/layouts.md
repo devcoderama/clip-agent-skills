@@ -302,7 +302,30 @@ ffmpeg -y -i in.mp4 -filter_complex \
 - **Verifikasi:** ekstrak frame — facecam tidak menutup HUD/teks
   penting; bila menutup, pindah posisi atau kecilkan.
 
-## 6. Verifikasi frame (berlaku untuk semua layout)
+## 6. Layout switching — talking-head statis `[perlu-verifikasi]`
+
+Untuk materi talking-head statis (satu orang bicara ke kamera tanpa
+gerakan — mis. materi King Cello), satu layout monoton selama 30 detik
+terasa membosankan. Polanya: **ganti layout mengikuti kalimat** —
+split-screen (atas ilustrasi/grafis, bawah talking head), sesekali
+layar penuh (talking head saja atau grafis saja) — supaya footage
+statis terasa dinamis (Reel @dikawbo, Des 2026).
+
+- **Split-screen (default):** panel atas = ilustrasi/grafis yang
+  relevan dengan kalimat yang diucapkan; panel bawah = talking head.
+  Pakai spesifikasi split-bagi-dua (§3) sebagai dasar.
+- **Layar penuh (sesekali):** di punchline / angka kunci — talking head
+  penuh atau grafis penuh, 1–3 detik, lalu kembali ke split-screen.
+- **Pergantian mengikuti kalimat** (bukan timer acak) — tiap ide visual
+  1–3 detik, sejalan dengan prinsip ritme di
+  `../editing-advanced/SKILL.md` §2.
+- **SFX ikut ganti layout** — tiap pergantian layout dapat SFX transisi
+  (lihat `transitions.md` §SFX + frame-exact di
+  `../editing-advanced/references/teknik-o.md`).
+- Status `[perlu-verifikasi]` — pola ini diamati dari satu Reel
+  referensi, belum diuji di klip King Cello nyata.
+
+## 7. Verifikasi frame (berlaku untuk semua layout)
 
 Sebelum upload, cek frame kunci (lihat `SKILL.md` Langkah 7):
 
@@ -315,7 +338,7 @@ Sebelum upload, cek frame kunci (lihat `SKILL.md` Langkah 7):
 - Bila ada frame gagal → perbaiki crop/window, render ulang.
   Jangan upload klip yang belum dicek frame-nya `[dari-repo]`.
 
-## 7. Referensi
+## 8. Referensi
 
 - [`SKILL.md`](SKILL.md) — pipeline render + QA gate.
 - [`transitions.md`](transitions.md) — transisi antar segmen layout.
