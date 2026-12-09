@@ -612,6 +612,10 @@ def test_compliance_matrix(mod):
     assert ev(10.0, "mumford", dict(mumford, audio_live_kept=False),
               set(), "")[0] == "FAIL"
     assert ev(5.0, "mumford", mumford, set(), "")[0] == "FAIL"
+    # Mumford hook 2 kata = PASS (KOREKSI 9 Des 2026: brief live tidak
+    # mensyaratkan jumlah kata hook — M2 tidak lagi FAIL).
+    assert ev(10.0, "mumford", dict(mumford, hook_word_count=2),
+              set(), "")[0] == "PASS"
     # Slash: brief terkunci = selalu FAIL (S1).
     assert ev(36.0, "slash", {}, set(), "")[0] == "FAIL"
     # --required-text tambahan ikut diperiksa.

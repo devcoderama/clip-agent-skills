@@ -4,6 +4,121 @@ Semua perubahan penting dicatat di sini. Format: versi + tanggal + ringkasan.
 Label fakta: `[teruji]` = dijalankan + diukur; `[dari-repo]` = klaim lama;
 `[perlu-verifikasi]` = belum bisa dipastikan. Bukti uji: `docs/TESTING.md`.
 
+## [3.0.2] — 2026-12-04 — Skill multi-speaker tracker + konten-com baru, aturan non-lirik Whop
+
+Atas permintaan pemilik repo (klip v7 di-upload private, lalu "tulis
+skill nya di repo github"). Branch: `upgrade/skills-v3.0.2` (dari main
+`fdc071dd`). PR #4 terbuka; merge menunggu "gas merge" pemilik repo.
+
+- `multi-speaker-tracker` (baru, `[teruji]`): face tracking podcast 2+
+  orang → klip vertikal 1080x1920; YuNet sampling 5 fps, klaster
+  pembicara by center-x + greedy assignment, pembicara aktif via
+  aktivitas mulut (optical flow) + histeresis, crop-x kontinu
+  (median 0,75 dtk + dead zone 25 px + EMA 0,05 + pan-cap 15 px/frame),
+  snap-on-cut (>120 px, hold 9 frame), mode single terpusat vs split
+  saat bicara barengan, transisi hard cut, caption ASS (MarginV 135,
+  hook MarginV 60) + SFX whoosh 14× (CC0 via Openverse), loudnorm
+  −14 LUFS. Resep teruji lewat 7 iterasi satu jendela podcast 30 dtk
+  (skor pemilik repo 65 → 67 → 69 → 70 → 70 → 70 → v7 menunggu):
+  centering v7 mean 48,8 px / 60,4% dalam ±40 px; mean step 1,31
+  px/frame; kamera diem 55% frame single / 70% keseluruhan.
+  Script referensi: `skills/multi-speaker-tracker/scripts/` —
+  `smooth_track_v7.py` (final) + `smooth_track.py` (v1, dependensi;
+  `load_reframe()` dibuat portabel — cari `reframe.py` relatif
+  terhadap repo dulu).
+- Pelajaran kunci yang ditulis di skill: transisi slide/crossfade/
+  zoom-blur SEMUA berartefak (zoom-blur paling buruk, ghosting 3×
+  wajah — jangan dicoba lagi); caption MarginV 360 (y~1560) menutupi
+  wajah panel bawah split; hook MarginV 300 menutupi mata/mulut panel
+  atas; sampling 2 fps tidak menangkap osilasi kepala 2–4 Hz; loudnorm
+  single-pass gagal untuk SFX <0,4 dtk (normalisasi manual).
+- Sinkronisasi skill baru ke README (v3.0.2), `TRIGGER_KEYWORDS`
+  (`test_eval.py`), `docs/EVAL.md` §1, dan ekspektasi jumlah skill
+  13 → 14 (`test_frontmatter.py`, `test_cross_skill_consistency.py`).
+- `konten-com` (baru, `[teruji]`, 6 Des 2026): campaign clipping
+  konten.com (marketplace clipper Indonesia, Rupiah) — pilih campaign
+  dari rotasi (Teh Pucuk Rp8.000/1K → Miranda Rp5.000/1K → King Cello →
+  Monster Hunter → Milkow → Karomah Insani → David Wijaya → Cenli Yani
+  ×2), baca brief, produksi klip Shorts dari materi resmi (standar
+  KlipIndo: 1080×1920 30fps, hook 1–2 dtk, loudnorm −14 LUFS, karaoke
+  satu-event-per-kata), posting di KlipIndo, submit dalam 24 jam, pantau
+  review admin. Net = 80% tarif; dibayar dari 1.000 views, CPM penuh
+  dari 10.000, retroaktif. Brief Teh Pucuk + Miranda diringkas di
+  `references/`; tracker submission KlipIndo baru.
+- `whop-clip-ship` 2.1.0 → 2.2.0 (`[teruji]`, 6 Des 2026): aturan
+  on-screen text WAJIB NON-LIRIK — Content Rewards menolak Mumford
+  Clip 1 (36265daf, $4,09 dibalikkan, "on-screen text doesn't fit the
+  requirement") + Ella Clip 1 (fa1644c7, $5,99 dibalikkan, "no on-screen
+  text lyrics doesn't count as on-screen text"); total $10,08
+  dibalikkan → $0. Karaoke lirik boleh tetap sebagai subtitle, tapi
+  klip WAJIB punya teks non-lirik yang jelas. Cek manual baru (C9) di
+  `references/preflight-checklist.md` — script tidak bisa memeriksa isi
+  teks. Kedua penolakan dicatat di `references/submission-tracker.csv`.
+- Sinkronisasi `konten-com` ke README (+ README.en.md),
+  `TRIGGER_KEYWORDS` (`test_eval.py`), `docs/EVAL.md` §1, dan
+  ekspektasi jumlah skill 14 → 15 (`test_frontmatter.py`,
+  `test_cross_skill_consistency.py`); `whop-clip-ship` 2.2.0 disinkronkan
+  ke README (+ README.en.md).
+- **Tambahan 9 Des 2026 (masih di branch/PR yang sama, belum rilis):**
+  - **Aturan submit universal 15 jam `[teruji]`** (keputusan pemilik
+    repo 7 Des 2026, diperkuat 16:35 — Whop DAN konten.com): submit
+    HANYA setelah video mencapai min views DALAM 15 jam setelah posting
+    (Whop 1.500; konten.com Teh Pucuk 1.000, Miranda 500, King Cello
+    1.000, Milkow 1.000). Bila tidak nyentuh → JANGAN submit otomatis,
+    laporkan angkanya ke pemilik repo, tunggu keputusan.
+    `whop-clip-ship` 2.2.0 → **2.3.0** (preflight baru
+    `check_submit_window`: `views_now` + `hours_since_post`; tanpa data
+    = WARN; di bawah ambang = FAIL; checklist item C10),
+    `konten-com` 1.0.0 → **1.1.0** (Langkah 5 + §2.2 + Aturan Emas).
+  - **KOREKSI aturan kata Mumford `[teruji]`:** brief live TIDAK
+    mensyaratkan jumlah kata hook — catatan lama "minimal 5 kata /
+    maksimum 10–12 kata, hook di detik pertama" SALAH. Dihapus dari
+    `whop-clip-ship` (SKILL.md Langkah 3, `campaign-rules.md` §2.1 +
+    §3.1), `preflight.py` (`check_mumford`, M2 kini lolos bila
+    `on_screen_text` ada; `hook_word_count` hanya informatif),
+    `preflight-checklist.md` (M2), dan `clip-qa-gate` 0.2.1 → **0.2.2**
+    (`qa_check.py` M2). Tests baru: hook 2 kata LOLOS (preflight +
+    QA gate).
+  - **Tracker dilengkapi (data nyata 4–9 Des 2026):** Whop 6 → 16 baris
+    (Mumford Clip 2 YT+IG, Ella Clip 3, Ella Folder 2, Lainey v2,
+    duet-red, Clip 4, duet-orange/TYDWM/chorus 2 belum submit);
+    konten-com 4 → 9 baris (Teh Pucuk 1–3 **Approved** 8 Des 2026:
+    Rp206.828 / Rp7.686 / Rp174.272; Miranda 1–2; Teh Pucuk 5/6/7;
+    King Cello 1 Pending).
+  - **Pelajaran loudness/AAC `[teruji]`** (Teh Pucuk clip 6 §7 + clip 7
+    §7): encode AAC 192k menaikkan true peak ~+1,5 dB (terbukti via
+    FLAC pre-encode — bukan ~0,3 dB). Untuk mix peaky, jinakkan
+    transien sumber dulu; JANGAN paksa lewat cap TP lebih rendah.
+    `clip-production` 2.2.1 → **2.2.2** (`references/encoding.md` §2).
+  - **Milkow — koreksi + brief lengkap `[teruji]`** (dibaca live
+    9 Des 07:44): rate **Rp6.000/1K** (catatan lama Rp4.000 SALAH),
+    CPM Awal 1.000, CPM Penuh 10.000, maks 2.000.000/video, budget
+    75%. Blok campaign §6 + `references/milkow-brief.md` baru.
+    **King Cello — brief lengkap `[teruji]`** (dibaca 8 Des): blok
+    campaign §5 + `references/king-cello-brief.md` baru (narasi wajib
+    2 kalimat, min 30 dtk, hashtag TIDAK ADA, maks 1.000.000/video).
+  - **Preseden daur ulang Teh Pucuk `[teruji]`** (`konten-com`
+    `campaign-rules.md` §2.5): stok momen segar habis (audit 8 Des);
+    daur ulang SAH bila window belum pernah tayang di channel itu +
+    angle/edit baru (preseden clip 4/6/7).
+  - **Karaoke diperkeras `[teruji]`:** `\t` DILARANG + `\k`+`\2c`
+    terbukti bermasalah — SATU event Dialogue per kata, kata aktif
+    kuning via `\1c`, verifikasi frame tepat 1 kata kuning.
+  - **Teknik Reel Instagram `[perlu-verifikasi]`** (Reel @dikawbo,
+    Des 2026 — sound design video AI agent): SFX frame-exact
+    (sfx-sync: 1 suara tepat di frame kejadian, verifikasi terdengar +
+    tidak double-mix) di `editing-advanced` teknik (o); hook
+    Janji+Masalah pola 11A + hook library 33 → **34 pola**
+    (`fyp-strategy` 2.0.0 → **2.1.0**); highlight blok warna solid +
+    tipografi kinetik per frasa di teknik (a); ritme visual 1–3 detik
+    + layout switching talking-head di `clip-production` (layouts §6);
+    loop penutup = kalimat pembuka; Openverse sebagai sumber SFX agent
+    (`openverse-audio` 3.0.1 → **3.0.2**, peringatan lisensi
+    monetisasi); `editing-advanced` 2.1.0 → **2.2.0**.
+  - Tests baru: 5 test preflight (M2 hook 2 kata + 4 jendela submit)
+    + 1 test QA gate (M2 hook 2 kata); test tracker Whop diperbarui
+    (judul Mumford boleh "Here" atau "Just A Woman").
+
 ## [3.0.1] — 2026-12-04 — 5 skill editing tools baru
 
 Atas permintaan pemilik repo (5 tools di screenshot: Remotion, HyperFrames,

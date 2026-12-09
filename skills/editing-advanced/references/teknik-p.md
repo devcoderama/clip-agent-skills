@@ -29,6 +29,9 @@ kehilangan makna).
   seram) — SFX yang salah LEBIH BURUK daripada tidak ada SFX.
 - Dua SFX ditumpuk di satu momen (error + pop bersamaan = berisik) — satu
   momen = satu SFX.
+- SFX yang tidak nempel ke frame kejadian (telat / terlalu awal) —
+  penempatan frame-exact wajib: cek frame persis momennya, satu suara
+  per event — lihat `teknik-o.md` § "Penempatan frame-exact (sfx-sync)".
 
 ## Input yang dibutuhkan
 

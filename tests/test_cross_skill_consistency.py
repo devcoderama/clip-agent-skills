@@ -137,7 +137,7 @@ def read_readme_versions():
     return versions
 
 
-def test_readme_lists_all_thirteen_skills_with_versions():
+def test_readme_lists_all_fifteen_skills_with_versions():
     versions = read_readme_versions()
     assert set(versions) == set(SKILL_DIRS), (
         f"README tidak mencantumkan versi untuk semua skill: "

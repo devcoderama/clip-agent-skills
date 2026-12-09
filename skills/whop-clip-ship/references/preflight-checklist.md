@@ -36,7 +36,9 @@
   "accounts_connected": {"whop": true, "content_rewards": true},
   "submission_id": "UUID-dari-Content-Rewards",
   "url": "https://www.youtube.com/shorts/....",
-  "posts_today": 1
+  "posts_today": 1,
+  "views_now": 1783,
+  "hours_since_post": 12.5
 }
 ```
 
@@ -46,7 +48,7 @@
 | `footage_from_official_folder` | boolean | `true` bila SEMUA footage dari folder resmi campaign |
 | `audio_live_kept` | boolean | `true` bila audio live dipertahankan (tidak ditutup musik) |
 | `on_screen_text` | boolean | `true` bila ada on-screen text |
-| `hook_word_count` | integer | Jumlah kata hook di detik pertama |
+| `hook_word_count` | integer | Jumlah kata hook (opsional, INFORMATIF saja — TIDAK ada aturan min kata; koreksi 9 Des 2026: brief live tidak mensyaratkan jumlah kata) |
 | `hashtags` | list string | Hashtag yang dipakai di postingan |
 | `title` | string | Judul klip |
 | `title_unique` | boolean | `true` bila judul ini belum dipakai klip lain |
@@ -60,6 +62,8 @@
 | `submission_id` | string | (opsional, v2.1.0) UUID submission Content Rewards — dipakai cek duplikasi di tracker |
 | `url` | string | (opsional, v2.1.0) URL publik postingan — dipakai cek duplikasi bila tanpa submission_id |
 | `posts_today` | integer | (opsional, v2.1.0) Jumlah klip campaign ini yang sudah diposting hari ini di platform ini (maks 3) |
+| `views_now` | integer | (opsional, v2.3.0) Views saat ini — dipakai cek jendela submit 15 jam (C10) |
+| `hours_since_post` | number | (opsional, v2.3.0) Jam sejak posting — dipakai cek jendela submit 15 jam (C10) |
 
 ---
 
@@ -75,6 +79,15 @@
 | C6 | Akun terhubung (Whop + Content Rewards) | `accounts_connected` menyatakan Whop DAN Content Rewards terhubung | Salah satu belum terhubung. Tanpa field → **WARN** (periksa manual di kedua Settings — daftarnya TERPISAH) |
 | C7 | Duplikasi submit (tracker) | `submission_id`/`url` belum ada di `references/submission-tracker.csv` | Sudah ada di tracker = submit ulang → FAIL. Tanpa `submission_id`/`url` atau tracker tidak ditemukan → **WARN** |
 | C8 | Batas posting harian | `posts_today` (bila diisi) < 3 | Sudah 3 klip hari ini di platform ini. Tanpa field, item ini dilewati |
+| C9 | Teks non-lirik ada (CEK MANUAL) | Produser menonton klip dan memastikan ada teks NON-LIRIK (hook/komentar/narasi) yang jelas — **bukan hanya lirik karaoke** `[teruji]` (penolakan 6 Des 2026: lirik tidak dihitung sebagai on-screen text) | Klip yang teksnya HANYA lirik karaoke = DITOLAK. **Item ini TIDAK diperiksa script** (script hanya memeriksa metadata `on_screen_text`, bukan isi teks) — wajib dicek manual sebelum submit |
+| C10 | Jendela submit 15 jam (v2.3.0) | `views_now` >= 1.500 DAN `hours_since_post` <= 15 (aturan universal 15 jam — `campaign-rules.md` §2.4) | Di bawah 1.500 views sebelum 15 jam = jangan submit dulu; 15 jam lewat tanpa nyentuh 1.500 = JANGAN submit otomatis, laporkan ke pemilik repo. Tanpa `views_now`/`hours_since_post` → **WARN** (periksa manual) |
+
+**Catatan C9:** `on_screen_text: true` di `clip.json` hanya menyatakan ADA teks
+di layar — script tidak bisa membedakan lirik karaoke dengan teks non-lirik.
+Karena itu C9 selalu dicek manual: tonton klip sampai habis, baca semua teks
+yang tampil, dan pastikan minimal satu teks hook/komentar/narasi yang jelas
+(mis. "how is Kameron Marlowe not bigger??"). Bila semua teks yang tampil
+adalah lirik lagu, JANGAN submit — tambah teks non-lirik dulu.
 
 ---
 
@@ -83,7 +96,7 @@
 | # | Item | Lolos bila | Gagal = |
 |---|---|---|---|
 | M1 | Audio live dipertahankan | `audio_live_kept` = true | Audio live ditutup/diganti musik — DILARANG |
-| M2 | On-screen text + hook | `on_screen_text` = true dan `hook_word_count` >= 5 | Tanpa teks / hook < 5 kata |
+| M2 | On-screen text | `on_screen_text` = true — DAN teksnya NON-LIRIK (lihat C9). `hook_word_count` hanya informatif (koreksi 9 Des 2026: brief live TIDAK mensyaratkan jumlah kata hook — aturan lama "min 5 kata" SALAH dan dihapus) | Tanpa teks / teks HANYA lirik karaoke |
 | M3 | Format Overlays dipakai | `overlay_format_used` = true | Format Overlays WAJIB di campaign ini |
 | M4 | Hashtag wajib | `#mumfordandsons #chrisstapleton #cmas #performance` semua ada | Hashtag wajib hilang |
 | M5 | Lintas platform | Klip yang sama BOLEH 1x per platform (tidak dibatasi preflight) | — |
@@ -100,7 +113,7 @@ dan jangan memakai aturan campaign lain.
 
 | # | Item | Lolos bila | Gagal = |
 |---|---|---|---|
-| E1 | On-screen text WAJIB | `on_screen_text` = true | Tanpa teks = TIDAK DIBAYAR |
+| E1 | On-screen text WAJIB | `on_screen_text` = true — DAN teksnya NON-LIRIK (lihat C9) | Tanpa teks = TIDAK DIBAYAR; teks HANYA lirik karaoke = DITOLAK (6 Des 2026) |
 | E2 | Hashtag wajib | `#kameronmarlowe #country #ellalangley` semua ada | Hashtag wajib hilang |
 | E3 | Kata wajib di judul/caption | Kata `Strangers` ada di judul atau caption | Kata wajib hilang |
 | E4 | 1 klip = 1 platform | `platforms` berisi tepat 1 platform | Lintas platform DILARANG |

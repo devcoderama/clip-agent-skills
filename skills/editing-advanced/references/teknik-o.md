@@ -125,6 +125,31 @@ ffmpeg -y -i video-narasi.mp4 -i whoosh.wav -i pop.wav -i swoosh.wav -filter_com
   Cek yang sama di video sendiri: `volumedetect` max_volume harus < 0 dB,
   dan narasi harus tetap jelas di semua titik.
 
+### Penempatan frame-exact (sfx-sync) `[perlu-verifikasi]`
+
+SFX yang telat, kekencangan, atau numpuk adalah cacat paling umum di
+video yang diedit AI agent — agent jago motion graphic tapi SFX-nya
+sering tidak nempel ke gambar (Reel @dikawbo, Des 2026: pola
+`sfx-sync`). Aturan eksplisitnya:
+
+1. **Catat tiap kejadian dulu** — judul muncul, tombol diklik, angka
+   muncul, scene berganti — sebelum menaruh suara apa pun.
+2. **Cek frame persisnya** — SFX ditaruh TEPAT di frame kejadian itu
+   (bukan "sekitar" detiknya). Satu transisi/event = **1 suara**; jangan
+   tumpuk dua SFX di satu momen (lihat juga teknik (p): satu momen =
+   satu SFX).
+3. **Volume pas** — di bawah narasi (target §Volume di atas); SFX yang
+   kekencangan menutupi narasi = gagal.
+4. **Verifikasi terdengar + tidak double-mix** — dengarkan hasil akhir:
+   tiap SFX harus terdengar jelas di frame-nya dan TIDAK ada dua SFX
+   yang sama menumpuk (double-mix). Untuk whoosh, verifikasi difference
+   signal seperti di `../clip-production/SKILL.md` Langkah 6: SFX hanya
+   ada di timestamp-nya, hening di antaranya.
+
+Sumber SFX tambahan: `openverse-audio` (API Openverse — SFX asli
+berlisensi terbuka; patuhi aturan lisensi §3 skill itu untuk proyek
+monetisasi) atau sintesis ffmpeg di atas.
+
 ### Aturan
 
 - SFX di SETIAP transisi (bukan hanya beberapa). Satu jenis SFX per jenis

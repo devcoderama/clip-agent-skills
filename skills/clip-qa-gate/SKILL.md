@@ -1,8 +1,8 @@
 ---
 name: clip-qa-gate
 description: "Gerbang QA otomatis sebelum upload klip short-form — jalankan qa_check.py setelah render dan loudnorm untuk memeriksa durasi, resolusi, codec, frame hitam/beku, hening, loudness, clipping, caption di safe zone (estimasi ASS + ukur piksel), keterbacaan, tabrakan UI platform, hook heuristik, pacing, dan kepatuhan campaign, lalu nilai rubrik 0-5 sebelum upload ke TikTok, Reels, atau Shorts."
-version: 0.2.1
-last_verified: 2026-12-04
+version: 0.2.2
+last_verified: 2026-12-09
 ---
 
 # Clip QA Gate — Gerbang QA Sebelum Upload

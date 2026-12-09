@@ -1,8 +1,8 @@
 ---
 name: editing-advanced
 description: "Teknik editing visual lanjutan untuk Shorts/Reels (kinetic typography, B-roll takeover, mockup UI, freeze frame, grow effect, caption posisi dinamis, color grading, SFX transisi dan matched SFX) — dipakai saat klip dasar sudah jadi dan perlu dipadatkan agar susah di-skip. Pemicu: editing lanjutan, teknik visual, kinetic typography, caption dinamis, SFX transisi, storytelling 3D."
-version: 2.1.0
-last_verified: 2026-12-04
+version: 2.2.0
+last_verified: 2026-12-09
 ---
 
 # Editing Lanjutan — Teknik Visual Short-Form
@@ -59,12 +59,12 @@ Memberi agent pilihan teknik visual yang TEPAT untuk satu momen tertentu — buk
 
 ## 2. Prinsip inti (baca dulu sebelum pilih teknik)
 
-1. **Potong tiap 1–2 detik.** Satu shot diam >3 detik tanpa perubahan visual apa pun = penonton sudah scroll. (Potongan ≠ transisi: "1 transisi per ~5 detik" di `transitions.md` tetap berlaku — potongan rapat memakai hard cut, bukan efek transisi.)
+1. **Potong tiap 1–2 detik.** Satu shot diam >3 detik tanpa perubahan visual apa pun = penonton sudah scroll. (Potongan ≠ transisi: "1 transisi per ~5 detik" di `transitions.md` tetap berlaku — potongan rapat memakai hard cut, bukan efek transisi.) **Ritme visual 1–3 detik:** tiap ide visual hanya bertahan ~1–3 detik sebelum berganti mengikuti kalimat; struktur yang bernomor diberi penanda visual yang jelas tiap segmen (Reel @dikawbo, Des 2026). Kalau satu ide visual diam >3 detik, penonton sudah scroll.
 2. **Setiap kata penting dapat visual.** Kata kunci = B-roll, teks raksasa, grafik, atau gerakan kamera. Jangan biarkan kata penting lewat hanya sebagai audio.
 3. **Caption tidak pernah menutupi aksi.** Caption boleh berpindah posisi mengikuti aksi (teknik (l)) — yang penting tidak menutupi wajah, teks penting, atau gerakan kunci.
 4. **2–3 gaya per video, jangan semua sekaligus.** Satu video = satu bahasa visual. Campur 8 gaya = norak.
 5. **Transisi mengikuti beat, bukan asal potong.** Potongan di ketukan musik, di akhir kalimat, atau di punchline — bukan di tengah kata.
-6. **Suara ikut visual.** Whoosh/riser/hit di tiap perubahan besar (teknik (n) + (o) + `transitions.md` §SFX). Transisi tanpa suara terasa "kering" — dan SFX harus di SETIAP transisi, bukan hanya beberapa. Selain SFX transisi, tiap momen kunci dapat SFX yang maknanya cocok dengan momennya (teknik (p)).
+6. **Suara ikut visual.** Whoosh/riser/hit di tiap perubahan besar (teknik (n) + (o) + `transitions.md` §SFX). Transisi tanpa suara terasa "kering" — dan SFX harus di SETIAP transisi, bukan hanya beberapa. Selain SFX transisi, tiap momen kunci dapat SFX yang maknanya cocok dengan momennya (teknik (p)). **Penempatan frame-exact (sfx-sync):** tiap transisi/event = 1 suara TEPAT di frame kejadian, volume pas, jangan numpuk/telat — verifikasi terdengar + tidak double-mix (lihat teknik (o)).
 7. **Pola pikir BEFORE/AFTER.** Sebelum render, tanyakan per detik: "apa yang berubah di layar dibanding detik sebelumnya?" Kalau jawabannya "tidak ada", tambahkan sesuatu (potongan, teks, zoom, grafik) — atau buang detik itu.
 
 ## 3. Matriks keputusan — jenis konten × tujuan retention → teknik

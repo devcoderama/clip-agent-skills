@@ -14,7 +14,7 @@
 > belum ditetapkan dari data sendiri.
 >
 > **STATUS KEJUJURAN (keputusan pemilik repo D12, 4 Des 2026):
-> `[menunggu-review-penutur-asli]`** — 33 pola di bawah ini ditulis dalam
+> `[menunggu-review-penutur-asli]`** — 34 pola di bawah ini ditulis dalam
 > bahasa Indonesia natural (bukan terjemahan kaku), TETAPI klaim
 > "natural" itu BELUM BOLEH ditulis `[teruji]` sebelum ditinjau penutur
 > asli (pemilik repo — review dijadwalkan besok, 5 Des 2026). Bila review
@@ -27,7 +27,7 @@
 > Label fakta lain: `[teruji]` / `[dari-repo]` / `[perlu-verifikasi]`
 > (lihat `../SKILL.md` §1).
 
-## Jumlah pola per niche (total 33)
+## Jumlah pola per niche (total 34)
 
 | Niche | Pola | Nomor |
 |---|---|---|
@@ -41,6 +41,18 @@
 | Review / unboxing | 4 | 8A–8D |
 | Motivasi / cerita hidup | 3 | 9A–9C |
 | Storytelling | 1 | 10A |
+| Umum (lintas niche) | 1 | 11A |
+
+## 11. Pola umum (lintas niche)
+
+### 11A. Janji + masalah `[perlu-verifikasi]`
+
+- **SEBELUM:** "Di video ini saya akan membahas sound design untuk video yang diedit AI."
+- **SESUDAH (teks hook):** "CLAUDE UDAH JAGO / BIKIN MOTION GRAPHIC" — teks raksasa kapital tebal di detik 0–1, kata kunci ("MOTION GRAPHIC") diberi **highlight blok warna solid** (oranye) di atas teks — lalu langsung masalahnya di detik 1–2: "TAPI SFX-NYA JELEK". Tanpa intro.
+- **Mengapa bekerja:** janji besar menghentikan scroll; masalah yang langsung menyusul memberi alasan untuk tinggal — penonton yang pernah merasakan masalah itu merasa "ini gue banget". Dua kalimat pendek = dua ide visual dalam 2 detik (ritme visual 1–3 detik, lihat `editing-advanced` §2). Contoh dari Reel @dikawbo, Des 2026.
+- **Kapan TIDAK dipakai:** bila janji tidak dibayar di dalam klip (itu clickbait, bukan hook); bila masalahnya tidak dialami audiens target (mereka tidak merasa tersindir); bila campaign mewajibkan teks/judul tertentu di awal (brief campaign menang).
+- **Cara ukur:** retention 3 detik; bila rendah, masalahnya biasanya terlalu umum (bukan masalah spesifik yang dikenali audiens) atau janjinya terlalu lemah.
+- **Gaya teks:** highlight blok warna solid untuk kata kunci adalah varian dari teks kuning — lihat `editing-advanced/references/teknik-a.md` (varian highlight blok). Pakai untuk kata kunci saja, bukan seluruh kalimat.
 
 ## 1. Streamer viral (reaksi / kejutan)
 

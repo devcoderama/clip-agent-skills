@@ -67,6 +67,13 @@ TRIGGER_KEYWORDS = {
     "yt-dlp-download": [
         "yt-dlp", "Download", "sumber", "referensi",
     ],
+    "multi-speaker-tracker": [
+        "multi-speaker", "face tracking", "podcast", "split", "SFX",
+    ],
+    "konten-com": [
+        "konten.com", "clipper", "Rupiah", "campaign", "submit",
+        "dibayar Rupiah per 1.000 views",
+    ],
 }
 
 SKILL_DIRS = sorted(p.name for p in (REPO_ROOT / "skills").iterdir() if p.is_dir())
@@ -81,7 +88,7 @@ def read_description(skill_dir):
     return str(data["description"])
 
 
-def test_all_thirteen_skills_have_trigger_keywords():
+def test_all_fifteen_skills_have_trigger_keywords():
     assert set(TRIGGER_KEYWORDS) == set(SKILL_DIRS), (
         f"daftar kata kunci tidak sama dengan folder skill: "
         f"{sorted(set(TRIGGER_KEYWORDS) ^ set(SKILL_DIRS))}"
