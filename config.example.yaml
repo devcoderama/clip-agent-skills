@@ -21,6 +21,25 @@ channels:
   clip_ship: "@your-clipship-channel"          # klip campaign Whop
   facts_shorts: "@your-facts-channel"          # Shorts listicle (fakta unik)
 
+# --- Profile browser per channel (1 channel = 1 profile, ATURAN TETAP) ---
+# Setiap channel YouTube punya SATU profile browser khusus — JANGAN pakai
+# profile yang sama untuk 2 channel, dan JANGAN "Ganti akun" di dalam satu
+# profile (YouTube menganggapnya spam, trafik views ditekan). Isi dengan
+# ID profile browser masing-masing channel (bukan nama channel).
+browser_profiles:
+  english_clips: "profile-id-channel-inggris"
+  indonesian_clips: "profile-id-channel-indonesia"
+  clip_ship: "profile-id-channel-clipship"
+  facts_shorts: "profile-id-channel-fakta"
+
+# --- Google Sheets + Drive (format lengkap: docs/SHEETS-FORMAT.md) ---
+# Isi dengan ID asli dari Drive kamu. Jangan tulis ID asli di dalam teks
+# skill — hanya di config.yaml ini (yang tidak di-commit).
+sheets:
+  channel_list_id: "id-sheet-daftar-channel"
+  daily_report_folder: "id-folder-laporan-harian-bulanan"  # folder <Bulan Tahun>, berisi folder tanggal
+  income_sheet_id: "id-sheet-total-pendapatan-bulanan"
+
 # --- Path & tools (sesuaikan dengan mesinmu; JANGAN tulis path absolut
 #     pribadi seperti /home/<user>/... di dalam teks skill) ---
 paths:

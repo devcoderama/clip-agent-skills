@@ -4,6 +4,38 @@ Semua perubahan penting dicatat di sini. Format: versi + tanggal + ringkasan.
 Label fakta: `[teruji]` = dijalankan + diukur; `[dari-repo]` = klaim lama;
 `[perlu-verifikasi]` = belum bisa dipastikan. Bukti uji: `docs/TESTING.md`.
 
+## [3.0.3] — 2026-12-10 — Jadwal auto-update skill + aturan 1 profile browser = 1 channel YouTube
+
+Atas permintaan pemilik repo (10 Des 2026, 23:25 WIB).
+
+- **Jadwal auto-update (baru):** `docs/AUTO-UPDATE.md` + langkah 6 di
+  Quickstart README — AI yang memasang skill ini WAJIB langsung memasang
+  jadwal berulang (cron / scheduled job, 1× sehari, pagi) untuk `git pull`
+  versi terbaru dari `https://github.com/devcoderama/clip-agent-skills`,
+  lalu jalankan lint (harus 0 gagal) dan baca ulang `SKILL.md` yang
+  berubah. `config.yaml` TIDAK PERNAH ditimpa update. Bila AI tidak punya
+  fitur jadwal: cek update manual sebelum tiap batch produksi baru.
+- **Aturan 1 profile browser = 1 channel YouTube (baru, `[teruji]`):**
+  keputusan pemilik repo 10 Des 2026 — setiap channel clipping punya SATU
+  profile browser khusus; JANGAN pakai profile yang sama untuk 2 channel
+  dan JANGAN "Ganti akun" di dalam satu window/profile (YouTube
+  menganggapnya spam, trafik views ditekan — klaim komunitas YouTuber
+  `[perlu-verifikasi]`, aturannya tetap berlaku). Berlaku untuk SEMUA
+  kerja YouTube (upload, hapus, balas komentar, branding, Studio).
+  Ditulis sebagai aturan emas 10 di `README.md` + `README.en.md`,
+  detail di `skills/konten-com/SKILL.md` Langkah 4, dan pemetaan
+  channel → ID profile di `config.example.yaml` (`browser_profiles`,
+  ditoleransi skema di `config.schema.yaml`).
+- `konten-com` 1.1.0 → **1.2.0** (`last_verified` 2026-12-10); tabel
+  Daftar skill README ikut diperbarui (v3.0.3).
+- **Format Google Sheets (baru):** `docs/SHEETS-FORMAT.md` — kolom +
+  aturan Daftar Channel YouTube (A–O) dan Laporan Harian (A–S,
+  termasuk kolom baru R Tgl Status + S Tgl Cair = approve + 5 hari),
+  perintah baca/tulis `hatch_gws_cli`, dan daftar kesalahan umum —
+  supaya AI lain bisa baca/tulis sheet persis seperti agen pertama.
+  ID sheet/folder hidup di `config.yaml` → `sheets:` (placeholder di
+  `config.example.yaml`), bukan di teks skill.
+
 ## [3.0.2] — 2026-12-04 — Skill multi-speaker tracker + konten-com baru, aturan non-lirik Whop
 
 Atas permintaan pemilik repo (klip v7 di-upload private, lalu "tulis

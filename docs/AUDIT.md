@@ -182,7 +182,7 @@ merusak sinkron A/V seluruh klip.
 - **DIUBAH:**
   - `:10` Output "durasi 40–47 detik" → default fleksibel (lihat §7).
   - `:11` `<your-email>` → config (lihat §9).
-  - `:33` `PYTHONPATH=/home/hatch/.local/lib/python3.12/site-packages` → config
+  - `:33` `PYTHONPATH=~/.local/lib/python3.12/site-packages` → config
     (lihat §9).
   - `:100` Statistik Montserrat "61% dari 2 juta video; 34,8% export Submagic
     Okt–Nov 2026" — **tanpa sumber dikutip** `[perlu-verifikasi]`.
@@ -435,7 +435,7 @@ lisensi Piper `news_tts`; §5 editing-advanced (batasan Remotion).
 | Temuan | Lokasi | Rencana |
 |---|---|---|
 | `<your-email>` | clip-production:11 | → `config.example.yaml` |
-| `PYTHONPATH=/home/hatch/.local/lib/python3.12/site-packages` | clip-production:33 | → config (variabel environment) |
+| `PYTHONPATH=~/.local/lib/python3.12/site-packages` | clip-production:33 | → config (variabel environment) |
 | `~/tts/`, `~/.cache/ms-playwright/`, `chromium_headless_shell-1255` | remotion-shorts | → config + prasyarat generik |
 | "DIBLOKIR proxy VM" (2x), "Bekerja di VM" | remotion-shorts | → troubleshooting generik (tanpa menyebut VM/proxy tertentu) |
 | "pemilik" (24 kemunculan di repo) | editing-advanced, remotion-shorts, whop-clip-ship, clip-production, README | → "reviewer" / "pemilik akun" generik; identitas channel ke config |

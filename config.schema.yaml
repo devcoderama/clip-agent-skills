@@ -8,8 +8,9 @@
 # Aturan umum:
 # - Bagian yang tidak ada = pakai default (lihat config.example.yaml).
 # - Field yang tidak dikenal DI DALAM bagian yang dikenal = error.
-# - Bagian top-level di luar daftar ini (accounts, channels, paths, tools,
-#   posting, tts — warisan config.example.yaml) ditoleransi, tidak divalidasi.
+# - Bagian top-level di luar daftar ini (accounts, channels, browser_profiles,
+#   paths, tools, posting, tts — warisan config.example.yaml) ditoleransi,
+#   tidak divalidasi.
 # - `null` berarti "tidak diatur / deteksi otomatis" bila disebut di bawah.
 #
 # last_verified: 2026-12-04

@@ -76,8 +76,12 @@ langkah — lihat `skills/clip-production/SKILL.md` §4.
    awal di `skills/clip-performance-loop/templates/metrics-log.csv` dan
    submit ke Content Rewards bila klip campaign (lihat
    `skills/whop-clip-ship/SKILL.md`).
+6. **Pasang jadwal auto-update (WAJIB, langsung setelah install).**
+   Skill pack ini terus berubah — pasang jadwal berulang (cron /
+   scheduled job, 1× sehari, pagi) yang `git pull` repo ini + jalankan
+   lint. Instruksi lengkap: [`docs/AUTO-UPDATE.md`](docs/AUTO-UPDATE.md).
 
-## Daftar skill (v3.0.2)
+## Daftar skill (v3.0.3)
 
 | Skill | Versi | Path | Isi |
 |---|---|---|---|
@@ -95,7 +99,7 @@ langkah — lihat `skills/clip-production/SKILL.md` §4.
 | `whisper-subtitles` | 3.0.1 | `skills/whisper-subtitles/SKILL.md` | Transkripsi word-level + subtitle karaoke/ASS pakai faster-whisper; `words.json` untuk caption, hook, punch; aturan 16 kHz + jebakan 1,378x |
 | `yt-dlp-download` | 3.0.1 | `skills/yt-dlp-download/SKILL.md` | Download sumber + referensi video/audio dengan yt-dlp; format DASH, section, ekstraksi audio 16 kHz; fallback lokal |
 | `multi-speaker-tracker` | 3.0.2 | `skills/multi-speaker-tracker/SKILL.md` | Face tracking podcast 2+ orang → klip vertikal: YuNet 5 fps, crop-x kontinu + snap-on-cut, single terpusat vs split saat bicara barengan, hard cut, caption ASS + SFX whoosh; resep teruji v1–v7 |
-| `konten-com` | 1.1.0 | `skills/konten-com/SKILL.md` | Workflow: pilih campaign konten.com, baca brief, produksi klip dari materi resmi, posting di KlipIndo, submit setelah min views dalam 15 jam (dalam 24 jam), pantau review admin |
+| `konten-com` | 1.2.0 | `skills/konten-com/SKILL.md` | Workflow: pilih campaign konten.com, baca brief, produksi klip dari materi resmi, posting di KlipIndo, submit setelah min views dalam 15 jam (dalam 24 jam), pantau review admin |
 
 File pendukung per skill: `skills/whop-clip-ship/campaign-rules.md` (aturan
 detail per campaign — Mumford, Ella, Slash — `last_verified` 4 Des 2026 +
@@ -150,11 +154,14 @@ Lint memeriksa: frontmatter `name`/`description` + `SKILL.md` ≤300 baris; taut
 7. **Kebijakan campaign & platform menang** atas taktik growth apa pun. Bila bertentangan, ikuti campaign/platform.
 8. **Setiap resep baru wajib berlabel status** `[teruji]` / `[dari-repo]` / `[perlu-verifikasi]` — resep tanpa label ditolak lint.
 9. **`last_verified` yang sudah >120 hari harus dicek ulang** sebelum dipakai sebagai fakta.
+10. **1 channel YouTube = 1 profile browser (aturan tetap).** Setiap channel punya SATU profile browser khusus (ID di `config.yaml` → `browser_profiles`); jangan pakai profile yang sama untuk 2 channel dan jangan "Ganti akun" di dalam satu profile — YouTube menganggapnya spam dan menekan trafik views. Berlaku untuk semua kerja YouTube: upload, hapus video, balas komentar, branding, dan semua manajemen YouTube Studio.
 
 ## Dokumen
 
 | Dokumen | Isi |
 |---|---|
+| [`docs/AUTO-UPDATE.md`](docs/AUTO-UPDATE.md) | Jadwal update otomatis: AI yang memasang skill ini wajib langsung pasang jadwal berulang (1× sehari) untuk `git pull` versi terbaru |
+| [`docs/SHEETS-FORMAT.md`](docs/SHEETS-FORMAT.md) | Format Google Sheets: kolom + aturan Daftar Channel YouTube dan Laporan Harian (baca/tulis via `hatch_gws_cli`), termasuk kolom Tgl Status + Tgl Cair |
 | [`docs/AUDIT.md`](docs/AUDIT.md) | Audit fase 1 (3 Des 2026) + koreksi cek live + addendum fase 2 (v3.0.0, 4 Des 2026) |
 | [`docs/UPGRADE-PLAN.md`](docs/UPGRADE-PLAN.md) | Rencana upgrade v2 → v3: gap G1–G13, urutan kerja, keputusan pemilik repo |
 | [`docs/RESEARCH-2026-12.md`](docs/RESEARCH-2026-12.md) | Riset fase 1: spesifikasi + kebijakan platform terbaru, sinyal ranking resmi, tooling lokal, TTS/SFX berlisensi |
@@ -173,6 +180,8 @@ clip-agent-skills/
 ├── config.example.yaml        # contoh konfigurasi (akun/channel/path/preset)
 ├── run_tests.sh               # pembungkus pytest (set PYTHONPATH user-site)
 ├── docs/
+│   ├── AUTO-UPDATE.md           # jadwal update otomatis (pasang langsung setelah install)
+│   ├── SHEETS-FORMAT.md         # format Google Sheets Daftar Channel + Laporan Harian
 │   ├── AUDIT.md               # audit fase 1 (3 Des 2026) + addendum fase 2
 │   ├── EVAL.md                # evaluasi pemicu skill (v3.0.0)
 │   ├── RESEARCH-2026-12.md    # riset fase 1

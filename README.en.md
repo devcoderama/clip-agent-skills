@@ -117,6 +117,7 @@ Single source of truth for platform specs + policy:
 7. **Campaign & platform policy beats** any growth tactic. On conflict, follow the campaign/platform.
 8. **Every new recipe must carry a status label** (`[teruji]` / `[dari-repo]` / `[perlu-verifikasi]`) — unlabeled recipes fail lint.
 9. **A `last_verified` older than 120 days must be re-checked** before use as fact.
+10. **1 YouTube channel = 1 browser profile (fixed rule).** Each channel has ONE dedicated browser profile (IDs in `config.yaml` → `browser_profiles`); never share one profile across 2 channels and never use "Switch account" inside one profile — YouTube treats it as spam and suppresses view traffic. Applies to all YouTube work: uploads, deletions, comment replies, branding, and all YouTube Studio management.
 
 ## Testing + lint
 

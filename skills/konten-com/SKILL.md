@@ -1,8 +1,8 @@
 ---
 name: konten-com
 description: Mengerjakan campaign clipping di konten.com (marketplace clipper Indonesia, dibayar Rupiah per 1.000 views) — pilih campaign, baca brief, buat klip Shorts dari materi resmi, posting di KlipIndo, submit, dan pantau review admin. Dipakai saat memilih atau mengerjakan campaign clipping konten.com, saat submit klip, atau saat troubleshooting login dan submission.
-version: 1.1.0
-last_verified: 2026-12-09
+version: 1.2.0
+last_verified: 2026-12-10
 ---
 
 # konten-com
@@ -132,12 +132,26 @@ ffmpeg -i input.mp4 -af loudnorm=I=-14:TP=-1.5:LRA=11,alimiter=limit=-1.5dB:leve
 1. **Verifikasi channel aktif di YouTube Studio SEBELUM upload** — Studio
    sering default ke channel yang salah. Channel yang benar: **KlipIndo**
    (@KlipIndo-u2r).
-2. Judul + deskripsi + tag mengikuti brief (nama produk persis, hashtag
+2. **1 channel YouTube = 1 profile browser — ATURAN TETAP `[teruji]`
+   (keputusan pemilik repo 10 Des 2026).** Setiap channel clipping punya
+   SATU profile browser khusus (ID profile dicatat di `config.yaml` →
+   `browser_profiles`, bukan di skill). JANGAN pakai profile `default` /
+   bersama dan JANGAN pakai "Ganti akun" untuk pindah channel di dalam
+   satu window/profile — YouTube menganggap gonta-ganti channel dalam 1
+   profile sebagai spam dan menekan trafik views `[perlu-verifikasi]`
+   (klaim komunitas YouTuber, belum terverifikasi independen — aturannya
+   tetap berlaku). Berlaku untuk SEMUA kerja YouTube: upload, hapus
+   video, balas komentar, branding, dan semua manajemen YouTube Studio.
+   Upload tetap berurutan (satu per satu), bukan paralel. Bila profile
+   dibuka dan channel utama akun Google yang aktif (bukan channel
+   target), pilih SATU KALI channel target di awal sesi, verifikasi,
+   lalu kerja hanya sebagai channel itu.
+3. Judul + deskripsi + tag mengikuti brief (nama produk persis, hashtag
    bila brief mewajibkan, TANPA hashtag bila brief melarang).
-3. **Jarak upload:** jangan upload berdekatan dengan upload sebelumnya di
+4. **Jarak upload:** jangan upload berdekatan dengan upload sebelumnya di
    channel yang sama (risiko spam) — beri jarak beberapa jam, kecuali
    pemilik channel bilang langsung rilis.
-4. Setelah tayang, catat URL + jam posting — jam ini menentukan batas
+5. Setelah tayang, catat URL + jam posting — jam ini menentukan batas
    24 jam submit (platform) DAN jendela 15 jam (aturan submit §4
    Langkah 5).
 
