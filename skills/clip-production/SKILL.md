@@ -1,8 +1,8 @@
 ---
 name: clip-production
 description: "Produksi klip vertikal 1080x1920 siap posting (Shorts/Reels/TikTok) dari satu momen video YouTube: download sumber, pilih window, transkripsi word-level, auto-reframe layout, caption ASS karaoke, render ffmpeg, QA gate, dan paket upload. Dipakai saat mengubah momen viral menjadi klip, merender ulang klip, atau memperbaiki download/transkripsi/subtitle yang bermasalah."
-version: 2.2.2
-last_verified: 2026-12-09
+version: 2.3.0
+last_verified: 2026-12-11
 ---
 
 # Clip Production — Pipeline Render Klip Vertikal
@@ -44,7 +44,19 @@ Detail tiap langkah yang dulu ada di file ini pindah ke [`references/pipeline-de
 | Konfigurasi | Salin `config.example.yaml` ke `config.yaml` (jangan commit bila berisi data asli): akun, channel, path kerja, preset caption, jadwal. **Jangan tulis email, nama akun, atau path pribadi di teks skill atau di chat.** |
 | Tool | `yt-dlp`, `ffmpeg` 8.x, Python 3.12 + `faster-whisper` + `opencv` 5.x. Versi terverifikasi: lihat `config.example.yaml`. |
 
-**Durasi klip — DEFAULT FLEKSIBEL, bukan aturan kaku** `[dari-repo]`. Patuhi minimum campaign (Whop min 8 detik) dan maksimum platform (Shorts 3 menit; TikTok/Reels — lihat [`../../references/platform-specs.md`](../../references/platform-specs.md) §1). Default awal untuk klip stream/challenge: **40–47 detik** `[dari-repo]` (panjang window klip nyata di lapangan, bukan batas platform). Potong sependek mungkin tanpa merusak busur cerita (hook → isi → payoff). Bila momen butuh lebih panjang, perpanjang — jangan pangkas paksa busur demi angka.
+**Durasi klip — aturan campaign/brief selalu menang. Bila campaign TIDAK
+mencantumkan aturan durasi, target Shorts 11–25 detik + loop mulus**
+`[perlu-verifikasi]` (data vendor korelasional: Returbe 48.804 Shorts —
+median views 21–30 dtk 25,0 rb vs 31–45 dtk 10,4 rb; TrendReport 3,47 jt
+video — <15 dtk +13%, 15–30 dtk +8%, 30–60 dtk −1% vs median kanal
+sendiri; **31–90 dtk adalah zona mati**). Patuhi rentang durasi brief bila
+ada (mis. Nada Doaku 30–60 dtk; Whop min 8 detik) dan maksimum platform
+(Shorts 3 menit; TikTok/Reels — lihat
+[`../../references/platform-specs.md`](../../references/platform-specs.md)
+§1). Default lama 40–47 dtk `[dari-repo]` untuk stream/challenge TIDAK LAGI
+dipakai untuk Shorts — hanya bila brief/campaign menuntut busur lebih
+panjang. Potong sependek mungkin tanpa merusak busur cerita (hook → isi →
+payoff); akhiri klip supaya menyambung ke awal (loop, Langkah 6).
 
 ## 4. Langkah
 
@@ -58,6 +70,21 @@ Jalankan `scripts/fetch_source.sh` (yt-dlp + fallback terdokumentasi). Aturan da
 2. **Cold open:** mulai klip dari momen paling kuat, BUKAN dari intro. Bila hook terkuat ada di tengah, jalankan `scripts/hook_reorder.py` — pindahkan hook ke detik 0–3, sisipkan teks hook di posisi atas dalam safe zone. Detail + bukti uji: [`references/hook-pacing-reframe.md`](references/hook-pacing-reframe.md) §1.
 3. **Hapus dead air otomatis:** jalankan `scripts/remove_deadair.py` — potong jeda diam + filler ("eee", "anu", "um") dengan crossfade audio ≥10 ms; jeda dramatis dipertahankan (flag dari skor momen). Syarat lulus: A/V sync ≤1 frame setelah potong. Detail: [`references/hook-pacing-reframe.md`](references/hook-pacing-reframe.md) §2.
 4. Window harus memuat busur lengkap (hook → isi → penutup) dan berakhir di payoff/punchline — hindari outro panjang dan "terima kasih sudah menonton".
+
+**Struktur komentar/cerita (Shorts — FAKTA RESMI, aturan distribusi 1 Okt 2026):**
+klip harus punya suaramu sendiri — bukan sekadar narasi deskriptif atas klip
+pinjaman (narasi yang hanya menjelaskan aksi di layar TIDAK dihitung sebagai
+nilai tambah). Buka dengan **klaim/pertanyaanmu** (5–10 dtk suara sendiri:
+berargumen, menjelaskan, atau menentang — bukan mendeskripsikan), pakai momen
+pinjaman sebagai **bukti**, tutup dengan **kesimpulanmu**. **Tes Pacing House:**
+bila klip pinjaman dihapus dan tidak ada yang tersisa darimu, itu re-upload
+berlapis — jangan posting. Gabung ≥2 lapis orisinalitas (voiceover reaktif/
+penjelas + caption yang menambah sudut pandang + struktur yang diubah).
+**Momen harus self-contained** atau tambah **framing 1 detik** (teks on-screen
++ suara) yang memberi konteks yang hilang sebelum klip berjalan — bila
+`moments.json` menandai kandidat `butuh-framing-1dtk`, framing ini WAJIB.
+Detail + sumber: [`../../docs/RESEARCH-SHORTS-VIEWS-2026-12.md`](../../docs/RESEARCH-SHORTS-VIEWS-2026-12.md)
+§1.1 dan §4; aturan lengkap: [`../../references/policies.md`](../../references/policies.md) §1.
 
 ### Langkah 3 — Transkripsi word-level (acuan timing)
 
@@ -94,7 +121,7 @@ Jalankan `scripts/render_clip.sh` (parameterized: input, layout, preset caption,
 
 - **Pacing otomatis:** jalankan `scripts/auto_punch.py` sebelum render final — zoom punch-in / pattern interrupt pada kata penekanan, maks 1 gaya transisi per ±5 detik, HANYA resep teruji (`drawbox` flash/dip, speed ramp `atrim`, shake via segmentasi). Detail: [`references/hook-pacing-reframe.md`](references/hook-pacing-reframe.md) §3.
 - **Encoding profesional:** lihat [`references/encoding.md`](references/encoding.md) — target YouTube resmi: 1080p SDR **8 Mbps @24–30 fps / 12 Mbps @48–60 fps**, AAC-LC 48 kHz **384 kbps**, `-movflags +faststart`, `yuv420p`, colorspace bt709 konsisten; hwaccel opsional dengan fallback libx264. `render_clip.sh --encoding bitrate` memakai target ini otomatis dari fps sumber.
-- **Loop ending (opsional):** `scripts/loop_ending.py` — akhir menyambung ke awal (crossfade visual/audio singkat) atau kalimat penutup; ukur durasi + artefak sebelum dipakai. Varian loop: **kalimat penutup = kalimat pembuka** supaya video mengulang mulus (trik retensi Reels/Shorts — Reel referensi @dikawbo, Des 2026). Detail: [`references/hook-pacing-reframe.md`](references/hook-pacing-reframe.md) §5.
+- **Loop ending (dianjurkan untuk Shorts — target durasi 11–25 dtk, §3):** `scripts/loop_ending.py` — akhir menyambung ke awal (crossfade visual/audio singkat) atau kalimat penutup; ukur durasi + artefak sebelum dipakai. Varian loop: **kalimat penutup = kalimat pembuka** supaya video mengulang mulus (trik retensi Reels/Shorts — Reel referensi @dikawbo, Des 2026). Detail: [`references/hook-pacing-reframe.md`](references/hook-pacing-reframe.md) §5.
 - Audio: normalisasi dua-pass ke **-14 LUFS, true peak ≤ -1 dBTP** dengan `scripts/loudnorm.sh` (target kerja praktik umum, BUKAN spek resmi TikTok/IG — lihat `platform-specs.md` §3). Teruji 4 Des 2026: -35,76 LUFS → -14,03 LUFS, true peak -9,52 dBTP.
 - Transisi (zoom punch-in, whip pan, flash, speed ramp, dsb.): [`transitions.md`](transitions.md). Semua resep berlabel status; yang berlabel `[teruji]` sudah diukur di input sintetis.
 
@@ -154,7 +181,7 @@ ada; `build_package()` diimpor dari `upload_package.py`):
 
 ## 5. Output & kriteria lulus
 
-| Video final | 1080x1920, 9:16, H.264 + AAC, `-movflags +faststart`; durasi = window momen (default 40–47 dtk, fleksibel — patuhi min campaign 8 dtk + maks platform); fps = fps sumber (jangan paksa 30 bila sumber 60 + gerakan cepat). Hook: momen terkuat di detik 0–3; teks hook terbaca tanpa suara, di dalam safe zone. |
+| Video final | 1080x1920, 9:16, H.264 + AAC, `-movflags +faststart`; durasi = window momen (ikut durasi brief campaign; bila campaign tidak mencantumkan durasi, target Shorts 11–25 dtk + loop mulus `[perlu-verifikasi]` — data vendor, zona mati 31–90 dtk; patuhi maks platform); fps = fps sumber (jangan paksa 30 bila sumber 60 + gerakan cepat). Hook: momen terkuat di detik 0–3; teks hook terbaca tanpa suara, di dalam safe zone. Struktur komentar/cerita ada (klaim → klip sebagai bukti → kesimpulan); momen self-contained atau framing 1 dtk terpasang. |
 | Audio | -14 LUFS integrated, true peak ≤ -1 dBTP (ukur `ebur128`); dialog jelas di atas SFX/musik; tanpa clipping. |
 | Caption | ASS PlayRes 1080x1920; tepi bawah sesuai preset (Shorts-only y1500–1560 / cross-post ≤1248); maks 2 baris, maks 4 kata/chunk, lebar render maks 760 px (xmax ≤ x920 < rail TikTok x940); terbaca tanpa suara; tidak ketutup UI. |
 | QA | `qa_check.py` PASS + contact sheet diperiksa; frame kunci lolos (§4 Langkah 7). |

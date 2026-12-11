@@ -4,6 +4,57 @@ Semua perubahan penting dicatat di sini. Format: versi + tanggal + ringkasan.
 Label fakta: `[teruji]` = dijalankan + diukur; `[dari-repo]` = klaim lama;
 `[perlu-verifikasi]` = belum bisa dipastikan. Bukti uji: `docs/TESTING.md`.
 
+## [3.1.0] — 2026-12-11 — Riset YouTube Shorts: kenapa views stuck + cara bikin meledak
+
+Atas permintaan pemilik repo ("tambahin kesana hasil riset youtube bre",
+11 Des 2026, 20:21 WIB) — hasil riset web mendalam 11 Des 2026 tentang
+Shorts yang stuck di 4–27 views setelah 8+ jam.
+
+- **Dokumen riset baru:** `docs/RESEARCH-SHORTS-VIEWS-2026-12.md` — vonis
+  3 penyebab stuck: (1) aturan distribusi YouTube 1 Okt 2026 (jangkauan
+  Shorts dikurangi untuk channel yang utamanya re-upload tanpa nilai tambah;
+  narasi deskriptif + caption + loudnorm TIDAK dihitung — FAKTA RESMI,
+  TeamYouTube via Pacing House); (2) durasi 20–35 dtk nyangkut di zona mati
+  31–90 dtk (data vendor: Returbe 48.804 Shorts, TrendReport 3,47 jt video —
+  korelasional); (3) vonis di 8 jam memakai metrik salah (tes distribusi
+  bergelombang 24–72 jam; headline views ≠ engaged views). Plus: sinyal
+  algoritma (seed audience; appeal/engagement/satisfaction; TIDAK ADA
+  threshold resmi — angka vendor 65%/70%/75% bukan aturan), diagnosis stuck
+  via Studio (Shown in feed vs chose to view, aturan 48 jam, lonjakan telat
+  hari 5–10 / 25–30), hook (payoff dulu + perubahan visual ~1 dtk) +
+  caption karaoke hybrid 2–4 kata, judul/deskripsi search-first (judul tidak
+  tampil di feed; hashtag sinyal ringan), posting (1/hari sudah di ceiling,
+  tes tengah hari di 1 channel saja, jangan hapus+upload ulang, 1 klip
+  1 channel, konsolidasi 10→2–3 channel), growth lever (tidak ada yang
+  terbukti resmi menaikkan distribusi), daftar JANGAN, dan pertanyaan
+  terbuka. Label: FAKTA RESMI / DATA VENDOR (korelasional) / FOLKLORE.
+  Tidak menduplikasi `docs/RESEARCH-2026-12.md` §1.3 (sisi monetisasi) —
+  hanya ditautkan.
+- **Aturan orisinalitas 1 Okt 2026** masuk `references/policies.md` §1
+  (FAKTA RESMI + konsekuensi praktis + tautan ke dokumen riset);
+  `last_verified` policies.md → 2026-12-11.
+- `fyp-strategy` 2.1.0 → **2.2.0**: hook payoff-dulu + perubahan visual
+  ~1 dtk (tanpa greeting/logo; question hook underperform), durasi Shorts
+  11–25 dtk + loop mulus (zona mati 31–90 dtk), judul search-first +
+  hashtag sinyal ringan, aturan posting Shorts (vonis 48 jam vs median
+  kanal sendiri, jangan hapus+upload ulang, 1 klip = 1 channel,
+  1/hari sudah di ceiling), 3 baris perangkap baru.
+- `clip-production` 2.2.0 → **2.3.0**: struktur komentar/cerita (klaim →
+  klip sebagai bukti → kesimpulan; tes Pacing House), momen harus
+  self-contained atau framing 1 detik (wajib bila `moments.json` menandai
+  `butuh-framing-1dtk`), target durasi 11–25 dtk + loop mulus (default lama
+  40–47 dtk tidak lagi dipakai untuk Shorts).
+- `clip-performance-loop` 0.2.0 → **0.3.0**: vonis 48 jam (bukan 24 jam),
+  diagnosis Studio (Shown in feed vs chose to view), bandingkan vs median
+  kanal sendiri, lonjakan telat hari 5–10 / 25–30.
+- `youtube-clipping` 2.1.0 → **2.2.0**: momen harus self-contained atau
+  ditandai `butuh-framing-1dtk` di `alasan` (aturan skor rubrik + kriteria
+  lulus §5.3), target durasi Shorts 11–25 dtk.
+- `konten-com` 1.2.0 → **1.3.0** (dikerjakan terpisah — lihat
+  `skills/konten-com/SKILL.md`).
+- Tabel Daftar skill di `README.en.md` ikut diperbarui (4 skill di atas);
+  `README.md` dikerjakan terpisah (agen utama).
+
 ## [3.0.3] — 2026-12-10 — Jadwal auto-update skill + aturan 1 profile browser = 1 channel YouTube
 
 Atas permintaan pemilik repo (10 Des 2026, 23:25 WIB).

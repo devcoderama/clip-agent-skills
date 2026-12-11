@@ -81,19 +81,19 @@ resume if interrupted.
    `skills/clip-performance-loop/templates/metrics-log.csv`, and submit to
    Content Rewards for campaign clips (see `skills/whop-clip-ship/`).
 
-## Skills (v3.0.0)
+## Skills (v3.1.0)
 
 | Skill | Version | Contents |
 |---|---|---|
-| `clip-production` | 2.2.2 | Render pipeline: download → word-level transcription → reframe → ASS captions (explicit PlayRes) → render → loudnorm; tested `scripts/` + `clipkit.py` orchestrator |
+| `clip-production` | 2.3.0 | Render pipeline: download → word-level transcription → reframe → ASS captions (explicit PlayRes) → render → loudnorm; tested `scripts/` + `clipkit.py` orchestrator |
 | `editing-advanced` | 2.2.0 | 16 techniques (a)–(p) + 3D storytelling + per-format recipes; `styles/*.yaml` + SFX kit |
-| `youtube-clipping` | 2.1.0 | Find viral moments: tested heatmap procedure, 7-criteria scoring rubric, multi-signal `find_moments.py`, `moments.json` output |
+| `youtube-clipping` | 2.2.0 | Find viral moments: tested heatmap procedure, 7-criteria scoring rubric, multi-signal `find_moments.py`, `moments.json` output |
 | `remotion-shorts` | 3.0.0 | Narrative Shorts: 5 cloneable + **rendered** Remotion compositions, TTS table (Piper vs ElevenLabs), script formula, `sources.md` |
-| `fyp-strategy` | 2.1.0 | Honest, measurable distribution: 34-pattern hook library, retention, per-platform metadata, experiment design, series playbook |
+| `fyp-strategy` | 2.2.0 | Honest, measurable distribution: 34-pattern hook library, retention, per-platform metadata, experiment design, series playbook |
 | `clip-qa-gate` | 0.2.2 | Automated QA gate before upload: `qa_check.py` (20 named checks: 14 old + 6 new, pixel-measured captions + platform UI overlay) + contact sheet + 0–5 rubric |
-| `clip-performance-loop` | 0.2.0 | Learn from data: metrics template, Analytics/TikTok/IG CSV import, retention curve, weekly analysis, automatic `winners.md` |
+| `clip-performance-loop` | 0.3.0 | Learn from data: metrics template, Analytics/TikTok/IG CSV import, retention curve, weekly analysis, automatic `winners.md` |
 | `whop-clip-ship` | 2.3.0 | Workflow: find a campaign, join, read the brief, produce the clip, post, submit to Content Rewards (15-hour rule) |
-| `konten-com` | 1.1.0 | Workflow: pick a konten.com campaign, read the brief, produce the clip from official material, post on KlipIndo, submit after the view minimum within 15 hours (within 24 hours), track the admin review |
+| `konten-com` | 1.3.0 | Workflow: pick a konten.com campaign, read the brief, produce the clip from official material, post on KlipIndo, submit after the view minimum within 15 hours (within 24 hours), track the admin review |
 
 Supporting files: `skills/whop-clip-ship/campaign-rules.md` (per-campaign
 rules — Mumford, Ella, Slash — `last_verified` 4 Dec 2026 + ROI calculator
@@ -142,6 +142,7 @@ that guarantee FYP/viral are banned (FAIL)**. Skill-trigger evaluation:
 | [`docs/AUDIT.md`](docs/AUDIT.md) | Phase-1 audit (3 Dec 2026) + live-check corrections + phase-2 addendum (v3.0.0, 4 Dec 2026) |
 | [`docs/UPGRADE-PLAN.md`](docs/UPGRADE-PLAN.md) | Upgrade plan v2 → v3: gaps G1–G13, work order, owner decisions |
 | [`docs/RESEARCH-2026-12.md`](docs/RESEARCH-2026-12.md) | Phase-1 research: latest platform specs + policies, official ranking signals, local tooling, licensed TTS/SFX |
+| [`docs/RESEARCH-SHORTS-VIEWS-2026-12.md`](docs/RESEARCH-SHORTS-VIEWS-2026-12.md) | 11 Dec 2026 research: why Shorts get stuck at low views + how to improve the odds of views exploding (1 Oct 2026 originality rule, hooks, 11–25s duration, 48-hour verdict) |
 | [`docs/TESTING.md`](docs/TESTING.md) | Log of tested commands + measured results |
 | [`docs/EVAL.md`](docs/EVAL.md) | Skill-trigger evaluation: 5–10 test prompts per skill + frontmatter-description verification |
 | [`CHANGELOG.md`](CHANGELOG.md) | Change history per version |

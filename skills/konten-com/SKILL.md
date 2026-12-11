@@ -1,8 +1,8 @@
 ---
 name: konten-com
 description: Mengerjakan campaign clipping di konten.com (marketplace clipper Indonesia, dibayar Rupiah per 1.000 views) — pilih campaign, baca brief, buat klip Shorts dari materi resmi, posting di KlipIndo, submit, dan pantau review admin. Dipakai saat memilih atau mengerjakan campaign clipping konten.com, saat submit klip, atau saat troubleshooting login dan submission.
-version: 1.2.0
-last_verified: 2026-12-10
+version: 1.3.0
+last_verified: 2026-12-11
 ---
 
 # konten-com
@@ -65,7 +65,9 @@ Rupiah per 1.000 views.
 3. **Aturan ganti campaign** `[teruji]`: bila klip campaign berjalan
    TERJEBAK di bawah min views (mis. Teh Pucuk clip 3 < 1.000 views),
    campaign berikutnya diganti ke campaign selanjutnya dalam rotasi
-   (keputusan 6 Des 2026: Teh Pucuk → Miranda).
+   (keputusan 6 Des 2026: Teh Pucuk → Miranda). Vonis "TERJEBAK"
+   di 48 jam, bukan 8 jam (riset Des 2026: distribusi Shorts jalan
+   bergelombang 24–72 jam; lihat `../../docs/RESEARCH-SHORTS-VIEWS-2026-12.md` §2).
 4. Cek status campaign masih **aktif** dan anggaran belum habis di halaman
    daftar campaign konten.com.
 
@@ -96,8 +98,11 @@ Format dan kualitas yang dipakai semua klip KlipIndo `[teruji]` (Teh Pucuk
 clip 1–3 + Miranda clip 1):
 
 - **Format:** 1080×1920, 30 fps, vertikal 9:16.
-- **Durasi target:** 25–35 detik (ikuti durasi brief bila brief menentukan
-  rentang — Miranda 20–120 detik).
+- **Durasi target:** aturan durasi brief campaign SELALU menang. Bila brief
+  TIDAK mencantumkan aturan durasi, pakai 11–25 detik (riset Des 2026:
+  performa terbaik buat channel kecil `[perlu-verifikasi]`); hindari zona
+  mati 31–90 detik bila memungkinkan. Contoh: Miranda 20–120 detik →
+  ambil 20–25 detik, tetap di dalam rentang brief.
 - **Hook di 1–2 detik pertama** — teks + visual paling menarik di awal.
 - **Tanpa jeda sepi > 2 detik** — potong dead air, isi dengan SFX/musik.
 - **SFX di setiap transisi.**
@@ -124,6 +129,16 @@ ffmpeg -i input.mp4 -af loudnorm=I=-14:TP=-1.5:LRA=11,alimiter=limit=-1.5dB:leve
 - **Caption + komentar pertanyaan** di setiap klip (pertanyaan yang
   mengundang balasan). **JANGAN di-pin** — pin butuh verifikasi nomor HP
   (keputusan pemilik channel).
+- **Lapisan orisinal wajib (FAKTA RESMI YouTube 1 Okt 2026 — lihat
+  `../../docs/RESEARCH-SHORTS-VIEWS-2026-12.md` §5 + `references/policies.md`
+  §1):** narasi deskriptif yang hanya menjelaskan apa yang terlihat di
+  layar TIDAK dihitung YouTube sebagai nilai tambah; caption +
+  normalisasi audio juga tidak. Setiap klip harus punya minimal 2 lapisan
+  orisinal: (a) klaim/pertanyaan pembuka dari kita (5–10 detik,
+  berargumen/menjelaskan/membantah — bukan mendeskripsikan klip),
+  (b) kesimpulan kita di akhir, dengan materi campaign sebagai bukti.
+  Narasi wajib + CTA brief TETAP dipakai persis — lapisan orisinal
+  dirancang di sekitarnya, bukan menggantikannya (aturan campaign menang).
 - Produksi render via `clip-production` (skill ini mengatur campaign, bukan
   render).
 
@@ -198,7 +213,7 @@ keputusannya. Batas keras platform tetap 24 jam setelah posting; aturan
 | Output | Kriteria lulus |
 |---|---|
 | Campaign terpilih | Ada di rotasi, status aktif, bukan pengulangan kemarin |
-| Klip final | 1080×1920 30fps, 25–35 dtk, hook 1–2 dtk, tanpa jeda sepi > 2 dtk, loudness −14 LUFS, frame QA lolos |
+| Klip final | 1080×1920 30fps, durasi ikut brief (utamakan 11–25 dtk bila rentang mengizinkan), hook 1–2 dtk, lapisan orisinal (klaim + kesimpulan), tanpa jeda sepi > 2 dtk, loudness −14 LUFS, frame QA lolos |
 | Brief terpenuhi | Narasi wajib + CTA akhir persis + opening/penutup wajib + angka asli + hashtag sesuai brief; TANPA segmen terlarang |
 | Postingan | Tayang di KlipIndo (bukan channel lain), judul/deskripsi/tag sesuai brief |
 | Submission | Tersubmit dalam 24 jam DAN setelah min views tercapai dalam 15 jam (aturan 15 jam §4 Langkah 5), status Pending di konten.com, tercatat di tracker |
@@ -217,6 +232,7 @@ keputusannya. Batas keras platform tetap 24 jam setelah posting; aturan
 | Submit > 24 jam setelah posting | Submission terlambat — submit SELALU dalam 24 jam setelah posting |
 | Submit sebelum min views tercapai dalam 15 jam | DILARANG submit otomatis — aturan universal 15 jam (§4 Langkah 5): video di bawah min views dalam 15 jam = laporkan angkanya ke pemilik repo, tunggu keputusan. Submit prematur = review tidak jalan + slot submit terbuang |
 | AI di campaign yang melarang | Teh Pucuk: AI DILARANG (footage + audio asli saja; text overlay boleh). Cek brief tiap campaign — aturannya per campaign |
+| Narasi deskriptif saja | YouTube 1 Okt 2026: voice-over yang hanya mendeskripsikan isi layar TIDAK dihitung sebagai nilai tambah — klip butuh lapisan komentar orisinal (klaim + kesimpulan); lihat Langkah 3 |
 | Pakai segmen terlarang | Teh Pucuk: anakmamii_7 t=27–31 ("Bandung"), ninoniagaragara t=29,4–46,2 (harga "7.000/jam"), adityadarmawan33 t=37–41,6 ("gratis om") — pakai segmen ini = melanggar brief |
 | Pakai ulang momen klip sebelumnya | Momen yang sama dipakai 2 klip dalam satu campaign = klip terasa duplikat; catat momen terpakai di laporan klip |
 | Pin komentar | Pin butuh verifikasi nomor HP — jangan coba pin; komentar pertanyaan tetap diposting tanpa pin |
@@ -241,6 +257,10 @@ keputusannya. Batas keras platform tetap 24 jam setelah posting; aturan
    terpakai dan jangan ulangi.
 8. **Channel aktif diverifikasi sebelum upload** — KlipIndo, bukan channel
    lain.
+9. **Klip harus punya lapisan orisinal** — klaim/pertanyaan pembuka +
+   kesimpulan kita; narasi deskriptif saja tidak cukup (YouTube
+   1 Okt 2026). Brief tetap menang: lapisan orisinal dirancang di
+   sekitar narasi wajib, bukan menggantikannya.
 
 ## 8. Referensi
 

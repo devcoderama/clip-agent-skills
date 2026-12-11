@@ -81,17 +81,17 @@ langkah — lihat `skills/clip-production/SKILL.md` §4.
    scheduled job, 1× sehari, pagi) yang `git pull` repo ini + jalankan
    lint. Instruksi lengkap: [`docs/AUTO-UPDATE.md`](docs/AUTO-UPDATE.md).
 
-## Daftar skill (v3.0.3)
+## Daftar skill (v3.1.0)
 
 | Skill | Versi | Path | Isi |
 |---|---|---|---|
-| `clip-production` | 2.2.2 | `skills/clip-production/SKILL.md` | Pipeline render: download → transkripsi word-level → reframe → caption ASS (PlayRes eksplisit) → render → loudnorm; + `scripts/` yang sudah diuji + `clipkit.py` (orkestrator) |
+| `clip-production` | 2.3.0 | `skills/clip-production/SKILL.md` | Pipeline render: download → transkripsi word-level → reframe → caption ASS (PlayRes eksplisit) → render → loudnorm; + `scripts/` yang sudah diuji + `clipkit.py` (orkestrator) |
 | `editing-advanced` | 2.2.0 | `skills/editing-advanced/SKILL.md` | 16 teknik (a)–(p) + storytelling 3D + resep per jenis video; detail tiap teknik di `references/`; `styles/*.yaml` + SFX kit |
-| `youtube-clipping` | 2.1.0 | `skills/youtube-clipping/SKILL.md` | Cari momen viral: prosedur heatmap `[teruji]`, rubrik skor 7 kriteria, `find_moments.py` multi-sinyal, output `moments.json` |
+| `youtube-clipping` | 2.2.0 | `skills/youtube-clipping/SKILL.md` | Cari momen viral: prosedur heatmap `[teruji]`, rubrik skor 7 kriteria, `find_moments.py` multi-sinyal, output `moments.json` |
 | `remotion-shorts` | 3.0.0 | `skills/remotion-shorts/SKILL.md` | Shorts narasi: 5 komposisi Remotion yang bisa di-clone + **ter-render**, tabel TTS (Piper vs ElevenLabs), rumus naskah, `sources.md` |
-| `fyp-strategy` | 2.1.0 | `skills/fyp-strategy/SKILL.md` | Distribusi jujur + terukur: hook library 34 pola, retention, metadata per platform, desain eksperimen, playbook seri |
+| `fyp-strategy` | 2.2.0 | `skills/fyp-strategy/SKILL.md` | Distribusi jujur + terukur: hook library 34 pola, retention, metadata per platform, desain eksperimen, playbook seri |
 | `clip-qa-gate` | 0.2.2 | `skills/clip-qa-gate/SKILL.md` | Gerbang QA otomatis sebelum upload: `qa_check.py` (20 nama cek: 14 lama + 6 baru, ukur piksel caption + overlay UI) + contact sheet + rubrik 0–5 |
-| `clip-performance-loop` | 0.2.0 | `skills/clip-performance-loop/SKILL.md` | Belajar dari data: template metrik, impor CSV Analytics/TikTok/IG, retention curve, analisis mingguan, `winners.md` otomatis |
+| `clip-performance-loop` | 0.3.0 | `skills/clip-performance-loop/SKILL.md` | Belajar dari data: template metrik, impor CSV Analytics/TikTok/IG, retention curve, analisis mingguan, `winners.md` otomatis |
 | `whop-clip-ship` | 2.3.0 | `skills/whop-clip-ship/SKILL.md` | Workflow: cari campaign, join, baca rules, produksi klip, posting, submit ke Content Rewards (aturan 15 jam) |
 | `ffmpeg-cut-export` | 3.0.1 | `skills/ffmpeg-cut-export/SKILL.md` | Cookbook FFmpeg: potong/trim, scale/crop 5 layout, encode H.264 + AAC, verifikasi ffprobe, loudnorm EBU R128; perintah dari `render_clip.sh`/`loudnorm.sh` asli |
 | `hyperframes-graphics` | 3.0.1 | `skills/hyperframes-graphics/SKILL.md` | Motion graphics dari HTML (HeyGen HyperFrames): judul animasi, lower third, overlay gerak untuk klip statis; render nyata `burn-title.mp4` 1080x1920 |
@@ -99,7 +99,7 @@ langkah — lihat `skills/clip-production/SKILL.md` §4.
 | `whisper-subtitles` | 3.0.1 | `skills/whisper-subtitles/SKILL.md` | Transkripsi word-level + subtitle karaoke/ASS pakai faster-whisper; `words.json` untuk caption, hook, punch; aturan 16 kHz + jebakan 1,378x |
 | `yt-dlp-download` | 3.0.1 | `skills/yt-dlp-download/SKILL.md` | Download sumber + referensi video/audio dengan yt-dlp; format DASH, section, ekstraksi audio 16 kHz; fallback lokal |
 | `multi-speaker-tracker` | 3.0.2 | `skills/multi-speaker-tracker/SKILL.md` | Face tracking podcast 2+ orang → klip vertikal: YuNet 5 fps, crop-x kontinu + snap-on-cut, single terpusat vs split saat bicara barengan, hard cut, caption ASS + SFX whoosh; resep teruji v1–v7 |
-| `konten-com` | 1.2.0 | `skills/konten-com/SKILL.md` | Workflow: pilih campaign konten.com, baca brief, produksi klip dari materi resmi, posting di KlipIndo, submit setelah min views dalam 15 jam (dalam 24 jam), pantau review admin |
+| `konten-com` | 1.3.0 | `skills/konten-com/SKILL.md` | Workflow: pilih campaign konten.com, baca brief, produksi klip dari materi resmi, posting di KlipIndo, submit setelah min views dalam 15 jam (dalam 24 jam), pantau review admin |
 
 File pendukung per skill: `skills/whop-clip-ship/campaign-rules.md` (aturan
 detail per campaign — Mumford, Ella, Slash — `last_verified` 4 Des 2026 +
@@ -165,6 +165,7 @@ Lint memeriksa: frontmatter `name`/`description` + `SKILL.md` ≤300 baris; taut
 | [`docs/AUDIT.md`](docs/AUDIT.md) | Audit fase 1 (3 Des 2026) + koreksi cek live + addendum fase 2 (v3.0.0, 4 Des 2026) |
 | [`docs/UPGRADE-PLAN.md`](docs/UPGRADE-PLAN.md) | Rencana upgrade v2 → v3: gap G1–G13, urutan kerja, keputusan pemilik repo |
 | [`docs/RESEARCH-2026-12.md`](docs/RESEARCH-2026-12.md) | Riset fase 1: spesifikasi + kebijakan platform terbaru, sinyal ranking resmi, tooling lokal, TTS/SFX berlisensi |
+| [`docs/RESEARCH-SHORTS-VIEWS-2026-12.md`](docs/RESEARCH-SHORTS-VIEWS-2026-12.md) | Riset 11 Des 2026: kenapa Shorts stuck di views kecil + cara meningkatkan peluang views meledak (aturan orisinalitas 1 Okt 2026, hook, durasi 11–25 dtk, vonis 48 jam) |
 | [`docs/TESTING.md`](docs/TESTING.md) | Log perintah yang diuji + hasil ukur |
 | [`docs/EVAL.md`](docs/EVAL.md) | Evaluasi pemicu skill: 5–10 prompt uji per skill + hasil verifikasi deskripsi frontmatter |
 | [`CHANGELOG.md`](CHANGELOG.md) | Riwayat perubahan per versi |

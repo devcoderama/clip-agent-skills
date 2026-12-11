@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-12-03
+last_verified: 2026-12-11
 expires: 2027-03-03
 ---
 
@@ -26,10 +26,12 @@ expires: 2027-03-03
 | Instagram Reels — direkomendasikan ke non-follower | **≤3 menit** (sejak 21 Jan 2025; >3 mnt hanya ke follower) | sumber sama |
 | Instagram Reels — via API | 3 dtk–15 mnt, ≤300 MB | Meta developer docs |
 
-**Aturan repo:** durasi mengikuti isi, bukan angka tetap. Default awal klip
-stream/challenge 40–47 detik `[dari-repo]`; patuhi minimum campaign (Whop
-min 8 detik) dan maksimum platform di atas. Potong sependek mungkin tanpa
-merusak busur cerita.
+**Aturan repo:** durasi mengikuti brief campaign — aturan durasi campaign
+selalu menang. Bila campaign TIDAK mencantumkan aturan durasi, default
+klip Shorts 11–25 detik (riset Des 2026 `[perlu-verifikasi]` — zona mati
+31–90 detik); patuhi rentang durasi brief bila ada (mis. Nada Doaku
+30–60 dtk; Whop min 8 detik) dan maksimum platform di atas. Potong
+sependek mungkin tanpa merusak busur cerita.
 
 ## 2. Safe zone (terverifikasi 3 Des 2026)
 

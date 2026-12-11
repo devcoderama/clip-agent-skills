@@ -1,5 +1,5 @@
 ---
-last_verified: 2026-12-03
+last_verified: 2026-12-11
 expires: 2027-03-03
 ---
 
@@ -28,6 +28,22 @@ expires: 2027-03-03
 - Risiko monetisasi reused/unoriginal content (YouTube): `[perlu-verifikasi]`
   sumber resmi terbaru — konten template repetitif tanpa nilai tambah berisiko
   dinilai tidak orisinal. Variasikan hook, pacing, dan sudut pandang tiap klip.
+- **Aturan distribusi Shorts 1 Okt 2026 (FAKTA RESMI — TeamYouTube, via
+  Pacing House, dibaca langsung 2026-12-11):** sistem rekomendasi YouTube
+  mengurangi jangkauan Shorts feed untuk channel yang "primarily aggregating
+  or re-uploading other creators' videos without significant changes".
+  **Narasi yang hanya mendeskripsikan apa yang ada di layar TIDAK dihitung**
+  sebagai nilai tambah (Rene Ritchie, Creator Insider 1 Okt 2026); edit
+  template/flip/crop/perubahan kecepatan/filter/border juga TIDAK dihitung
+  ("minor technical edits or template-based changes"). Penilaian di level
+  channel ("primarily"), bukan per video; jangkauan dievaluasi ulang bila
+  konten channel berubah ke orisinal (tanpa jadwal yang dipublikasikan).
+  Detail lengkap + sumber: `../docs/RESEARCH-SHORTS-VIEWS-2026-12.md` §1.1.
+  **Konsekuensi praktis:** caption karaoke + narasi deskriptif + loudnorm
+  saja TIDAK cukup — tiap klip butuh komentar/cerita/pendapat sendiri
+  (klaim → klip sebagai bukti → kesimpulan; lihat `clip-production`
+  §4 Langkah 2). Uji Pacing House: bila klip pinjaman dihapus dan tidak
+  ada yang tersisa darimu, itu re-upload berlapis — jangan posting.
 
 ## 2. Musik & SFX — lisensi
 
