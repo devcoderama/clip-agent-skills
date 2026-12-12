@@ -1,11 +1,12 @@
 # CI — clip-agent-skills (D9 scaffold, UPGRADE-PLAN G13)
-# Runs on PRs + pushes to the upgrade/skills-v3 branch.
+# Runs on PRs, pushes to main / upgrade/skills-v3, and release tags.
 # Three regression guards (risk R1): lint, pytest, link check.
 name: CI
 
 on:
   push:
-    branches: [upgrade/skills-v3]
+    branches: [main, upgrade/skills-v3]
+    tags: ["v*"]
   pull_request:
 
 jobs:
