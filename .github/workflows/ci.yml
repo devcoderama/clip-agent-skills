@@ -1,6 +1,6 @@
-# CI — clip-agent-skills (kerangka D9, UPGRADE-PLAN G13)
-# Jalan di PR + push ke branch upgrade/skills-v3.
-# Tiga penahan regresi (risiko R1): lint, pytest, cek tautan.
+# CI — clip-agent-skills (D9 scaffold, UPGRADE-PLAN G13)
+# Runs on PRs + pushes to the upgrade/skills-v3 branch.
+# Three regression guards (risk R1): lint, pytest, link check.
 name: CI
 
 on:
@@ -19,42 +19,42 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install test deps
-        # pyyaml: dibutuhkan lint_skills.py + test frontmatter.
-        # pillow: dibutuhkan 4 file test (test_auto_punch, test_hook_reorder,
-        #   test_reframe, test_upload_package mengimpor PIL).
-        # opencv-python-headless: dibutuhkan skrip Fase 2 (reframe/QA piksel)
-        # dan sudah dipakai kerangka test; tanpa GUI (headless = ringan).
+        # pyyaml: needed by lint_skills.py + frontmatter tests.
+        # pillow: needed by 4 test files (test_auto_punch, test_hook_reorder,
+        #   test_reframe, test_upload_package import PIL).
+        # opencv-python-headless: needed by Phase 2 scripts (reframe/pixel QA)
+        # and already used by the test scaffold; no GUI (headless = light).
         run: pip install pytest pyyaml pillow opencv-python-headless
       - name: Install ffmpeg
-        # ffmpeg + ffprobe: dibutuhkan 43 dari 49 kegagalan pytest CI
+        # ffmpeg + ffprobe: needed for 43 of 49 CI pytest failures
         # (test_auto_punch, test_remove_deadair, test_reframe,
         # test_hook_reorder, test_clipkit, test_find_moments,
-        # test_qa_check fixture golden, test_upload_package).
-        # Runner ubuntu-latest TIDAK memasang ffmpeg bawaan.
+        # test_qa_check golden fixture, test_upload_package).
+        # The ubuntu-latest runner does NOT ship ffmpeg by default.
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Set up Node 20
         uses: actions/setup-node@v4
         with:
           node-version: "20"
       - name: Install Remotion deps
-        # remotion: dibutuhkan 5 test render (test_remotion.py memanggil
-        # `npx remotion render` dari skills/remotion-shorts/template).
-        # node_modules TIDAK di-commit; install dari package-lock.json.
+        # remotion: needed by 5 render tests (test_remotion.py calls
+        # `npx remotion render` from skills/remotion-shorts/template).
+        # node_modules is NOT committed; install from package-lock.json.
         run: npm ci
         working-directory: skills/remotion-shorts/template
       - name: Fetch fixture A3
-        # A3 (a3-robyn-grant-whiskers.webm, CC BY, ~51 MB): dibutuhkan
-        # test_batch_two_moments_a3; fixture lain dilewati (skip) bila
-        # tidak ada. fetch-fixtures.sh butuh ffprobe + PyYAML.
+        # A3 (a3-robyn-grant-whiskers.webm, CC BY, ~51 MB): needed by
+        # test_batch_two_moments_a3; other fixtures are skipped when
+        # absent. fetch-fixtures.sh needs ffprobe + PyYAML.
         run: bash tests/fixtures/fetch-fixtures.sh --only a3
-      - name: Lint skills (harus 0 gagal)
+      - name: Lint skills (must be 0 failures)
         run: python3 scripts/lint_skills.py
-      - name: Pytest (tanpa test jaringan)
-        # pytest.ini sudah men-set -m "not network" sebagai default.
+      - name: Pytest (no network tests)
+        # pytest.ini already sets -m "not network" as the default.
         run: python3 -m pytest -v
 
   links:
-    name: Cek tautan eksternal
+    name: External link check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -62,8 +62,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Cek tautan http(s) di .md
-        # Stdlib saja (scripts/check_links.py). Gagal hanya bila ada
-        # tautan benar-benar rusak (404/410/DNS); 403/429/5xx/timeout
-        # hanya peringatan, bukan gagal — situs sering memblokir bot CI.
+      - name: Check http(s) links in .md files
+        # Stdlib only (scripts/check_links.py). Fails only when a link is
+        # truly broken (404/410/DNS); 403/429/5xx/timeout are warnings
+        # only, not failures — sites often block CI bots.
         run: python3 scripts/check_links.py
