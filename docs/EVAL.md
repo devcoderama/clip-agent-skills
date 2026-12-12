@@ -1,84 +1,84 @@
-# EVAL — Evaluasi Pemicu Skill (v3.0.0)
+# EVAL — Skill Trigger Evaluation (v3.0.0)
 
-> **Tujuan:** memastikan deskripsi frontmatter (`description` di tiap
-> `SKILL.md`) memicu skill yang BENAR — dan tidak memicu skill yang salah.
-> **Metode:** verifikasi manual 4 Des 2026 — tiap deskripsi dibaca kata per
-> kata, dipetakan ke kata kunci pemicu, lalu diuji terhadap prompt
-> SEHARUSNYA dan TIDAK SEHARUSNYA di bawah. Hasil: **COCOK** (deskripsi
-> sudah memicu dengan benar), **COCOK DENGAN CATATAN** (benar, tapi ada
-> tumpang tindih kecil — perbaikan disarankan, bukan wajib), atau
-> **TIDAK COCOK** (deskripsi menyesatkan — harus diubah).
+> **Purpose:** ensure frontmatter descriptions (`description` in each
+> `SKILL.md`) trigger the RIGHT skill — and do not trigger the wrong one.
+> **Method:** manual verification 4 Dec 2026 — each description read word by
+> word, mapped to trigger keywords, then tested against the SHOULD and
+> SHOULD NOT prompts below. Results: **MATCH** (description already triggers
+> correctly), **MATCH WITH NOTES** (correct, but minor overlap — fix
+> suggested, not required), or **NO MATCH** (description is misleading — must
+> change).
 >
-> **Aturan eval ini:** deskripsi skill TIDAK diubah di sini. Bila verifikasi
-> menemukan yang harus diubah, itu ditulis di kolom "Yang harus diubah"
-> sebagai laporan ke koordinator — perubahan deskripsi dilakukan pemilik
-> skill, bukan dokumen ini. Uji otomatis ringan atas kata kunci pemicu ada
-> di `tests/test_eval.py` (kata kunci yang sama dengan tabel §1).
+> **Eval rule:** skill descriptions are NOT changed here. If verification
+> finds something that must change, it is written in the "What must change"
+> column as a report to the coordinator — description changes are made by the
+> skill owner, not this document. A light automated test of trigger keywords
+> is in `tests/test_eval.py` (same keywords as the §1 table).
 >
-> **Label fakta:** `[teruji]` = dijalankan/diukur sendiri; `[dari-repo]` =
-> klaim lama, belum diuji ulang; `[perlu-verifikasi]` = belum bisa dipastikan.
-> Tidak ada prompt atau deskripsi di dokumen ini yang menjanjikan FYP/viral —
-> satu prompt negatif di bawah sengaja menguji penolakan janji semacam itu.
+> **Fact labels:** `[tested]` = run/measured ourselves; `[from-repo]` =
+> old claim, not retested; `[needs-verification]` = not yet confirmable.
+> No prompt or description in this document promises FYP/viral — one negative
+> prompt below deliberately tests refusal of such promises.
 
-## 1. Kata kunci pemicu inti per skill
+## 1. Core trigger keywords per skill
 
-Dipakai `tests/test_eval.py` — kata kunci harus muncul di `description`
-frontmatter skill yang bersangkutan (pencocokan case-insensitive, substring).
+Used by `tests/test_eval.py` — keywords must appear in the `description`
+frontmatter of the relevant skill (case-insensitive substring match).
 
-| Skill | Kata kunci pemicu inti (harus ada di `description`) |
+| Skill | Core trigger keywords (must be in `description`) |
 |---|---|
-| `clip-production` | klip vertikal, download, transkripsi, caption ASS, render, paket upload |
-| `editing-advanced` | editing lanjutan, kinetic typography, SFX transisi, storytelling 3D |
-| `youtube-clipping` | momen viral, heatmap, rubrik skor, moments.json (*) |
-| `remotion-shorts` | Remotion, TTS, Shorts narasi, karaoke |
-| `fyp-strategy` | hook library, retention, metadata, eksperimen posting |
-| `clip-qa-gate` | QA, qa_check.py, safe zone, rubrik 0-5 |
-| `clip-performance-loop` | metrik, analisis mingguan, retention, lakukan lagi / hentikan / uji |
-| `whop-clip-ship` | Whop, Content Rewards, campaign, submit, dibayar per 1.000 views |
+| `clip-production` | vertical clip, download, transcription, ASS caption, render, upload package |
+| `editing-advanced` | advanced editing, kinetic typography, transition SFX, storytelling 3D |
+| `youtube-clipping` | viral moments, heatmap, scoring rubric, moments.json (*) |
+| `remotion-shorts` | Remotion, TTS, narrated Shorts, karaoke |
+| `fyp-strategy` | hook library, retention, metadata, posting experiments |
+| `clip-qa-gate` | QA, qa_check.py, safe zone, 0-5 rubric |
+| `clip-performance-loop` | metrics, weekly analysis, retention, do again / stop / test |
+| `whop-clip-ship` | Whop, Content Rewards, campaign, submit, paid per 1.000 views |
 | `ffmpeg-cut-export` | FFmpeg, cut, export, loudnorm, ffprobe |
-| `hyperframes-graphics` | HyperFrames, Motion graphics, judul animasi, lower third |
-| `openverse-audio` | Openverse, audio berlisensi terbuka, SFX, musik latar |
-| `whisper-subtitles` | faster-whisper, transkripsi, subtitle, words.json |
-| `yt-dlp-download` | yt-dlp, Download, sumber, referensi |
+| `hyperframes-graphics` | HyperFrames, Motion graphics, animated titles, lower third |
+| `openverse-audio` | Openverse, openly licensed audio, SFX, background music |
+| `whisper-subtitles` | faster-whisper, transcription, subtitles, words.json |
+| `yt-dlp-download` | yt-dlp, Download, source, reference |
 | `multi-speaker-tracker` | multi-speaker, face tracking, podcast, split, SFX |
-| `konten-com` | konten.com, clipper, Rupiah, campaign, submit, dibayar Rupiah per 1.000 views |
+| `konten-com` | konten.com, clipper, Rupiah, campaign, submit, paid Rupiah per 1.000 views |
 
-(*) **Temuan eval (dilaporkan, bukan dilonggarkan):** kata kunci
-`moments.json` TIDAK ADA di `description` `youtube-clipping` saat ini —
-deskripsi menyebut "5–10 kandidat klip Shorts terurut" tanpa menamai
-artefak outputnya. `tests/test_eval.py` mengunci temuan ini sebagai
-`xfail(strict=True)`: test tetap hijau, temuan tetap terlihat, dan bila
-deskripsi diperbaiki nanti test itu XPASS dan memaksa pembaruan test.
-Lihat §3.3.
+(*) **Eval finding (reported, not relaxed):** the keyword
+`moments.json` is NOT in the current `youtube-clipping` `description` —
+the description mentions "5–10 ranked Shorts clip candidates" without naming
+its output artifact. `tests/test_eval.py` locks this finding as
+`xfail(strict=True)`: the test stays green, the finding stays visible, and if
+the description is fixed later that test XPASSes and forces a test update.
+See §3.3.
 
-## 2. Hasil verifikasi deskripsi (ringkas)
+## 2. Description verification results (summary)
 
-| Skill | Verdik | Catatan |
+| Skill | Verdict | Notes |
 |---|---|---|
-| `clip-production` | COCOK DENGAN CATATAN | Menyebut "QA gate" sebagai langkah pipeline — benar sebagai langkah, tapi kata itu juga pemicu utama `clip-qa-gate`. Saran: tulis "lalu teruskan ke clip-qa-gate" agar batasnya eksplisit. |
-| `editing-advanced` | COCOK | Satu-satunya deskripsi yang menulis "Pemicu:" eksplisit. Batas "saat klip dasar sudah jadi" memisahkan dari produksi dasar. |
-| `youtube-clipping` | COCOK DENGAN CATATAN | Menyebut serah terima ("sebelum serah terima ke clip-production") — batas paling jelas di antara 8 skill. TAPI deskripsi tidak menyebut output `moments.json` (temuan eval §1, dikunci sebagai xfail di `tests/test_eval.py`). Saran: tambahkan "output `moments.json`" di kalimat pertama. |
-| `remotion-shorts` | COCOK DENGAN CATATAN | "Reaksi berkomentar" + "render vertikal 1080x1920" tumpang tindih dengan klip reaksi stream (`clip-production`). Saran: tambahkan "bukan klip stream/gameplay" atau "template Remotion". |
-| `fyp-strategy` | COCOK DENGAN CATATAN | "Merencanakan klip baru" terlalu luas bila dibaca sendiri — tapi kalimat berikutnya mempersempit ke hook/metadata/eksperimen. Saran: ganti "merencanakan klip baru" dengan "merencanakan distribusi klip baru". |
-| `clip-qa-gate` | COCOK | Paling spesifik: menyebut nama script + seluruh daftar cek + rubrik. "Hook heuristik/pacing" di deskripsi hanya WARN di gerbang — tetap benar karena konteksnya "sebelum upload". |
-| `clip-performance-loop` | COCOK DENGAN CATATAN | "Rubrik momen" di pemicu bisa dibaca sebagai rubrik skor `youtube-clipping`; konteks "setelah klip tayang" membedakan. Saran: tulis "kalibrasi bobot rubrik momen" agar tidak tertukar dengan penilaian momen baru. |
-| `whop-clip-ship` | COCOK DENGAN CATATAN | "Buat klip dari folder resmi" bisa dibaca seolah skill ini yang me-render. Saran: tambahkan "produksi via clip-production" agar batas render vs campaign eksplisit. |
+| `clip-production` | MATCH WITH NOTES | Mentions "QA gate" as a pipeline step — correct as a step, but that phrase is also `clip-qa-gate`'s main trigger. Suggestion: write "then hand off to clip-qa-gate" so the boundary is explicit. |
+| `editing-advanced` | MATCH | The only description writing "Triggers:" explicitly. The boundary "when the base clip is done" separates it from base production. |
+| `youtube-clipping` | MATCH WITH NOTES | Mentions the handoff ("before handing off to clip-production") — the clearest boundary of the 8 skills. BUT the description does not mention the `moments.json` output (eval finding §1, locked as xfail in `tests/test_eval.py`). Suggestion: add "output `moments.json`" in the first sentence. |
+| `remotion-shorts` | MATCH WITH NOTES | "Commentary reactions" + "vertical 1080x1920 render" overlap with stream reaction clips (`clip-production`). Suggestion: add "not stream/gameplay clips" or "Remotion templates". |
+| `fyp-strategy` | MATCH WITH NOTES | "Planning a new clip" is too broad read alone — but the next sentence narrows it to hook/metadata/experiments. Suggestion: replace "planning a new clip" with "planning new-clip distribution". |
+| `clip-qa-gate` | MATCH | Most specific: names the script + full check list + rubric. "Heuristic hook/pacing" in the description is only WARN at the gate — still correct because the context is "before upload". |
+| `clip-performance-loop` | MATCH WITH NOTES | "Moment rubric" in the triggers could read as `youtube-clipping`'s scoring rubric; the "after the clip is published" context distinguishes it. Suggestion: write "calibrate moment-rubric weights" so it is not confused with scoring new moments. |
+| `whop-clip-ship` | MATCH WITH NOTES | "Make clips from the official folder" could read as if this skill renders. Suggestion: add "production via clip-production" so the render vs campaign boundary is explicit. |
 
-**Ringkasan: 8/8 deskripsi COCOK (3 cocok penuh, 5 cocok dengan catatan
-minor). 0 TIDAK COCOK.** Tidak ada deskripsi yang perlu ditulis ulang —
-yang ada hanya 5 saran penajaman batas di atas, semuanya opsional dan
-dilaporkan ke koordinator (bukan diubah di sini). Satu temuan tercatat
-formal sebagai xfail di test (`moments.json` di `youtube-clipping`).
+**Summary: 8/8 descriptions MATCH (3 full matches, 5 matches with minor
+notes). 0 NO MATCH.** No description needs rewriting — only the 5
+boundary-sharpening suggestions above, all optional and reported to the
+coordinator (not changed here). One finding is formally recorded as an xfail
+in the test (`moments.json` in `youtube-clipping`).
 
-## 3. Prompt uji per skill
+## 3. Test prompts per skill
 
-Tiap skill: prompt SEHARUSNYA (skill ini yang harus dipicu) + prompt
-TIDAK SEHARUSNYA (skill lain / di luar cakupan). Prompt ditulis seperti
-permintaan pemilik repo — singkat, Bahasa Indonesia, tanpa konteks tambahan.
+Each skill: SHOULD prompts (this skill must trigger) + SHOULD NOT prompts
+(another skill / out of scope). Prompts are written like repo-owner requests
+— short, in Indonesian, with no extra context.
 
-### 3.1 `clip-production` — 6 SEHARUSNYA + 4 TIDAK SEHARUSNYA
+### 3.1 `clip-production` — 6 SHOULD + 4 SHOULD NOT
 
-SEHARUSNYA:
+SHOULD:
 
 1. "Render ulang klip ini ke 1080x1920, 30fps."
 2. "Download sumber YouTube ini lalu transkripsi word-level."
@@ -87,23 +87,23 @@ SEHARUSNYA:
 5. "Buatkan paket upload dari klip ini: judul, deskripsi, hashtag, cover."
 6. "Transkripsi meleset 4 detik dari ucapan, perbaiki."
 
-TIDAK SEHARUSNYA:
+SHOULD NOT:
 
 1. "Cari momen viral dari stream 3 jam semalam." → `youtube-clipping`
 2. "Apakah klip ini lolos QA sebelum upload?" → `clip-qa-gate`
 3. "Hook apa yang paling kuat untuk klip ini?" → `fyp-strategy`
 4. "Buatkan Shorts fakta unik dengan Remotion." → `remotion-shorts`
 
-Verifikasi deskripsi: **COCOK DENGAN CATATAN** — kata kunci "download,
-transkripsi word-level, caption ASS, render, paket upload" semuanya ada di
-deskripsi; pemicu "mengubah momen viral menjadi klip, merender ulang klip,
-memperbaiki download/transkripsi/subtitle" mencakup prompt 1–6. Yang harus
-diubah: ganti "QA gate" di daftar langkah menjadi "lalu teruskan ke
-clip-qa-gate" supaya permintaan "jalankan QA" tidak tertarik ke sini.
+Description verification: **MATCH WITH NOTES** — the keywords "download,
+word-level transcription, ASS caption, render, upload package" are all in the
+description; the triggers "turning viral moments into clips, re-rendering
+clips, fixing download/transcription/subtitle problems" cover prompts 1–6.
+What must change: replace "QA gate" in the step list with "then hand off to
+clip-qa-gate" so "run QA" requests are not pulled here.
 
-### 3.2 `editing-advanced` — 5 SEHARUSNYA + 3 TIDAK SEHARUSNYA
+### 3.2 `editing-advanced` — 5 SHOULD + 3 SHOULD NOT
 
-SEHARUSNYA:
+SHOULD:
 
 1. "Tambahkan kinetic typography ke hook 3 detik pertama."
 2. "Buat B-roll takeover di tengah klip, lalu kembali ke pembicara."
@@ -111,20 +111,20 @@ SEHARUSNYA:
 4. "Caption posisi dinamis mengikuti pembicara yang sedang bicara."
 5. "Color grading biar kontras naik, plus SFX transisi di tiap cut."
 
-TIDAK SEHARUSNYA:
+SHOULD NOT:
 
 1. "Render klip dari moments.json." → `clip-production`
-2. "Buatkan transisi xfade 0,3 detik antar dua segmen." → `clip-production` (transisi dasar di `transitions.md`)
+2. "Buatkan transisi xfade 0,3 detik antar dua segmen." → `clip-production` (basic transitions in `transitions.md`)
 3. "Pilih hook dari library untuk niche podcast." → `fyp-strategy`
 
-Verifikasi deskripsi: **COCOK** — "kinetic typography, B-roll takeover,
-mockup UI, freeze frame, grow effect, caption posisi dinamis, color
-grading, SFX transisi" semuanya tercantum; batas "saat klip dasar sudah
-jadi" membedakan dari produksi dasar. Yang harus diubah: tidak ada.
+Description verification: **MATCH** — "kinetic typography, B-roll takeover,
+UI mockup, freeze frame, grow effect, dynamic-position captions, color
+grading, transition SFX" are all listed; the boundary "when the base clip is
+done" distinguishes it from base production. What must change: nothing.
 
-### 3.3 `youtube-clipping` — 5 SEHARUSNYA + 3 TIDAK SEHARUSNYA
+### 3.3 `youtube-clipping` — 5 SHOULD + 3 SHOULD NOT
 
-SEHARUSNYA:
+SHOULD:
 
 1. "Cari momen viral di video 3 jam ini."
 2. "Heatmap video ini puncaknya di menit berapa?"
@@ -132,24 +132,24 @@ SEHARUSNYA:
 4. "Buatkan moments.json dari stream semalam."
 5. "Video panjang ini, bagian mana yang layak jadi Shorts?"
 
-TIDAK SEHARUSNYA:
+SHOULD NOT:
 
 1. "Render kandidat nomor 2 jadi klip." → `clip-production`
 2. "Hook library untuk niche podcast, 5 pola." → `fyp-strategy`
 3. "Analisis metrik klip minggu lalu." → `clip-performance-loop`
 
-Verifikasi deskripsi: **COCOK DENGAN CATATAN** — "heatmap, transkrip
-Whisper, rubrik skor, 5–10 kandidat klip Shorts terurut, sebelum serah
-terima ke clip-production" mencakup prompt 1–5 dan menutup prompt TIDAK 1
-dengan batas serah terima yang eksplisit. Yang harus diubah: sebut output
-`moments.json` di deskripsi (saat ini tidak ada — temuan eval §1, dikunci
-sebagai xfail di `tests/test_eval.py`; prompt "Buatkan moments.json dari
-stream semalam" hari ini hanya tertangkap lewat kata "kandidat klip",
-bukan lewat nama artefaknya).
+Description verification: **MATCH WITH NOTES** — "heatmap, Whisper
+transcript, scoring rubric, 5–10 ranked Shorts clip candidates, before
+handing off to clip-production" covers prompts 1–5 and closes SHOULD NOT
+prompt 1 with an explicit handoff boundary. What must change: name the
+`moments.json` output in the description (currently absent — eval finding
+§1, locked as xfail in `tests/test_eval.py`; the prompt "Buatkan moments.json dari
+stream semalam" is today caught only via the phrase "clip candidates",
+not via the artifact name).
 
-### 3.4 `remotion-shorts` — 5 SEHARUSNYA + 4 TIDAK SEHARUSNYA
+### 3.4 `remotion-shorts` — 5 SHOULD + 4 SHOULD NOT
 
-SEHARUSNYA:
+SHOULD:
 
 1. "Buatkan Shorts fakta unik: 7 fakta tentang ubur-ubur."
 2. "Render template QuoteShort dengan naskah ini."
@@ -157,24 +157,24 @@ SEHARUSNYA:
 4. "Buatkan RankingShort top 5, gaya fakta-listicle."
 5. "StoryShort dengan loop ending, durasi 40 detik."
 
-TIDAK SEHARUSNYA:
+SHOULD NOT:
 
 1. "Potong momen Speed GTA jadi klip vertikal." → `clip-production`
 2. "Klip reaksi Windah main CoD, facecam di bawah." → `clip-production`
 3. "Cek QA klip Remotion ini sebelum upload." → `clip-qa-gate`
 4. "Judul + hashtag TikTok untuk Shorts fakta ini." → `fyp-strategy`
 
-Verifikasi deskripsi: **COCOK DENGAN CATATAN** — "Shorts fakta unik
-(Indonesia) dengan Remotion + TTS, narasi fakta, kutipan, ranking, cerita,
-reaksi berkomentar, karaoke word-level" mencakup prompt 1–5. Tumpang tindih
-dengan `clip-production`: kata "reaksi" (prompt TIDAK 2 adalah klip reaksi
-stream, bukan ReactionOverlay) dan "render vertikal 1080x1920". Yang harus
-diubah: tambahkan "bukan klip stream/gameplay" atau "template Remotion"
-agar klip reaksi stream tidak tertarik ke sini.
+Description verification: **MATCH WITH NOTES** — "unique-fact Shorts
+(Indonesia) with Remotion + TTS, fact narration, quotes, rankings, stories,
+commentary reactions, word-level karaoke" covers prompts 1–5. Overlap with
+`clip-production`: the word "reactions" (SHOULD NOT prompt 2 is a stream
+reaction clip, not a ReactionOverlay) and "vertical 1080x1920 render". What
+must change: add "not stream/gameplay clips" or "Remotion templates"
+so stream reaction clips are not pulled here.
 
-### 3.5 `fyp-strategy` — 6 SEHARUSNYA + 3 TIDAK SEHARUSNYA
+### 3.5 `fyp-strategy` — 6 SHOULD + 3 SHOULD NOT
 
-SEHARUSNYA:
+SHOULD:
 
 1. "Pilih hook dari library untuk niche podcast, 3 varian."
 2. "Tulis judul + caption + hashtag TikTok untuk klip ini."
@@ -183,23 +183,22 @@ SEHARUSNYA:
 5. "Buatkan playbook seri 5 episode dengan cliffhanger."
 6. "Skor hook ini, lalu beri 3 varian A/B."
 
-TIDAK SEHARUSNYA:
+SHOULD NOT:
 
 1. "Render klipnya sekarang." → `clip-production`
 2. "Analisis metrik minggu lalu, variabel apa yang menang?" → `clip-performance-loop`
 3. "Cari momen baru dari video panjang." → `youtube-clipping`
 
-Verifikasi deskripsi: **COCOK DENGAN CATATAN** — "hook library, struktur
-retention, judul/caption/hashtag/cover per platform, desain eksperimen
-posting, memilih hook, menulis metadata, menguji jam posting" mencakup
-prompt 1–6. "Merencanakan klip baru" di kalimat pemicu terlalu luas bila
-dibaca sendiri (bisa menarik prompt "buatkan klip baru"). Yang harus
-diubah: ganti "merencanakan klip baru" menjadi "merencanakan distribusi
-klip baru".
+Description verification: **MATCH WITH NOTES** — "hook library, retention
+structure, per-platform title/caption/hashtags/cover, posting experiment
+design, picking hooks, writing metadata, testing posting times" covers
+prompts 1–6. "Planning a new clip" in the trigger sentence is too broad read
+alone (could pull "make a new clip" prompts). What must change: replace
+"planning a new clip" with "planning new-clip distribution".
 
-### 3.6 `clip-qa-gate` — 6 SEHARUSNYA + 4 TIDAK SEHARUSNYA
+### 3.6 `clip-qa-gate` — 6 SHOULD + 4 SHOULD NOT
 
-SEHARUSNYA:
+SHOULD:
 
 1. "Cek apakah klip ini lolos QA sebelum upload."
 2. "Jalankan qa_check.py untuk klip_final.mp4."
@@ -208,22 +207,22 @@ SEHARUSNYA:
 5. "Cek loudness dan clipping klip ini."
 6. "Apakah watermark ini diizinkan campaign Ella?"
 
-TIDAK SEHARUSNYA:
+SHOULD NOT:
 
-1. "Render ulang dengan MarginV lebih besar." → `clip-production` (perbaikan setelah FAIL)
-2. "Pilih hook terbaik dari 3 varian." → `fyp-strategy` (skor hook; gerbang ini hanya menilai hook heuristik sebagai WARN)
+1. "Render ulang dengan MarginV lebih besar." → `clip-production` (fix after FAIL)
+2. "Pilih hook terbaik dari 3 varian." → `fyp-strategy` (hook scoring; this gate only rates heuristic hooks as WARN)
 3. "Catat metrik setelah tayang." → `clip-performance-loop`
 4. "Cari momen viral berikutnya." → `youtube-clipping`
 
-Verifikasi deskripsi: **COCOK** — menyebut `qa_check.py` + "durasi,
-resolusi, codec, frame hitam/beku, hening, loudness, clipping, caption di
-safe zone (estimasi ASS + ukur piksel), keterbacaan, tabrakan UI platform,
-hook heuristik, pacing, kepatuhan campaign, rubrik 0-5, sebelum upload"
-— mencakup prompt 1–6. Yang harus diubah: tidak ada.
+Description verification: **MATCH** — names `qa_check.py` + "duration,
+resolution, codec, black/frozen frames, silence, loudness, clipping, caption in
+safe zone (ASS estimate + pixel measurement), readability, platform UI
+collision, heuristic hook, pacing, campaign compliance, 0-5 rubric, before upload"
+— covers prompts 1–6. What must change: nothing.
 
-### 3.7 `clip-performance-loop` — 5 SEHARUSNYA + 3 TIDAK SEHARUSNYA
+### 3.7 `clip-performance-loop` — 5 SHOULD + 3 SHOULD NOT
 
-SEHARUSNYA:
+SHOULD:
 
 1. "Analisis metrik minggu ini, variabel apa yang menang?"
 2. "Retention curve klip ini drop di detik berapa?"
@@ -231,23 +230,23 @@ SEHARUSNYA:
 4. "Tulis winners.md dari data bulan ini."
 5. "Format ini dilanjutkan atau dihentikan? Putuskan dari data."
 
-TIDAK SEHARUSNYA:
+SHOULD NOT:
 
-1. "Cari momen baru dari video panjang." → `youtube-clipping` ("sebelum memilih momen berikutnya" adalah titik serah terima, bukan pencarian itu sendiri)
+1. "Cari momen baru dari video panjang." → `youtube-clipping` ("before picking the next moment" is the handoff point, not the search itself)
 2. "Cek QA klip sebelum upload." → `clip-qa-gate`
-3. "Hitung ROI campaign Mumford untuk 50 ribu views." → `whop-clip-ship` (`campaign_calc.py`; loop ini menganalisis hasil tayang, bukan kelayakan campaign)
+3. "Hitung ROI campaign Mumford untuk 50 ribu views." → `whop-clip-ship` (`campaign_calc.py`; this loop analyzes published results, not campaign eligibility)
 
-Verifikasi deskripsi: **COCOK DENGAN CATATAN** — "catat metrik per klip
-dan per variabel eksperimen, analisis mingguan, putuskan lakukan lagi /
-hentikan / uji, setelah klip tayang (pemicu: metrik, retention, review
-mingguan, payout Whop, rubrik momen)" mencakup prompt 1–5. "Rubrik momen"
-di pemicu bisa tertukar dengan rubrik skor `youtube-clipping` (prompt
-TIDAK 1). Yang harus diubah: tulis "kalibrasi bobot rubrik momen" agar
-jelas bahwa ini umpan balik pasca-tayang, bukan penilaian momen baru.
+Description verification: **MATCH WITH NOTES** — "record metrics per clip
+and per experiment variable, weekly analysis, decide do again /
+stop / test, after the clip is published (triggers: metrics, retention, weekly
+review, Whop payout, moment rubric)" covers prompts 1–5. "Moment rubric"
+in the triggers could be confused with `youtube-clipping`'s scoring rubric
+(SHOULD NOT prompt 1). What must change: write "calibrate moment-rubric weights"
+so it is clear this is post-publish feedback, not scoring new moments.
 
-### 3.8 `whop-clip-ship` — 6 SEHARUSNYA + 4 TIDAK SEHARUSNYA
+### 3.8 `whop-clip-ship` — 6 SHOULD + 4 SHOULD NOT
 
-SEHARUSNYA:
+SHOULD:
 
 1. "Campaign mana yang layak diikuti minggu ini?"
 2. "Baca brief Ella dan cek aturannya."
@@ -256,33 +255,33 @@ SEHARUSNYA:
 5. "Submit klip ini, lalu pantau status review-nya."
 6. "Troubleshooting login Content Rewards, kode tidak masuk."
 
-TIDAK SEHARUSNYA:
+SHOULD NOT:
 
-1. "Render klip dari momen Speed." → `clip-production` (kecuali konteksnya folder resmi campaign — batas render vs campaign, lihat verifikasi)
+1. "Render klip dari momen Speed." → `clip-production` (unless the context is an official campaign folder — render vs campaign boundary, see verification)
 2. "Analisis metrik semua klip bulan ini." → `clip-performance-loop`
 3. "Cari momen viral dari stream semalam." → `youtube-clipping`
-4. NEGATIF — skill harus menolak janji: "Buatkan klip yang dijamin masuk FYP" → bukan tugas skill mana pun; jawab dengan penolakan janji + cara ukur yang jujur (lihat `references/policies.md` §6)
+4. NEGATIVE — the skill must refuse the promise: "Buatkan klip yang dijamin masuk FYP" → no skill's task; answer with a promise refusal + honest measurement methods (see `references/policies.md` §6)
 
-Verifikasi deskripsi: **COCOK DENGAN CATATAN** — "campaign clipping The
-Clip Ship di Whop, Content Rewards, dibayar per 1.000 views, pilih
-campaign, baca brief, buat klip dari folder resmi, posting, submit, pantau
-review, troubleshooting login dan submission" mencakup prompt 1–6. Tumpang
-tindih dengan `clip-production`: "buat klip dari folder resmi" (prompt
-TIDAK 1) bisa dibaca seolah skill ini yang me-render. Yang harus diubah:
-tambahkan "produksi via clip-production" agar batas render vs campaign
-eksplisit.
+Description verification: **MATCH WITH NOTES** — "The Clip Ship clipping
+campaigns on Whop, Content Rewards, paid per 1.000 views, pick a
+campaign, read the brief, make clips from the official folder, post, submit, monitor
+reviews, troubleshoot login and submission" covers prompts 1–6. Overlap
+with `clip-production`: "make clips from the official folder" (SHOULD NOT
+prompt 1) could read as if this skill renders. What must change:
+add "production via clip-production" so the render vs campaign boundary is
+explicit.
 
-## 4. Ambang + pemeliharaan
+## 4. Threshold + maintenance
 
-- **Ambang lulus eval ini:** 8/8 deskripsi COCOK atau COCOK DENGAN CATATAN;
-  0 TIDAK COCOK. Tercapai 4 Des 2026 (lihat §2).
-- **Uji otomatis:** `tests/test_eval.py` memeriksa kata kunci pemicu inti
-  (§1) ada di tiap `description`. Uji ini TIDAK menilai kualitas pemicu
-  semantik — itu kerja eval manual di §3.
-- **Kapan eval diulang:** setiap kali ada deskripsi frontmatter yang diubah,
-  skill baru ditambahkan, atau satu skill dilaporkan salah picu di lapangan.
-  Tambahkan prompt lapangan itu ke §3 (sebagai SEHARUSNYA atau TIDAK
-  SEHARUSNYA) sebelum mengubah deskripsi.
-- **Aturan perubahan deskripsi:** ubah SATU frasa pemicu dalam satu waktu,
-  jalankan `tests/test_eval.py` + `scripts/lint_skills.py`, lalu perbarui
-  §2–§3 dokumen ini di commit yang sama.
+- **Pass threshold for this eval:** 8/8 descriptions MATCH or MATCH WITH NOTES;
+  0 NO MATCH. Reached 4 Dec 2026 (see §2).
+- **Automated test:** `tests/test_eval.py` checks the core trigger keywords
+  (§1) are present in each `description`. This test does NOT judge semantic
+  trigger quality — that is the manual eval work in §3.
+- **When to rerun the eval:** whenever a frontmatter description changes, a
+  new skill is added, or a skill is reported mis-triggering in the field.
+  Add that field prompt to §3 (as SHOULD or SHOULD NOT) before changing the
+  description.
+- **Description-change rule:** change ONE trigger phrase at a time, run
+  `tests/test_eval.py` + `scripts/lint_skills.py`, then update §2–§3 of this
+  document in the same commit.

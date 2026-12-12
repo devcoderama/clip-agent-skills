@@ -10,13 +10,14 @@ import {Karaoke, type Word} from "../components/Karaoke";
 import {PillCaption} from "../components/PillCaption";
 import {ProgressBar} from "../components/ProgressBar";
 
-// StoryShort — narasi cerita 3 babak + ilustrasi, 150f per scene +
+// StoryShort — 3-act story narration + illustration, 150f per scene +
 // 60f CTA (@30fps). Props/JSON: title, scenes[] (chapter, text,
-// keyword, gradient), words (karaoke, `fact` = indeks scene), ctaText.
-// Aturan scene §5.3 berlaku penuh: tiap scene memakai ilustrasi/foto
-// yang benar-benar berbeda (gradien di sini placeholder — ganti dengan
-// foto asli berlisensi). Narasi = kalimat sendiri + fakta terverifikasi;
-// jangan membacakan ulang teks orang lain tanpa nilai tambah (§12).
+// keyword, gradient), words (karaoke, `fact` = scene index), ctaText.
+// Scene rule §5.3 applies in full: each scene uses a genuinely
+// different illustration/photo (gradient here is a placeholder —
+// replace with a real licensed photo). Narration = your own sentences
+// + verified facts; never re-read someone else's text without added
+// value (§12).
 const SCENE_FRAMES = 150;
 const CTA_FRAMES = 60;
 const SLIDE_FRAMES = 9;
@@ -24,9 +25,9 @@ const FONT = "Montserrat, 'Arial Black', sans-serif";
 
 export type StoryScene = {
 	chapter: string;
-	/** Headline pendek di layar (1–2 baris). Narasi LENGKAP hanya di
-	    karaoke (`words`) — jangan isi `text` dengan kalimat narasi
-	    penuh, nanti tampil dua kali (headline + karaoke). */
+	/** Short on-screen headline (1-2 lines). FULL narration only in
+	    the karaoke (`words`) — do not put full narration sentences in
+	    `text`, or it shows twice (headline + karaoke). */
 	text: string;
 	keyword: string;
 	gradient: [string, string];
@@ -66,9 +67,9 @@ export const StoryShort: React.FC<StoryShortProps> = ({
 					<Sequence key={scene.chapter} from={from} durationInFrames={SCENE_FRAMES}>
 						<SlideIn>
 							<AbsoluteFill style={{display: "flex"}}>
-								{/* BlurFocus: children = latar SAJA (ikut blur);
-								    teks scene di overlay absolut di luarnya
-								    supaya tetap tajam. */}
+								{/* BlurFocus: children = background ONLY (gets blurred);
+								    scene text in an absolute overlay outside it
+								    so it stays sharp. */}
 								<BlurFocus keyword={scene.keyword} keywordSize={120} top={560}>
 									<div
 										style={{

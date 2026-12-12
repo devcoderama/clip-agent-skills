@@ -1,139 +1,137 @@
-# Series Playbook — Format Berulang, Loop & Rewatch
+# Series Playbook — Recurring Format, Loop & Rewatch
 
-> Detail dari `fyp-strategy/SKILL.md` §5.2 dan §5.5. Sumber utama:
-> `docs/RESEARCH-2026-12.md` §1.3 (aturan "unoriginal/reused"),
-> §2 (sinyal ranking resmi), §3.3 (playbook seri episode 30–45 dtk).
+> Detail from `fyp-strategy/SKILL.md` §5.2 and §5.5. Main sources:
+> `docs/RESEARCH-2026-12.md` §1.3 ("unoriginal/reused" rules),
+> §2 (official ranking signals), §3.3 (30–45 sec episode-series playbook).
 >
-> Label fakta: `[teruji]` / `[dari-repo]` / `[perlu-verifikasi]` /
-> `[hipotesis]` — hipotesis adalah dugaan yang HARUS diuji sebagai
-> eksperimen (`references/experiment-playbook.md`), bukan fakta.
+> Fact labels: `[tested]` / `[from-repo]` / `[needs-verification]` /
+> `[hipotesis]` — a hypothesis is a guess that MUST be tested as an
+> experiment (`references/experiment-playbook.md`), not a fact.
 
-## 1. Satu format konsisten — tiga penanda
+## 1. One consistent format — three markers
 
-Satu seri dikenali penonton dari TIGA penanda yang sama di tiap episode:
+Viewers recognize a series by THREE markers repeated in every episode:
 
-| Penanda | Contoh | Aturan |
+| Marker | Example | Rule |
 |---|---|---|
-| Nama seri | "Gagal Dulu, Menang Kemudian" / "5 Fakta Sebelum Tidur" | Sama persis di judul/caption tiap episode; nomor episode tertulis ("Ep. 3") |
-| Pola hook | Selalu 1 pola dari `references/hook-library.md` (mis. pola 2C untuk tantangan harian) | Pola sama, KATA-KATA hook berbeda tiap episode — jangan salin teks hook yang sama |
-| Template visual | Warna + posisi teks + layout yang sama (mis. bagi-dua v4 untuk podcast) | Template sama, ISI visual berbeda tiap episode (gambar/scene baru, bukan gambar yang sama di-zoom) |
+| Series name | "Gagal Dulu, Menang Kemudian" / "5 Fakta Sebelum Tidur" | Exactly the same in every episode title/caption; episode number written ("Ep. 3") |
+| Hook pattern | Always 1 pattern from `references/hook-library.md` (e.g. pattern 2C for a daily challenge) | Same pattern, hook WORDING differs per episode — do not copy the same hook text |
+| Visual template | Same color + text position + layout (e.g. split-screen v4 for podcast) | Same template, visual CONTENT differs per episode (new image/scene, not the same image zoomed) |
 
-Penanda boleh sama; **isi tiap episode harus berdiri sendiri**: episode
-berikutnya WAJIB bisa dipahami tanpa menonton episode sebelumnya, dan
-episode ini WAJIB memuaskan tanpa episode berikutnya. Bila episode hanya
-bermakna sebagai "bagian 1 dari 5", itu bukan seri — itu satu video yang
-dipotong-potong, dan penonton merasa dijebak.
+Markers may repeat; **each episode's content must stand alone**: the next
+episode MUST be understandable without watching the previous one, and
+this episode MUST satisfy without the next. If an episode only makes
+sense as "part 1 of 5", it is not a series — it is one video chopped
+up, and viewers feel trapped.
 
-## 2. Template episode 30–45 detik (RESEARCH §3.3)
+## 2. 30–45 second episode template (RESEARCH §3.3)
 
-| Bagian | Durasi | Isi |
+| Part | Duration | Content |
 |---|---|---|
-| Recap hook | 2–3 dtk | Konteks minimum episode lalu + pertanyaan terbuka episode lalu — dijawab di 5 detik pertama episode ini, atau penonton merasa dijebak |
-| Eskalasi / payload | 15–25 dtk | Payload episode ini — harus memuaskan BERDIRI SENDIRI |
-| Cliffhanger | 3–5 dtk | SATU pertanyaan baru, spesifik & bisa dibayangkan penyelesaiannya ("apakah refund-nya disetujui?" — bukan "apa yang terjadi selanjutnya?") |
+| Recap hook | 2–3 sec | Minimum context from the last episode + last episode's open question — answered in this episode's first 5 seconds, or viewers feel trapped |
+| Escalation / payload | 15–25 sec | This episode's payload — must satisfy STANDALONE |
+| Cliffhanger | 3–5 sec | ONE new question, specific & with an imaginable resolution ("apakah refund-nya disetujui?" — not "apa yang terjadi selanjutnya?") |
 
-Aturan rantai: **setiap episode menyelesaikan payload-nya SENDIRI dan
-membuka pertanyaan yang dijawab episode berikut**. Lantai praktis:
-minimum 3 episode per seri; di atas 7–8 episode tanpa alasan
-platform-native, attrition mengeras `[perlu-verifikasi]` (RESEARCH §3.3).
+Chain rule: **each episode resolves its OWN payload and
+opens a question the next episode answers**. Practical floor:
+minimum 3 episodes per series; beyond 7–8 episodes without a
+platform-native reason, attrition hardens `[needs-verification]` (RESEARCH §3.3).
 
-**Vital sign seri:** konversi Episode 1 → 2 — berapa % penonton Ep. 1
-yang menonton Ep. 2. Bila konversi rendah, masalahnya di Ep. 1 (payload
-tidak memuaskan) atau di cliffhanger (terlalu umum), bukan di Ep. 2.
-Ukur dari data kanal sendiri; tidak ada ambang universal yang resmi.
+**Series vital sign:** Episode 1 → 2 conversion — what % of Ep. 1 viewers
+watch Ep. 2. If conversion is low, the problem is in Ep. 1 (payload
+unsatisfying) or the cliffhanger (too generic), not Ep. 2.
+Measure from your own channel data; there is no official universal threshold.
 
-**Fitur platform (RESEARCH §3.3):** YouTube Shorts Series (episode
-berurutan, thumbnail kustom per episode), penandaan seri TikTok, fitur
-Series Instagram — pakai penandaan resmi platform bila tersedia, jangan
-hanya mengandalkan hashtag seri di caption.
+**Platform features (RESEARCH §3.3):** YouTube Shorts Series (sequential
+episodes, custom thumbnail per episode), TikTok series tagging, Instagram
+Series feature — use official platform tagging when available, do not
+rely only on a series hashtag in the caption.
 
-## 3. Loop ending — akhir menyambung awal
+## 3. Loop ending — ending connects to the start
 
-Teknik: kalimat/visual terakhir sama dengan (atau melengkapi) kalimat/
-visual pertama, sehingga penonton yang menonton ulang tidak merasakan
-"patahan".
+Technique: the last sentence/visual equals (or completes) the first
+sentence/visual, so rewatching viewers feel no "break".
 
-| Teknik loop | Contoh | Kapan dipakai |
+| Loop technique | Example | When to use |
 |---|---|---|
-| Kalimat melingkar | Awal: "Dia bilang ini mustahil." Akhir: "Dan dia tetap bilang mustahil — sampai..." (kembali ke awal) | Challenge / klaim mustahil (pola 1B) |
-| Pertanyaan berulang | Awal: "Apa jadinya kalau...?" Akhir: jawaban + pertanyaan yang sama diajukan ke momen berikut | Fakta / edukasi (pola 4A, 7D) |
-| Visual melingkar | Frame terakhir = frame pertama (wajah/posisi yang sama) | Musik / reaksi (pola 5A, 1A) |
-| Punchline cepat | Akhir = punchline 1–2 detik, tanpa outro | Gaming lucu (pola 3A) — outro panjang membunuh loop |
+| Circular sentence | Start: "Dia bilang ini mustahil." End: "Dan dia tetap bilang mustahil — sampai..." (back to start) | Challenge / impossible claim (pattern 1B) |
+| Repeated question | Start: "Apa jadinya kalau...?" End: answer + the same question posed to the next moment | Facts / education (patterns 4A, 7D) |
+| Circular visual | Last frame = first frame (same face/position) | Music / reaction (patterns 5A, 1A) |
+| Fast punchline | End = 1–2 second punchline, no outro | Funny gaming (pattern 3A) — a long outro kills the loop |
 
-Yang DILARANG di loop ending: outro panjang, kalimat penutup generik
-("jangan lupa subscribe", "sampai jumpa di video berikutnya"), layar
-akhir statis 3 detik. Semua itu memberi penonton alasan berhenti —
-kebalikan dari loop.
+PROHIBITED in a loop ending: long outro, generic closing line
+("jangan lupa subscribe", "sampai jumpa di video berikutnya"), static
+3-second end screen. All give viewers a reason to stop — the
+opposite of a loop.
 
-**Catatan jujur:** "loop dihitung sebagai view tambahan" TIDAK
-terverifikasi di sumber resmi (RESEARCH §2.4). Alasan memakai loop
-ending adalah retention + rewatch yang terukur di data kanal sendiri,
-bukan asumsi penghitungan view platform.
+**Honest note:** "a loop counts as an extra view" is NOT
+verified in official sources (RESEARCH §2.4). The reason to use a loop
+ending is retention + rewatch measured in your own channel data,
+not assumed platform view counting.
 
-## 4. Batas aman — format berulang TANPA jatuh ke "mass-produced / unoriginal"
+## 4. Safe bounds — recurring format WITHOUT falling into "mass-produced / unoriginal"
 
-Aturan platform (RESEARCH §1.3, FAKTA RESMI — baca sumbernya di sana):
+Platform rules (RESEARCH §1.3, OFFICIAL FACTS — read the sources there):
 
-- **YouTube (15 Jul 2025):** kebijakan "repetitious content" diganti
-  "inauthentic content" — konten "looks like it's made with a template,
+- **YouTube (15 Jul 2025):** "repetitious content" policy replaced by
+  "inauthentic content" — content that "looks like it's made with a template,
   or may feel repetitive to viewers after watching several videos in a
-  row" = tidak bisa dimonetisasi. AI-generated dengan template generik
-  tanpa wawasan/perspektif orisinal kreator = tidak bisa dimonetisasi.
-  Reused content dinilai per CHANNEL keseluruhan.
-- **TikTok (Community Guidelines, berlaku 24 Sep 2026):** konten
-  ineligible for the For You feed bila "includes unoriginal or reused
-  material without anything new" — contoh: klip tanpa creative edit,
-  watermark/logo orang lain, klip pendek dari GIF saja.
-- **Instagram (30 Apr 2026):** aturan orisinalitas diperluas dari Reels
-  ke foto & carousel — akun yang "primarily post unoriginal content"
-  tidak direkomendasikan ke non-follower sampai sebagian besar postingan
-  dalam jendela 30 hari bergulir dinilai orisinal; dilaporkan: 10+
-  postingan unoriginal dalam 30 hari → ineligible rekomendasi. Yang
-  TIDAK cukup: border, watermark, subtitle, credit di caption,
-  perubahan kecepatan. Uji resmi IG: "bila kontribusimu dihapus dan
-  postingannya praktis tetap sama, itu butuh lebih banyak dirimu di
-  dalamnya."
+  row" = cannot be monetized. AI-generated with a generic template
+  without the creator's original insight/perspective = cannot be monetized.
+  Reused content is judged per whole CHANNEL.
+- **TikTok (Community Guidelines, effective 24 Sep 2026):** content is
+  ineligible for the For You feed if it "includes unoriginal or reused
+  material without anything new" — e.g. clips without a creative edit,
+  someone else's watermark/logo, short clips from GIFs alone.
+- **Instagram (30 Apr 2026):** originality rules expanded from Reels
+  to photos & carousels — accounts that "primarily post unoriginal content"
+  are not recommended to non-followers until most posts in a rolling
+  30-day window are judged original; reported: 10+
+  unoriginal posts in 30 days → recommendation-ineligible. NOT
+  enough: border, watermark, subtitles, caption credit, speed
+  change. Official IG test: "if your contribution is removed and the
+  post stays practically the same, it needs more of you in it."
 
-**Checklist batas aman — tiap episode WAJIB lolos semua baris:**
+**Safe-bounds checklist — every episode MUST pass every row:**
 
-| # | Cek | Lolos bila... |
+| # | Check | Passes if... |
 |---|---|---|
-| 1 | Kontribusi kreator | Bila hook/caption/reaksimu dihapus, episode itu BERBEDA dari episode lain (bukan hanya angka/nama yang diganti) |
-| 2 | Variasi substansi | Hook, pacing, sudut pandang, atau struktur BERBEDA dari episode sebelumnya — bukan template yang sama dengan kata diganti |
-| 3 | Gambar/scene baru | Tiap scene memakai gambar/footage yang benar-benar berbeda (aturan Fakta: "ganti scene = ganti gambar") |
-| 4 | Bukan repost mentah | Potongan + edit sendiri + konteks/reaksi/komentar baru; watermark orang lain = gagal |
-| 5 | Nilai per episode | Episode ini memuaskan berdiri sendiri (payload selesai) — bukan potongan video panjang |
+| 1 | Creator contribution | If your hook/caption/reaction is removed, the episode DIFFERS from other episodes (not just numbers/names swapped) |
+| 2 | Substance variation | Hook, pacing, viewpoint, or structure DIFFERS from the previous episode — not the same template with words swapped |
+| 3 | New image/scene | Every scene uses a truly different image/footage (Facts rule: "ganti scene = ganti gambar") |
+| 4 | Not a raw repost | Cut + own edit + new context/reaction/commentary; someone else's watermark = fail |
+| 5 | Per-episode value | This episode satisfies standalone (payload complete) — not a slice of a long video |
 
-**Tanda bahaya (berhenti dan perbaiki format):** 3+ episode berturut-turut
-dengan struktur kata-per-kata yang sama; penonton berkomentar "ini
-kayak kemarin"; retention turun episode demi episode padahal topik sama
-menariknya; rasio episode "template" vs "bervariasi" di 30 hari terakhir
-mendekati mayoritas template.
+**Danger signs (stop and fix the format):** 3+ consecutive episodes
+with the same word-for-word structure; viewers comment "ini
+kayak kemarin"; retention drops episode by episode though topics are equally
+interesting; the "template" vs "varied" episode ratio over the last 30 days
+approaches a template majority.
 
-## 5. Durasi ideal per niche — HIPOTESIS, bukan fakta
+## 5. Ideal duration per niche — HYPOTHESIS, not fact
 
-Tidak ada platform yang mempublikasikan durasi ideal per niche
-(RESEARCH §2). Angka di bawah ini adalah **[hipotesis]** dari praktik
-praktisi 2026 (RESEARCH §3.1: 15–45 dtk untuk replay rate tertinggi;
-20–35 dtk untuk informatif; 12–18 dtk untuk punchline) + data vendor
-Reels (§2.3, hanya konteks eksternal) — HARUS diuji per kanal sebagai
-eksperimen (`references/experiment-playbook.md`), jangan ditulis sebagai
-aturan.
+No platform publishes an ideal duration per niche
+(RESEARCH §2). The numbers below are **[hipotesis]** from 2026 practitioner
+practice (RESEARCH §3.1: 15–45 sec for highest replay rate;
+20–35 sec for informative; 12–18 sec for punchline) + Reels vendor data
+(§2.3, external context only) — MUST be tested per channel as an
+experiment (`references/experiment-playbook.md`), do not write them as
+rules.
 
-| Niche | Hipotesis durasi awal | Alasan hipotesis |
+| Niche | Initial duration hypothesis | Hypothesis rationale |
 |---|---|---|
-| Streamer viral / reaksi | 20–35 dtk | Satu momen + payoff; lebih panjang hanya bila ada 2 beat |
-| Gaming Indonesia | 20–35 dtk | Punchline cepat; plot twist butuh ruang sampai pembalikan |
-| Challenge / taruhan | 30–45 dtk | Butuh busur: taruhan → proses → hasil |
-| Fakta listicle | 20–35 dtk | 1 fakta kuat, atau 3–5 fakta cepat |
-| Musik / live | 30–45 dtk | Segmen lagu butuh napas; potong setelah puncak, bukan di tengah |
-| Podcast / obrolan | 30–45 dtk | Satu kutipan/cerita lengkap; lebih panjang = potong jadi seri |
-| Edukasi / tutorial | 30–60 dtk | Satu langkah/trik lengkap; bila >60 dtk, jadikan seri |
-| Review | 30–45 dtk | Satu putusan + 1 bukti; perbandingan 2 produk boleh 45 dtk |
-| Motivasi / cerita | 20–35 dtk | Satu cerita, satu kesimpulan; jangan ceramah |
-| Storytelling | 30–45 dtk | Busur lengkap; cliffhanger hanya bila ada episode berikut |
+| Viral streamer / reaction | 20–35 sec | One moment + payoff; longer only with 2 beats |
+| Indonesian gaming | 20–35 sec | Fast punchline; plot twist needs room until the reversal |
+| Challenge / bet | 30–45 sec | Needs an arc: bet → process → result |
+| Fact listicle | 20–35 sec | 1 strong fact, or 3–5 fast facts |
+| Music / live | 30–45 sec | A song segment needs breath; cut after the peak, not mid-way |
+| Podcast / chat | 30–45 sec | One complete quote/story; longer = cut into a series |
+| Education / tutorial | 30–60 sec | One complete step/trick; if >60 sec, make it a series |
+| Review | 30–45 sec | One verdict + 1 proof; a 2-product comparison may take 45 sec |
+| Motivation / story | 20–35 sec | One story, one conclusion; do not lecture |
+| Storytelling | 30–45 sec | Complete arc; cliffhanger only if a next episode exists |
 
-**Cara menguji hipotesis durasi:** eksperimen A/B durasi pendek vs
-menengah untuk momen SEJENIS di kanal yang sama, sampel ≥5 per kondisi,
-keputusan pakai median completion (bukan views) — lihat
+**How to test the duration hypothesis:** A/B experiment, short vs
+medium duration for SIMILAR moments on the same channel, sample ≥5 per condition,
+decision by median completion (not views) — see
 `references/experiment-playbook.md` §3.

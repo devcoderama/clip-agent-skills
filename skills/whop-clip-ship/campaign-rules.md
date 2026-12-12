@@ -1,120 +1,120 @@
 # Campaign Rules — The Clip Ship (Whop)
 
-Referensi aturan detail per campaign yang sudah dikerjakan, aturan umum yang
-berlaku ke semua campaign, dan tabel perbandingan rate/budget.
+Detailed rules for campaigns already worked, general rules applying
+to all campaigns, and a rate/budget comparison table.
 
-> **Sumber angka:** angka campaign di sini berasal dari pengamatan langsung
-> halaman publik Content Rewards. Ambang views dihitung dari rate dan
-> min/max payout (perhitungan ditampilkan supaya bisa diperiksa). Hal yang
-> tidak diketahui tertulis **`[perlu-verifikasi]`** — jangan ditebak.
+> **Number sources:** campaign numbers here come from direct observation of
+> public Content Rewards pages. View thresholds are computed from rate and
+> min/max payout (calculations shown so they can be checked). Unknowns are
+> written **`[needs-verification]`** — never guess them.
 >
-> **Peringatan:** aturan tiap campaign bisa berubah. Brief / Google Doc
-> campaign yang dibaca **setelah join** adalah sumber yang paling baru —
-> dokumen ini adalah referensi, bukan pengganti brief.
+> **Warning:** each campaign's rules can change. The campaign brief / Google Doc
+> read **after joining** is the newest source —
+> this document is a reference, not a brief replacement.
 
 ---
 
-## Indeks (file dipecah 12 Des 2026)
+## Index (file split 12 Dec 2026)
 
-- §0 Koreksi penting — cek live 4 Desember 2026:
+- §0 Important corrections — live check 4 December 2026:
   [`references/campaign-koreksi-2026-12-04.md`](references/campaign-koreksi-2026-12-04.md)
-- §7 Cara Submit (Ringkasan), §8 Template Aturan Campaign Baru,
-  §9 Referensi:
+- §7 How to Submit (Summary), §8 New Campaign Rules Template,
+  §9 References:
   [`references/campaign-submit-template.md`](references/campaign-submit-template.md)
-- §6 Folder Overlays (Format Posting):
+- §6 Folder Overlays (Posting Formats):
   [`references/campaign-folder-overlays.md`](references/campaign-folder-overlays.md)
 
-## 1. Tabel Perbandingan
+## 1. Comparison Table
 
-| Campaign | Rate (per 1K views) | Min payout / klip | Max payout / klip | Budget (total / terpakai / sisa) | Deadline | Creators | Klip sama lintas platform? |
+| Campaign | Rate (per 1K views) | Min payout / clip | Max payout / clip | Budget (total / used / remaining) | Deadline | Creators | Same clip across platforms? |
 |---|---|---|---|---|---|---|---|
-| Mumford & Sons / Chris Stapleton | **$2** | **$3** (1.500 views) | **$600** (300.000 views) | $12.431 / $2.785 / **$9.646** | [perlu-verifikasi] | 58 | **BOLEH** (1x per platform) |
-| Ella Langley x Kameron Marlowe | **$3** | **$4,50** (1.500 views) | **$400** (≈133.333 views) | $4.144 / $1.673 / **$2.471** | [perlu-verifikasi] | 31 | **DILARANG** (1 klip = 1 platform) |
-| Slash | **$3** | **$6** (2.000 views) | **$200** (≈66.667 views) | $1.825 / $1.060 / **$765** [perlu-verifikasi] | [perlu-verifikasi] | 5 [perlu-verifikasi] | [perlu-verifikasi] |
+| Mumford & Sons / Chris Stapleton | **$2** | **$3** (1.500 views) | **$600** (300.000 views) | $12.431 / $2.785 / **$9.646** | [needs-verification] | 58 | **ALLOWED** (1x per platform) |
+| Ella Langley x Kameron Marlowe | **$3** | **$4,50** (1.500 views) | **$400** (≈133.333 views) | $4.144 / $1.673 / **$2.471** | [needs-verification] | 31 | **FORBIDDEN** (1 clip = 1 platform) |
+| Slash | **$3** | **$6** (2.000 views) | **$200** (≈66.667 views) | $1.825 / $1.060 / **$765** [needs-verification] | [needs-verification] | 5 [needs-verification] | [needs-verification] |
 
-Angka budget + creators di tabel ini `[teruji]` dari halaman publik Content
-Rewards, **last_verified: 2026-12-04** — kecuali Slash (lihat §0 refresh
-4 Des: angka Slash tidak bisa dicek ulang tanpa URL halaman campaign-nya).
+Budget + creator numbers in this table are `[tested]` from public Content
+Rewards pages, **last_verified: 2026-12-04** — except Slash (see §0 refresh
+4 Dec: Slash numbers cannot be rechecked without its campaign page URL).
 
-**Fee platform 10%:** payout di tabel ini BRUTO. Bersih setelah fee:
-Mumford $1,80/1K (maks $540/klip), Ella $2,70/1K (maks $360/klip),
-Slash $2,70/1K (maks $180/klip). Lihat §0.
+**10% platform fee:** payouts in this table are GROSS. Net after fee:
+Mumford $1,80/1K (max $540/clip), Ella $2,70/1K (max $360/clip),
+Slash $2,70/1K (max $180/clip). See §0.
 
-**Cara membaca ambang views:**
+**Reading view thresholds:**
 
-- Min payout $3 pada rate $2/1K → $3 ÷ $2 × 1.000 = **1.500 views**.
-- Min payout $4,50 pada rate $3/1K → $4,50 ÷ $3 × 1.000 = **1.500 views**.
-- Min payout $6 pada rate $3/1K → $6 ÷ $3 × 1.000 = **2.000 views**.
-- Max payout $600 pada rate $2/1K → $600 ÷ $2 × 1.000 = **300.000 views**.
-- Max payout $400 pada rate $3/1K → $400 ÷ $3 × 1.000 = **≈133.333 views**.
-- Max payout $200 pada rate $3/1K → $200 ÷ $3 × 1.000 = **≈66.667 views**.
+- Min payout $3 at rate $2/1K → $3 ÷ $2 × 1.000 = **1.500 views**.
+- Min payout $4,50 at rate $3/1K → $4,50 ÷ $3 × 1.000 = **1.500 views**.
+- Min payout $6 at rate $3/1K → $6 ÷ $3 × 1.000 = **2.000 views**.
+- Max payout $600 at rate $2/1K → $600 ÷ $2 × 1.000 = **300.000 views**.
+- Max payout $400 at rate $3/1K → $400 ÷ $3 × 1.000 = **≈133.333 views**.
+- Max payout $200 at rate $3/1K → $200 ÷ $3 × 1.000 = **≈66.667 views**.
 
-**Aturan yang sama untuk semua campaign di tabel:**
+**Rules shared by every campaign in the table:**
 
-- Review **24–48 jam** setelah submit `[dari-repo]`.
-- Views dihitung **SETELAH klip disetujui**.
-- Pembayaran berhenti saat **budget campaign habis**.
-- Submission lewat Content Rewards → campaign → **Kiriman / Submit**.
+- Review **24–48 hours** after submit `[from-repo]`.
+- Views count **AFTER the clip is approved**.
+- Payment stops when the **campaign budget runs out**.
+- Submit via Content Rewards → campaign → **Kiriman / Submit**.
 
 ---
 
-## 2. Aturan Umum (Semua Campaign)
+## 2. General Rules (All Campaigns)
 
-> Satu sumber aturan umum Whop — `SKILL.md` menautkan ke sini, bukan
-> mengulang isinya. **Tetap baca brief tiap campaign** karena detailnya bisa
-> berbeda.
+> Single source for general Whop rules — `SKILL.md` links here instead of
+> repeating it. **Still read each campaign brief**; details can
+> differ.
 
-### 2.1 Wajib
+### 2.1 Required
 
-- Pakai **HANYA footage dari folder yang disetujui** campaign.
-- Baca brief / Google Doc campaign **sampai habis** sebelum membuat klip.
-- **On-screen text** tebal, kontras tinggi, mudah dibaca; hook di detik pertama.
-- **On-screen text WAJIB teks NON-LIRIK** (hook/komentar/narasi) — **lirik karaoke TIDAK dihitung sebagai on-screen text** `[teruji]` (penolakan 6 Des 2026: Mumford Clip 1 + Ella Clip 1 ditolak, $10,08 dibalikkan; alasan Ella: "no on-screen text lyrics doesn't count as on-screen text"; Mumford: "on-screen text doesn't fit the requirement"). Karaoke lirik BOLEH tetap ada sebagai subtitle, tapi klip WAJIB punya teks non-lirik yang jelas.
-- Format **vertikal 9:16**, resolusi tinggi.
-- Buat **judul sendiri** untuk tiap klip.
-- Pakai **hashtag yang diwajibkan** campaign.
-- Posting sesuai batas harian (umumnya **1–2 klip/hari, maks 3/hari** per platform).
-- Akun sosial terhubung di **Whop DAN Content Rewards**.
-- Catat **ID submission** dan pantau status di daftar Kiriman (https://contentrewards.com/c/submissions).
+- Use **ONLY footage from the campaign's approved folder**.
+- Read the campaign brief / Google Doc **to the end** before making a clip.
+- **On-screen text** bold, high contrast, easy to read; hook in the first second.
+- **On-screen text MUST be NON-LYRIC text** (hook/comment/narration) — **karaoke lyrics do NOT count as on-screen text** `[tested]` (rejections 6 Dec 2026: Mumford Clip 1 + Ella Clip 1 rejected, $10,08 reversed; Ella's reason: "no on-screen text lyrics doesn't count as on-screen text"; Mumford: "on-screen text doesn't fit the requirement"). Lyric karaoke MAY stay as subtitles, but the clip MUST have clear non-lyric text.
+- **Vertical 9:16** format, high resolution.
+- Write **your own title** for each clip.
+- Use the campaign's **mandatory hashtags**.
+- Post within daily limits (generally **1–2 clips/day, max 3/day** per platform).
+- Social accounts connected on **Whop AND Content Rewards**.
+- Record the **submission ID** and monitor status in the Kiriman list (https://contentrewards.com/c/submissions).
 
-### 2.2 Dilarang (umumnya tidak dibayar)
+### 2.2 Forbidden (generally unpaid)
 
-- Watermark apa pun — **kecuali** campaign secara eksplisit mengizinkan watermark tertentu.
-- On-screen text yang **HANYA lirik lagu (karaoke)** — lirik tidak dihitung sebagai on-screen text (penolakan 6 Des 2026, lihat §2.1).
-- Teks asli dari sumber yang ikut tampil di klip.
-- Judul menyesatkan / tidak sesuai isi.
-- Judul yang sama untuk semua klip.
-- Re-encode kualitas rendah.
-- Repost video orang lain tanpa edit.
-- Video tanpa edit (uncut / tidak diedit).
-- Konten AI / deepfake / "AI slop".
-- Posting video yang sama lebih dari 1x per platform.
-- Repost video yang sama dengan edit berbeda.
-- Klaim palsu di formulir aplikasi (risiko ditolak + akun Whop di-flag).
-- Sumber footage di luar folder yang disetujui.
+- Any watermark — **unless** the campaign explicitly allows a specific watermark.
+- On-screen text that is **ONLY song lyrics (karaoke)** — lyrics do not count as on-screen text (rejections 6 Dec 2026, see §2.1).
+- Original source text appearing in the clip.
+- Misleading titles / titles not matching the content.
+- The same title for every clip.
+- Low-quality re-encodes.
+- Reposting other people's videos without editing.
+- Unedited video (uncut).
+- AI content / deepfakes / "AI slop".
+- Posting the same video more than 1x per platform.
+- Reposting the same video with a different edit.
+- False claims on application forms (rejection risk + Whop account flagged).
+- Footage sources outside the approved folder.
 
-### 2.3 Hal yang BERBEDA tiap campaign (wajib dicek di brief)
+### 2.3 What DIFFERS per campaign (must check in the brief)
 
-- Apakah klip yang sama **boleh lintas platform**? (Mumford: boleh. Ella: dilarang.)
-- Apakah **audio live harus dipertahankan** atau boleh diganti musik?
-- Daftar **teks on-screen** yang diizinkan (tiap folder bisa punya daftar sendiri).
-- Apakah **watermark The Clip Ship** diizinkan?
-- Ambang views untuk mulai dibayar dan kapan **kirim analitik**.
-- **Maks payout per clipper** (mis. % dari budget).
-- Deadline campaign dan apa yang terjadi saat budget habis.
-- Syarat screening untuk campaign apply-only.
+- May the same clip **cross platforms**? (Mumford: allowed. Ella: forbidden.)
+- Must **live audio be kept**, or may music replace it?
+- The allowed **on-screen text** list (each folder may have its own).
+- Is **The Clip Ship watermark** allowed?
+- The views threshold to start earning and when to **send analytics**.
+- **Max payout per clipper** (e.g. % of budget).
+- Campaign deadline and what happens when the budget runs out.
+- Screening requirements for apply-only campaigns.
 
-### 2.4 Jendela submit 15 jam `[teruji]`
+### 2.4 15-hour submit window `[tested]`
 
-**Aturan submit universal 15 jam (keputusan pemilik repo 7 Des 2026,
-diperkuat 16:35 — berlaku untuk Whop DAN konten.com):** submit HANYA
-setelah klip mencapai **1.500 views DALAM 15 jam setelah posting**.
-Bila tidak nyentuh 1.500 views dalam 15 jam → **JANGAN submit otomatis**
-— laporkan angkanya ke pemilik repo dan tunggu keputusannya. Ambang
-1.500 = ambang min payout ($4,50 pada rate $3/1K); ambang mulai
-menghasilkan menurut brief adalah 2.000 views (§4.4) — keduanya beda,
-jangan disamakan. Preflight menegakkan aturan ini
-(`check_submit_window`, `SKILL.md` Langkah 5).
+**Universal 15-hour submit rule (repo owner decision 7 Dec 2026,
+reinforced 16:35 — applies to Whop AND konten.com):** submit ONLY
+after the clip reaches **1.500 views WITHIN 15 hours of posting**.
+If it does not hit 1.500 views within 15 hours → **do NOT auto-submit**
+— report the numbers to the repo owner and await their decision. The
+1.500 threshold = the min-payout threshold ($4,50 at rate $3/1K); the
+brief's earning-start threshold is 2.000 views (§4.4) — they differ,
+never conflate them. Preflight enforces this rule
+(`check_submit_window`, `SKILL.md` Step 5).
 
 ---
 
@@ -123,7 +123,7 @@ jangan disamakan. Preflight menegakkan aturan ini
 ```yaml
 status: aktif
 last_verified: 2026-12-04
-expires: [perlu-verifikasi]
+expires: [needs-verification]
 rate: $2 per 1.000 views
 min_payout: $3
 max_payout: $600
@@ -133,52 +133,54 @@ budget_sisa: $9.646
 creators: 58
 ```
 
-| Item | Keterangan |
+Note: yaml keys and `status` values (`aktif`, `kandidat`) stay verbatim.
+
+| Item | Details |
 |---|---|
 | Campaign page | https://contentrewards.com/c/campaigns/ab601e43-9404-4375-8e1e-2b49db1aef26 |
-| Rate | **$2 / 1.000 views** (bersih setelah fee 10%: $1,80/1K) |
-| Min payout / klip | **$3** (1.500 views) |
-| Max payout / klip | **$600** (300.000 views; bersih $540) |
-| Budget | **$12.431** total; terpakai **$2.785**; sisa **$9.646** `[teruji]` 2026-12-04 (cek ulang 02:39 WIB; laju bakar ~$58/hari → sisa ~52 hari, proyeksi ClippingAlpha, BUKAN deadline) |
-| Deadline | **[perlu-verifikasi]** — tidak tercantum di halaman campaign. Brief lama menyebut 31 Mei 2026 (atau sampai budget habis), TAPI campaign live + menerima klip + budget terus terpakai (lihat koreksi §0). Perlakukan sebagai "sampai anggaran habis" sampai ada bukti lain |
-| Creators | **58** (naik dari 56 saat join) `[teruji]` 2026-12-04 |
-| Maks payout per clipper | **30% dari budget** |
-| Diluncurkan | 1 minggu lalu (per halaman campaign, 2026-12-04) |
+| Rate | **$2 / 1.000 views** (net after 10% fee: $1,80/1K) |
+| Min payout / clip | **$3** (1.500 views) |
+| Max payout / clip | **$600** (300.000 views; net $540) |
+| Budget | **$12.431** total; used **$2.785**; remaining **$9.646** `[tested]` 2026-12-04 (rechecked 02:39 WIB; burn rate ~$58/day → ~52 days left, ClippingAlpha projection, NOT a deadline) |
+| Deadline | **[needs-verification]** — not listed on the campaign page. The old brief said 31 May 2026 (or until budget runs out), BUT the campaign is live + accepting clips + budget keeps being used (see correction §0). Treat as "until the budget runs out" until there is other evidence |
+| Creators | **58** (up from 56 at join) `[tested]` 2026-12-04 |
+| Max payout per clipper | **30% of budget** |
+| Launched | 1 week ago (per campaign page, 2026-12-04) |
 
-Catatan budget: angka repo lama ($12.000) berbeda $431 dari angka live
-($12.431) — selisih itu kini tertutup: **$12.431 adalah angka live yang
-benar** `[teruji]` 2026-12-04.
+Budget note: the old repo number ($12.000) differed by $431 from the live
+number ($12.431) — that gap is now closed: **$12.431 is the correct live
+number** `[tested]` 2026-12-04.
 
-### 3.1 Aturan DO (lakukan)
+### 3.1 DO rules
 
-- **Pakai HANYA footage dari folder yang disetujui.**
-- **PERTAHANKAN AUDIO LIVE — jangan menutupnya dengan musik.** (Ini koreksi penting dari brief: "Keep the live performance audio... don't cover it with music".)
-- On-screen text **tebal, kontras tinggi**; **hook di 1 detik pertama**. **Teks WAJIB NON-LIRIK** (hook/komentar/narasi) — lirik karaoke TIDAK dihitung sebagai on-screen text (penolakan 6 Des 2026: Clip 1 ditolak, $4,09 dibalikkan, alasan "on-screen text doesn't fit the requirement"). **KOREKSI (9 Des 2026):** brief live TIDAK mensyaratkan jumlah kata hook — catatan lama "minimal 5 kata / maksimum 10–12 kata" SALAH dan sudah dihapus dari skill + preflight + QA gate.
-- Format **vertikal 9:16**, resolusi tinggi.
-- Posting **1–2 klip/hari** (maks **3/hari**).
-- **1 klip per platform** — klip yang sama **BOLEH lintas platform, 1x tiap platform** (mis. klip yang sama boleh diposting 1x di YouTube, 1x di Instagram, 1x di TikTok).
-- Hashtag wajib: **#mumfordandsons #chrisstapleton #cmas #performance**.
-- **English only** (konten berbahasa Inggris).
-- Durasi **min 8 detik**.
-- **Format posting dari folder ClipShip_Overlays WAJIB dipakai** (lihat bagian 6).
-- **Kirim analitik setelah 1.500 views.**
+- **Use ONLY footage from the approved folder.**
+- **KEEP THE LIVE AUDIO — never cover it with music.** (Key brief correction: "Keep the live performance audio... don't cover it with music".)
+- On-screen text **bold, high contrast**; **hook in the first 1 second**. **Text MUST be NON-LYRIC** (hook/comment/narration) — lyric karaoke does NOT count as on-screen text (rejection 6 Dec 2026: Clip 1 rejected, $4,09 reversed, reason "on-screen text doesn't fit the requirement"). **CORRECTION (9 Dec 2026):** the live brief does NOT require a hook word count — the old "minimum 5 words / maximum 10–12 words" note was WRONG and has been removed from the skill + preflight + QA gate.
+- **Vertical 9:16** format, high resolution.
+- Post **1–2 clips/day** (max **3/day**).
+- **1 clip per platform** — the same clip **MAY cross platforms, 1x per platform** (e.g. the same clip may post 1x on YouTube, 1x on Instagram, 1x on TikTok).
+- Mandatory hashtags: **#mumfordandsons #chrisstapleton #cmas #performance**.
+- **English only** (English-language content).
+- Duration **min 8 seconds**.
+- **The ClipShip_Overlays folder posting format is MANDATORY** (see section 6).
+- **Send analytics after 1.500 views.**
 
-### 3.2 Aturan DON'T (ditolak / tidak dibayar)
+### 3.2 DON'T rules (rejected / unpaid)
 
-- Watermark apa pun.
-- Teks asli dari sumber yang ikut tampil.
-- Judul menyesatkan / tidak sesuai isi.
-- Judul yang sama untuk semua klip.
-- Re-encode kualitas rendah.
-- **Menutup audio live dengan musik.**
-- Sumber di luar folder yang disetujui.
+- Any watermark.
+- Original source text appearing in the clip.
+- Misleading titles / titles not matching the content.
+- The same title for every clip.
+- Low-quality re-encodes.
+- **Covering live audio with music.**
+- Sources outside the approved folder.
 
-### 3.3 Catatan
+### 3.3 Notes
 
-- Klaim Content ID di YouTube (mis. klaim melodi/lirik lagu) **bukan teguran** dan umumnya **tidak berdampak pada jangkauan/visibilitas** — klaim tidak menghalangi penerbitan maupun submission ke Whop. Klaim hanya berarti pendapatan iklan YouTube (bila ada) pergi ke pemegang hak; pembayaran Whop tetap terpisah.
-- Brief Google Doc dibaca ulang 4 Des 2026 dan **isinya TIDAK berubah**: audio live, min 8 detik, analitik setelah 1.500 views, maks 30% anggaran per clipper, 4 hashtag wajib.
-- Contoh klip yang sudah dikerjakan: "Here" Live at CMA Awards 2026, window 74,8–111,5 dtk (36,7 dtk), overlay **04_Big_Meme_Caption**, subtitle Montserrat ExtraBold, audio live dipertahankan.
-- **Potensi benturan — brief menang:** campaign ini mewajibkan format Overlays, sementara sebagian campaign menulis aturan "posting di halaman sendiri: hapus layer Clip Ship, tanpa watermark". Bila brief Mumford terbaru mengubah aturan overlay/watermark, **brief yang dipakai** — bukan aturan campaign lain, bukan dokumen ini.
+- A YouTube Content ID claim (e.g. a song melody/lyrics claim) **is not a strike** and generally **does not affect reach/visibility** — a claim does not block publishing or Whop submission. It only means YouTube ad revenue (if any) goes to the rights holder; Whop payment stays separate.
+- The Google Doc brief was re-read 4 Dec 2026 and **its content is UNCHANGED**: live audio, min 8 seconds, analytics after 1.500 views, max 30% of budget per clipper, 4 mandatory hashtags.
+- Example clip already worked: "Here" Live at CMA Awards 2026, window 74,8–111,5 s (36,7 s), overlay **04_Big_Meme_Caption**, Montserrat ExtraBold subtitles, live audio kept.
+- **Potential conflict — the brief wins:** this campaign mandates the Overlays format, while some campaigns state "posting on your own page: remove the Clip Ship layer, no watermark". If the newest Mumford brief changes the overlay/watermark rule, **that brief applies** — not another campaign's rules, not this document.
 
 ---
 
@@ -187,7 +189,7 @@ benar** `[teruji]` 2026-12-04.
 ```yaml
 status: aktif
 last_verified: 2026-12-04
-expires: [perlu-verifikasi]
+expires: [needs-verification]
 rate: $3 per 1.000 views
 min_payout: $4.50
 max_payout: $400
@@ -197,52 +199,52 @@ budget_sisa: $2.471
 creators: 31
 ```
 
-| Item | Keterangan |
+| Item | Details |
 |---|---|
 | Campaign page | https://contentrewards.com/c/campaigns/73994536-d25c-4577-b351-ddfee2e18586 |
-| Rate | **$3 / 1.000 views** (bersih setelah fee 10%: $2,70/1K) |
-| Min payout / klip | **$4,50** (1.500 views) |
-| Max payout / klip | **$400** (≈133.333 views; bersih $360) |
-| Budget | **$4.144** total; terpakai **$1.673**; sisa **$2.471** `[teruji]` 2026-12-04 (cek ulang 02:39 WIB; laju bakar ~$46/hari → sisa ~38 hari, proyeksi ClippingAlpha, BUKAN deadline) |
-| Deadline | **[perlu-verifikasi]** — tidak ada tanggal di halaman campaign maupun brief |
-| Creators | **31** (naik dari 30) `[teruji]` 2026-12-04 |
-| Diluncurkan | 2 bulan lalu (per halaman campaign, 2026-12-04) |
+| Rate | **$3 / 1.000 views** (net after 10% fee: $2,70/1K) |
+| Min payout / clip | **$4,50** (1.500 views) |
+| Max payout / clip | **$400** (≈133.333 views; net $360) |
+| Budget | **$4.144** total; used **$1.673**; remaining **$2.471** `[tested]` 2026-12-04 (rechecked 02:39 WIB; burn rate ~$46/day → ~38 days left, ClippingAlpha projection, NOT a deadline) |
+| Deadline | **[needs-verification]** — no date on the campaign page or brief |
+| Creators | **31** (up from 30) `[tested]` 2026-12-04 |
+| Launched | 2 months ago (per campaign page, 2026-12-04) |
 
-### 4.1 Aturan DO (lakukan)
+### 4.1 DO rules
 
-- **Pakai semua 3 folder asset** yang disediakan.
-- **On-screen text WAJIB di setiap klip** — teks diambil dari **daftar teks per folder** (tiap folder punya daftar teksnya sendiri). **Teks WAJIB NON-LIRIK** (hook/komentar/narasi) — **lirik karaoke TIDAK dihitung sebagai on-screen text** `[teruji]` (penolakan 6 Des 2026: Clip 1 ditolak, $5,99 dibalikkan, alasan resmi: "no on-screen text lyrics doesn't count as on-screen text"). Karaoke lirik BOLEH tetap ada sebagai subtitle, tapi klip WAJIB punya teks non-lirik yang jelas.
-- **Buat judul sendiri** untuk tiap klip.
-- Hashtag wajib: **#kameronmarlowe #country #ellalangley** + kata **"Strangers"** di judul/caption.
-- Durasi **min 8 detik** (tabel posting: **15 detik – 2 menit**).
-- Posting **1–2/hari per platform, maks 3/hari**.
-- Akun sosial **harus terhubung ke Whop**.
+- **Use all 3 asset folders** provided.
+- **On-screen text is MANDATORY on every clip** — text comes from the **per-folder text list** (each folder has its own list). **Text MUST be NON-LYRIC** (hook/comment/narration) — **lyric karaoke does NOT count as on-screen text** `[tested]` (rejection 6 Dec 2026: Clip 1 rejected, $5,99 reversed, official reason: "no on-screen text lyrics doesn't count as on-screen text"). Lyric karaoke MAY stay as subtitles, but the clip MUST have clear non-lyric text.
+- **Write your own title** for each clip.
+- Mandatory hashtags: **#kameronmarlowe #country #ellalangley** + the word **"Strangers"** in the title/caption.
+- Duration **min 8 seconds** (posting table: **15 seconds – 2 minutes**).
+- Post **1–2/day per platform, max 3/day**.
+- Social accounts **must be connected to Whop**.
 
-### 4.2 Aturan DON'T (TIDAK DIBAYAR)
+### 4.2 DON'T rules (UNPAID)
 
-- Tanpa on-screen text.
-- Repost video orang lain.
-- Video tanpa edit (uncut).
-- Hashtag selain "Strangers" (di luar hashtag yang didaftar).
-- Konten AI / deepfake / "AI slop".
-- Posting video yang sama **lebih dari 1x per platform**.
-- Repost video yang sama dengan **edit berbeda**.
-- Watermark — **KECUALI watermark The Clip Ship diizinkan**.
+- No on-screen text.
+- Reposting other people's videos.
+- Unedited video (uncut).
+- Hashtags other than "Strangers" (outside the listed hashtags).
+- AI content / deepfakes / "AI slop".
+- Posting the same video **more than 1x per platform**.
+- Reposting the same video with a **different edit**.
+- Watermarks — **EXCEPT The Clip Ship watermark is allowed**.
 
-### 4.3 ⚠️ ATURAN PALING PENTING — lintas platform DILARANG
+### 4.3 ⚠️ MOST IMPORTANT RULE — cross-platform FORBIDDEN
 
-> **Ella MELARANG klip yang sama lintas platform. SATU klip = SATU platform saja.**
+> **Ella FORBIDS the same clip across platforms. ONE clip = ONE platform only.**
 >
-> "Uploading the same clip across multiple platforms" ada di daftar NOT-PAID.
+> "Uploading the same clip across multiple platforms" is on the NOT-PAID list.
 >
-> Artinya: kalau satu momen sudah dibuat jadi klip untuk TikTok, **jangan** posting klip yang sama (atau versi edit berbeda dari momen yang sama) ke YouTube atau Instagram. Buat klip **baru dari momen berbeda** untuk tiap platform.
+> Meaning: if a moment was already made into a TikTok clip, **never** post the same clip (or a differently edited version of the same moment) to YouTube or Instagram. Make a **new clip from a different moment** for each platform.
 
-Ini kebalikan dari Mumford — jangan sampai tertukar.
+This is the reverse of Mumford — never mix them up.
 
-### 4.4 Ambang penghasilan
+### 4.4 Earning threshold
 
-- Brief menyatakan: **klip harus mencapai 2.000 views sebelum mulai menghasilkan**.
-- (Perhitungan min payout $4,50 pada rate $3/1K = 1.500 views. Kedua angka ini sama-sama tertulis di brief — patuhi ambang **2.000 views** sebagai syarat mulai menghasilkan. Sumber: brief campaign Ella; keputusan ini didokumentasikan di sini supaya tidak "diperbaiki" diam-diam jadi 1.500.)
+- The brief states: **a clip must reach 2.000 views before it starts earning**.
+- (Min-payout math: $4,50 at rate $3/1K = 1.500 views. Both numbers are written in the brief — obey the **2.000 views** threshold as the earning-start requirement. Source: Ella campaign brief; this decision is documented here so it is not silently "fixed" to 1.500.)
 
 ---
 
@@ -251,42 +253,6 @@ Ini kebalikan dari Mumford — jangan sampai tertukar.
 ```yaml
 status: kandidat
 last_verified: 2026-12-04
-expires: [perlu-verifikasi]
-rate: $3 per 1.000 views
-min_payout: $6
-max_payout: $200
-budget_total: $1.825
-budget_terpakai: $1.060  # [perlu-verifikasi]
-budget_sisa: $765  # [perlu-verifikasi] — ClippingAlpha: habis ~2-3 hari
-creators: 5  # [perlu-verifikasi]
 ```
 
-| Item | Keterangan |
-|---|---|
-| Campaign page | **[perlu-verifikasi]** — URL halaman Content Rewards Slash belum ada di repo; angka di blok ini tidak bisa dicek ulang dari sumber primer |
-| Rate | **$3 / 1.000 views** (bersih setelah fee 10%: $2,70/1K) |
-| Min payout / klip | **$6** (2.000 views) |
-| Max payout / klip | **$200** (≈66.667 views; bersih $180) |
-| Budget | **$1.825** total; terpakai **$1.060**; sisa **$765** `[perlu-verifikasi]` 2026-12-04 — ClippingAlpha 3 Des: "Slash · Press Circuit Clips" masih live, TAPI budget diperkirakan habis **~2–3 hari**; jangan kerjakan tanpa cek live dulu |
-| Deadline | **[perlu-verifikasi]** — tidak ditampilkan di halaman campaign |
-| Creators | **5** `[perlu-verifikasi]` 2026-12-04 |
-| Tipe | **Apply-only** (butuh persetujuan sebelum materials terbuka) |
-| Diluncurkan | 3 hari lalu (per halaman campaign, 2026-12-04) |
-
-### 5.1 Syarat screening (wajib di formulir aplikasi)
-
-- **Halaman dengan 200rb+ views/bulan.** Formulir aplikasi menanyakan hal ini secara eksplisit.
-- Syarat ini **TIDAK BISA diverifikasi dari halaman publik**: brief terkunci sampai diterima, dan pertanyaan screening hanya muncul di dialog aplikasi saat login — terakhir terlihat 3 Des 2026: wajib pilih akun + "Only apply if you have a page that generates 200k+ views/month *". Tetap **KANDIDAT**, `[perlu-verifikasi]` — JANGAN klaim apa pun soal syarat ini sampai terlihat langsung di formulir.
-
-### 5.2 ⚠️ JANGAN menulis klaim palsu
-
-- **Jangan pernah mengklaim** sebuah halaman punya 200rb+ views/bulan kalau tidak ada buktinya.
-- Risiko: aplikasi **ditolak** dan akun Whop bisa **di-flag**.
-- Kalau tidak ada halaman yang memenuhi syarat, **lewati campaign ini** dan fokus ke campaign lain.
-- Tanyakan ke pemilik akun halaman mana yang benar-benar memenuhi syarat sebelum mengisi formulir.
-
-### 5.3 Aturan lain
-
-- Detail rules, folder asset, hashtag, durasi, dan batas posting **terkunci sampai aplikasi disetujui** — perlu dicek di campaign setelah approved.
-
----
+Apply-only candidate; screening requires a page with 200k+ views/month — never claim it without proof. Full rules: [`references/campaign-slash.md`](references/campaign-slash.md).

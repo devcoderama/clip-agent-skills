@@ -1,612 +1,586 @@
-# Riset — Kenapa Shorts Stuck di Views Rendah & Cara Bikin Meledak (11 Des 2026)
+# Research — Why Shorts Get Stuck at Low Views & How to Make Them Explode (11 Dec 2026)
 
-> **Sumber:** riset web mendalam 11 Des 2026 (`research_notes/shorts-views-explode-research-20261211-1317/report.md`
-> — baca file itu untuk kutipan lengkap + daftar sumber). Dokumen ini ringkasan
-> operasionalnya untuk repo ini; **jangan duplikasi isinya ke skill lain —
-> tautkan ke sini.**
+> **Source:** deep web research 11 Dec 2026 (`research_notes/shorts-views-explode-research-20261211-1317/report.md`
+> — read that file for full quotes + source list). This document is its
+> operational summary for this repo; **do not duplicate its contents into
+> other skills — link here.**
 >
-> **Konteks lapangan (Des 2026):** 10 channel clipping kecil (0–30 subscriber),
-> klip vertikal 20–35 detik dari materi kreator (podcast, MV, campaign),
-> caption karaoke + narasi, loudnorm −14 LUFS. Hasil tipikal: **4–27 views
-> publik setelah 8+ jam**, nyaris tidak bergerak sesudahnya. Satu channel
-> (30 subs) konsisten paling bagus.
+> **Field context (Dec 2026):** 10 small clipping channels (0–30 subscribers),
+> 20–35 second vertical clips from creator material (podcasts, MVs, campaigns),
+> karaoke captions + narration, loudnorm −14 LUFS. Typical result: **4–27
+> public views after 8+ hours**, barely moving after that. One channel
+> (30 subs) is consistently best.
 >
-> **Label yang dipakai di dokumen ini:**
-> - `FAKTA RESMI` = dinyatakan YouTube (Help, blog, Creator Insider) + URL sumber.
-> - `DATA VENDOR` = dataset bernama, **korelasional** (bukan sebab-akibat), sumber +
->   ukuran sampel dicantumkan; belum diuji di kanal sendiri.
-> - `FOLKLORE` = banyak diulang kreator, **tanpa sumber YouTube dan tanpa dataset**
->   — bukan aturan, jangan dipakai sebagai aturan.
-> - Angka threshold vendor (mis. "viewed ≥75%") **bukan aturan** — lihat §2.
+> **Labels used in this document:**
+> - `OFFICIAL FACT` = stated by YouTube (Help, blog, Creator Insider) + source URL.
+> - `VENDOR DATA` = named dataset, **correlational** (not cause-effect), source +
+>   sample size stated; not yet tested on our own channels.
+> - `FOLKLORE` = widely repeated by creators, **no YouTube source and no dataset**
+>   — not a rule, do not use as a rule.
+> - Vendor threshold numbers (e.g. "viewed ≥75%") are **not rules** — see §2.
 >
-> **Jangan duplikasi §1.3:** sisi kebijakan *monetisasi* (YouTube "inauthentic
-> content" 15 Jul 2025, TikTok CG 24 Sep 2026, IG 30 Apr 2026) sudah lengkap di
-> [`RESEARCH-2026-12.md`](RESEARCH-2026-12.md) §1.3. Dokumen ini membahas
-> perubahan *distribusi/rekomendasi* 1 Okt 2026 + taktik Shorts — mekanisme
-> yang berbeda.
+> **Do not duplicate §1.3:** the *monetization* policy side (YouTube "inauthentic
+> content" 15 Jul 2025, TikTok CG 24 Sep 2026, IG 30 Apr 2026) is already
+> complete in [`RESEARCH-2026-12.md`](RESEARCH-2026-12.md) §1.3. This document
+> covers the 1 Oct 2026 *distribution/recommendation* change + Shorts tactics —
+> a different mechanism.
 
-## 1. Vonis — 3 penyebab klip stuck (berurutan dari yang paling struktural)
+## 1. Verdict — 3 causes of stuck clips (most structural first)
 
-### 1.1 Aturan orisinalitas 1 Okt 2026 — `FAKTA RESMI`, penyebab paling besar
+### 1.1 Originality rule 1 Oct 2026 — `OFFICIAL FACT`, biggest cause
 
-- 1 Okt 2026 TeamYouTube: sistem rekomendasi diubah untuk **"further prioritize
+- 1 Oct 2026 TeamYouTube: the recommendation system was changed to **"further prioritize
   original content and reduce the reach of content re-uploaded from other
-  creators without adding anything of your own."** Channel yang "identified as
+  creators without adding anything of your own."** Channels "identified as
   primarily aggregating or re-uploading other creators' videos without
   significant changes will likely see less distribution within the Shorts feed."
-  Sumber: https://pacinghouse.com/guides/youtube-shorts-original-content/
-  (dibaca langsung, terverifikasi 11 Des 2026);
+  Source: https://pacinghouse.com/guides/youtube-shorts-original-content/
+  (read directly, verified 11 Dec 2026);
   https://outlierkit.com/resources/youtube-shorts-original-content-update/
   (index).
-- **Yang TIDAK dihitung** sebagai nilai tambah (Rene Ritchie, Creator Liaison,
-  Creator Insider 1 Okt 2026, via Pacing House — terverifikasi): voice-over
-  yang **hanya mendeskripsikan apa yang ada di layar**; flip, crop, perubahan
-  kecepatan, filter, border, dan perubahan template massal. "Minor technical
-  edits or template-based changes" tidak dihitung (TeamYouTube).
-- **Dampak langsung ke operasi ini:** caption karaoke + narasi deskriptif +
-  normalisasi loudness adalah persis edit teknis/template yang YouTube bilang
-  tidak dihitung. Bila narasi hanya menjelaskan aksi di layar, channel masuk
-  kategori yang jangkauannya dikurangi.
-- **Yang DIHITUNG** (Pacing House, terverifikasi): komentar orisinal,
-  nilai edukasi, editing unik; suara sendiri, storytelling, sudut pandang
-  khas; klip untuk critical review; reaction DENGAN komentar; edited footage
-  + storyline dan komentar. Uji Pacing House: *"if the borrowed clip were
+- **What does NOT count** as added value (Rene Ritchie, Creator Liaison,
+  Creator Insider 1 Oct 2026, via Pacing House — verified): voice-over that
+  **only describes what is on screen**; flips, crops, speed changes, filters,
+  borders, and mass template changes. "Minor technical edits or template-based
+  changes" do not count (TeamYouTube).
+- **Direct impact on this operation:** karaoke captions + descriptive narration +
+  loudness normalization are exactly the technical/template edits YouTube says
+  do not count. If narration only explains the on-screen action, the channel
+  falls in the category whose reach is reduced.
+- **What DOES count** (Pacing House, verified): original commentary, educational
+  value, unique editing; own voice, storytelling, distinctive point of view;
+  clips for critical review; reaction WITH commentary; edited footage +
+  storyline and commentary. Pacing House test: *"if the borrowed clip were
   removed, would anything of yours be left? If not, it's a re-upload with
   extras."*
-- **Dinilai per CHANNEL ("primarily"), bukan per video.** Jangkauan dievaluasi
-  ulang bila channel berubah ke konten orisinal — **tanpa jadwal yang
-  dipublikasikan** YouTube. Izin kreator asli adalah soal terpisah dan tidak
-  menggantikan nilai tambah.
-- Perubahan ini **tidak menghapus video dan tidak melarang clipping** — ia
-  mengurangi jangkauan. Channel clipping yang menambah komentar/cerita nyata
-  masih bisa jalan; channel yang mayoritas re-upload mentah tidak bisa
-  berharap jangkauan lama kembali.
+- **Judged per CHANNEL ("primarily"), not per video.** Reach is re-evaluated if
+  a channel shifts to original content — **with no schedule published** by
+  YouTube. Original-creator permission is a separate matter and does not
+  replace added value.
+- This change **does not delete videos and does not ban clipping** — it reduces
+  reach. Clipping channels adding real commentary/story can still work;
+  channels that are mostly raw re-uploads cannot expect old reach to return.
 
-### 1.2 Durasi 20–35 detik nyangkut di zona mati 31–90 detik — `DATA VENDOR`
+### 1.2 20–35 second duration stuck in the 31–90 second dead zone — `VENDOR DATA`
 
-- Returbe (48.804 Shorts, channel 1 rb–200 rb subs): median views 21–30 dtk
-  **25,0 rb** vs 31–45 dtk **10,4 rb** vs 46–60 dtk **6,1 rb**; "31 to 90
+- Returbe (48.804 Shorts, channels 1k–200k subs): median views 21–30 s
+  **25,0k** vs 31–45 s **10,4k** vs 46–60 s **6,1k**; "31 to 90
   seconds is the dead zone" — https://returbe.com/blog/how-long-should-a-youtube-short-be/
-  (index, korelasional).
-- TrendReport (3,47 jt video): <15 dtk **+13%**, 15–30 dtk **+8%**, 30–60 dtk
-  **−1%** vs median kanal sendiri —
+  (index, correlational).
+- TrendReport (3,47M videos): <15 s **+13%**, 15–30 s **+8%**, 30–60 s
+  **−1%** vs own-channel median —
   https://trendreport.com/intelligence/how-long-should-a-youtube-short-be/
-  (index, korelasional).
-- Virlo: kanal <1 rb subs, <15 dtk **1,04×**; kanal 1–10 rb subs, <15 dtk
+  (index, correlational).
+- Virlo: channels <1k subs, <15 s **1,04×**; channels 1–10k subs, <15 s
   **1,66×** — https://virlo.ai/data/how-long-should-a-youtube-short-be/
-  (index, korelasional).
-- **Target kerja: 11–25 detik + loop mulus** (akhir menyambung ke awal).
-  Klaim sebaliknya ("30–45 dtk sweet spot") beredar di panduan vendor
-  **tanpa dataset** di belakangnya — jangan dipakai.
-- Catatan: **aturan durasi campaign/brief selalu menang** — target 11–25 dtk
-  ini HANYA dipakai bila campaign TIDAK mencantumkan aturan durasi (Whop
-  min 8 dtk tetap dipatuhi; Nada Doaku 30–60 dtk tetap dipatuhi). Potong
-  sependek mungkin tanpa merusak busur cerita.
+  (index, correlational).
+- **Working target: 11–25 seconds + seamless loop** (end connects to start).
+  The opposite claim ("30–45 s sweet spot") circulates in vendor guides
+  **with no dataset** behind it — do not use.
+- Note: **campaign/brief duration rules always win** — this 11–25 s target is
+  ONLY used when the campaign states NO duration rule (Whop min 8 s still
+  obeyed; Nada Doaku 30–60 s still obeyed). Cut as short as possible without
+  breaking the story arc.
 
-### 1.3 Vonis di 8 jam memakai metrik yang salah — `FAKTA RESMI` + `DATA VENDOR`
+### 1.3 Judging at 8 hours uses the wrong metric — `OFFICIAL FACT` + `VENDOR DATA`
 
-- Sejak **31 Mar 2025** satu view dihitung begitu Short mulai diputar atau
-  di-replay, **tanpa minimum waktu tonton**; metrik ketat lama bertahan
-  sebagai "engaged views" (penonton bertahan melewati detik awal, loop
-  tidak dihitung) dan itulah yang dihitung untuk earnings/Partner Program
-  — https://outlierkit.com/resources/youtube-shorts-algorithm/ dan
+- Since **31 Mar 2025** a view counts as soon as a Short starts playing or is
+  replayed, **with no minimum watch time**; the old strict metric survives as
+  "engaged views" (viewer stays past the opening seconds, loops not counted)
+  and that is what counts for earnings/Partner Program
+  — https://outlierkit.com/resources/youtube-shorts-algorithm/ and
   https://superdirector.app/how-to/youtube-shorts-algorithm-explained
-  (keduanya dibaca langsung, terverifikasi 11 Des 2026). **Vonis Short dari
-  headline views saja = salah baca; pakai engaged views + APV +
-  "chose to view".**
-- Angka views publik **telat/lag** — YouTube sendiri bilang hitungan bisa
-  butuh waktu dan diverifikasi, kadang beberapa hari. Flat setelah 8 jam
-  ≠ mati.
-- Tes distribusi berjalan **bergelombang 24–72 jam**; lonjakan telat itu
-  normal (lihat §3). **Vonis di 48 jam**, bukan 8 jam.
+  (both read directly, verified 11 Dec 2026). **Judging a Short from headline
+  views alone = misreading; use engaged views + APV + "chose to view".**
+- Public view counts **lag** — YouTube itself says counts can take time and
+  are verified, sometimes several days. Flat after 8 hours ≠ dead.
+- Distribution tests run in **24–72 hour waves**; late spikes are normal
+  (see §3). **Judge at 48 hours**, not 8 hours.
 
-## 2. Sinyal algoritma Shorts — apa yang dihargai, apa yang tidak
+## 2. Shorts algorithm signals — what is rewarded, what is not
 
-### 2.1 Mekanisme — `FAKTA RESMI`
+### 2.1 Mechanism — `OFFICIAL FACT`
 
-- Setiap Short ditayangkan ke **seed audience** kecil (orang yang mungkin
-  menyukainya); jangkauan melebar atau mengecil tergantung respons mereka.
-  Todd Sherman (Shorts product lead), Creator Insider Q&A 23 Agu 2023:
+- Every Short is shown to a small **seed audience** (people who might like
+  it); reach expands or shrinks depending on their response. Todd Sherman
+  (Shorts product lead), Creator Insider Q&A 23 Aug 2023:
   *"Find a set of people that may enjoy your video and depending on how
   that goes, it may get a lot more traffic or it may kind of taper off"*;
   *"The audience is the algorithm."* —
-  https://outlierkit.com/resources/youtube-shorts-algorithm/ (terverifikasi).
-  Halaman yang sama menegaskan: **"YouTube has not published the signals
+  https://outlierkit.com/resources/youtube-shorts-algorithm/ (verified).
+  The same page confirms: **"YouTube has not published the signals
   or any weights for Shorts."**
-- Tiga kelompok sinyal resmi (YouTube Help, via Superdirector —
-  terverifikasi): **appeal** (penonton memilih menonton, mengabaikan, atau
-  tap "Not interested" — terlihat di Studio sebagai `Shown in feed` dan
-  `How many chose to view`); **engagement** (bertahan menonton: % yang
-  memilih menonton, average view duration, average percentage viewed);
-  **satisfaction** (suka atau tidak: likes + hasil survei pasca-tonton).
-- Personalisasi memakai watch history, search history, likes/dislikes,
-  "Not interested", dan survei kepuasan (YouTube Help, "How YouTube
-  recommendations work"). Shorts dan long-form punya watch history
-  terpisah. **Topik yang jelas** (judul, kata yang diucapkan, caption,
-  teks on-screen) yang menemukan seed audience yang tepat — bukan jumlah
-  subscriber channel.
+- Three official signal groups (YouTube Help, via Superdirector — verified):
+  **appeal** (viewer chooses to watch, ignores, or taps "Not interested" —
+  visible in Studio as `Shown in feed` and `How many chose to view`);
+  **engagement** (staying to watch: % who chose to view, average view
+  duration, average percentage viewed); **satisfaction** (liked or not: likes
+  + post-watch survey results).
+- Personalization uses watch history, search history, likes/dislikes,
+  "Not interested", and satisfaction surveys (YouTube Help, "How YouTube
+  recommendations work"). Shorts and long-form have separate watch histories.
+  A **clear topic** (title, spoken words, captions, on-screen text) finds the
+  right seed audience — not channel subscriber count.
 
-### 2.2 TIDAK ADA threshold resmi — semua angka % online adalah hipotesis vendor
+### 2.2 NO official thresholds — all % numbers online are vendor hypotheses
 
-- YouTube **tidak mempublikasikan** nilai bagus/buruk untuk viewed-vs-swiped-away,
-  APV, atau ukuran seed audience. Perbandingan yang benar: tiap Short vs
-  **median Shorts kanal sendiri**.
-- Angka yang beredar (saling bertentangan, tanpa sumber YouTube):
-  Autora (Nov 2026): viewed ≥75% + APV ≥90% untuk melebar; <65% viewed /
-  <75% APV = plateau; tier viral 76–85%+ viewed, 98–125%+ APV —
+- YouTube **does not publish** good/bad values for viewed-vs-swiped-away, APV,
+  or seed audience size. The correct comparison: each Short vs the **own
+  channel's Shorts median**.
+- Circulating numbers (mutually contradictory, no YouTube source):
+  Autora (Nov 2026): viewed ≥75% + APV ≥90% to expand; <65% viewed /
+  <75% APV = plateau; viral tier 76–85%+ viewed, 98–125%+ APV —
   https://www.autora.live/blog/youtube-shorts-explore-exploit-algorithm-retention-cohort-hack-2026
-  (index). Socialync (2026): gate ≈65% retention untuk Shorts <30 dtk,
-  50% untuk 30–60 dtk; seed 50–500 penonton, ~70% non-subscriber —
-  https://www.socialync.io/blog/youtube-shorts-algorithm-2026 (index;
-  halaman itu sendiri mengakui threshold-nya "general guidance…
-  not platform confirmed absolutes"). ContentMatch (Nov 2026): 70%+ viewed
-  dibutuhkan, 80%+ viral, APV >100% via loop; <70% berhenti ditayangkan —
+  (index). Socialync (2026): gate ≈65% retention for Shorts <30 s, 50% for
+  30–60 s; seed 50–500 viewers, ~70% non-subscribers —
+  https://www.socialync.io/blog/youtube-shorts-algorithm-2026 (index; the page
+  itself admits its thresholds are "general guidance… not platform confirmed
+  absolutes"). ContentMatch (Nov 2026): 70%+ viewed needed, 80%+ viral, APV
+  >100% via loops; <70% stops being shown —
   https://contentmatch.io/youtube-shorts-algorithm-viewed-vs-swiped-ratio-2026/
-  (index). Ukuran seed batch menurut vendor: 50–500, 500–1.500, atau
-  500–2.000 — semuanya tebakan.
-- **Loops/replays adalah sinyal positif kuat** (vendor): Short yang ditonton
-  1,5× lebih berharga dari yang ditonton 0,9×; APV bisa >100% karena Shorts
-  auto-repeat.
-- **Likes** = "one of hundreds of signals" (`FAKTA RESMI`). Hierarki
-  shares > comments > remixes > likes adalah **konsensus vendor, bukan
-  fakta resmi** — https://blitzcutai.com/blog/youtube-shorts-algorithm-2026,
+  (index). Vendor seed batch sizes: 50–500, 500–1.500, or 500–2.000 — all guesses.
+- **Loops/replays are a strong positive signal** (vendor): a Short watched
+  1,5× is worth more than one watched 0,9×; APV can exceed 100% because
+  Shorts auto-repeat.
+- **Likes** = "one of hundreds of signals" (`OFFICIAL FACT`). The hierarchy
+  shares > comments > remixes > likes is **vendor consensus, not official
+  fact** — https://blitzcutai.com/blog/youtube-shorts-algorithm-2026,
   https://ytshark.com/youtube-shorts-algorithm/,
-  https://audience.my/youtube/youtube-shorts-algorithm/ (semua index).
-- **"First-hour velocity" = `FOLKLORE`.** Tidak ada dukungan resmi; YouTube
-  justru menjelaskan distribusi melebar bergelombang selagi tiap audiens
-  baru merespons baik, dan Shorts bisa naik di hari ke-2–3 atau berminggu
-  kemudian.
+  https://audience.my/youtube/youtube-shorts-algorithm/ (all index).
+- **"First-hour velocity" = `FOLKLORE`.** No official support; YouTube instead
+  explains distribution expanding in waves as each new audience responds well,
+  and Shorts can rise on day 2–3 or weeks later.
 
-## 3. Diagnosis Shorts stuck — pakai Studio, bukan angka publik
+## 3. Diagnosing stuck Shorts — use Studio, not public numbers
 
-- **"View jail" / "shadowban" = istilah kreator, bukan fitur YouTube**
-  (`FAKTA RESMI` secara negatif): "Shorts view jail is creators' name for
+- **"View jail" / "shadowban" = creator terms, not YouTube features**
+  (`OFFICIAL FACT` in the negative): "Shorts view jail is creators' name for
   Shorts that stay stuck at 0, or close to it… You will not find the phrase
   in YouTube's help pages, and there is no switch or penalty by that name."
-  — https://hookcompass.com/blog/youtube-shorts-0-views/ (terverifikasi).
-  Short di 0 setelah sehari = nyaris tidak ditayangkan ke siapa pun.
-- **Dua macet yang berbeda — diagnosis dulu, baru perbaiki**
+  — https://hookcompass.com/blog/youtube-shorts-0-views/ (verified).
+  A Short at 0 after a day = barely shown to anyone.
+- **Two different stalls — diagnose first, then fix**
   (https://www.ryxa.io/blog/why-are-my-youtube-shorts-not-getting-views —
-  terverifikasi):
-  - `Shown in feed` **rendah** = YouTube nyaris tidak mengujinya. Penyebab:
-    topik/kompetisi/musim, restriksi (klaim hak cipta, batas usia, Made for
-    Kids), demosi reused-content, atau antrean tes belum sampai. Cek kolom
-    **Restrictions** di halaman Content.
-  - `Shown in feed` OK tapi **sedikit yang memilih menonton** = orang
-    melihat lalu swipe. Masalahnya di **opening** (§4).
-- **Aturan 48 jam:** "Give a new Short a day before you judge it" (HookCompass,
-  terverifikasi); Trendo (12.076 Shorts): "At 24 hours, note views vs channel
+  verified):
+  - `Shown in feed` **low** = YouTube barely tested it. Causes:
+    topic/competition/season, restrictions (copyright claim, age limit, Made
+    for Kids), reused-content demotion, or the test queue has not reached it.
+    Check the **Restrictions** column on the Content page.
+  - `Shown in feed` OK but **few chose to view** = people saw it then swiped.
+    The problem is the **opening** (§4).
+- **48-hour rule:** "Give a new Short a day before you judge it" (HookCompass,
+  verified); Trendo (12.076 Shorts): "At 24 hours, note views vs channel
   median and APV. At 48 hours, check again." —
   https://www.trendo.studio/blog/why-your-shorts-stopped-getting-views/
   (index).
-- **Lonjakan telat itu normal (data agregat)** — Socialinsider, 3 jt Shorts
-  dari 56 rb akun Jan–Des 2025: rata-rata views 1–5 hari **833**; 5–10 hari
-  **1.786**; 10–15 hari **150**; 15–20 hari **555**; 20–25 hari **500**;
-  **25–30 hari 3.310** — lonjakan terbesar sering datang hampir sebulan
-  setelah terbit — https://www.socialinsider.io/blog/how-long-does-it-take-for-yt-shorts-to-get-views/
-  (terverifikasi). **Caveat:** sampelnya brand dengan 1 rb+ followers,
-  bukan kanal 0–30 subs — jangan asumsikan Short 4 views akan meledak ke
-  3.000. Yang dibuktikan: "flat setelah 8 jam" ≠ mati.
-- **Studi kecil pemulihan 0-view** — AdaptiveMarketers (5 Des 2026), 2.224
-  Shorts dari 316 channel, Okt 2026, median 27,1 jam antar cek: dari 22
-  Shorts yang pertama terlihat di 0 views, 20 punya views di cek berikut,
-  14 mencapai 100+, 6 mencapai 1.000+; dari 232 di bawah 100 views, 155
-  mencapai 100+, 48 mencapai 1.000+ —
+- **Late spikes are normal (aggregate data)** — Socialinsider, 3M Shorts from
+  56k accounts Jan–Dec 2025: average views days 1–5 **833**; days 5–10
+  **1.786**; days 10–15 **150**; days 15–20 **555**; days 20–25 **500**;
+  **days 25–30 3.310** — the biggest spike often comes almost a month after
+  publishing — https://www.socialinsider.io/blog/how-long-does-it-take-for-yt-shorts-to-get-views/
+  (verified). **Caveat:** sample is brands with 1k+ followers, not 0–30-sub
+  channels — do not assume a 4-view Short will explode to 3.000. What it
+  proves: "flat after 8 hours" ≠ dead.
+- **Small 0-view recovery study** — AdaptiveMarketers (5 Dec 2026), 2.224
+  Shorts from 316 channels, Oct 2026, median 27,1 hours between checks: of 22
+  Shorts first seen at 0 views, 20 had views at the next check, 14 reached
+  100+, 6 reached 1.000+; of 232 under 100 views, 155 reached 100+, 48
+  reached 1.000+ —
   https://blog.adaptivemarketers.com/youtube-shorts-stuck-at-0-views.html
-  (index; grup nol kecil dan tidak acak — "20 of 22 is not the chance that
-  your Short recovers").
-- **Subscriber count / umur channel BUKAN penyebab** (`FAKTA RESMI`):
-  dokumentasi publik YouTube tidak menyebut umur channel sebagai penghalang;
-  Sherman menjelaskan sistem mencoba mencocokkan tiap unggahan dengan seed
-  audience, bukan menahan video berdasarkan umur channel (HookCompass,
-  terverifikasi). Data Metricool via Superdirector (terverifikasi): akun
-  di bawah 2.000 subscriber rata-rata 482→1.290 views per Short (+168%
-  year over year) — "Small accounts can reach strangers because the feed
-  ranks the Short, not the channel."
-- **Yang membuat Short keluar dari stuck:** tidak ada yang "menyelamatkan"
-  satu Short setelah tes seed-nya gagal — Sherman: "If that didn't go how
-  you wanted to go, learn from it and move forward and try again" (via
-  OutlierKit, terverifikasi). Breakout terjadi di **Short BERIKUTNYA** bila:
-  seed audience bertahan melewati detik awal (chose-to-view tinggi), APV
-  tinggi (ideal lewat loop), dan topik cocok dengan klaster audiens nyata
-  — lalu distribusi melebar bergelombang ke audiens yang makin besar.
+  (index; the zero group is small and non-random — "20 of 22 is not the chance
+  that your Short recovers").
+- **Subscriber count / channel age is NOT the cause** (`OFFICIAL FACT`):
+  YouTube public documentation does not mention channel age as a barrier;
+  Sherman explains the system tries to match each upload with a seed audience,
+  not hold videos back based on channel age (HookCompass, verified). Metricool
+  data via Superdirector (verified): accounts under 2.000 subscribers average
+  482→1.290 views per Short (+168% year over year) — "Small accounts can reach
+  strangers because the feed ranks the Short, not the channel."
+- **What gets a Short unstuck:** nothing "rescues" one Short after its seed
+  test fails — Sherman: "If that didn't go how you wanted to go, learn from it
+  and move forward and try again" (via OutlierKit, verified). Breakout happens
+  on the **NEXT Short** if: the seed audience stays past the opening seconds
+  (high chose-to-view), APV is high (ideally via loop), and the topic matches
+  a real audience cluster — then distribution expands in waves to ever-larger
+  audiences.
 
-## 4. Hook + caption
+## 4. Hook + captions
 
-### 4.1 Hook — keputusan swipe di bawah 1 detik — `DATA VENDOR` + mekanisme `FAKTA RESMI`
+### 4.1 Hook — swipe decision under 1 second — `VENDOR DATA` + `OFFICIAL FACT` mechanism
 
-- Astryx, analisis 800 Shorts yang melewati 500 rb views: keputusan swipe
-  rata-rata **0,8 detik**; hook yang bertahan punya tiga ciri — wajah
-  ≥60% frame, kalimat deklaratif **<8 kata** (tanpa pembuka, tanpa greeting,
-  tanpa "hey guys"), dan **perubahan visual** (cut, zoom, text pop, pergeseran
-  warna) tepat di **0,8–1,2 dtk**; tanpa perubahan itu, retensi turun 41%
-  di detik ke-3. **Question hook underperform** karena butuh pemrosesan
-  sebelum keputusan stay/swipe —
-  https://www.astryxlab.net/youtube-short-script-guide (index; live open
-  gagal 11 Des 2026 — perlakukan sebagai index-only).
-- TalvexAI: "you really only get 1.5 seconds of visual permission";
-  pattern interrupt 0,0–0,5 dtk → janji payoff 0,5–1,5 dtk (hasil spesifik)
-  → bukti langsung dari 1,5 dtk; jangan buka dengan logo, fade lambat, atau
-  talking head statis —
+- Astryx, analysis of 800 Shorts passing 500k views: average swipe decision
+  **0,8 seconds**; surviving hooks have three traits — face ≥60% of frame,
+  declarative sentence **<8 words** (no opener, no greeting, no "hey guys"),
+  and a **visual change** (cut, zoom, text pop, color shift) exactly at
+  **0,8–1,2 s**; without that change, retention drops 41% by second 3.
+  **Question hooks underperform** because they need processing before the
+  stay/swipe decision — https://www.astryxlab.net/youtube-short-script-guide
+  (index; live open failed 11 Dec 2026 — treat as index-only).
+- TalvexAI: "you really only get 1.5 seconds of visual permission"; pattern
+  interrupt 0,0–0,5 s → payoff promise 0,5–1,5 s (specific result) → direct
+  proof from 1,5 s; do not open with a logo, slow fade, or static talking
+  head —
   https://talvexai.com/blog/youtube-shorts-automation-how-to-fix-low-views-and-retention-with-ai-in-2026
   (index).
-- Vidgly: hook terjadi di frame 1–3; setelah frame 5, 40% scroller kasual
-  sudah hilang — https://www.vidgly.com/blog/how-to-write-a-hook-that-stops-scrolls-in-05-seconds
+- Vidgly: the hook happens in frames 1–3; after frame 5, 40% of casual
+  scrollers are already gone — https://www.vidgly.com/blog/how-to-write-a-hook-that-stops-scrolls-in-05-seconds
   (index).
-- **Pola yang bekerja untuk klip hasil potongan** (konsensus vendor):
-  (1) **payoff dulu** — tunjukkan hasil/angka/before-after/kalimat paling
-  mengejutkan di awal, baru jelaskan konteks ("hook harus menyatakan
-  payoff, bukan mendeskripsikan topik"); (2) **pattern interrupt** —
-  kontradiksi ("[ekspektasi] tapi [kenyataan berlawanan]"), klaim berani,
-  atau jolt visual; (3) **curiosity gap** — beri petunjuk, tahan infonya,
-  ungkap di 0:20–0:30 (lebih lemah dari payoff-first untuk audiens dingin);
-  (4) **mulai di tengah aksi/kalimat** — buka dari frame paling menarik
-  dari momen itu, bukan dari awal kronologis klip sumber; (5) **stakes** —
-  biaya konkret, bukan janji samar.
-- **Momen harus self-contained.** Klip podcast/musik/campaign yang dipotong
-  dari tengah "often depends on something viewers never saw. Each Short
+- **Patterns that work for cut clips** (vendor consensus):
+  (1) **payoff first** — show the result/number/before-after/most shocking
+  sentence at the start, then explain context ("the hook must state the
+  payoff, not describe the topic"); (2) **pattern interrupt** — contradiction
+  ("[ekspektasi] tapi [kenyataan berlawanan]"), bold claim, or visual jolt;
+  (3) **curiosity gap** — hint, withhold the info, reveal at 0:20–0:30
+  (weaker than payoff-first for cold audiences); (4) **start mid-action/
+  mid-sentence** — open from the moment's most interesting frame, not the
+  source clip's chronological start; (5) **stakes** — concrete cost, not
+  vague promises.
+- **Moments must be self-contained.** Podcast/music/campaign clips cut from
+  the middle "often depends on something viewers never saw. Each Short
   needs to make sense on its own, to someone who has never heard of you."
   — https://www.ryxa.io/blog/why-are-my-youtube-shorts-not-getting-views
-  (terverifikasi). Tambah **kalimat framing 1 detik** (teks on-screen +
-  suara) yang memberi konteks yang hilang SEBELUM klip berjalan, atau pilih
-  momen yang berdiri sendiri.
-- **Pacing sesudah hook:** perubahan visual tiap 2–3 detik (TalvexAI;
+  (verified). Add a **1-second framing sentence** (on-screen text + voice)
+  giving the missing context BEFORE the clip runs, or pick a standalone
+  moment.
+- **Pacing after the hook:** visual change every 2–3 seconds (TalvexAI;
   Socialync: "If a viewer sees the same frame for more than 4 seconds,
-  they swipe" — index). Struktur yang berulang: Hook 0–2 dtk → Konteks
-  2–5 dtk → Eskalasi (tiap beat makin cepat) → Punch/payoff → Loop close.
-  **Potong video TEPAT di payoff**, jangan sesudahnya.
+  they swipe" — index). Recurring structure: Hook 0–2 s → Context 2–5 s →
+  Escalation (each beat faster) → Punch/payoff → Loop close. **Cut the video
+  EXACTLY at the payoff**, not after it.
 
-### 4.2 Caption — format lebih penting dari sekadar ada — `DATA VENDOR`
+### 4.2 Captions — format matters more than mere presence — `VENDOR DATA`
 
-- **Word-by-word / karaoke hybrid adalah format yang paling didukung
-  datanya.** KreateFlo A/B test 40 Shorts: caption animasi word-by-word
-  menaikkan rata-rata watch time **48% → 79%**, dan swipe-away di 3 detik
-  pertama **41% → 19%**; "hybrid sweet spot" = **2–4 kata terlihat
-  bersamaan dengan highlight karaoke** pada kata aktif — mengalahkan
-  flash satu kata yang terisolasi —
+- **Word-by-word / karaoke hybrid is the best data-supported format.**
+  KreateFlo A/B test of 40 Shorts: word-by-word animated captions raised
+  average watch time **48% → 79%**, and first-3-seconds swipe-away
+  **41% → 19%**; "hybrid sweet spot" = **2–4 words visible together with
+  karaoke highlight** on the active word — beats isolated one-word flash —
   https://kreateflo.com/blog/when-to-use-one-word-captions-vs-multi-line-captions
-  (index; sampel vendor kecil — perlakukan sebagai arah, bukan hukum).
-- **Chunking:** 1–3 kata per klaster, kata aktif warna kontras tinggi
-  (kuning/hijau/cyan), kata non-aktif putih/abu; sans-serif bold tebal
-  (Montserrat Extra Bold, Roboto, Inter) dengan shadow/stroke —
+  (index; small vendor sample — treat as direction, not law).
+- **Chunking:** 1–3 words per cluster, active word in high-contrast color
+  (yellow/green/cyan), inactive words white/gray; thick bold sans-serif
+  (Montserrat Extra Bold, Roboto, Inter) with shadow/stroke —
   https://scribestamp.com/blog/how-to-create-word-by-word-animated-subtitles-tiktok-reels-shorts/
-  (index). RenderCut: chunk 3–5 kata, highlight satu keyword per chunk;
-  caption statis kalimat penuh terasa kuno —
+  (index). RenderCut: 3–5 word chunks, highlight one keyword per chunk;
+  static full-sentence captions feel dated —
   https://rendercut.io/how-to-add-captions-to-youtube-shorts (index).
-- **Posisi/ukuran:** tengah atau bawah-tengah, di sepertiga bawah "safe
-  zone" supaya tidak tertutup UI YouTube; teks besar tebal (44–56 px,
-  weight 700–900) — https://capsai.co/blog/how-to-add-subtitles-to-youtube-shorts
-  (index). Klaim CapsAI "captioned videos see 12–25% higher AVD"
-  tidak bersumber — `FOLKLORE`.
-- **Baris pertama caption = hook**, bukan transkrip verbatim dari
-  pembukaan yang bertele-tele (RenderCut).
-- **Caption statis kalimat penuh merugikan:** penonton membaca duluan
-  dalam 1,5 dtk, menebak punchline, lalu swipe (ScribeStamp).
-- **Kenapa caption membantu di luar retensi:** YouTube mengindeks teks
-  caption dan memakainya untuk mencocokkan Shorts ke query pencarian;
-  sebagian besar Shorts ditonton tanpa suara (RenderCut, index).
-  **Tambah track subtitle SRT di Studio** juga, supaya teks tetap
-  terindeks untuk pencarian sementara burned-in caption menangani styling.
-- **Caption transkrip polos tidak dihitung sebagai orisinalitas** (Vyro —
-  index): caption harus menambah konteks/hook/sudut pandang, bukan sekadar
-  transkripsi.
+- **Position/size:** center or bottom-center, in the bottom-third "safe zone"
+  so YouTube UI does not cover it; large bold text (44–56 px, weight
+  700–900) — https://capsai.co/blog/how-to-add-subtitles-to-youtube-shorts
+  (index). CapsAI's claim "captioned videos see 12–25% higher AVD" is
+  unsourced — `FOLKLORE`.
+- **First caption line = hook**, not a verbatim transcript of a rambling
+  opening (RenderCut).
+- **Static full-sentence captions hurt:** viewers read ahead within 1,5 s,
+  guess the punchline, then swipe (ScribeStamp).
+- **Why captions help beyond retention:** YouTube indexes caption text and
+  uses it to match Shorts to search queries; most Shorts are watched muted
+  (RenderCut, index). **Add an SRT subtitle track in Studio** too, so text
+  stays indexed for search while burned-in captions handle styling.
+- **Plain transcript captions do not count as originality** (Vyro — index):
+  captions must add context/hook/point of view, not mere transcription.
 
-## 5. Judul, deskripsi, hashtag, SEO Shorts
+## 5. Titles, descriptions, hashtags, Shorts SEO
 
-- **Judul TIDAK tampil di feed Shorts** (`FAKTA RESMI` secara mekanisme):
-  di feed, video auto-play; penonton tidak memilih berdasarkan judul/
-  thumbnail. OutlierKit: "What the viewer sees first: Title and thumbnail
-  [long-form] vs The first seconds of the video [Shorts]"; "Most thumbnails
-  are never seen because people are in the feed" (Sherman) —
-  https://outlierkit.com/resources/youtube-shorts-algorithm/ (terverifikasi).
+- **Titles do NOT appear in the Shorts feed** (`OFFICIAL FACT` by mechanism):
+  in the feed, video auto-plays; viewers do not choose by title/thumbnail.
+  OutlierKit: "What the viewer sees first: Title and thumbnail [long-form] vs
+  The first seconds of the video [Shorts]"; "Most thumbnails are never seen
+  because people are in the feed" (Sherman) —
+  https://outlierkit.com/resources/youtube-shorts-algorithm/ (verified).
   Captson: "For viewers scrolling the Shorts feed, the video's opening
-  matters more [than the title]" —
-  https://captson.com/guides/youtube-shorts-seo (terverifikasi).
-  **Tugas judul adalah pencarian** — bukan menghentikan swipe.
-- **Judul (untuk pencarian)** — YouTube Search menimbang relevansi ("how
-  well the title, tags, description and video content match your search
-  query"), engagement (watch time untuk query itu), dan kualitas (via
-  Captson, terverifikasi). Aturan YouTube sendiri: "Be accurate" (judul
-  yang tidak cocok membuat penonton berhenti menonton, "which can impact
-  discoverability"), "Be succinct" (kata terpenting di awal, branding di
-  akhir), batasi ALL CAPS dan emoji. Maks 100 karakter; pakai **judul yang
-  bisa dicari** (kata polos yang orang ketik: benda, tempat, masalah)
-  daripada clickbait; di bawah ~60 karakter supaya tidak terpotong di
+  matters more [than the title]" — https://captson.com/guides/youtube-shorts-seo
+  (verified). **The title's job is search** — not stopping the swipe.
+- **Titles (for search)** — YouTube Search weighs relevance ("how well the
+  title, tags, description and video content match your search query"),
+  engagement (watch time for that query), and quality (via Captson, verified).
+  YouTube's own rules: "Be accurate" (mismatched titles make viewers stop
+  watching, "which can impact discoverability"), "Be succinct" (most important
+  words first, branding last), limit ALL CAPS and emoji. Max 100 characters;
+  use **searchable titles** (plain words people type: objects, places,
+  problems) over clickbait; under ~60 characters so it is not cut off in the
   player (Revid, index).
-- **Kata yang diucapkan + teks on-screen + caption adalah SEO** — "the
-  words you say and display are part of your SEO" —
+- **Spoken words + on-screen text + captions are SEO** — "the words you say
+  and display are part of your SEO" —
   https://domer.io/blog/youtube-shorts-seo-analytics-and-audience-growth
-  (index). Ucapkan frasa kunci judul di detik pertama dan tampilkan di layar.
-- **Deskripsi (pendek, untuk pencarian)** — `FAKTA RESMI`: deskripsi "tell
-  the YouTube algorithm and your viewers what the video is about" dan
-  "search terms are matched with the video and the text in the description";
-  maks 5.000 karakter (via Captson, terverifikasi). Baris pertama:
-  deskripsikan video, ulang 1–2 kata utama di judul + deskripsi, unik per
-  video. Lalu 3–5 hashtag.
-- **Hashtag = sinyal ringan, bukan hack** (`FAKTA RESMI` + `DATA VENDOR`):
-  >60 hashtag = semua diabaikan; jangan tambah hashtag yang tidak
-  berhubungan; "the more tags you add, the less relevant they become".
-  Maks 3 hashtag dari deskripsi yang YouTube anggap paling engaging muncul
-  di dekat judul — **YouTube yang memilih, bukan tiga pertama** (klaim
-  "tiga pertama" yang banyak diulang adalah salah). **#Shorts tidak
-  diperlukan** — Short diklasifikasikan dari bentuk/durasi (via Captson,
-  terverifikasi). Sampel Metricool: hashtag mendorong **<1% views** (via
-  Superdirector, terverifikasi). Pakai 2–3 (atau 3–5) hashtag topik di
-  deskripsi; jangan buang karakter judul untuk hashtag kecuali hashtag-nya
-  memang topiknya.
-- **Pinned comment:** URL di komentar dan deskripsi Shorts **tidak bisa
-  diklik** (aturan anti-spam YouTube) — pinned comment berisi link hanya
-  jadi penunjuk, bukan tautan; satu-satunya jalan keluar yang bisa diklik
-  dari Short adalah tautan **Related Video** di bawah handle channel —
+  (index). Say the title's key phrase in the first seconds and show it on screen.
+- **Description (short, for search)** — `OFFICIAL FACT`: descriptions "tell
+  the YouTube algorithm and your viewers what the video is about" and "search
+  terms are matched with the video and the text in the description"; max
+  5.000 characters (via Captson, verified). First line: describe the video,
+  repeat 1–2 main words in title + description, unique per video. Then 3–5
+  hashtags.
+- **Hashtags = light signal, not a hack** (`OFFICIAL FACT` + `VENDOR DATA`):
+  >60 hashtags = all ignored; do not add unrelated hashtags; "the more tags
+  you add, the less relevant they become". Max 3 description hashtags YouTube
+  deems most engaging appear near the title — **YouTube chooses, not the
+  first three** (the widely repeated "first three" claim is wrong). **#Shorts
+  is not needed** — Shorts are classified by shape/duration (via Captson,
+  verified). Metricool sample: hashtags drive **<1% of views** (via
+  Superdirector, verified). Use 2–3 (or 3–5) topic hashtags in the
+  description; do not waste title characters on hashtags unless the hashtag
+  is the topic.
+- **Pinned comments:** URLs in Shorts comments and descriptions **are not
+  clickable** (YouTube anti-spam rule) — a pinned comment with a link is only
+  a pointer, not a link; the only clickable exit from a Short is the **Related
+  Video** link under the channel handle —
   https://everpop.app/blog/how-to-send-shorts-viewers-to-your-long-video
-  (index). Pinned comment **tidak menaikkan distribusi** Shorts (tidak ada
-  sumber YouTube yang bilang begitu); nilainya mengarahkan sedikit penonton
-  yang tertarik + memancing diskusi. OutlierKit: Short 100 rb views biasanya
-  hanya mengirim beberapa ratus orang ke video panjang yang ditautkan —
-  https://outlierkit.com/resources/youtube-shorts-to-long-form/ (index).
-  Pin pertanyaan untuk mengundang balasan, bukan tautan telanjang.
-- **Tag video:** `FAKTA RESMI` — "Tags can be useful if the content of your
+  (index). Pinned comments **do not raise Shorts distribution** (no YouTube
+  source says so); their value is directing the few interested viewers +
+  sparking discussion. OutlierKit: a 100k-view Short usually sends only a few
+  hundred people to the linked long video —
+  https://outlierkit.com/resources/youtube-shorts-to-long-form/ (index). Pin a
+  question to invite replies, not a bare link.
+- **Video tags:** `OFFICIAL FACT` — "Tags can be useful if the content of your
   video is commonly misspelled. Otherwise, tags play a minimal role in your
-  video's discovery." Judul, thumbnail, dan deskripsi lebih penting (via
-  Captson, terverifikasi).
-- **Buang-buang waktu:** tembok hashtag; deskripsi keyword-stuffing
-  (dilarang — "adding ordinary descriptive tags or repetitive sentences in
-  the description is (still) prohibited", video "may be removed or
-  penalised" — Captson, terverifikasi); menumpuk tag; A/B-testing judul
-  Shorts (tidak bisa — Revid, index); terobsesi judul untuk performa feed
-  (feed tidak menampilkannya); tautan di deskripsi (tidak bisa diklik di
-  Shorts — Revid).
-- Sejak **Jan 2026 pencarian YouTube punya filter Shorts** (menu Type) —
-  Short yang judulnya bagus bisa terus mengumpulkan traffic pencarian
-  berbulan-bulan, tidak seperti traffic feed —
-  https://www.clyper.io/guides/youtube-shorts-seo (index). Ini alasan
-  utama judul layak dikerjakan 2 menit per Short.
+  video's discovery." Title, thumbnail, and description matter more (via
+  Captson, verified).
+- **Wastes of time:** hashtag walls; keyword-stuffing descriptions (banned —
+  "adding ordinary descriptive tags or repetitive sentences in the description
+  is (still) prohibited", video "may be removed or penalised" — Captson,
+  verified); stacking tags; A/B-testing Shorts titles (not possible — Revid,
+  index); obsessing over titles for feed performance (the feed does not show
+  them); links in descriptions (not clickable in Shorts — Revid).
+- Since **Jan 2026 YouTube search has a Shorts filter** (Type menu) — a
+  well-titled Short can keep collecting search traffic for months, unlike
+  feed traffic — https://www.clyper.io/guides/youtube-shorts-seo (index).
+  This is the main reason titles are worth 2 minutes per Short.
 
-## 6. Posting — frekuensi, jam, hapus+upload ulang, multi-channel
+## 6. Posting — frequency, timing, delete+reupload, multi-channel
 
-### 6.1 Frekuensi — `FAKTA RESMI` + `DATA VENDOR`
+### 6.1 Frequency — `OFFICIAL FACT` + `VENDOR DATA`
 
 - YouTube Help: "There is no minimum posting cadence required for your
   videos to perform well." Sherman (2023): "There is nothing in our systems
   that's like when you hit the five video or 10 Short threshold per day that
-  you somehow unlock a secret" — via OutlierKit (terverifikasi) dan
-  Superdirector (index).
-- Metricool YouTube Trends 2026 (799.718 video, 71.177 akun): **hasil per
-  Short terbaik di 2–4 unggahan/minggu** (5.872 views/Short di 2–4/minggu
-  vs 5.087 di 4–7/minggu vs 3.535 di ≤0,5/minggu; total bulanan tetap naik
-  dengan volume) — via https://abondy.com/blog/how-often-to-post-youtube-shorts
-  (index, korelasional); dikuatkan tabel Superdirector.
-- Praktisi sepakat **1/hari sebagai default channel baru** (pengujian, 30
-  titik data cepat) dan 1–2/hari sebagai ceiling; 3/hari ceiling praktis
-  untuk tim — https://slushybros.com/how-often-should-you-post-youtube-shorts/
-  (index). **Untuk operasi ini: 1/hari/channel sudah di ceiling —
-  masalahnya bukan volume. Jangan tambah volume; tambah kualitas per
-  Short. Bila kualitas per Short tidak bisa dipertahankan di 1/hari, turun
-  ke 3–4/minggu di channel terbaik dan pakai waktu yang hemat untuk
-  hook/komentar.**
-- **Jeda:** Shorts yang diposting **dalam 6 jam dari sebelumnya terukur
-  lebih buruk** — beri jeda ≥6 jam (Trendo, index). Operasi yang posting
-  1/hari/channel sudah aman di dalam channel; masalah hanya muncul bila
-  beberapa channel memposting klip yang sama di jam yang sama (lihat §6.3).
+  you somehow unlock a secret" — via OutlierKit (verified) and Superdirector
+  (index).
+- Metricool YouTube Trends 2026 (799.718 videos, 71.177 accounts): **best
+  per-Short results at 2–4 uploads/week** (5.872 views/Short at 2–4/week vs
+  5.087 at 4–7/week vs 3.535 at ≤0,5/week; monthly totals still rise with
+  volume) — via https://abondy.com/blog/how-often-to-post-youtube-shorts
+  (index, correlational); corroborated by Superdirector's table.
+- Practitioners agree **1/day as the new-channel default** (testing, 30 fast
+  data points) and 1–2/day as ceiling; 3/day practical ceiling for teams —
+  https://slushybros.com/how-often-should-you-post-youtube-shorts/ (index).
+  **For this operation: 1/day/channel is already at the ceiling — the problem
+  is not volume. Do not add volume; add per-Short quality. If per-Short
+  quality cannot be maintained at 1/day, drop to 3–4/week on the best
+  channels and spend the saved time on hooks/commentary.**
+- **Spacing:** Shorts posted **within 6 hours of the previous one measure
+  worse** — space ≥6 hours (Trendo, index). Operations posting 1/day/channel
+  are already safe within a channel; the problem only appears if several
+  channels post the same clip at the same hour (see §6.3).
 
-### 6.2 Jam posting untuk audiens Indonesia — `DATA VENDOR` vs `FAKTA RESMI` "jam tidak penting"
+### 6.2 Posting time for Indonesian audiences — `VENDOR DATA` vs `OFFICIAL FACT` "timing does not matter"
 
-- TrendReport, diperbarui 9 Des 2026, 50.220 unggahan oleh 162 channel,
-  52 minggu terakhir: **Shorts di Indonesia terbaik 11:00–14:00 WIB (+6%
-  vs rata-rata jam upload); hari terbaik Selasa (+5%)**. Jam tunggal
-  terbaik: Sel 00:00 +49% (hanya 20 channel, 70 unggahan — noisy),
-  Jum 23:00 +30%, Sel 22:00 +30%. Halaman itu sendiri memperingatkan:
-  "Less than most advice suggests. The best three hours beat an average
-  upload time by 19% [long-form], while… the title, the thumbnail and the
-  topic move views far more than the clock." —
+- TrendReport, updated 9 Dec 2026, 50.220 uploads by 162 channels, last 52
+  weeks: **Shorts in Indonesia best 11:00–14:00 WIB (+6% vs average upload
+  hour); best day Tuesday (+5%)**. Best single hours: Tue 00:00 +49% (only 20
+  channels, 70 uploads — noisy), Fri 23:00 +30%, Tue 22:00 +30%. The page
+  itself warns: "Less than most advice suggests. The best three hours beat an
+  average upload time by 19% [long-form], while… the title, the thumbnail and
+  the topic move views far more than the clock." —
   https://trendreport.com/channels/best-time-to-upload/in-indonesia/
-  (terverifikasi).
-- Panduan generik (bertentangan satu sama lain): SocialPilot Indonesia
-  (WIB) 09:00–10:00, 12:00–14:00, 19:00–21:00, hari terbaik Jum/Sab/Kam —
+  (verified).
+- Generic guides (contradicting each other): SocialPilot Indonesia (WIB)
+  09:00–10:00, 12:00–14:00, 19:00–21:00, best days Fri/Sat/Thu —
   https://www.socialpilot.co/insights/best-time-to-post-on-youtube (index);
-  Flonnect: Indonesia 19:00–22:00 WIB, jendela setelah makan malam —
+  Flonnect: Indonesia 19:00–22:00 WIB, after-dinner window —
   https://flonnect.com/blog/best-time-to-upload-youtube-shorts/ (index);
-  YouSEO: puncak tontonan 19:00–22:00 WIB hari kerja, puncak kedua Minggu
-  siang; "the Best Time to Post tool reads your own channel's viewer
-  activity… which beats any general rule once you have a few weeks of data"
-  — https://youseo.app/youtube-monetization-indonesia (index).
-- Sherman (`FAKTA RESMI`): jam tayang adalah "not something that we think
-  about optimizing for" (kecuali berita, di mana kecepatan penting) — via
-  OutlierKit (terverifikasi). Superdirector: "Publish time is not known to
-  affect long-term performance. Posting when your audience is active can
-  help early viewership."
-- **Vonis untuk operasi ini:** slot 18:00–20:00 WIB saat ini **bisa
-  dipertahankan** (di dalam puncak malam 19:00–22:00 menurut panduan
-  generik) dan **bukan** penyebab 4–27 views. Satu-satunya tes murah yang
-  layak: pindah **satu** channel ke 11:00–14:00 WIB selama 2 minggu dan
-  bandingkan "chose to view" + views di 48 jam dengan channel malam.
-  Jangan pindah 10 channel sekaligus — perbandingannya hilang. Begitu
-  channel punya data beberapa minggu, pakai laporan Studio "When your
-  viewers are on YouTube", bukan tabel generik apa pun. Efek yang
-  diharapkan kecil (±6%) — jangan harap ini memperbaiki 4–27 views.
+  YouSEO: viewing peak 19:00–22:00 WIB weekdays, second peak Sunday midday;
+  "the Best Time to Post tool reads your own channel's viewer activity… which
+  beats any general rule once you have a few weeks of data" —
+  https://youseo.app/youtube-monetization-indonesia (index).
+- Sherman (`OFFICIAL FACT`): publish time is "not something that we think
+  about optimizing for" (except news, where speed matters) — via OutlierKit
+  (verified). Superdirector: "Publish time is not known to affect long-term
+  performance. Posting when your audience is active can help early viewership."
+- **Verdict for this operation:** the current 18:00–20:00 WIB slot **is
+  defensible** (inside the 19:00–22:00 evening peak per generic guides) and is
+  **not** the cause of 4–27 views. The only cheap test worth running: move
+  **one** channel to 11:00–14:00 WIB for 2 weeks and compare "chose to view" +
+  48-hour views with evening channels. Do not move 10 channels at once — the
+  comparison disappears. Once channels have a few weeks of data, use Studio's
+  "When your viewers are on YouTube" report, not any generic table. Expected
+  effect is small (±6%) — do not expect this to fix 4–27 views.
 
-### 6.3 Hapus + upload ulang: JANGAN — `FAKTA RESMI` + praktisi
+### 6.3 Delete + reupload: DO NOT — `OFFICIAL FACT` + practitioners
 
-- Sherman: "There is a risk there that that gets seen as spam in our
-  systems" — via OutlierKit (terverifikasi); HookCompass: "Sherman advised
-  against it in the same Q&A, because it can be seen as spam. Make a new
-  Short with a new opening instead" (terverifikasi).
-- Kestroll (praktisi): file yang sama performanya kira-kira sama kedua
-  kalinya karena tidak ada yang berubah dari sisi penonton; menghapus
-  membuang data retensi yang dibutuhkan untuk belajar; tunggu 24–48 jam;
-  bila ditayangkan tapi orang swipe, potong ulang opening-nya dan posting
-  versi yang benar-benar baru; bila nyaris tidak ditayangkan, cek
-  topik/cover/caption dan coba versi atau jam baru; **hanya repost bila
-  ada yang rusak** (audio salah, ekspor buruk, caption keluar layar, typo)
+- Sherman: "There is a risk there that that gets seen as spam in our systems"
+  — via OutlierKit (verified); HookCompass: "Sherman advised against it in the
+  same Q&A, because it can be seen as spam. Make a new Short with a new
+  opening instead" (verified).
+- Kestroll (practitioner): the same file performs about the same the second
+  time because nothing changed viewer-side; deleting throws away the retention
+  data needed to learn; wait 24–48 hours; if shown but people swipe, re-cut
+  the opening and post a genuinely new version; if barely shown, check
+  topic/cover/caption and try a new version or hour; **only repost if
+  something is broken** (wrong audio, bad export, captions off-screen, typo)
   — https://www.kestroll.com/blog/delete-and-repost-flopped-video (index).
-- Trendo: "A deleted Short cannot pick up later" (lonjakan telat, §3).
-- Klaim jawaban komunitas YouTube bahwa fingerprinting membatasi beberapa
-  unggahan berikut setelah hapus/upload ulang + resep "cooling-off 48 jam"
-  adalah **konten komunitas, bukan YouTube** —
+- Trendo: "A deleted Short cannot pick up later" (late spikes, §3).
+- Community-answer claims that fingerprinting limits several uploads after
+  delete/reupload + "48-hour cooling-off" recipes are **community content, not
+  YouTube** —
   https://support.google.com/youtube/thread/435016162/youtube-shorts-suddenly-not-getting-views?hl=en
-  (index) — perlakukan sebagai `FOLKLORE`.
+  (index) — treat as `FOLKLORE`.
 
-### 6.4 Satu klip, satu channel — dan konsolidasi 10 → 2–3 channel
+### 6.4 One clip, one channel — and consolidating 10 → 2–3 channels
 
-- **File identik di banyak channel merugikan:** memecah watch time/CTR/
-  komentar ke banyak URL alih-alih menggabungkannya di satu URL, risiko
-  flag reused-content/spam via fingerprinting, dan friksi Copyright Match
-  (uploader pertama menetapkan kepemilikan) —
+- **Identical files on many channels hurt:** splits watch time/CTR/comments
+  across many URLs instead of combining them on one URL, reused-content/spam
+  flag risk via fingerprinting, and Copyright Match friction (first uploader
+  establishes ownership) —
   https://medium.com/@md.abir1203/why-you-shouldnt-upload-the-same-video-twice-on-youtube-and-how-to-distribute-without-splitting-18693058c3a0
-  (index, klaim praktisi beralasan, bukan resmi). Digabung dengan tes
-  "primarily aggregating" level channel (1 Okt 2026, §1.1), memposting
-  klip yang sama ke 10 channel melipatgandakan jejak reused-content
-  sambil membagi sinyal engagement. **Aturan: 1 klip, 1 channel, 1 upload.
-  Bila satu momen layak di channel kedua, edit ulang secara nyata
-  berbeda** (hook berbeda, sudut komentar berbeda, potongan berbeda) —
-  atau jangan posting di sana.
-- **Banyak channel di satu akun Google TIDAK dengan sendirinya dihukum:**
-  satu akun Google bisa memegang beberapa channel YouTube via Brand
-  Accounts; "YouTube does not penalize you for sharing a login across your
-  own channels… Policy strikes land on the channel that broke the rule" —
-  https://maqtai.com/blog/start-multiple-youtube-channels-one-email/
-  (index). **Yang merugikan adalah perilaku yang biasanya menyertainya:**
-  "posting the same file everywhere, or starting more channels than you can
-  feed" (sumber sama); "uploading the same file to several channels, or
-  posting near-identical videos over and over… reads as a spam pattern
-  regardless of how it was made."
-- Klaim bahwa YouTube menerapkan penalti level akun Google, atau bahwa
-  device/proxy terpisah wajib dipakai, berasal dari marketing operator
-  skala besar (mis. https://www.conbersa.ai/learn/youtube-channel-creation-at-scale,
-  index) **tanpa sumber YouTube** — `FOLKLORE`; risiko kolateral level
-  akun yang tersirat darinya **belum terkonfirmasi**.
-- **Konsolidasi:** beri tiap channel yang tersisa **satu topik/vertikal
-  kreator yang berbeda** supaya kecocokan seed audience bersih, dengan
-  branding dan judul yang berbeda. Pertahankan channel 30 subs sebagai lead
-  (satu-satunya yang punya riwayat seed terbukti); jeda channel terlemah
-  daripada memberi mereka klip identik.
+  (index, reasoned practitioner claim, not official). Combined with the
+  channel-level "primarily aggregating" test (1 Oct 2026, §1.1), posting the
+  same clip to 10 channels multiplies the reused-content footprint while
+  dividing engagement signals. **Rule: 1 clip, 1 channel, 1 upload. If a
+  moment deserves a second channel, re-edit it genuinely differently**
+  (different hook, different commentary angle, different cut) — or do not post
+  it there.
+- **Many channels on one Google account are NOT in themselves punished:** one
+  Google account can hold several YouTube channels via Brand Accounts;
+  "YouTube does not penalize you for sharing a login across your own
+  channels… Policy strikes land on the channel that broke the rule" —
+  https://maqtai.com/blog/start-multiple-youtube-channels-one-email/ (index).
+  **What hurts is the behavior that usually accompanies it:** "posting the
+  same file everywhere, or starting more channels than you can feed" (same
+  source); "uploading the same file to several channels, or posting
+  near-identical videos over and over… reads as a spam pattern regardless of
+  how it was made."
+- Claims that YouTube applies Google-account-level penalties, or that separate
+  devices/proxies are mandatory, come from large-scale operator marketing
+  (e.g. https://www.conbersa.ai/learn/youtube-channel-creation-at-scale,
+  index) **with no YouTube source** — `FOLKLORE`; the implied account-level
+  collateral risk is **unconfirmed**.
+- **Consolidation:** give each remaining channel **one distinct topic/creator
+  vertical** so seed-audience matching is clean, with distinct branding and
+  titles. Keep the 30-sub channel as lead (the only one with proven seed
+  history); pause the weakest channels rather than feeding them identical
+  clips.
 
-## 7. Growth lever di luar video — semuanya orde kedua
+## 7. Growth levers outside the video — all second-order
 
-**Ringkasan jujur: tidak satu pun di bawah ini punya kekuatan yang
-didokumentasikan YouTube untuk menaikkan *distribusi* Shorts. Mereka
-membantu retensi, konversi, dan compounding — nyata, tapi orde kedua
-dibanding hook + orisinalitas + topik.**
+**Honest summary: none of the below has YouTube-documented power to raise
+Shorts *distribution*. They help retention, conversion, and compounding —
+real, but second-order compared to hook + originality + topic.**
 
-- **Membalas komentar.** Tidak ada pernyataan YouTube bahwa kecepatan
-  membalas menaikkan ranking Shorts. Yang didokumentasikan: blog Insider
-  YouTube (7 Jul 2026) mempromosikan **video replies** ke komentar (tap
-  Reply → ikon kamera; pemberi komentar dapat notifikasi dan balasan Short
-  muncul di dalam feed komentar) dan stiker Poll/Quiz/Q&A sebagai cara
-  "turn views into fans" — https://blog.youtube/creator-and-artist-stories/grow-youtube-channel-interactive-shorts/
-  (index). Klaim praktisi "balas tiap komentar di jam pertama — comment
-  reply velocity is an engagement signal" (https://www.youtool.io/blog/youtube-growth-hacks,
-  index) adalah `FOLKLORE`. Tetap balas — membangun penonton yang kembali
-  dan memberi topik Short berikutnya (reply-as-Short) — tapi jangan harap
-  itu menyelamatkan distribusi feed sebuah Short.
-- **Community post.** Postingan gambar bisa muncul di feed Shorts; postingan
-  muncul di Home/Subscriptions dan bisa menggoda peluncuran (ringkasan di
+- **Replying to comments.** No YouTube statement that reply speed raises
+  Shorts ranking. What is documented: the YouTube Insider blog (7 Jul 2026)
+  promotes **video replies** to comments (tap Reply → camera icon; the
+  commenter gets a notification and the reply Short appears inside the
+  comment feed) and Poll/Quiz/Q&A stickers as ways to "turn views into fans"
+  — https://blog.youtube/creator-and-artist-stories/grow-youtube-channel-interactive-shorts/
+  (index). Practitioner claims like "reply to every comment in the first hour
+  — comment reply velocity is an engagement signal"
+  (https://www.youtool.io/blog/youtube-growth-hacks, index) are `FOLKLORE`.
+  Still reply — it builds returning viewers and gives topics for the next
+  Short (reply-as-Short) — but do not expect it to rescue a Short's feed
+  distribution.
+- **Community posts.** Image posts can appear in the Shorts feed; posts appear
+  in Home/Subscriptions and can tease launches (summary at
   https://agricidaniel.github.io/youtuber/concepts/Community-and-Engagement,
-  index). Di 0–30 subs, audiens postingan nyaris nol, dan beberapa channel
-  ini mungkin belum membuka tab Community (butuh 500 subs di kebanyakan
-  channel — **belum terverifikasi** dalam riset ini; tandai sebagai
-  pertanyaan terbuka). **Prioritas rendah sampai channel punya audiens.**
-- **Konten long-form pendamping.** `DATA VENDOR`: Metricool via Add
-  Magazine — channel yang posting ~5 Shorts/bulan rata-rata ~46% lebih
-  tinggi views long-form per video dibanding channel yang tidak posting
-  Shorts — https://addmagazine.co.uk/youtube-views-how-to-grow-your-youtube-channel-fast-and-safely-in-2026/
-  (index, korelasional). OutlierKit: Short 100 rb views biasanya hanya
-  mengirim beberapa ratus orang ke video panjang yang ditautkan —
-  https://outlierkit.com/resources/youtube-shorts-to-long-form/ (index).
-  Penggunaan Shorts yang lebih baik: **uji topik, lalu buat video panjang
-  tentang pemenangnya**. Untuk operasi clipping tanpa library long-form,
-  versi praktisnya: "long-form" adalah konten sumber kreator — tautkan via
-  Related Video hanya bila itu video channel sendiri; bila bukan, pakai
-  pinned comment sebagai penunjuk (tidak bisa diklik) yang menyebut di mana
-  momen lengkapnya berada. Jangan harap funnel memperbaiki distribusi feed.
-- **Playlist.** Mengelompokkan Shorts terkait ke playlist bertema membantu
-  bingeing/session time; playlist berjudul klaster keyword adalah aset SEO
-  untuk long-form (YouTool, index). **Tidak ada bukti playlist menaikkan
-  distribusi feed sebuah Short.** Murah dilakukan; lakukan untuk channel
-  terbaik saja.
-- **Branding channel.** Nama, avatar, banner, About, dan gaya caption yang
-  konsisten membantu penonton yang mendarat di channel untuk subscribe —
-  dan branding yang berbeda per channel membantu agar tidak terlihat seperti
-  jaringan terkoordinasi (Maqtai/Conbersa, index). **Tidak ada bukti branding
-  mengubah ranking feed.** Layak satu kali per channel; bukan growth lever
-  dengan sendirinya.
-- **Remix Shorts (orang lain me-remix kamu; kamu me-remix orang lain).**
-  Tool Remix (Sound, Green Screen, Cut, Collab, plus AI "Reimagine" — klip
-  Veo 8 dtk dari satu frame, rilis Mar 2026) memungkinkan membangun Short
-  dari bagian video lain; aslinya dikredit dan ditautkan otomatis. Trendo:
+  index). At 0–30 subs, post audience is near zero, and some of these channels
+  may not have unlocked the Community tab yet (needs 500 subs on most channels
+  — **unverified** in this research; mark as an open question). **Low priority
+  until channels have an audience.**
+- **Companion long-form content.** `VENDOR DATA`: Metricool via Add Magazine —
+  channels posting ~5 Shorts/month average ~46% higher long-form views per
+  video than channels not posting Shorts —
+  https://addmagazine.co.uk/youtube-views-how-to-grow-your-youtube-channel-fast-and-safely-in-2026/
+  (index, correlational). OutlierKit: a 100k-view Short usually sends only a
+  few hundred people to the linked long video —
+  https://outlierkit.com/resources/youtube-shorts-to-long-form/ (index). Better
+  Shorts use: **test topics, then make a long video about the winner**. For a
+  clipping operation with no long-form library, the practical version:
+  "long-form" is the creator's source content — link via Related Video only if
+  it is the channel's own video; if not, use a pinned comment as a
+  (non-clickable) pointer naming where the full moment is. Do not expect the
+  funnel to fix feed distribution.
+- **Playlists.** Grouping related Shorts into themed playlists helps
+  bingeing/session time; keyword-cluster-titled playlists are an SEO asset for
+  long-form (YouTool, index). **No evidence playlists raise a Short's feed
+  distribution.** Cheap to do; do it for the best channel only.
+- **Channel branding.** Consistent name, avatar, banner, About, and caption
+  style help viewers landing on the channel subscribe — and distinct branding
+  per channel helps avoid looking like a coordinated network
+  (Maqtai/Conbersa, index). **No evidence branding changes feed ranking.**
+  Worth doing once per channel; not a growth lever by itself.
+- **Shorts Remix (others remix you; you remix others).** The Remix tool
+  (Sound, Green Screen, Cut, Collab, plus AI "Reimagine" — 8 s Veo clip from
+  one frame, released Mar 2026) lets you build a Short from parts of other
+  videos; the original is credited and linked automatically. Trendo:
   "Remixes can help a channel grow, because they attach your Short to a
   topic people already watch. But each remix competes in the Shorts feed on
-  its own merits" dan hanya membantu "when you add something real, such as
+  its own merits" and only helps "when you add something real, such as
   an explanation, a correction or a reaction with substance" —
   https://www.trendo.studio/blog/youtube-shorts-remix-and-collab/ (index).
-  Untuk operasi ini, **remix via tool Remix YouTube sendiri justru jalur
-  yang lebih bersih daripada download dan upload ulang** (atribusi otomatis,
-  dan formatnya memaksa footage/komentarmu jadi bagian terbesar Short) —
-  tapi hanya di mana video sumber mengizinkan remix dan brief/izin
-  mengizinkannya. YTShark menyebut remix sebagai "major new 2026 signal" —
-  https://ytshark.com/youtube-shorts-algorithm/ (index, klaim vendor,
-  belum terverifikasi).
-- **Seri Shorts.** Seri (season/episode) rilis 23 Sep 2026 (changelog
-  OutlierKit, halaman terverifikasi). **Tidak ada data performa** apakah
-  seri menaikkan distribusi — perlakukan sebagai belum terbukti; seri
-  ("Part 1/2/3" dari satu cerita) layak diuji di channel terbaik karena
-  memberi alasan untuk kembali, bukan karena YouTube diketahui
-  mem-boost-nya.
-- **Yang menumpuk (compounding):** konsistensi topikal (satu topik per
-  channel memberi pencarian seed audience tempat mulai yang jelas —
-  OutlierKit, terverifikasi), format berulang yang dikenali penonton, dan
-  belajar dari outlier (bandingkan "chose to view" di 10 Shorts terakhir;
-  ulangi apa yang dimiliki 3 teratas — Ryxa, terverifikasi).
+  For this operation, **remixing via YouTube's own Remix tool is a cleaner
+  path than downloading and re-uploading** (automatic attribution, and the
+  format forces your footage/commentary to be the bulk of the Short) — but
+  only where the source video allows remix and the brief/permission allows it.
+  YTShark calls remix a "major new 2026 signal" —
+  https://ytshark.com/youtube-shorts-algorithm/ (index, vendor claim,
+  unverified).
+- **Shorts series.** Series (season/episode) released 23 Sep 2026 (OutlierKit
+  changelog, verified page). **No performance data** on whether series raise
+  distribution — treat as unproven; a series ("Part 1/2/3" from one story) is
+  worth testing on the best channel because it gives a reason to return, not
+  because YouTube is known to boost it.
+- **What compounds:** topical consistency (one topic per channel gives
+  seed-audience search a clear starting point — OutlierKit, verified),
+  recognizable recurring formats, and learning from outliers (compare "chose
+  to view" across the last 10 Shorts; repeat what the top 3 share — Ryxa,
+  verified).
 
-## 8. Daftar JANGAN
+## 8. DO NOT list
 
-- Jangan hapus + upload ulang file yang sama; jangan posting klip yang
-  sama ke banyak channel; jangan tambah volume (2–3/hari/channel) untuk
-  kompensasi; jangan beli views/engagement (tidak diteliti di sini, tapi
-  tidak cocok dengan model seed-audience); jangan optimasi hashtag/tag/jam
-  sebelum memperbaiki klipnya sendiri — menurut YouTube sendiri itu sinyal
-  minor.
-- Jangan posting narasi deskriptif + caption sebagai satu-satunya "nilai
-  tambah" (§1.1); jangan pakai edit samaran (flip/crop/speed/filter/border)
-  untuk menyembunyikan re-upload.
-- Jangan menilai klip di bawah 48 jam, dari headline views, atau dari
-  rata-rata (pakai median kanal sendiri).
-- Jangan menulis klaim jaminan FYP/viral di mana pun — tulis "meningkatkan
-  peluang" + cara mengukurnya (aturan repo).
+- Do not delete + reupload the same file; do not post the same clip to many
+  channels; do not add volume (2–3/day/channel) to compensate; do not buy
+  views/engagement (not researched here, but incompatible with the
+  seed-audience model); do not optimize hashtags/tags/timing before fixing
+  the clip itself — per YouTube itself those are minor signals.
+- Do not post descriptive narration + captions as the only "added value"
+  (§1.1); do not use disguise edits (flip/crop/speed/filter/border) to hide
+  re-uploads.
+- Do not judge clips under 48 hours, from headline views, or from averages
+  (use the own-channel median).
+- Do not write FYP/viral guarantee claims anywhere — write "increase the
+  odds" + how to measure it (repo rule).
 
-## 9. Pertanyaan terbuka (tidak bisa diverifikasi riset ini)
+## 9. Open questions (this research could not verify)
 
-- **Tidak ada threshold resmi YouTube** untuk viewed-vs-swiped-away %,
-  APV %, atau ukuran seed audience. Operasi harus menetapkan baseline
-  sendiri (median "chose to view" dari 10 Shorts terakhir per channel)
-  daripada mengejar angka yang dipublikasikan.
-- **Berapa lama evaluasi ulang jangkauan pasca-1 Okt 2026** setelah beralih
-  ke konten orisinal — YouTube tidak bilang; tidak ada layar notifikasi/
-  status yang memberi tahu channel di-flag "primarily aggregating".
-- **Arti "primarily" secara angka** — tidak ada angka yang dipublikasikan.
-- **Risiko kolateral level akun** untuk operasi multi-channel — diklaim
-  marketing operator skala, tanpa sumber YouTube; satu-satunya pernyataan
-  terkonfirmasi: strike mendarat di channel yang melanggar dan berbagi
-  login tidak dihukum.
-- **Ambang 500 subscriber tab Community** untuk channel 0–30 subs ini
-  belum terverifikasi; community post prioritas rendah di ukuran ini.
-- **First-hour velocity** sebagai sinyal yang berdiri sendiri — tidak ada
-  dukungan resmi; perlakukan sebagai `FOLKLORE`.
-- **"Shorts lebih tua dari ~30 hari kehilangan impresi"** — teori kreator
-  (Mario Joos, Des 2025), eksplisit "not a confirmed fact", YouTube belum
-  mengonfirmasi.
-- **Data Studio operasi sendiri** (Shown in feed / chose-to-view /
-  Restrictions / APV per Short) tidak tersedia untuk riset ini — diagnosis
-  P0 di §3 tidak bisa dilengkapi tanpanya, dan diagnosis itu yang
-  menentukan apakah bottleneck-nya distribusi (nyaris tidak ditayangkan)
-  atau hook (ditayangkan tapi di-swipe).
+- **No official YouTube thresholds** for viewed-vs-swiped-away %, APV %, or
+  seed audience size. Operations must set their own baselines (median "chose
+  to view" from the last 10 Shorts per channel) instead of chasing published
+  numbers.
+- **How long post-1 Oct 2026 reach re-evaluation takes** after switching to
+  original content — YouTube does not say; there is no notification/status
+  screen telling a channel it is flagged "primarily aggregating".
+- **What "primarily" means numerically** — no published number.
+- **Account-level collateral risk** for multi-channel operations — claimed by
+  scale-operator marketing, no YouTube source; the only confirmed statements:
+  strikes land on the violating channel and sharing a login is not punished.
+- **500-subscriber Community tab threshold** for these 0–30-sub channels is
+  unverified; community posts are low priority at this size.
+- **First-hour velocity** as a standalone signal — no official support; treat
+  as `FOLKLORE`.
+- **"Shorts older than ~30 days lose impressions"** — creator theory (Mario
+  Joos, Dec 2025), explicitly "not a confirmed fact", YouTube has not
+  confirmed.
+- **The operation's own Studio data** (Shown in feed / chose-to-view /
+  Restrictions / APV per Short) was unavailable for this research — the P0
+  diagnosis in §3 cannot be completed without it, and that diagnosis decides
+  whether the bottleneck is distribution (barely shown) or hook (shown but
+  swiped).
 
-## 10. Sumber (dibaca 11 Des 2026)
+## 10. Sources (read 11 Dec 2026)
 
-Ter verifikasi via browser_open: OutlierKit algorithm guide, Superdirector
+Verified via browser_open: OutlierKit algorithm guide, Superdirector
 algorithm guide, Pacing House original-content guide, HookCompass 0-views,
 Ryxa 7 fixes, Captson SEO, Socialinsider timing, TrendReport Indonesia.
-Semua sumber lain index-only dan dilabel begitu di atas.
+All other sources are index-only and labeled as such above.
 
 - https://outlierkit.com/resources/youtube-shorts-algorithm/
 - https://superdirector.app/how-to/youtube-shorts-algorithm-explained
@@ -626,10 +600,10 @@ Semua sumber lain index-only dan dilabel begitu di atas.
 - https://ismartanji.com/youtube-short-zero-views-fix/
 - https://www.trendo.studio/blog/why-your-shorts-stopped-getting-views/
 - https://support.google.com/youtube/thread/474919920/my-channel-was-consistently-getting-500-600-views-on-my-previous-videos-however-my-recent-video-is?hl=en
-  (jawaban komunitas, bukan resmi)
+  (community answer, not official)
 - https://support.google.com/youtube/thread/435016162/youtube-shorts-suddenly-not-getting-views?hl=en
-  (jawaban komunitas, bukan resmi)
-- https://www.astryxlab.net/youtube-short-script-guide (index-only; live open gagal)
+  (community answer, not official)
+- https://www.astryxlab.net/youtube-short-script-guide (index-only; live open failed)
 - https://talvexai.com/blog/youtube-shorts-automation-how-to-fix-low-views-and-retention-with-ai-in-2026
 - https://talvexai.com/blog/why-your-youtube-shorts-get-200-views-and-how-ai-automation-fixes-retention-in-30-days
 - https://www.vidgly.com/blog/how-to-write-a-hook-that-stops-scrolls-in-05-seconds
@@ -661,7 +635,7 @@ Semua sumber lain index-only dan dilabel begitu di atas.
 - https://medium.com/@md.abir1203/why-you-shouldnt-upload-the-same-video-twice-on-youtube-and-how-to-distribute-without-splitting-18693058c3a0
 - https://maqtai.com/blog/start-multiple-youtube-channels-one-email/
 - https://www.conbersa.ai/learn/youtube-channel-creation-at-scale
-  (marketing operator skala — klaim tanpa sumber YouTube)
+  (scale-operator marketing — claims with no YouTube source)
 - https://blog.youtube/creator-and-artist-stories/grow-youtube-channel-interactive-shorts/
 - https://outlierkit.com/resources/youtube-shorts-to-long-form/
 - https://everpop.app/blog/how-to-send-shorts-viewers-to-your-long-video

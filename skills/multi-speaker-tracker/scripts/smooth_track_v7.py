@@ -1,46 +1,46 @@
 #!/usr/bin/env python3
-"""smooth_track_v7.py — tracker v7: "HOOK NAIK + SNAP-ON-CUT" (perbaiki v6).
+"""smooth_track_v7.py — v7 tracker: "HOOK UP + SNAP-ON-CUT" (fixes v6).
 
-Keputusan pemilik repo (15:27 WIB): "Bangun v7 (benerin hook + centering) dulu."
-Dua fokus v7:
-  (1) HOOK (di ASS, bukan di script ini): "DULU DIPANGGIL CIPENG,
-      PAK." menutupi mata/mulut pemuda panel ATAS selama 55 frame
-      (t<3,5 dtk) saat split — hook MarginV 300 (y280-420) jatuh di
-      wajah panel atas (pusat ~y480). Perbaikan: PINDAH hook ke atas
-      sekali, MarginV 300 -> 60 (teks ~y60-180). Dipilih opsi (b)
-      "pindah ke atas" (bukan (a) sembunyikan saat split — hook
-      0-3,0 dtk hampir seluruhnya di split 0,4-3,2 dtk, jadi
-      disembunyikan = hook hampir tidak pernah tampil; bukan (c)
-      kecilkan + celah — tidak ada celah antar panel). Bukti posisi:
-      wajah panel atas paling tinggi y_top=204 px (t=0,68, YuNet di
-      final v6, 0 frame y_top<200) — hook y60-180 bersih ~24 px.
-      Verifikasi 0 frame tabrakan wajah-hook dilakukan terpisah.
-  (2) SNAP-ON-CUT (di script ini): centering v5/v6 REGRESI (track
-      mean ~137 px, dalam ±40 px ~17-19%) karena EMA 0,05 + dead
-      zone 25 + delay median ~0,38 dtk — crop telat ~0,5-0,8 dtk
-      mengejar wajah setelah POTONGAN KAMERA (t=5 wajah masih ~260 px
-      ke kanan; panel bawah t=8,2-9,04 wajah di tepi kanan, nyaris
-      kepotong). Perbaikan: bila target cx LOMPAT >120 px antar frame
-      berturut-turut (tanda potongan kamera) DENGAN pembicara aktif
-      yang SAMA, crop LANGSUNG LOMPAT ke target baru (snap, tanpa
-      EMA/dead zone/pan-cap) lalu TAHAN selama setengah jendela median
-      (9 frame) selagi median mengejar. Snap bertepatan dengan cut
-      sumber -> penonton tidak merasa loncat. Ganti pembicara TETAP
-      pan halus (snap HANYA bila pembicara sama — perpindahan yang
-      penonton ikuti harus halus). Diterapkan ke pusat single DAN
-      pusat panel split (keduanya; panel: snap bila cx ATAU cy panel
-      lompat >120 px — panel berbasis rank, tanpa syarat pembicara).
-      Ambang 120 px (diuji 100/120/150 offline dari data v6 — 100 dan
-      120 menangkap 14 cut yang sama, 150 kehilangan 2 cut 142-143 px;
-      dipakai 120).
-  (3) DIPERTAHANKAN dari v6: median filter 0,75 dtk, EMA 0,05, dead
-      zone 25 px, pan-cap 15 px/frame, sampling wajah 5 fps + anchor
-      klaster [591, 818], aktivitas RATE (thresh 2,5), hard cut
-      trans_s=0, SFX 14x (di-mix belakangan), split + histeresis +
-      min_single_s 1,0, gate per-frame, zoom cap 1,02/EMA 0,02,
-      caption MarginV 135 (tepi bawah y~1785, 0 frame nutupin muka).
+Repo owner decision (15:27 WIB): "Build v7 (fix hook + centering) first."
+Two v7 focuses:
+  (1) HOOK (in the ASS, not this script): "DULU DIPANGGIL CIPENG,
+      PAK." covered the TOP panel young man's eyes/mouth for 55 frames
+      (t<3,5 s) during split — hook MarginV 300 (y280-420) landed on the
+      top-panel face (center ~y480). Fix: MOVE the hook all the way up,
+      MarginV 300 -> 60 (text ~y60-180). Chose option (b)
+      "move up" (not (a) hide during split — the hook at
+      0-3,0 s is almost entirely inside the 0,4-3,2 s split, so
+      hiding it = hook almost never shows; not (c) shrink + gap —
+      there is no gap between panels). Position evidence:
+      highest top-panel face y_top=204 px (t=0,68, YuNet on the
+      v6 final, 0 frames y_top<200) — hook y60-180 clears by ~24 px.
+      Verification of 0 face-hook collision frames was done separately.
+  (2) SNAP-ON-CUT (in this script): v5/v6 centering REGRESSED (track
+      mean ~137 px, within ±40 px ~17-19%) due to EMA 0,05 + dead
+      zone 25 + median delay ~0,38 s — crop lagged ~0,5-0,8 s
+      chasing the face after a CAMERA CUT (t=5 face still ~260 px
+      to the right; bottom panel t=8,2-9,04 face at the right edge, nearly
+      cut off). Fix: if target cx JUMPS >120 px between consecutive
+      frames (camera-cut sign) with the SAME active speaker, the crop
+      JUMPS STRAIGHT to the new target (snap, no EMA/dead zone/
+      pan-cap), then HOLDS for half the median window (9 frames) while
+      the median catches up. The snap coincides with the source cut, so
+      viewers feel no jump. Speaker changes STILL pan smoothly (snap ONLY
+      when the speaker is the same — movement viewers follow must be
+      smooth). Applied to the single center AND split panel centers
+      (both; panels: snap if panel cx OR cy jumps >120 px — panels are
+      rank-based, no speaker condition).
+      Threshold 120 px (100/120/150 tested offline from v6 data — 100 and
+      120 catch the same 14 cuts, 150 misses 2 cuts of 142-143 px;
+      120 is used).
+  (3) KEPT from v6: 0,75 s median filter, EMA 0,05, dead zone 25 px,
+      pan-cap 15 px/frame, 5 fps face sampling + cluster anchor
+      [591, 818], RATE activity (thresh 2,5), hard cut trans_s=0,
+      SFX 14x (mixed later), split + hysteresis + min_single_s 1,0,
+      per-frame gate, zoom cap 1,02/EMA 0,02, caption MarginV 135
+      (bottom edge y~1785, 0 frames covering faces).
 
-Pakai:
+Usage:
   PYTHONPATH=$HOME/.local/lib/python3.12/site-packages python3 smooth_track_v7.py \
       --input praz-tirta-2orang/window.mp4 --out praz-tirta-2orang-v7/tracked_smooth.mp4 \
       --track-out praz-tirta-2orang-v7/track_smooth.json --report-out praz-tirta-2orang-v7/smoothness.json \
@@ -62,7 +62,7 @@ SPLIT_CROP_W, SPLIT_CROP_H = 540, 480
 
 
 def load_smooth_track():
-    """Muat smooth_track.py (v1) sebagai modul untuk fungsi reuse."""
+    """Load smooth_track.py (v1) as a module for reused functions."""
     import importlib.util
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                         "smooth_track.py")
@@ -74,42 +74,42 @@ def load_smooth_track():
 
 def build_person_tracks(st, samples, x_gap=200, min_presence=0.4,
                         anchor_cx=None):
-    """Klaster wajah jadi ORANG (semua klaster dipertahankan).
+    """Cluster faces into PEOPLE (all clusters kept).
 
-    Berbeda dari v1 (x_gap 300 + batasi 2 klaster): x_gap 200 memisahkan
-    pemuda (~640) dan UNION WELL (~900); semua klaster dipertahankan
-    supaya tiap orang punya track + aktivitas sendiri (perlu untuk
-    centering yang benar + deteksi bicara barengan).
-    Klaster dengan kehadiran < min_presence (fraksi sampel berwajah)
-    dibuang — itu false positive tepi frame (mis. cx~121 / ~1087 yang
-    hanya muncul 13-21% sampel).
+    Unlike v1 (x_gap 300 + limit 2 clusters): x_gap 200 separates the
+    young man (~640) and UNION WELL (~900); all clusters are kept so
+    each person has their own track + activity (needed for correct
+    centering + simultaneous-speech detection).
+    Clusters with presence < min_presence (fraction of faced samples)
+    are dropped — those are frame-edge false positives (e.g. cx~121 / ~1087
+    appearing in only 13-21% of samples).
 
-    v6 — anchor_cx: bila diberikan (daftar cx, mis. [591, 818] dari
-    v5), LEWATI clustering dan pakai pusat itu sebagai klaster.
-    Alasan: clustering sensitif terhadap distribusi sampel — di 5 fps
-    pusat bergeser ke [511, 759] (vs [591, 818] di 2 fps) sehingga
-    wajah pemuda (~640) pindah klaster dan atribusi aktivitas
-    (mode/switch) berubah total, padahal jendelanya SAMA dan orangnya
-    SAMA. Anchor memastikan pengelompokan orang identik dengan v5
-    (yang sudah dinilai pemilik repo 70/100); posisi 5 fps tetap dipakai
-    untuk trajektori + median filter. Kembalikan (clusters, tracks).
+    v6 — anchor_cx: if given (cx list, e.g. [591, 818] from v5), SKIP
+    clustering and use those centers as clusters.
+    Reason: clustering is sensitive to sample distribution — at 5 fps
+    centers shift to [511, 759] (vs [591, 818] at 2 fps), so the young
+    man's face (~640) changes cluster and activity attribution
+    (mode/switch) changes completely, though the window is the SAME and
+    the people are the SAME. Anchoring keeps person grouping identical to v5
+    (already rated 70/100 by the repo owner); 5 fps positions are still used
+    for trajectories + median filter. Returns (clusters, tracks).
     """
     reframe = st.load_reframe()
     all_faces = [f for s in samples for f in s["faces"]]
     if not all_faces:
         return [], {}
     if anchor_cx:
-        # v6: pakai pusat klaster v5 (jendela + orang SAMA) — lewati
-        # clustering agar pengelompokan orang identik dengan v5.
+        # v6: use v5 cluster centers (SAME window + people) — skip
+        # clustering so person grouping is identical to v5.
         clusters = [{"cx": float(cx)} for cx in sorted(anchor_cx)]
-        print(f"anchor klaster: {[round(c['cx']) for c in clusters]} "
-              f"(dari v5, bukan hasil clustering 5fps)",
+        print(f"cluster anchors: {[round(c['cx']) for c in clusters]} "
+              f"(from v5, not 5fps clustering output)",
               file=sys.stderr)
     else:
         clusters = reframe.cluster_speakers(all_faces, x_gap=x_gap)
         clusters = sorted(clusters, key=lambda c: c["cx"])
-    # Hitung kehadiran per klaster (fraksi sampel yang punya wajah di
-    # klaster itu) lalu buang yang jarang muncul.
+    # Compute per-cluster presence (fraction of samples with a face in
+    # that cluster), then drop rarely-appearing ones.
     n_samp = len(samples)
     kept = []
     for c in clusters:
@@ -126,14 +126,14 @@ def build_person_tracks(st, samples, x_gap=200, min_presence=0.4,
     clusters = kept
     for i, c in enumerate(clusters):
         c["id"] = i
-    # Penugasan wajah -> klaster secara GREEDY per sampel: tiap wajah
-    # ke klaster terdekat, satu wajah max satu klaster. TANPA batas
-    # x_gap keras — wajah terdekat selalu dipilih walau di luar x_gap.
-    # Ini memperbaiki target yang salah karena wajah ter-reject saat
-    # camera cut / close-up (wajah pembicara bisa >200 px dari cx
-    # klaster global, mis. pemuda t=9 yang 202 px dari cx 591).
-    # Greedy by jarak memastikan tiap wajah ke klaster terdekatnya,
-    # jadi tidak ada double-tracking (satu wajah dua klaster).
+    # GREEDY face -> cluster assignment per sample: each face goes to
+    # the nearest cluster, one face max one cluster. NO hard x_gap
+    # limit — the nearest face is always chosen even beyond x_gap.
+    # This fixes wrong targets from faces rejected at camera cuts /
+    # close-ups (a speaker's face can be >200 px from the global
+    # cluster cx, e.g. the young man at t=9, 202 px from cx 591).
+    # Greedy-by-distance ensures each face goes to its nearest cluster,
+    # so there is no double-tracking (one face, two clusters).
     tracks = {c["id"]: [] for c in clusters}
     for s in samples:
         pairs = []
@@ -158,18 +158,18 @@ def build_person_tracks(st, samples, x_gap=200, min_presence=0.4,
 
 
 def compute_activities_rate(st, cv2, samples, clusters, tracks):
-    """Aktivitas mulut per pembicara per sampel, DINORMALISASI PER DETIK (v6).
+    """Mouth activity per speaker per sample, NORMALIZED PER SECOND (v6).
 
-    Sama seperti st.compute_activities (Farneback flow di daerah mulut,
-    deviasi dari gerakan kepala global), TAPI tiap nilai dibagi dt
-    (detik) antara dua frame yang dipakai — aktivitas menjadi RATE
-    (per detik), bukan per langkah sampel. Alasan: flow sebanding
-    dengan dt — di 5 fps (dt 0,2 dtk) aktivitas mentah ~0,4x nilai
-    2 fps (dt 0,5 dtk), sehingga speak-thresh absolut v5 (1,0) akan
-    mematikan deteksi split. Dengan rate, skala aktivitas sebanding
-    antar sample-rate dan speak-thresh 2,0 setara thresh 1,0 di v5.
-    Bila wajah hilang sesaat, dt = t - t_prev_berwajah (bisa > 1 fps).
-    Kembalikan {id: [rate per sampel]}.
+    Same as st.compute_activities (Farneback flow in the mouth region,
+    deviation from global head motion), BUT each value is divided by dt
+    (seconds) between the two frames used — activity becomes a RATE
+    (per second), not per sample step. Reason: flow scales with dt —
+    at 5 fps (dt 0,2 s) raw activity is ~0,4x the 2 fps value
+    (dt 0,5 s), so the absolute v5 speak-thresh (1,0) would kill
+    split detection. With a rate, activity scale is comparable across
+    sample rates and speak-thresh 2,0 equals thresh 1,0 in v5.
+    If the face briefly disappears, dt = t - t_prev_faced (can exceed 1 fps step).
+    Returns {id: [rate per sample]}.
     """
     gray_by_t = {s["t"]: s["gray"] for s in samples}
     acts = {c["id"]: [] for c in clusters}
@@ -190,7 +190,7 @@ def compute_activities_rate(st, cv2, samples, clusters, tracks):
 
 
 def speaker_cy_at(st, tracks, cid, t):
-    """Cy wajah orang cid pada waktu t (interpolasi linear antar sampel)."""
+    """Face cy of person cid at time t (linear interpolation between samples)."""
     import numpy as np
     tr = tracks[cid]
     ts = np.array([p[0] for p in tr], dtype=float)
@@ -210,14 +210,14 @@ def speaker_cy_at(st, tracks, cid, t):
 
 
 def smooth_with_deadzone(target, ema_alpha, dead_zone_px, pan_cap_px=None):
-    """Haluskan seri target: DEAD ZONE + EMA + pan-cap (v3, kamera DIEM).
+    """Smooth a target series: DEAD ZONE + EMA + pan-cap (v3, STILL camera).
 
-    Bila target bergerak < dead_zone_px dari posisi sekarang, TAHAN
-    (tidak bergerak sama sekali) — kamera diam saat anggukan/geser
-    kecil. Hanya bergerak bila target benar-benar pindah. EMA alpha
-    kecil (0,08) membuat gerakan yang terjadi pun pelan. Pan-cap
-    membatasi langkah per frame.
-    Kembalikan array yang sudah dihaluskan (panjang sama).
+    If the target moves < dead_zone_px from the current position, HOLD
+    (do not move at all) — camera stays still during nods/small shifts.
+    Moves only when the target truly relocates. Small EMA alpha (0,08)
+    makes even the motion that happens slow. Pan-cap
+    limits the per-frame step.
+    Returns the smoothed array (same length).
     """
     import numpy as np
     target = np.asarray(target, dtype=float)
@@ -243,14 +243,14 @@ def smooth_with_deadzone(target, ema_alpha, dead_zone_px, pan_cap_px=None):
 
 
 def median_filter(arr, win):
-    """Median filter jendela ganjil `win` (v5: filter osilasi kepala).
+    """Median filter with odd window `win` (v5: head-oscillation filter).
 
-    Osilasi cepat (nod/shake/laugh ~2-4 Hz, periode 0,25-0,5 dtk)
-    terfilter habis karena dalam jendela 0,75 dtk ada 1,5-3 siklus
-    dan median jatuh di tengah ayunan. STEP (ganti pembicara /
-    potongan kamera) DIPERTAHANKAN: untuk step, median beralih tepat
-    di step (mayoritas jendela sudah di sisi baru) — tidak seperti
-    moving average yang membuat ramp. Tepi di-pad dengan nilai tepi.
+    Fast oscillation (nod/shake/laugh ~2-4 Hz, period 0,25-0,5 s) is
+    fully filtered because a 0,75 s window holds 1,5-3 cycles and the
+    median lands mid-swing. STEPs (speaker change / camera cut) are
+    PRESERVED: for a step, the median flips exactly at the step
+    (window majority already on the new side) — unlike a moving
+    average, which makes a ramp. Edges are padded with edge values.
     """
     import numpy as np
     arr = np.asarray(arr, dtype=float)
@@ -270,21 +270,21 @@ def median_filter(arr, win):
 
 def smooth_chain(target, median_win, ema_alpha, dead_zone_px, pan_cap_px,
                  cut_frames=None, hold_frames=0):
-    """Rantai smoothing v5 (median -> dead zone -> EMA -> pan-cap)
+    """v5 smoothing chain (median -> dead zone -> EMA -> pan-cap)
     + SNAP-ON-CUT (v7).
 
-    cut_frames = indeks frame tempat SNAP terjadi (potongan kamera):
-    di frame itu `cur` langsung = target mentah (tanpa EMA/dead zone/
-    pan-cap), lalu DITAHAN selama `hold_frames` frame berikutnya
-    selagi median filter mengejar (median butuh ~setengah jendela
-    untuk berbalik ke sisi baru — tanpa hold, EMA akan menarik `cur`
-    kembali ke nilai median lama). Snap bertepatan dengan cut sumber
-    -> penonton tidak merasa loncat. `cut_frames` dihitung pemanggil
-    dari target mentah (lompatan > ambang + pembicara sama untuk
-    single; lompatan cx/cy panel untuk split). Tanpa cut_frames,
-    rantai ini identik dengan v5/v6 (dipakai untuk perbandingan
-    centering sebelum-vs-sesudah snap).
-    Kembalikan array yang sudah dihaluskan.
+    cut_frames = frame indices where a SNAP happens (camera cuts):
+    at that frame `cur` becomes the raw target directly (no EMA/dead zone/
+    pan-cap), then is HELD for the next `hold_frames` frames while
+    the median filter catches up (the median needs ~half a window to
+    flip to the new side — without the hold, EMA would pull `cur` back
+    to the old median value). The snap coincides with the source cut, so
+    viewers feel no jump. `cut_frames` is computed by the caller from
+    the raw target (jump > threshold + same speaker for single; panel
+    cx/cy jumps for split). Without cut_frames, this chain is
+    identical to v5/v6 (used for before-vs-after-snap centering
+    comparison).
+    Returns the smoothed array.
     """
     import numpy as np
     target = np.asarray(target, dtype=float)
@@ -300,15 +300,15 @@ def smooth_chain(target, median_win, ema_alpha, dead_zone_px, pan_cap_px,
     hold_until = -1
     for i in range(1, n):
         if i in cut_set:
-            # SNAP-ON-CUT (v7): lompat langsung ke target mentah
-            # pasca-cut (nilai wajah nyata di shot baru), lalu tahan
+            # SNAP-ON-CUT (v7): jump straight to the post-cut raw
+            # target (real face value in the new shot), then hold.
             # selagi median mengejar.
             cur = target[i]
             hold_until = i + hold_frames
             out[i] = cur
             continue
         if i < hold_until:
-            # Tahan diam — kamera DIEM selagi median berbalik.
+            # Hold still — camera STAYS while the median flips.
             out[i] = cur
             continue
         if dead_zone_px and dead_zone_px > 0 and \
@@ -325,13 +325,13 @@ def smooth_chain(target, median_win, ema_alpha, dead_zone_px, pan_cap_px,
 
 
 def detect_cut_frames(raw, thresh_px, same_mask=None):
-    """Frame tempat target mentah LOMPAT > thresh_px antar frame.
+    """Frames where the raw target JUMPS > thresh_px between frames.
 
-    raw = seri target mentah per frame (cut-aware step). same_mask =
-    boolean per frame (opsional): True bila frame ini boleh di-snap
-    (untuk single: pembicara aktif sama dengan frame sebelumnya —
-    ganti pembicara TETAP pan halus, jangan di-snap). Kembalikan
-    list indeks frame (frame KE-2 dari lompatan = nilai baru).
+    raw = per-frame raw target series (cut-aware step). same_mask =
+    per-frame boolean (optional): True if this frame may snap
+    (for single: active speaker same as the previous frame — speaker
+    changes STILL pan smoothly, never snap). Returns a list of frame
+    indices (the 2nd frame of the jump = the new value).
     """
     import numpy as np
     raw = np.asarray(raw, dtype=float)
@@ -346,19 +346,19 @@ def detect_cut_frames(raw, thresh_px, same_mask=None):
 
 
 def per_frame_face_counts(st, video_path, model_path):
-    """Jumlah wajah YuNet PER FRAME pada seluruh video (v5: gate split).
+    """YuNet face count PER FRAME across the whole video (v5: split gate).
 
-    Satu pass sekuensial (baca frame berurutan, deteksi tiap frame).
-    Kembalikan np.array int (panjang = jumlah frame). Dipakai untuk
-    memajukan keluar-split tepat ke frame saat wajah kedua hilang
-    (perbaiki ekor split f395 v4 — grid sampel 0,5 dtk terlalu kasar).
+    One sequential pass (read frames in order, detect each frame).
+    Returns an int np.array (length = frame count). Used to advance
+    split exit exactly to the frame where the second face disappears
+    (fixes the v4 f395 split tail — the 0,5 s sample grid is too coarse).
     """
     import cv2
     import numpy as np
     reframe = st.load_reframe()
     cap = cv2.VideoCapture(video_path)
     if not cap.isOpened():
-        raise RuntimeError(f"tidak bisa membuka video: {video_path}")
+        raise RuntimeError(f"cannot open video: {video_path}")
     counts = []
     while True:
         ok, frame = cap.read()
@@ -371,14 +371,14 @@ def per_frame_face_counts(st, video_path, model_path):
 
 
 def face_val_cutaware(tr, t, get_val, cut_thresh=120.0):
-    """Nilai wajah (cx/cy) pada waktu t TANPA interpolasi melintasi cut (v3).
+    """Face value (cx/cy) at time t WITHOUT interpolating across cuts (v3).
 
-    tr = [(t, face|None)], get_val(face) -> float. Bila dua sampel nyata
-    berurutan lompat > cut_thresh px, itu potongan kamera — JANGAN
-    interpolasi di antaranya (pakai nilai sampel yang lebih dekat
-    waktunya, step). Bila tidak ada lompatan, interpolasi linear biasa.
-    Ini memperbaiki target yang salah di v2 (mis. t=5: target 619 vs
-    wajah nyata 703 karena interpolasi melintasi cut).
+    tr = [(t, face|None)], get_val(face) -> float. If two consecutive real
+    samples jump > cut_thresh px, that is a camera cut — do NOT
+    interpolate between them (use the nearer sample's value, step).
+    With no jump, plain linear interpolation.
+    This fixes v2's wrong target (e.g. t=5: target 619 vs real face
+    703 due to interpolation across the cut).
     """
     import numpy as np
     ts = np.array([p[0] for p in tr], dtype=float)
@@ -398,9 +398,9 @@ def face_val_cutaware(tr, t, get_val, cut_thresh=120.0):
         return float(rv[0])
     if j >= len(rt) - 1:
         return float(rv[-1])
-    # Ada potongan antara rt[j] dan rt[j+1]?
+    # Is there a cut between rt[j] and rt[j+1]?
     if abs(rv[j + 1] - rv[j]) > cut_thresh:
-        # Potongan — pakai sampel yang lebih dekat waktunya (step).
+        # Cut — use the nearer-in-time sample (step).
         if (t - rt[j]) <= (rt[j + 1] - t):
             return float(rv[j])
         return float(rv[j + 1])
@@ -408,7 +408,7 @@ def face_val_cutaware(tr, t, get_val, cut_thresh=120.0):
 
 
 def face_cx_cy_cutaware(tracks, cid, t, cut_thresh=120.0):
-    """(cx, cy) wajah orang cid pada waktu t, cut-aware (v3)."""
+    """Face (cx, cy) of person cid at time t, cut-aware (v3)."""
     tr = tracks[cid]
     cx = face_val_cutaware(
         tr, t, lambda f: f["x"] + f["w"] / 2, cut_thresh)
@@ -419,10 +419,10 @@ def face_cx_cy_cutaware(tracks, cid, t, cut_thresh=120.0):
 
 def active_person_series(clusters, acts_smooth, sample_times,
                          switch_confirm_s=0.8, margin=1.3):
-    """Orang aktif per sampel dengan histeresis (generalisasi v1 ke N orang).
+    """Active person per sample with hysteresis (v1 generalized to N people).
 
-    Pindah hanya bila orang lain lebih aktif (x margin) secara konsisten
-    selama switch_confirm_s. Kembalikan (active_ids, switches).
+    Switches only if another person is consistently more active (x margin)
+    for switch_confirm_s. Returns (active_ids, switches).
     """
     import numpy as np
     ids = [c["id"] for c in clusters]
@@ -463,19 +463,19 @@ def active_person_series(clusters, acts_smooth, sample_times,
 
 def mode_series(clusters, acts_smooth, sample_times, speak_thresh=1.0,
                 split_enter_s=0.5, split_exit_s=0.8, min_single_s=1.0):
-    """Mode SINGLE/SPLIT per sampel dengan histeresis.
+    """SINGLE/SPLIT mode per sample with hysteresis.
 
-    Bicara = aktivitas mulut halus > speak_thresh. Masuk SPLIT bila >=2
-    orang bicara selama split_enter_s; keluar ke SINGLE bila <2 bicara
-    selama split_exit_s. Kembalikan (mode, mode_changes, speaking_count)
-    — mode = ['single'/'split' per sampel], mode_changes = [(t, dari, ke)].
+    Speaking = smoothed mouth activity > speak_thresh. Enter SPLIT if >=2
+    people speak for split_enter_s; exit to SINGLE if <2 speak for
+    split_exit_s. Returns (mode, mode_changes, speaking_count)
+    — mode = ['single'/'split' per sample], mode_changes = [(t, from, to)].
 
-    v3: minimum durasi single (min_single_s) — run 'single' yang lebih
-    pendek dari itu (dan diapit split di kedua sisi) digabung menjadi
-    'split'. Mencegah toggling cepat (v2: jeda single 0,48 dtk di
-    t=15,84-16,32 < durasi transisi 0,5 dtk -> dua transisi tumpang
-    tindih, ghosting lebih lama). Hanya run interior yang digabung;
-    run single di awal/akhir klip dibiarkan.
+    v3: minimum single duration (min_single_s) — 'single' runs shorter
+    than that (and flanked by split on both sides) merge into 'split'.
+    Prevents rapid toggling (v2: 0,48 s single gap at
+    t=15,84-16,32 < 0,5 s transition duration -> two overlapping
+    transitions, longer ghosting). Only interior runs merge; single
+    runs at clip start/end are left alone.
     """
     import numpy as np
     ids = [c["id"] for c in clusters]
@@ -511,8 +511,8 @@ def mode_series(clusters, acts_smooth, sample_times, speak_thresh=1.0,
             else:
                 cnt_exit = 0
         mode.append(state)
-    # v3: gabungkan run single interior yang lebih pendek dari
-    # min_single_s menjadi split, lalu hitung ulang changes.
+    # v3: merge interior single runs shorter than min_single_s into
+    # split, then recompute changes.
     if min_single_s and min_single_s > 0 and n > 0:
         min_n = max(1, int(round(min_single_s / max(dt, 1e-6))))
         mode = list(mode)
@@ -539,12 +539,12 @@ def mode_series(clusters, acts_smooth, sample_times, speak_thresh=1.0,
 
 
 def compute_alpha(mode_f, change_frames, n, fps, trans_s=0.25):
-    """Alpha transisi (v4): 0 = single penuh, 1 = split penuh.
+    """Transition alpha (v4): 0 = full single, 1 = full split.
 
-    Ramp linear selama trans_s di sekitar tiap perubahan mode.
-    trans_s <= 0 -> hard cut (alpha biner langsung dari mode_f).
-    Dipakai build_v5_plan dan render-ulang dari plan yang didump
-    (tiap kandidat boleh punya trans_s sendiri).
+    Linear ramp over trans_s around each mode change.
+    trans_s <= 0 -> hard cut (binary alpha straight from mode_f).
+    Used by build_v5_plan and re-rendering from a dumped plan
+    (each candidate may have its own trans_s).
     """
     import numpy as np
     alpha = np.zeros(n, dtype=float)
@@ -575,27 +575,27 @@ def build_v7_plan(st, info, tracks, clusters, active_ids, mode,
                   zoom_ref=2.5, trans_s=0.0, dead_zone_px=25.0,
                   median_window_s=0.75, samples=None, video_path=None,
                   model_path=None, snap_thresh_px=120.0):
-    """Rencana per frame: mode, alpha transisi, pusat crop, zoom.
+    """Per-frame plan: mode, transition alpha, crop center, zoom.
 
-    SINGLE: pusat = cx wajah orang aktif (interpolasi), MEDIAN FILTER
-      0,75 dtk -> DEAD ZONE 25 px -> EMA 0,05 -> pan-cap 15 px/frame.
-      Crop 405x720 (720p) -> 1080x1920. Median filter membuang osilasi
-      kepala (geleng/angguk/ketawa ~2-4 Hz) sehingga crop diam di
-      POSISI DASAR orang; step (ganti pembicara / cut) dipertahankan
-      median (bukan moving average). Dead zone + EMA pelan membuat
-      gerakan yang lolos pun stabil. Inisialisasi crop-x = target
-      frame pertama (median).
-    SPLIT: panel ATAS = orang bicara cx terkecil, BAWAH = cx terbesar.
-      Tiap panel crop 540x480 berpusat (cx, cy) wajahnya -> 1080x960.
-      Pusat panel juga median-filter + dead zone + EMA (kamera diem
-      juga di split). Zoom per panel dari aktivitas orangnya.
-    Transisi: HARD CUT (trans_s=0, alpha biner) — terbersih di v4.
-    Gate split PER-FRAME (v5): setelah gate 2-dari-3 sampel, tiap
-      transisi split->single dimajukan ke frame pertama dengan 3
-      frame berturut-turut <2 wajah (YuNet per frame) — ekor split
-      f395 v4 hilang.
-    Kembalikan dict rencana + metrik (centering, mode, pan, still,
-    osilasi, perbandingan jendela median).
+    SINGLE: center = active person's face cx (interpolated), MEDIAN
+      FILTER 0,75 s -> DEAD ZONE 25 px -> EMA 0,05 -> pan-cap 15 px/frame.
+      Crop 405x720 (720p) -> 1080x1920. The median filter removes head
+      oscillation (shake/nod/laugh ~2-4 Hz) so the crop sits at the
+      person's BASE POSITION; steps (speaker change / cut) are preserved
+      by the median (not a moving average). Dead zone + slow EMA keep
+      even the motion that passes stable. Crop-x initialization =
+      first-frame target (median).
+    SPLIT: TOP panel = speaking person with smallest cx, BOTTOM = largest.
+      Each panel crops 540x480 centered on its face (cx, cy) -> 1080x960.
+      Panel centers also get median filter + dead zone + EMA (still
+      camera in split too). Per-panel zoom from that person's activity.
+    Transition: HARD CUT (trans_s=0, binary alpha) — cleanest in v4.
+    PER-FRAME split gate (v5): after the 2-of-3-sample gate, each
+      split->single transition advances to the first frame with 3
+      consecutive frames <2 faces (per-frame YuNet) — the v4 f395
+      split tail is gone.
+    Returns the plan dict + metrics (centering, mode, pan, still,
+    oscillation, median-window comparison).
     """
     import numpy as np
     fps, dur, fw, fh = info["fps"], info["duration"], info["w"], info["h"]
@@ -604,16 +604,16 @@ def build_v7_plan(st, info, tracks, clusters, active_ids, mode,
     ids = [c["id"] for c in clusters]
     stimes = np.asarray(sample_times, dtype=float)
 
-    # --- target cx/cy per frame per orang (cut-aware) ---
+    # --- per-frame per-person target cx/cy (cut-aware) ---
     def face_at(cid, t):
-        # Cut-aware (v3): JANGAN interpolasi melintasi potongan kamera.
-        # Bila dua sampel nyata lompat >120 px, itu cut — pakai nilai
-        # sampel terdekat (step), bukan nilai tengah hasil interpolasi
-        # (v2: target 619 padahal wajah nyata 703).
+        # Cut-aware (v3): do NOT interpolate across camera cuts.
+        # If two real samples jump >120 px, that is a cut — use the
+        # nearest sample value (step), not an interpolated midpoint
+        # (v2: target 619 while the real face was 703).
         cx, cy = face_cx_cy_cutaware(tracks, cid, t)
         return cx, cy
 
-    # --- aktivitas halus per orang, interpolasi per frame ---
+    # --- smoothed per-person activity, interpolated per frame ---
     act_f = {}
     for cid in ids:
         act_f[cid] = np.interp(
@@ -627,14 +627,14 @@ def build_v7_plan(st, info, tracks, clusters, active_ids, mode,
         j = int(np.searchsorted(sample_times, t, side="right")) - 1
         j = max(0, min(len(mode) - 1, j))
         mode_f.append(mode[j])
-    # Gate split pada jumlah wajah NYATA per frame (v3): bila sampel
-    # terdekat hanya punya <2 wajah, paksa single — tidak bisa split
-    # kalau cuma 1 orang di layar (v2 masalah #4: t=5 mode split tapi
-    # video close-up 1 wajah -> dua panel Praz). Gate ini hanya
-    # memaksa split->single (tidak pernah menciptakan split), jadi aman.
-    # Robust: mayoritas 2-dari-3 sampel (j-1, j, j+1) — 1 sampel
-    # false-positive YuNet (mis. helm biru dikira wajah) tidak lagi
-    # meloloskan split di close-up 1 orang (t=16 v3 awal: Praz 3x).
+    # Split gate on REAL per-frame face counts (v3): if the nearest
+    # sample has only <2 faces, force single — cannot split with only
+    # 1 person on screen (v2 problem #4: t=5 split mode but 1-face
+    # close-up video -> two Praz panels). This gate only forces
+    # split->single (never creates split), so it is safe.
+    # Robust: 2-of-3 sample majority (j-1, j, j+1) — 1 YuNet
+    # false-positive sample (e.g. blue helmet taken for a face) no longer
+    # lets split through in a 1-person close-up (early v3 t=16: Praz 3x).
     if samples is not None:
         gated = 0
         for i in range(n):
@@ -650,41 +650,41 @@ def build_v7_plan(st, info, tracks, clusters, active_ids, mode,
                     mode_f[i] = "single"
                     gated += 1
         if gated:
-            print(f"gate wajah: {gated} frame split -> single "
-                  f"(mayoritas 2-dari-3 sampel <2 wajah)",
+            print(f"face gate: {gated} split frames -> single "
+                  f"(2-of-3 sample majority <2 faces)",
                   file=sys.stderr)
-    # Gate split PER-FRAME (v5): YuNet tiap frame pada seluruh
-    # jendela, lalu tiap transisi split->single dimajukan ke frame
-    # pertama dengan 3 frame berturut-turut <2 wajah — tepat saat
-    # wajah kedua hilang dari layar (perbaiki ekor split f395 v4:
-    # grid sampel 0,5 dtk membuat split keluar 0,3 dtk terlambat,
-    # Praz tampil di dua panel). Hanya memajukan keluar-split (tidak
-    # pernah menunda), dan hanya di dalam blok split yang sama
-    # (jendela mundur maks 1,2 dtk). Bila tidak ada frame <2 wajah
-    # di jendela, transisi tetap di tempat semula.
+    # PER-FRAME split gate (v5): YuNet on every frame of the whole
+    # window, then each split->single transition advances to the first
+    # frame with 3 consecutive frames <2 faces — exactly when the
+    # second face leaves the screen (fixes the v4 f395 split tail:
+    # the 0,5 s sample grid made split exit 0,3 s late, Praz shown
+    # in two panels). Only advances split exit (never delays it), and
+    # only within the same split block (backward window max 1,2 s).
+    # If no <2-face frame exists in the window, the transition stays
+    # where it was.
     if video_path and model_path:
         face_counts = None
         try:
             counts = per_frame_face_counts(st, video_path, model_path)
             face_counts = counts
-            print(f"gate per-frame: {len(counts)} frame dideteksi, "
-                  f"wajah/frame min {int(counts.min())} "
-                  f"maks {int(counts.max())}", file=sys.stderr)
+            print(f"per-frame gate: {len(counts)} frames detected, "
+                  f"faces/frame min {int(counts.min())} "
+                  f"max {int(counts.max())}", file=sys.stderr)
         except Exception as e:
-            print(f"gate per-frame GAGAL ({e}) — pakai gate "
-                  f"2-dari-3 saja", file=sys.stderr)
+            print(f"per-frame gate FAILED ({e}) — using the "
+                  f"2-of-3 gate only", file=sys.stderr)
             counts = None
         if counts is not None and len(counts) == n:
             moved = []
             i = 1
             while i < n:
                 if mode_f[i - 1] == "split" and mode_f[i] == "single":
-                    # Awal blok split ini (scan mundur).
+                    # Start of this split block (scan backward).
                     blk_start = i - 1
                     while blk_start > 0 and mode_f[blk_start - 1] == "split":
                         blk_start -= 1
                     lo = max(blk_start, i - int(round(1.2 * fps)))
-                    # Frame pertama dengan 3 berturut-turut <2 wajah.
+                    # First frame with 3 consecutive <2-face frames.
                     j_found = None
                     for j in range(lo, i):
                         if (j + 2 < n and counts[j] < 2
@@ -700,20 +700,20 @@ def build_v7_plan(st, info, tracks, clusters, active_ids, mode,
                         continue
                 i += 1
             if moved:
-                print(f"gate per-frame: {len(moved)} keluar-split "
-                      f"dimajukan (frame): "
+                print(f"per-frame gate: {len(moved)} split exits "
+                      f"advanced (frames): "
                       f"{[(a, b) for a, b in moved]}", file=sys.stderr)
-    # Alpha: 0 = single penuh, 1 = split penuh. Ramp linear selama
-    # trans_s di sekitar tiap perubahan mode (v4: compute_alpha —
-    # trans_s 0 = hard cut). change_frames dipakai juga di bawah
-    # (jendela settle) — hitung di sini, sekali.
+    # Alpha: 0 = full single, 1 = full split. Linear ramp over
+    # trans_s around each mode change (v4: compute_alpha —
+    # trans_s 0 = hard cut). change_frames is also used below
+    # (settle window) — compute it here, once.
     change_frames = []
     for i in range(1, n):
         if mode_f[i] != mode_f[i - 1]:
             change_frames.append((i, mode_f[i]))
     alpha = compute_alpha(mode_f, change_frames, n, fps, trans_s)
 
-    # --- pusat single: MEDIAN FILTER + DEAD ZONE + EMA + pan-cap ---
+    # --- single center: MEDIAN FILTER + DEAD ZONE + EMA + pan-cap ---
     target_c = np.zeros(n, dtype=float)
     for i in range(n):
         t = i / fps
@@ -722,17 +722,17 @@ def build_v7_plan(st, info, tracks, clusters, active_ids, mode,
         cid = active_ids[j]
         cx, _ = face_at(cid, t)
         target_c[i] = cx if cx is not None else fw / 2
-    # MEDIAN FILTER (v5) pada target SEBELUM dead zone/EMA: buang
-    # osilasi kepala (geleng/angguk/ketawa ~2-4 Hz) — crop ikut
-    # POSISI DASAR orang. Step (ganti pembicara / cut) dipertahankan
-    # median. Lalu dead zone 25 px (tahan bila target masih dekat —
-    # kamera DIAM), EMA 0,05 (pelan + stabil), pan-cap 15.
+    # MEDIAN FILTER (v5) on the target BEFORE dead zone/EMA: remove
+    # head oscillation (shake/nod/laugh ~2-4 Hz) — crop follows the
+    # person's BASE POSITION. Steps (speaker change / cut) preserved
+    # by the median. Then dead zone 25 px (hold while target is near —
+    # camera STILL), EMA 0,05 (slow + stable), pan-cap 15.
     median_win = max(1, int(round(median_window_s * fps)))
     if median_win % 2 == 0:
         median_win += 1
     target_med = median_filter(target_c, median_win)
-    # --- SNAP-ON-CUT (v7): pusat single ---
-    # Pembicara aktif per frame (untuk syarat "pembicara sama").
+    # --- SNAP-ON-CUT (v7): single center ---
+    # Active speaker per frame (for the "same speaker" condition).
     active_f = np.zeros(n, dtype=int)
     for i in range(n):
         t = i / fps
@@ -743,25 +743,25 @@ def build_v7_plan(st, info, tracks, clusters, active_ids, mode,
     same_speaker[1:] = active_f[1:] == active_f[:-1]
     cut_single = detect_cut_frames(target_c, snap_thresh_px,
                                    same_mask=same_speaker)
-    hold_frames = median_win // 2  # median butuh ~setengah jendela
-    # untuk berbalik ke sisi baru; selama itu crop DITAHAN.
+    hold_frames = median_win // 2  # median needs ~half a window
+    # to flip to the new side; the crop is HELD meanwhile.
     smooth_c = smooth_chain(target_c, median_win, ema_alpha,
                             dead_zone_px, pan_cap_px,
                             cut_frames=cut_single,
                             hold_frames=hold_frames)
-    # Rantai TANPA snap (v6) — untuk perbandingan centering
-    # sebelum-vs-sesudah snap pada data yang sama.
+    # Chain WITHOUT snap (v6) — for before-vs-after-snap centering
+    # comparison on the same data.
     smooth_c_nosnap = smooth_chain(target_c, median_win, ema_alpha,
                                    dead_zone_px, pan_cap_px)
     if cut_single:
         print(f"snap-on-cut single: {len(cut_single)} cut "
-              f"(ambang {snap_thresh_px:.0f} px): "
+              f"(threshold {snap_thresh_px:.0f} px): "
               f"{[(f, round(f / fps, 2)) for f in cut_single]}",
               file=sys.stderr)
-    # --- bukti filter osilasi (v5): seberapa besar osilasi yang ---
-    # dibuang median + perbandingan jendela 0,75 vs 0,5 dtk pada
-    # rantai yang sama (tanpa render ulang). Residual = target mentah
-    # minus target median = ayunan kepala yang terfilter.
+    # --- oscillation-filter evidence (v5): how much oscillation the ---
+    # median removes + 0,75 vs 0,5 s window comparison on the same
+    # chain (no re-render). Residual = raw target minus median
+    # target = filtered head swing.
     resid = np.abs(target_c - target_med)
     osc_segments = []
     _in_seg, _seg_start = False, 0
@@ -776,7 +776,7 @@ def build_v7_plan(st, info, tracks, clusters, active_ids, mode,
     osc_segments = [(round(s / fps, 2), round(e / fps, 2),
                      round(float(resid[s:e + 1].max()), 1))
                     for (s, e) in osc_segments if e - s >= 2]
-    # Perbandingan jendela: rantai yang sama dengan median 0,5 dtk.
+    # Window comparison: same chain with a 0,5 s median.
     win_05 = max(1, int(round(0.5 * fps)))
     if win_05 % 2 == 0:
         win_05 += 1
@@ -795,9 +795,9 @@ def build_v7_plan(st, info, tracks, clusters, active_ids, mode,
         "osc_segments_gt10px": osc_segments,
         "n_osc_segments": len(osc_segments),
     }
-    # Metrik rantai 0,5 dtk (untuk perbandingan — crop-x dihitung
-    # dari smooth_c_05 dengan zoom yang sama seperti rantai utama;
-    # zoom_s dihitung di bawah, jadi bandingkan langkah pusat saja).
+    # 0,5 s chain metrics (for comparison — crop-x computed from
+    # smooth_c_05 with the same zoom as the main chain; zoom_s is
+    # computed below, so compare center steps only).
     d_05 = np.abs(np.diff(smooth_c_05))
     osc_stats["chain_05s"] = {
         "mean_step_px_per_frame": float(d_05.mean()),
@@ -805,7 +805,7 @@ def build_v7_plan(st, info, tracks, clusters, active_ids, mode,
         "frames_step_gt_10px": int((d_05 > 10).sum()),
         "still_pct": float((d_05 == 0).mean() * 100),
     }
-    # Zoom single dari aktivitas orang aktif.
+    # Single zoom from the active person's activity.
     zoom_s = np.ones(n, dtype=float)
     if zoom_max and zoom_max > 1.0:
         zcur = 1.0
@@ -820,8 +820,8 @@ def build_v7_plan(st, info, tracks, clusters, active_ids, mode,
             zcur = zoom_ema_alpha * zt + (1 - zoom_ema_alpha) * zcur
             zoom_s[i] = min(zcur, zoom_max)
 
-    # --- panel split: 2 orang bicara teratas (by aktivitas), kiri=atas ---
-    # Per frame, pilih 2 orang dengan aktivitas tertinggi.
+    # --- split panels: top 2 speaking people (by activity), left=top ---
+    # Per frame, pick the 2 people with the highest activity.
     top_cx = np.zeros(n, dtype=float)
     top_cy = np.zeros(n, dtype=float)
     bot_cx = np.zeros(n, dtype=float)
@@ -830,12 +830,12 @@ def build_v7_plan(st, info, tracks, clusters, active_ids, mode,
     zoom_bot = np.ones(n, dtype=float)
     for i in range(n):
         t = i / fps
-        # 2 orang teratas by aktivitas saat ini
+        # Top 2 people by current activity
         ranked = sorted(ids, key=lambda cid: act_f[cid][i], reverse=True)[:2]
         if len(ranked) < 2:
-            # Fallback: pakai 2 klaster pertama (bila hanya 1 orang).
+            # Fallback: use the first 2 clusters (if only 1 person).
             ranked = (ranked + ids)[:2] if ids else [0, 0]
-        # Urutkan by cx: kecil -> ATAS, besar -> BAWAH.
+        # Sort by cx: small -> TOP, large -> BOTTOM.
         pair = []
         for cid in ranked:
             cx, cy = face_at(cid, t)
@@ -847,19 +847,19 @@ def build_v7_plan(st, info, tracks, clusters, active_ids, mode,
         top_cx[i], top_cy[i] = tcx, tcy
         bot_cx[i], bot_cy[i] = bcx, bcy
         if zoom_max and zoom_max > 1.0:
-            # Zoom per panel dihitung terpisah (EMA per panel).
-            pass  # diisi di bawah (butuh loop berurutan)
+            # Per-panel zoom computed separately (per-panel EMA).
+            pass  # filled below (needs a sequential loop)
     # Haluskan pusat panel split (v5): MEDIAN FILTER + dead zone +
-    # EMA — panel tidak goyang saat kepala geleng/angguk/ketawa
-    # (osilasi yang sama seperti di single). Pakai rantai yang sama
-    # seperti pusat single (median jendela sama, EMA 0,05, dead zone
-    # 25 px, pan-cap 15). Tanpa ini, panel mengikuti posisi wajah
-    # mentah per frame -> goyang.
-    # v7 — SNAP-ON-CUT untuk panel: panel berbasis rank cx (bukan
-    # orang tetap), jadi snap bila cx ATAU cy panel itu lompat
-    # > ambang (potongan kamera; pertukaran rank juga diskontinuitas
-    # yang lebih baik di-snap daripada panel saling melintas).
-    # Simpan seri mentah dulu (cut dihitung dari seri mentah).
+    # EMA — panels do not sway when heads shake/nod/laugh (same
+    # oscillation as in single). Use the same chain as the single
+    # center (same median window, EMA 0,05, dead zone 25 px,
+    # pan-cap 15). Without this, panels follow raw face positions.
+    # per frame -> sway.
+    # v7 — SNAP-ON-CUT for panels: panels are cx-rank-based (not fixed
+    # people), so snap if that panel's cx OR cy jumps > threshold
+    # (camera cut; rank swaps are also discontinuities better snapped
+    # than panels crossing each other).
+    # Save raw series first (cuts computed from raw series).
     top_cx_raw, top_cy_raw = top_cx.copy(), top_cy.copy()
     bot_cx_raw, bot_cy_raw = bot_cx.copy(), bot_cy.copy()
 
@@ -886,19 +886,19 @@ def build_v7_plan(st, info, tracks, clusters, active_ids, mode,
                           dead_zone_px, pan_cap_px,
                           cut_frames=cut_bot, hold_frames=hold_frames)
     if cut_top or cut_bot:
-        print(f"snap-on-cut panel: atas {len(cut_top)} cut "
+            print(f"snap-on-cut panels: top {len(cut_top)} cuts "
               f"{[(f, round(f / fps, 2)) for f in cut_top]}, "
-              f"bawah {len(cut_bot)} cut "
+              f"bottom {len(cut_bot)} cuts "
               f"{[(f, round(f / fps, 2)) for f in cut_bot]}",
               file=sys.stderr)
-    # Zoom per panel (EMA berurutan).
+    # Per-panel zoom (sequential EMA).
     if zoom_max and zoom_max > 1.0:
         zt_cur, zb_cur = 1.0, 1.0
         for i in range(n):
-            # aktivitas orang panel atas/bawah saat ini (by cx rank)
-            # dipakai pendekatan: zoom dari aktivitas tertinggi kedua orang
-            # (panel atas = orang kiri, bawah = orang kanan) — hitung dari
-            # act_f orang yang bersangkutan via pair yang sama.
+            # current top/bottom panel people's activity (by cx rank);
+            # approximation used: zoom from the higher of the two people's
+            # activity (top panel = left person, bottom = right) — computed
+            # from each person's act_f via the same pair.
             t = i / fps
             ranked = sorted(ids, key=lambda cid: act_f[cid][i], reverse=True)[:2]
             if len(ranked) < 2 and ids:
@@ -921,14 +921,14 @@ def build_v7_plan(st, info, tracks, clusters, active_ids, mode,
             zoom_top[i] = min(zt_cur, zoom_max)
             zoom_bot[i] = min(zb_cur, zoom_max)
 
-    # --- metrik ---
-    # Crop-x single (untuk statistik pan).
+    # --- metrics ---
+    # Single crop-x (for pan statistics).
     eff_w = crop_w / zoom_s
     crop_x_s = np.clip(smooth_c - eff_w / 2, 0, fw - eff_w)
     d = np.abs(np.diff(crop_x_s))
-    # v7 — langkah PAN diukur TANPA langkah snap: lompatan snap
-    # (crop melompat ke target baru tepat di cut sumber) BUKAN
-    # goyangan — penonton tidak merasakannya sebagai loncat.
+    # v7 — PAN steps measured WITHOUT snap steps: a snap jump (crop
+    # leaping to the new target exactly at the source cut) is NOT
+    # sway — viewers do not feel it as a jump.
     # Langkah snap = langkah MASUK ke frame snap (d[f-1]).
     snap_step_mask = np.zeros(len(d), dtype=bool)
     for f in cut_single:
@@ -937,11 +937,11 @@ def build_v7_plan(st, info, tracks, clusters, active_ids, mode,
     d_pan = d[~snap_step_mask] if (~snap_step_mask).any() else d
     snap_jumps = [float(abs(smooth_c[f] - smooth_c[f - 1]))
                   for f in cut_single if 0 < f < n]
-    # v3 — "waktu kamera diem": fraksi frame di mana pusat crop
-    # (smooth_c) TIDAK BERGERAK SAMA SEKALI dari frame sebelumnya
-    # (dead zone menahan posisi persis). Diukur pada frame SINGLE
-    # (kamera tunggal yang ditampilkan) dan keseluruhan. Target
-    # >60% frame diem.
+    # v3 — "still-camera time": fraction of frames where the crop
+    # center (smooth_c) does NOT MOVE AT ALL from the previous frame
+    # (dead zone holds the exact position). Measured on SINGLE frames
+    # (the displayed single camera) and overall. Target
+    # >60% still frames.
     dc = np.abs(np.diff(smooth_c))
     single_mask_all = np.asarray(mode_f) == "single"
     still_single = (dc == 0) & single_mask_all[1:]
@@ -950,27 +950,27 @@ def build_v7_plan(st, info, tracks, clusters, active_ids, mode,
         if still_single.size else 0.0
     still_pct_all = float(still_all.mean() * 100) \
         if still_all.size else 0.0
-    # Centering: jarak cx wajah orang aktif (output px) vs tengah (540),
-    # hanya di frame SINGLE yang sudah settle (di luar masa pan: bukan
-    # 0,5 dtk setelah ganti pembicara / ganti mode).
+    # Centering: active person's face cx distance (output px) vs center (540),
+    # only on settled SINGLE frames (outside pan periods: not within
+    # 0,5 s after a speaker change / mode change).
     switch_frames = set()
     for (t, a, b) in []:
         pass
-    # Frame settle: bukan dalam 1,0 dtk setelah switch pembicara atau
-    # perubahan mode. 1,0 dtk (bukan 0,5) karena pan-cap 15 px/frame
-    # butuh ~1,1 dtk untuk menempuh pan ~394 px antar pembicara; frame
-    # di dalam masa pan belum settle dan tidak dihitung di metrik.
+    # Settled frames: not within 1,0 s after a speaker switch or mode
+    # change. 1,0 s (not 0,5) because pan-cap 15 px/frame needs
+    # ~1,1 s to cover a ~394 px inter-speaker pan; frames inside the
+    # pan period are not settled and are excluded from the metric.
     settle_mask = np.ones(n, dtype=bool)
     for i in range(1, n):
         if active_ids[min(i, len(active_ids) - 1)] != active_ids[max(0, min(i - 1, len(active_ids) - 1))]:
             pass
-    # Tandai jendela 1,0 dtk setelah tiap switch (pembicara & mode).
+    # Mark the 1,0 s window after each switch (speaker & mode).
     def mark_unsettle(frame_list):
         for f in frame_list:
             lo = max(0, f)
             hi = min(n, f + int(round(1.0 * fps)))
             settle_mask[lo:hi] = False
-    # Switch pembicara (dari active_ids per sampel -> frame).
+    # Speaker switches (from per-sample active_ids -> frames).
     prev = active_ids[0] if active_ids else None
     for si, cid in enumerate(active_ids):
         if cid != prev:
@@ -978,9 +978,9 @@ def build_v7_plan(st, info, tracks, clusters, active_ids, mode,
             prev = cid
     for (cf, _) in change_frames:
         mark_unsettle([cf])
-    # Error centering (output px): |face_cx - pusat_crop| * skala.
-    # v7: hitung untuk rantai SNAP dan TANPA SNAP (perbandingan
-    # sebelum-vs-sesudah pada data yang sama).
+    # Centering error (output px): |face_cx - crop_center| * scale.
+    # v7: compute for SNAP and NO-SNAP chains (before-vs-after
+    # comparison on the same data).
     def _centering_stats(smooth_series):
         ce_arr = np.zeros(n, dtype=float)
         for i in range(n):
@@ -1001,7 +1001,7 @@ def build_v7_plan(st, info, tracks, clusters, active_ids, mode,
 
     centering, center_err = _centering_stats(smooth_c)
     centering_nosnap, _ = _centering_stats(smooth_c_nosnap)
-    # Durasi mode.
+    # Mode durations.
     n_split = int(sum(1 for m in mode_f if m == "split"))
     n_single = n - n_split
     meta = {
@@ -1066,9 +1066,9 @@ def build_v7_plan(st, info, tracks, clusters, active_ids, mode,
 
 
 def _blit_panel(dst, src_panel, y_off):
-    """Tempel src_panel (1080x960) ke dst (1080x1920) pada offset
-    vertikal y_off. Menangani clipping bila panel sebagian di luar
-    layar (saat slide masuk/keluar)."""
+    """Paste src_panel (1080x960) onto dst (1080x1920) at vertical
+    offset y_off. Handles clipping when the panel is partly off-
+    screen (during slide in/out)."""
     h, w = src_panel.shape[:2]
     y0 = max(0, y_off)
     y1 = min(OUT_H, y_off + h)
@@ -1080,7 +1080,7 @@ def _blit_panel(dst, src_panel, y_off):
 
 
 def _scale_center(frame, scale):
-    """Skala frame di sekitar pusat, crop kembali ke ukuran asal (v4)."""
+    """Scale frame around its center, crop back to original size (v4)."""
     import cv2
     h, w = frame.shape[:2]
     nw, nh = max(2, int(round(w * scale))), max(2, int(round(h * scale)))
@@ -1091,16 +1091,16 @@ def _scale_center(frame, scale):
 
 
 def _zoomblur_blend(out_view, in_view, p):
-    """Transisi zoom-blur (v4): crossfade + scale punch + blur ringan.
+    """Zoom-blur transition (v4): crossfade + scale punch + light blur.
 
-    p = progress transisi 0..1. View keluar membesar 1,0 -> 1,05,
-    view masuk mengecil 1,05 -> 1,0 — mata membaca "pindah kamera",
-    bukan dissolve. Blur (sigma maks 3) memuncak di tengah transisi
-    dan nol di ujung — frame settle tetap bersih.
+    p = transition progress 0..1. Outgoing view grows 1,0 -> 1,05,
+    incoming view shrinks 1,05 -> 1,0 — the eye reads "camera move",
+    not a dissolve. Blur (sigma max 3) peaks mid-transition and is
+    zero at the ends — settled frames stay clean.
     """
     import cv2
     import math
-    punch = math.sin(math.pi * p)  # 0 di ujung, 1 di tengah
+    punch = math.sin(math.pi * p)  # 0 at ends, 1 in the middle
     out_s = _scale_center(out_view, 1.0 + 0.05 * p)
     in_s = _scale_center(in_view, 1.05 - 0.05 * p)
     if punch > 0.05:
@@ -1112,18 +1112,18 @@ def _zoomblur_blend(out_view, in_view, p):
 
 def render_v4(input_path, plan, info, out_path, trans_mode="slide",
               trans_ease=False):
-    """Render v4: single / split / transisi, per frame (OpenCV).
+    """Render v4: single / split / transitions, per frame (OpenCV).
 
-    SINGLE (alpha=0): crop 405x720 (zoom) berpusat smooth_c -> 1080x1920.
-    SPLIT (alpha=1): 2 panel 1080x960; panel atas crop 540x480 di
-      (top_cx, top_cy), bawah di (bot_cx, bot_cy) -> tiap 1080x960.
-    Transisi (0<alpha<1) — v4, empat kandidat (trans_s ~0,2-0,25 dtk):
-      "slide": panel geser vertikal (v3), + trans_ease = smoothstep
-        pada posisi slide (masuk-keluar mulus, fase 3-susun lebih cepat).
-      "zoomblur": crossfade + scale punch 5% + blur ringan (sigma<=3).
-      "xfade": crossfade polos (v2, tapi trans_s pendek 0,2 dtk).
-      "cut": hard cut sesuai mode frame ini (trans_s=0 -> alpha biner).
-    Kembalikan jumlah frame yang ditulis.
+    SINGLE (alpha=0): 405x720 crop (zoom) centered on smooth_c -> 1080x1920.
+    SPLIT (alpha=1): 2 panels 1080x960; top panel crops 540x480 at
+      (top_cx, top_cy), bottom at (bot_cx, bot_cy) -> each 1080x960.
+    Transitions (0<alpha<1) — v4, four candidates (trans_s ~0,2-0,25 s):
+      "slide": panels slide vertically (v3), + trans_ease = smoothstep
+        on slide position (smooth in/out, 3-stack phase passes faster).
+      "zoomblur": crossfade + 5% scale punch + light blur (sigma<=3).
+      "xfade": plain crossfade (v2, but short trans_s 0,2 s).
+      "cut": hard cut per this frame's mode (trans_s=0 -> binary alpha).
+    Returns the number of frames written.
     """
     import cv2
     import numpy as np
@@ -1131,13 +1131,13 @@ def render_v4(input_path, plan, info, out_path, trans_mode="slide",
     crop_w = plan["crop_w"]
     cap = cv2.VideoCapture(input_path)
     if not cap.isOpened():
-        raise RuntimeError(f"tidak bisa membuka video: {input_path}")
+        raise RuntimeError(f"cannot open video: {input_path}")
     fps = info["fps"]
     fourcc = cv2.VideoWriter_fourcc(*"mp4v")
     vw = cv2.VideoWriter(out_path, fourcc, fps, (OUT_W, OUT_H))
     if not vw.isOpened():
         cap.release()
-        raise RuntimeError(f"tidak bisa membuka writer: {out_path}")
+        raise RuntimeError(f"cannot open writer: {out_path}")
     n = len(plan["mode_f"])
     n_written = 0
     i = 0
@@ -1187,10 +1187,10 @@ def render_v4(input_path, plan, info, out_path, trans_mode="slide",
         if a >= 1.0:
             vw.write(split)
         elif trans_mode == "slide":
-            # SLIDE (v3/v4): single di bawah; panel ATAS geser turun
-            # dari atas, panel BAWAH geser naik dari bawah. Tanpa
-            # blending. v4: trans_ease = smoothstep pada posisi slide
-            # (masuk-keluar mulus, fase 3-susun lewat lebih cepat).
+            # SLIDE (v3/v4): single underneath; TOP panel slides down
+            # from above, BOTTOM panel slides up from below. No
+            # blending. v4: trans_ease = smoothstep on slide position
+            # (smooth in/out, 3-stack phase passes faster).
             out = single.copy()
             ae = a * a * (3.0 - 2.0 * a) if trans_ease else a
             top_y = int(round(-PANEL_H * (1.0 - ae)))
@@ -1199,8 +1199,8 @@ def render_v4(input_path, plan, info, out_path, trans_mode="slide",
             _blit_panel(out, split[PANEL_H:OUT_H], bot_y)
             vw.write(out)
         elif trans_mode == "zoomblur":
-            # ZOOM-BLUR (v4): crossfade + scale punch + blur ringan.
-            # Mata membaca "pindah kamera", bukan dissolve.
+            # ZOOM-BLUR (v4): crossfade + scale punch + light blur.
+            # The eye reads "camera move", not a dissolve.
             entering = plan["mode_f"][i] == "split"
             p = a if entering else 1.0 - a
             if entering:
@@ -1209,10 +1209,10 @@ def render_v4(input_path, plan, info, out_path, trans_mode="slide",
                 out_v, in_v = split, single
             vw.write(_zoomblur_blend(out_v, in_v, p))
         elif trans_mode == "cut":
-            # HARD CUT (v4): tulis sesuai mode frame ini (tanpa ramp).
+            # HARD CUT (v4): write per this frame's mode (no ramp).
             vw.write(split if plan["mode_f"][i] == "split" else single)
         else:
-            # xfade (seperti v2; v4 pakai trans_s pendek 0,2 dtk).
+            # xfade (like v2; v4 uses short trans_s 0,2 s).
             blended = cv2.addWeighted(single, 1.0 - a, split, a, 0)
             vw.write(blended)
         n_written += 1
@@ -1224,7 +1224,7 @@ def render_v4(input_path, plan, info, out_path, trans_mode="slide",
 
 
 def _dump_plan(plan, path):
-    """Simpan rencana per frame (npz) untuk render ulang (v4)."""
+    """Save the per-frame plan (npz) for re-rendering (v4)."""
     import numpy as np
     np.savez(path,
              mode_f=np.array(plan["mode_f"]),
@@ -1251,7 +1251,7 @@ def _dump_plan(plan, path):
 
 
 def _load_plan(path, trans_s, fps):
-    """Muat rencana dari npz; alpha dihitung ulang utk trans_s ini (v4)."""
+    """Load plan from npz; alpha recomputed for this trans_s (v4)."""
     import numpy as np
     d = np.load(path, allow_pickle=False)
     mode_f = [str(x) for x in d["mode_f"]]
@@ -1278,75 +1278,75 @@ def main() -> int:
     ap.add_argument("--input", required=True)
     ap.add_argument("--model", default=None)
     ap.add_argument("--sample-fps", type=float, default=5.0,
-                    help="v6: 5,0 fps (v5: 2,0) — sampling rapat agar "
-                         "median filter menangkap osilasi kepala 2-4 Hz "
-                         "(geleng/angguk/ketawa)")
+                    help="v6: 5,0 fps (v5: 2,0) — dense sampling so the "
+                         "median filter catches 2-4 Hz head oscillation "
+                         "(shake/nod/laugh)")
     ap.add_argument("--ema-alpha", type=float, default=0.05,
-                    help="v5: 0,05 (v4: 0,08) — respons lebih lambat + "
-                         "lebih stabil, bersama median filter")
+                    help="v5: 0,05 (v4: 0,08) — slower response + "
+                         "more stable, together with the median filter")
     ap.add_argument("--median-window-s", type=float, default=0.75,
-                    help="v5: jendela median filter pada target cx "
-                         "(0,75 dtk = 19 frame @25fps) — buang osilasi "
-                         "kepala geleng/angguk/ketawa, pertahankan step")
+                    help="v5: median-filter window on target cx "
+                         "(0,75 s = 19 frames @25fps) — remove head "
+                         "shake/nod/laugh oscillation, preserve steps")
     ap.add_argument("--snap-thresh-px", type=float, default=120.0,
-                    help="v7: ambang snap-on-cut (px) — target mentah "
-                         "lompat > ini antar frame berturut-turut DENGAN "
-                         "pembicara aktif sama = potongan kamera -> crop "
-                         "langsung lompat ke target (tanpa EMA/dead zone/"
-                         "pan-cap), lalu tahan setengah jendela median. "
-                         "Ganti pembicara TETAP pan halus (tidak di-snap). "
-                         "Diuji offline dari data v6: 100 dan 120 "
-                         "menangkap 14 cut yang sama, 150 kehilangan 2 "
-                         "cut 142-143 px — dipakai 120.")
+                    help="v7: snap-on-cut threshold (px) — raw target "
+                         "jumping > this between consecutive frames WITH "
+                         "the same active speaker = camera cut -> crop "
+                         "jumps straight to target (no EMA/dead zone/"
+                         "pan-cap), then holds half the median window. "
+                         "Speaker changes STILL pan smoothly (no snap). "
+                         "Tested offline from v6 data: 100 and 120 "
+                         "catch the same 14 cuts, 150 misses 2 cuts of "
+                         "142-143 px — 120 is used.")
     ap.add_argument("--switch-confirm", type=float, default=0.8)
     ap.add_argument("--switch-margin", type=float, default=1.3)
     ap.add_argument("--x-gap", type=float, default=200.0,
-                    help="Jarak x minimum antar klaster orang (200 = "
-                         "pemuda & UNION WELL terpisah)")
+                    help="Minimum x distance between person clusters (200 = "
+                         "young man & UNION WELL separated)")
     ap.add_argument("--anchor-cx", type=float, nargs="+", default=None,
-                    help="v6: pusat klaster dari v5 (mis. 591 818) — "
-                         "pakai ini sebagai klaster, lewati clustering. "
-                         "Menjaga pengelompokan orang identik dengan v5 "
-                         "saat sampling naik ke 5fps")
+                    help="v6: cluster centers from v5 (e.g. 591 818) — "
+                         "use these as clusters, skip clustering. "
+                         "Keeps person grouping identical to v5 when "
+                         "sampling rises to 5fps")
     ap.add_argument("--speak-thresh", type=float, default=2.5,
-                    help="v6: aktivitas mulut RATE (per detik) di atas "
-                         "ini = bicara. 2,5 dipilih dari kalibrasi probe "
-                         "(v5: 1,0 mentah @2fps; rate 5fps ~4x skala "
-                         "mentah 2fps karena aliasing osilasi) — "
-                         "menghasilkan 4 blok split (vs 5 di v5)")
+                    help="v6: mouth activity RATE (per second) above "
+                         "this = speaking. 2,5 chosen from probe calibration "
+                         "(v5: 1,0 raw @2fps; 5fps rate ~4x the raw 2fps "
+                         "scale due to oscillation aliasing) — "
+                         "yields 4 split blocks (vs 5 in v5)")
     ap.add_argument("--min-presence", type=float, default=0.4,
-                    help="Fraksi sampel minimum agar klaster dianggap "
-                         "orang (buang false positive tepi frame)")
+                    help="Minimum sample fraction for a cluster to count as a "
+                         "person (drops frame-edge false positives)")
     ap.add_argument("--split-enter-s", type=float, default=0.5,
-                    help="Detik >=2 bicara sebelum masuk mode split")
+                    help="Seconds of >=2 speaking before entering split mode")
     ap.add_argument("--split-exit-s", type=float, default=0.8,
-                    help="Detik <2 bicara sebelum kembali single")
+                    help="Seconds of <2 speaking before returning to single")
     ap.add_argument("--trans-s", type=float, default=0.25,
-                    help="Durasi transisi single<->split (v4: 0,2-0,25; "
+                    help="Single<->split transition duration (v4: 0,2-0,25; "
                          "0 = hard cut)")
     ap.add_argument("--trans-mode", default="slide",
                     choices=["slide", "xfade", "zoomblur", "cut"],
-                    help="Jenis transisi v4: slide (v3 + --trans-ease), "
-                         "xfade (v2, trans_s pendek), zoomblur "
+                    help="v4 transition type: slide (v3 + --trans-ease), "
+                         "xfade (v2, short trans_s), zoomblur "
                          "(crossfade + scale punch + blur), cut (hard cut)")
     ap.add_argument("--trans-ease", action="store_true",
-                    help="v4: easing smoothstep pada posisi slide")
+                    help="v4: smoothstep easing on slide position")
     ap.add_argument("--plan-dump", default=None,
-                    help="v4: simpan rencana per frame (npz) untuk "
-                         "render ulang kandidat transisi lain")
+                    help="v4: save per-frame plan (npz) for re-rendering "
+                         "other transition candidates")
     ap.add_argument("--plan-load", default=None,
-                    help="v4: muat rencana dari npz (skip sampling + "
-                         "plan, langsung render) — trans-s/trans-mode "
-                         "boleh beda dari run aslinya")
+                    help="v4: load plan from npz (skip sampling + plan, "
+                         "render directly) — trans-s/trans-mode may "
+                         "differ from the original run")
     ap.add_argument("--dead-zone-px", type=float, default=25.0,
-                    help="v5: 25 px (v4: 20 px) — gerakan target < ini "
-                         "px dari posisi crop saat ini diabaikan — "
-                         "kamera DIAM (anggukan kuat >20 px ikut "
-                         "tertahan)")
+                    help="v5: 25 px (v4: 20 px) — target motion < this many "
+                         "px from the current crop position is ignored — "
+                         "camera STILL (strong nods >20 px are also "
+                         "held)")
     ap.add_argument("--min-single-s", type=float, default=1.0,
-                    help="v3: durasi minimum mode single (gabungkan run "
-                         "single interior yang lebih pendek — cegah "
-                         "toggling cepat + transisi tumpang tindih)")
+                    help="v3: minimum single-mode duration (merge shorter "
+                         "interior single runs — prevents rapid toggling "
+                         "+ overlapping transitions)")
     ap.add_argument("--pan-cap-px", type=float, default=15.0)
     ap.add_argument("--zoom-max", type=float, default=1.02)
     ap.add_argument("--zoom-ema-alpha", type=float, default=0.02)
@@ -1356,19 +1356,19 @@ def main() -> int:
     ap.add_argument("--report-out", default=None)
     args = ap.parse_args()
 
-    # v4: render-ulang dari plan yang sudah didump (skip sampling +
-    # plan — trans-s / trans-mode boleh beda dari run aslinya).
+    # v4: re-render from a dumped plan (skip sampling + plan —
+    # trans-s / trans-mode may differ from the original run).
     if args.plan_load:
         st = load_smooth_track()
         info = st.ffprobe_info(args.input)
         plan = _load_plan(args.plan_load, args.trans_s, info["fps"])
-        print(f"plan dimuat: {args.plan_load} "
+        print(f"plan loaded: {args.plan_load} "
               f"(trans_s={args.trans_s}, mode={args.trans_mode})",
               file=sys.stderr)
         n_written = render_v4(args.input, plan, info, args.out,
                               trans_mode=args.trans_mode,
                               trans_ease=args.trans_ease)
-        print(f"render: {n_written} frame -> {args.out}", file=sys.stderr)
+        print(f"render: {n_written} frames -> {args.out}", file=sys.stderr)
         return 0
 
     import cv2
@@ -1376,52 +1376,52 @@ def main() -> int:
     reframe = st.load_reframe()
     model = reframe.find_model(args.model)
     if not model:
-        print("GAGAL: model YuNet tidak ditemukan.", file=sys.stderr)
+        print("FAILED: YuNet model not found.", file=sys.stderr)
         return 2
     info = st.ffprobe_info(args.input)
     print(f"input: {info['w']}x{info['h']} {info['fps']:.2f}fps "
-          f"{info['duration']:.2f} dtk", file=sys.stderr)
+          f"{info['duration']:.2f} s", file=sys.stderr)
 
-    # 1. Sampel wajah + frame.
+    # 1. Sample faces + frames.
     samples, _ = st.sample_speakers(args.input, model, args.sample_fps)
     n_face = sum(1 for s in samples if s["faces"])
-    print(f"sampel: {len(samples)}, {n_face} berwajah", file=sys.stderr)
+    print(f"samples: {len(samples)}, {n_face} with faces", file=sys.stderr)
     if not samples or n_face == 0:
-        print("GAGAL: tidak ada wajah terdeteksi.", file=sys.stderr)
+        print("FAILED: no faces detected.", file=sys.stderr)
         return 2
 
-    # 2. Klaster orang + track (v6: anchor ke pusat v5 bila diminta).
+    # 2. Person clusters + tracks (v6: anchor to v5 centers if asked).
     clusters, tracks = build_person_tracks(
         st, samples, x_gap=args.x_gap, min_presence=args.min_presence,
         anchor_cx=args.anchor_cx)
-    print(f"orang terdeteksi: {len(clusters)} "
+    print(f"people detected: {len(clusters)} "
           f"(cx: {[round(c['cx']) for c in clusters]})", file=sys.stderr)
     for c in clusters:
         got = sum(1 for _, f in tracks[c["id"]] if f)
-        print(f"  orang {c['id']}: cx~{c['cx']:.0f}, "
-              f"{got}/{len(tracks[c['id']])} sampel berwajah", file=sys.stderr)
+        print(f"  person {c['id']}: cx~{c['cx']:.0f}, "
+              f"{got}/{len(tracks[c['id']])} samples with faces", file=sys.stderr)
 
-    # 3. Aktivitas mulut (RATE per detik, v6) + orang aktif + mode.
+    # 3. Mouth activity (RATE per second, v6) + active person + mode.
     sample_times = [s["t"] for s in samples]
     acts = compute_activities_rate(st, cv2, samples, clusters, tracks)
-    # Jendela smooth ~1,5 dtk (v5: window=3 @2fps = 1,5 dtk) — di 5 fps
-    # window 3 cuma 0,6 dtk (terlalu berisik); pakai ganjil terdekat
-    # dari 1,5 * sample_fps (= 7 @5fps = 1,4 dtk).
+    # Smooth window ~1,5 s (v5: window=3 @2fps = 1,5 s) — at 5 fps
+    # window 3 is only 0,6 s (too noisy); use the nearest odd number
+    # to 1,5 * sample_fps (= 7 @5fps = 1,4 s).
     smooth_win = max(3, int(round(1.5 * args.sample_fps)))
     if smooth_win % 2 == 0:
         smooth_win += 1
-    print(f"jendela smooth aktivitas: {smooth_win} sampel "
-          f"({smooth_win / args.sample_fps:.1f} dtk)", file=sys.stderr)
+    print(f"activity smooth window: {smooth_win} samples "
+          f"({smooth_win / args.sample_fps:.1f} s)", file=sys.stderr)
     acts_s = {cid: st.smooth_series(v, window=smooth_win)
               for cid, v in acts.items()}
     for cid in acts:
         import numpy as np
-        print(f"  aktivitas orang {cid}: mean {np.mean(acts[cid]):.3f}, "
+        print(f"  person {cid} activity: mean {np.mean(acts[cid]):.3f}, "
               f"max {np.max(acts[cid]):.3f}", file=sys.stderr)
     active_ids, switches = active_person_series(
         clusters, acts_s, sample_times,
         switch_confirm_s=args.switch_confirm, margin=args.switch_margin)
-    print(f"orang aktif: {len(switches)} kali pindah: "
+    print(f"active person: {len(switches)} switches: "
           f"{[(round(t, 1), a, b) for t, a, b in switches]}", file=sys.stderr)
     mode, mode_changes, speaking_count = mode_series(
         clusters, acts_s, sample_times, speak_thresh=args.speak_thresh,
@@ -1430,12 +1430,12 @@ def main() -> int:
     n_split = sum(1 for m in mode if m == "split")
     _dt = (sample_times[1] - sample_times[0]) if len(sample_times) > 1 \
         else 0.5
-    print(f"mode: split {n_split}/{len(mode)} sampel "
-          f"({n_split * _dt:.1f} dtk), perubahan: "
+    print(f"mode: split {n_split}/{len(mode)} samples "
+          f"({n_split * _dt:.1f} s), changes: "
           f"{[(round(t, 1), a, b) for t, a, b in mode_changes]}",
           file=sys.stderr)
 
-    # 4. Rencana per frame (v5: median filter + gate per-frame;
+    # 4. Per-frame plan (v5: median filter + per-frame gate;
     # v7: + snap-on-cut).
     plan = build_v7_plan(
         st, info, tracks, clusters, active_ids, mode, sample_times,
@@ -1447,48 +1447,48 @@ def main() -> int:
         video_path=args.input, model_path=model,
         snap_thresh_px=args.snap_thresh_px)
     meta = plan["meta"]
-    print(f"kehalusan: max step {meta['max_step_px_per_frame']:.1f} px/frame, "
+    print(f"smoothness: max step {meta['max_step_px_per_frame']:.1f} px/frame, "
           f"mean {meta['mean_step_px_per_frame']:.2f}, "
           f">10px: {meta['frames_step_gt_10px']}, "
           f">20px: {meta['frames_step_gt_20px']}", file=sys.stderr)
-    print(f"kamera diem: {meta['still_pct_single']:.0f}% frame single "
-          f"diem ({meta['frames_still_single']}/"
-          f"{meta['frames_single']}), keseluruhan "
+    print(f"still camera: {meta['still_pct_single']:.0f}% of single frames "
+          f"still ({meta['frames_still_single']}/"
+          f"{meta['frames_single']}), overall "
           f"{meta['still_pct_all']:.0f}%", file=sys.stderr)
     print(f"centering (settle): mean {meta['centering']['mean_px']:.1f} px, "
           f"max {meta['centering']['max_px']:.1f} px, "
-          f"dalam +-40px: {meta['centering']['pct_within_40px']:.0f}% "
+          f"within +-40px: {meta['centering']['pct_within_40px']:.0f}% "
           f"({meta['centering']['frames_within_40px']}/"
           f"{meta['centering']['frames_settled']} frame)", file=sys.stderr)
     print(f"snap-on-cut: single {meta['n_snaps_single']} cut, "
-          f"panel atas {meta['n_snaps_top']}, bawah "
-          f"{meta['n_snaps_bot']} (ambang "
-          f"{meta['snap_thresh_px']:.0f} px); centering TANPA snap: "
+          f"top panel {meta['n_snaps_top']}, bottom "
+          f"{meta['n_snaps_bot']} (threshold "
+          f"{meta['snap_thresh_px']:.0f} px); centering WITHOUT snap: "
           f"mean {meta['centering_nosnap']['mean_px']:.1f} px, "
-          f"dalam +-40px: "
+          f"within +-40px: "
           f"{meta['centering_nosnap']['pct_within_40px']:.0f}% "
-          f"-> DENGAN snap: mean "
-          f"{meta['centering']['mean_px']:.1f} px, dalam +-40px: "
+          f"-> WITH snap: mean "
+          f"{meta['centering']['mean_px']:.1f} px, within +-40px: "
           f"{meta['centering']['pct_within_40px']:.0f}%",
           file=sys.stderr)
-    print(f"mode durasi: single {meta['single_seconds']:.1f} dtk, "
-          f"split {meta['split_seconds']:.1f} dtk", file=sys.stderr)
+    print(f"mode durations: single {meta['single_seconds']:.1f} s, "
+          f"split {meta['split_seconds']:.1f} s", file=sys.stderr)
     osc = meta["oscillation"]
-    print(f"osilasi kepala (median {osc['median_window_s']} dtk): "
+    print(f"head oscillation (median {osc['median_window_s']} s): "
           f"resid mean {osc['resid_mean_px']:.1f} px, "
           f"max {osc['resid_max_px']:.1f} px, "
           f"p95 {osc['resid_p95_px']:.1f} px; "
-          f"segmen osilasi >10px: {osc['n_osc_segments']} "
+          f"oscillation segments >10px: {osc['n_osc_segments']} "
           f"{osc['osc_segments_gt10px']}", file=sys.stderr)
     c05 = osc["chain_05s"]
-    print(f"jendela median 0,5 dtk (banding): resid mean "
+    print(f"0,5 s median window (comparison): resid mean "
           f"{osc['resid_mean_05s_px']:.1f} px, max "
-          f"{osc['resid_max_05s_px']:.1f} px; rantai: mean step "
+          f"{osc['resid_max_05s_px']:.1f} px; chain: mean step "
           f"{c05['mean_step_px_per_frame']:.2f}, max "
           f"{c05['max_step_px_per_frame']:.1f}, >10px: "
-          f"{c05['frames_step_gt_10px']}, diem "
+          f"{c05['frames_step_gt_10px']}, still "
           f"{c05['still_pct']:.0f}%", file=sys.stderr)
-    print(f"mode per-frame (pasca gate): "
+    print(f"per-frame mode (post-gate): "
           f"{[(c['t'], c['to']) for c in meta['mode_changes_frames']]}",
           file=sys.stderr)
     if args.zoom_max > 1.0:
@@ -1496,7 +1496,7 @@ def main() -> int:
               f"max {meta['zoom_max_used']:.3f}, "
               f"mean {meta['zoom_mean']:.3f}", file=sys.stderr)
 
-    # v4: dump plan untuk render ulang kandidat transisi lain.
+    # v4: dump plan for re-rendering other transition candidates.
     if args.plan_dump:
         _dump_plan(plan, args.plan_dump)
         print(f"plan: {args.plan_dump}", file=sys.stderr)
@@ -1505,9 +1505,9 @@ def main() -> int:
     n_written = render_v4(args.input, plan, info, args.out,
                           trans_mode=args.trans_mode,
                           trans_ease=args.trans_ease)
-    print(f"render: {n_written} frame -> {args.out}", file=sys.stderr)
+    print(f"render: {n_written} frames -> {args.out}", file=sys.stderr)
 
-    # 6. Simpan track + laporan.
+    # 6. Save track + report.
     if args.track_out:
         out = {"input": args.input, "info": info,
                "sample_fps": args.sample_fps,
@@ -1577,7 +1577,7 @@ def main() -> int:
         rep["mode"] = mode
         with open(args.report_out, "w", encoding="utf-8") as f:
             json.dump(rep, f, ensure_ascii=False, indent=2)
-        print(f"laporan: {args.report_out}", file=sys.stderr)
+        print(f"report: {args.report_out}", file=sys.stderr)
     print("OK", file=sys.stderr)
     return 0
 

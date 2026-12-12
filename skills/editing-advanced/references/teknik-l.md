@@ -1,171 +1,171 @@
-# (l) Caption posisi dinamis + safe zone
+# (l) Dynamic-position captions + safe zone
 
-> Induk: [`../SKILL.md`](../SKILL.md) (prinsip, matriks keputusan, indeks).
+> Parent: [`../SKILL.md`](../SKILL.md) (principles, decision matrix, index).
 >
-> **Satu sumber kebenaran untuk angka caption:**
+> **Single source of truth for caption numbers:**
 > [`../clip-production/references/caption-preset.md`](../../clip-production/references/caption-preset.md)
-> + preset dua varian di
+> + the two-variant preset in
 > [`../../../references/platform-specs.md`](../../../references/platform-specs.md)
-> §2.4. Angka di file ini MENGIKUTI kedua sumber itu; bila berbeda, preset
-> yang menang.
+> §2.4. Numbers in this file FOLLOW those two sources; on any difference, the preset
+> wins.
 >
-> Label fakta: `[teruji]` = dijalankan/diukur sendiri; `[dari-repo]` = klaim
-> lama, belum diuji ulang; `[perlu-verifikasi]` = belum bisa dipastikan.
+> Fact labels: `[tested]` = run/measured ourselves; `[from-repo]` = old
+> claim, not re-tested; `[needs-verification]` = not yet confirmable.
 
-## Tujuan
+## Goal
 
-Caption kata-per-kata yang POSISINYA BERPINDAH mengikuti aksi —
-kadang di atas, kadang tengah-bawah — supaya tidak pernah menutupi visual
-penting. Plus aturan safe zone: caption JANGAN di strip bawah tempat judul
-video muncul.
+Word-by-word captions whose POSITION MOVES following the action —
+sometimes at the top, sometimes lower-middle — so they never cover important
+visuals. Plus the safe-zone rule: captions must NOT sit in the bottom strip where the
+video title appears.
 
-## Kapan dipakai
+## When to use
 
-Selalu. Ini bukan hiasan — ini yang menentukan apakah penonton
-bisa membaca caption DAN melihat aksinya sekaligus.
+Always. This isn't decoration — it decides whether viewers
+can read the caption AND see the action at once.
 
-## Kapan TIDAK dipakai
+## When NOT to use
 
-- Teknik ini tidak pernah "tidak dipakai" — yang berubah hanya PRESET-nya:
-  Shorts-only bila klip HANYA tayang di YouTube Shorts, cross-post bila
-  tayang di >1 platform (lihat § Preset di bawah). Jangan memakai preset
-  Shorts-only untuk klip cross-post.
+- This technique is never "not used" — only the PRESET changes:
+  Shorts-only if the clip airs ONLY on YouTube Shorts, cross-post if it
+  airs on >1 platform (see § Preset below). Don't use the
+  Shorts-only preset for cross-post clips.
 
-## Input yang dibutuhkan
+## Required input
 
-- Preset caption yang dipakai (Shorts-only atau cross-post — lihat
+- Caption preset in use (Shorts-only or cross-post — see
   `../../../references/platform-specs.md` §2.4).
-- Screenshot HP / frame render untuk verifikasi posisi (metode lingkaran
-  hijau di bawah).
+- Phone screenshot / render frame to verify position (green-circle
+  method below).
 
-## Langkah
+## Steps
 
-### APA
+### WHAT
 
-Caption kata-per-kata yang POSISINYA BERPINDAH mengikuti aksi —
-kadang di atas, kadang tengah-bawah — supaya tidak pernah menutupi visual
-penting. Plus aturan safe zone: caption JANGAN di strip bawah tempat judul
-video Shorts muncul.
+Word-by-word captions whose POSITION MOVES following the action —
+sometimes at the top, sometimes lower-middle — so they never cover important
+visuals. Plus the safe-zone rule: captions must NOT sit in the bottom strip where the
+Shorts video title appears.
 
-### CONTOH (dari video referensi)
+### EXAMPLE (from reference video)
 
-Ref 4 (Gaku Lange): caption putih bold + outline hitam yang
-posisinya berpindah-pindah mengikuti aksi. Pelajaran dari review video fakta
-listicle: caption yang ditaruh terlalu bawah KETUTUP judul/deskripsi/nama
-channel di UI Shorts (screenshot reviewer: caption "BARU DEWASA DI UMUR 150"
-tertutup teks judul).
+Ref 4 (Gaku Lange): bold white captions + black outline whose
+position keeps moving following the action. Lesson from a fact-listicle video
+review: captions placed too low get COVERED by the title/description/channel name
+in the Shorts UI (reviewer screenshot: caption "BARU DEWASA DI UMUR 150"
+covered by title text).
 
-### Preset caption (satu sumber kebenaran)
+### Caption presets (single source of truth)
 
-| Preset | Tepi bawah caption | Pakai saat |
+| Preset | Caption bottom edge | Use when |
 |---|---|---|
-| **Shorts-only** | y1500–1560 (PASS s.d. 1600; judul Shorts ~y1620) | Klip HANYA tayang di YouTube Shorts |
-| **Cross-post** | y≤1248 | Klip tayang di >1 platform (TikTok/Reels/Shorts) |
+| **Shorts-only** | y1500–1560 (PASS up to 1600; Shorts title ~y1620) | Clip airs ONLY on YouTube Shorts |
+| **Cross-post** | y≤1248 | Clip airs on >1 platform (TikTok/Reels/Shorts) |
 
-Detail lengkap (font Montserrat ExtraBold, ASS PlayRes 1080x1920 eksplisit,
-nilai per preset): lihat
+Full details (Montserrat ExtraBold font, explicit ASS PlayRes 1080x1920,
+per-preset values): see
 [`../clip-production/references/caption-preset.md`](../../clip-production/references/caption-preset.md)
-dan `../../../references/platform-specs.md` §2.4 + `../../../config.example.yaml`
-(bagian `caption`).
+and `../../../references/platform-specs.md` §2.4 + `../../../config.example.yaml`
+(`caption` section).
 
-> **Konflik yang dicatat jujur:** zona Shorts-only (y1500–1560) konsisten
-> dengan pengukuran ORGANIK Shorts `[teruji — metode lingkaran hijau]`, tapi
-> MELANGGAR safe zone template iklan Google (aman hanya s.d. y1248). Untuk
-> cross-post, caption di y1500–1560 masih lolos tipis di TikTok organik
-> (aman s.d. y1586) tapi GAGAL di template iklan TikTok (aman s.d. y1260).
-> Default = cross-post bila klip tayang di >1 platform.
+> **Honestly recorded conflict:** the Shorts-only zone (y1500–1560) is consistent
+> with ORGANIC Shorts measurements `[tested — green-circle method]`, but
+> VIOLATES the Google ad-template safe zone (safe only up to y1248). For
+> cross-post, captions at y1500–1560 still barely pass on organic TikTok
+> (safe up to y1586) but FAIL the TikTok ad template (safe up to y1260).
+> Default = cross-post if the clip airs on >1 platform.
 
-> **Catatan angka lama (diselaraskan, bukan dihapus):** aturan lama menulis
-> "tepi bawah y≈1500–1560 (~360–420px dari bawah frame)" dan "mulai dari
-> MarginV=350" — angka-angka itu adalah NILAI PRESET SHORTS-ONLY di atas,
-> bukan aturan terpisah. Jangan memakai "360–420px" atau "MarginV=350"
-> sebagai angka sendiri; pakai preset (tautan di atas). Quirk libass
-> (FontSize/MarginV diskalakan ~6,67x di video 1920p bila PlayRes tidak
-> eksplisit) tetap berlaku sebagai PENJELASAN mengapa preset memakai
-> PlayResX=1080/PlayResY=1920 eksplisit [dari-repo]; uji ASS PlayRes
-> eksplisit → FontSize = piksel nyata masih [perlu-verifikasi] (audit §11.2).
+> **Old-numbers note (aligned, not deleted):** the old rule wrote
+> "bottom edge y≈1500–1560 (~360–420px from frame bottom)" and "start from
+> MarginV=350" — those numbers are the SHORTS-ONLY PRESET VALUES above,
+> not separate rules. Don't use "360–420px" or "MarginV=350"
+> as standalone numbers; use the preset (link above). The libass quirk
+> (FontSize/MarginV scaled ~6,67x on 1920p video when PlayRes isn't
+> explicit) still holds as the EXPLANATION for why the preset uses explicit
+> PlayResX=1080/PlayResY=1920 [from-repo]; the explicit ASS PlayRes test
+> → FontSize = real pixels is still [needs-verification] (audit §11.2).
 
-### Aturan posisi FINAL (preset Shorts-only, frame 1080x1920) — zona "tangan"
+### FINAL position rule (Shorts-only preset, 1080x1920 frame) — "hand" zone
 
-- **Tepi bawah caption y≈1500–1560.** Ini zona tengah-bawah frame — di
-  bawah wajah/dada subjek, di atas judul Shorts. Tiga syarat: (a) tidak
-  menutupi wajah/badan subjek (wajah umumnya di 2/3 atas frame); (b)
-  tidak menyentuh overlay judul/deskripsi Shorts (mulai ~y1620 — jaga jarak
-  ≥~50px); (c) tidak lebih tinggi dari y1450 (terlalu tinggi = menutupi
-  gambar lagi).
-- Kalau aksi sedang di bawah (tangan/objek di zona caption), pindahkan
-  caption ke ATAS (y≈200–400) untuk segmen itu saja.
-- Kalau memakai caption tengah (Ref 5), lihat alternatif di bawah — zona
-  tengah butuh komposisi ruang kosong, bukan sekadar posisi.
-- **Preset cross-post:** semua angka di atas diganti tepi bawah y≤1248
-  (lihat preset) — zona "tangan" tidak berlaku untuk cross-post.
+- **Caption bottom edge y≈1500–1560.** This is the frame's lower-middle zone —
+  below the subject's face/chest, above the Shorts title. Three requirements: (a) doesn't
+  cover the subject's face/body (face generally in the top 2/3 of frame); (b)
+  doesn't touch the Shorts title/description overlay (starts ~y1620 — keep
+  ≥~50px gap); (c) no higher than y1450 (too high = covers the
+  image again).
+- If the action is at the bottom (hands/objects in the caption zone), move
+  the caption to the TOP (y≈200–400) for that segment only.
+- If using center captions (Ref 5), see the alternative below — the center
+  zone needs empty-space composition, not just position.
+- **Cross-post preset:** all numbers above are replaced by bottom edge y≤1248
+  (see preset) — the "hand" zone doesn't apply to cross-post.
 
-### Alternatif: caption tengah + komposisi ruang kosong (Ref 5)
+### Alternative: center captions + empty-space composition (Ref 5)
 
-Caption tidak harus di bawah — Ref 5 (WarStoriesID) meletakkan karaoke di
-TENGAH vertikal frame. Kuncinya bukan "naik/turun", tapi KOMPOSISI: visual
-sengaja dibuat dengan RUANG KOSONG di tengah (mis. tanah oranye polos),
-karakter di atas/bawah, dan caption duduk di ruang kosong itu. Kalau memakai
-cara ini, rencanakan zona caption DULU saat mengomposisi scene (foto atau
-3D), baru tempatkan subjek di luar zona itu. Caption tengah cocok untuk
-video storytelling (lihat `storytelling-3d.md` §7.3) — untuk listicle yang
-subjeknya memenuhi frame, tetap pakai posisi dinamis + safe zone di atas.
+Captions don't have to be at the bottom — Ref 5 (WarStoriesID) puts karaoke in the
+VERTICAL CENTER of the frame. The key isn't "up/down", it's COMPOSITION: visuals
+deliberately built with EMPTY SPACE in the middle (e.g. plain orange ground),
+characters above/below, and captions sitting in that empty space. If using
+this approach, plan the caption zone FIRST when composing the scene (photo or
+3D), then place subjects outside that zone. Center captions suit
+storytelling videos (see `storytelling-3d.md` §7.3) — for listicles whose
+subjects fill the frame, keep dynamic position + the safe zone above.
 
-### ATURAN KARAOKE — kata aktif HANYA berubah warna
+### KARAOKE RULE — active word ONLY changes color
 
-Tanpa blink, tanpa pop-in scale, tanpa animasi apa pun pada kata. Bukti
-Ref 5: kata aktif berwarna (cyan "LUBANG", pink "TETAP"/"GAS"/"KECIL", merah
-"DARI"/"CURIGA", hijau "ADA", kuning "DIMASUKI"), kata lain putih, outline
-hitam, ALL CAPS, 2–3 kata per baris, rata tengah — hanya warna yang berubah
-saat kata diucapkan. Review lapangan mengonfirmasi: karaoke yang BERKEDIP
-saat ganti warna (pop-in scale + ganti warna bersamaan) bikin mata sakit dan
-membingungkan — hapus kedipnya, cukup ganti warna. Warna aktif boleh
-bersiklus (kuning→cyan→pink→lime), tapi perubahannya harus instan/halus,
-bukan kedip.
+No blink, no pop-in scale, no animation of any kind on words. Ref 5
+evidence: active word colored (cyan "LUBANG", pink "TETAP"/"GAS"/"KECIL", red
+"DARI"/"CURIGA", green "ADA", yellow "DIMASUKI"), other words white, black
+outline, ALL CAPS, 2–3 words per line, centered — only color changes
+when the word is spoken. Field review confirms: karaoke that BLINKS
+on color change (pop-in scale + color change together) hurts the eyes and
+confuses — remove the blink, color change only. Active color may
+cycle (yellow→cyan→pink→lime), but the change must be instant/smooth,
+not a blink.
 
-### Metode lingkaran hijau — cara tercepat mengunci posisi caption
+### Green-circle method — fastest way to lock caption position
 
-Jangan tebak-tebak "naik/turun berapa px" — minta reviewer menandai posisi
-yang dia mau LANGSUNG di screenshot HP (lingkaran/corak di area yang
-diinginkan), lalu terjemahkan posisi screenshot ke koordinat frame. Dua
-putaran revisi posisi (v3 hewan: caption terlalu bawah, ketutup judul →
-dinaikkan ke maks y≈1400; Gen Z v1/v2: terlalu tinggi, menutupi gambar)
-diselesaikan SATU screenshot: reviewer melingkari area tangan wanita
-memegang HP di tengah-bawah frame — zona frame y≈1470–1720, tengah ~y1600 —
-dan dari situlah aturan final di atas ditetapkan.
+Don't guess "up/down how many px" — ask the reviewer to mark the position
+they want DIRECTLY on a phone screenshot (circle/scribble in the desired
+area), then translate the screenshot position to frame coordinates. Two
+rounds of position revision (v3 animals: caption too low, covered by title →
+raised to max y≈1400; Gen Z v1/v2: too high, covering the image)
+were solved by ONE screenshot: the reviewer circled the area of a woman's hand
+holding a phone in the frame's lower-middle — frame zone y≈1470–1720, center ~y1600 —
+and the final rule above was set from that.
 
-- Rumus: `frame_y = (screenshot_y - video_top) / video_height × 1920`
-  (`video_top`/`video_height` = tepi atas + tinggi area video di
-  screenshot, px screenshot).
-- Contoh: screenshot HP 1080x2400, area video y=300–2220 (tinggi 1920px),
-  lingkaran hijau y=1770–2020 → frame_y = (1770-300)/1920×1920 = 1470
-  sampai (2020-300)/1920×1920 = 1720. (Angka contoh — ukur dari
-  screenshot aslinya.)
-- Setelah diterjemahkan, bulatkan ke aturan final (preset Shorts-only:
-  tepi bawah 1500–1560; preset cross-post: ≤1248) dan verifikasi dari
-  frame render (di bawah).
+- Formula: `frame_y = (screenshot_y - video_top) / video_height × 1920`
+  (`video_top`/`video_height` = top edge + height of the video area in the
+  screenshot, screenshot px).
+- Example: phone screenshot 1080x2400, video area y=300–2220 (height 1920px),
+  green circle y=1770–2020 → frame_y = (1770-300)/1920×1920 = 1470
+  to (2020-300)/1920×1920 = 1720. (Example numbers — measure from the
+  actual screenshot.)
+- After translating, round to the final rule (Shorts-only preset:
+  bottom edge 1500–1560; cross-post preset: ≤1248) and verify from the
+  render frame (below).
 
-### Verifikasi posisi caption — ukur dari frame render, bukan perkiraan
+### Verifying caption position — measure from the render frame, not estimates
 
-Ekstrak frame di tiap segmen, ukur tepi bawah teks caption (analisis
-bright-pixel: baris piksel terang terakhir dari teks).
+Extract a frame in each segment, measure the caption text's bottom edge (bright-pixel
+analysis: last bright pixel row of the text).
 
-- **Preset Shorts-only — PASS: tepi bawah 1500–1600. FAIL: >1620
-  (menyentuh judul) atau <1450 (terlalu tinggi, menutupi gambar).**
-- **Preset cross-post — PASS: tepi bawah ≤1248. FAIL: >1248.**
-- Uji juga dengan screenshot HP: buka video di aplikasi Shorts/TikTok/
-  Reels, cek apakah caption ketutup judul/deskripsi.
+- **Shorts-only preset — PASS: bottom edge 1500–1600. FAIL: >1620
+  (touching the title) or <1450 (too high, covering the image).**
+- **Cross-post preset — PASS: bottom edge ≤1248. FAIL: >1248.**
+- Also test with a phone screenshot: open the video in the Shorts/TikTok/
+  Reels app, check whether captions are covered by title/description.
 
 ### Remotion
 
-Posisi caption digerakkan konfigurasi per segmen — mis. `CAPTION_POS`
-dengan `top` = posisi atas container caption, px, frame 1080x1920. Nilai
-default 1330–1380 menempatkan tepi bawah caption 2 baris di y≈1500–1560
-= zona final preset Shorts-only. Pengecualian saat aksi di bawah: caption
-pindah ke atas untuk segmen itu saja (mis. `top: 300`). Jangan pernah set
-`top` > 1450 pada preset Shorts-only — tepi bawah caption akan menyentuh
-judul Shorts. Untuk preset cross-post, hitung `top` dari batas ≤1248
-(lihat preset). [dari-repo]
+Caption position is driven by per-segment config — e.g. `CAPTION_POS`
+with `top` = caption container top position, px, 1080x1920 frame. Default
+values 1330–1380 place a 2-line caption's bottom edge at y≈1500–1560
+= the Shorts-only preset's final zone. Exception when action is at the bottom: caption
+moves to the top for that segment only (e.g. `top: 300`). Never set
+`top` > 1450 on the Shorts-only preset — the caption bottom edge will touch the
+Shorts title. For the cross-post preset, compute `top` from the ≤1248 limit
+(see preset). [from-repo]
 
 ```text
 CAPTION_POS = { hook: { top: 1330 }, fact1: { top: 1350 }, fact2: { top: 300 }, cta: { top: 1330 } }
@@ -173,60 +173,60 @@ CAPTION_POS = { hook: { top: 1330 }, fact1: { top: 1350 }, fact2: { top: 300 }, 
 
 ### ffmpeg
 
-Posisi subtitle per segmen = render segmen terpisah dengan MarginV
-berbeda, lalu rangkai dengan `xfade` (filter `subtitles` tidak bisa
-ganti MarginV di tengah jalan). Caption atas: `Alignment=8` + MarginV=200.
-Caption zona final (preset Shorts-only): `Alignment=2` + MarginV yang
-menempatkan tepi bawah di y≈1500–1560 — nilai awal historis MarginV=350
-[dari-repo], lalu UKUR dari frame render dan sesuaikan sampai masuk
-rentang PASS preset (bukan angka itu sendiri). Ingat quirk libass:
-FontSize DAN MarginV diskalakan ~6,67x di video 1920p bila PlayRes tidak
-eksplisit — karena itu preset memakai ASS PlayResX=1080/PlayResY=1920
-eksplisit (lihat preset; uji PlayRes [perlu-verifikasi]).
+Per-segment subtitle position = render separate segments with different
+MarginV, then assemble with `xfade` (the `subtitles` filter can't
+change MarginV mid-way). Top captions: `Alignment=8` + MarginV=200.
+Final-zone captions (Shorts-only preset): `Alignment=2` + MarginV placing
+the bottom edge at y≈1500–1560 — historical starting value MarginV=350
+[from-repo], then MEASURE from the render frame and adjust until inside the
+preset's PASS range (not the number itself). Remember the libass quirk:
+FontSize AND MarginV are scaled ~6,67x on 1920p video when PlayRes isn't
+explicit — that's why the preset uses explicit ASS PlayResX=1080/PlayResY=1920
+(see preset; PlayRes test [needs-verification]).
 
-## Biaya / efort
+## Cost / effort
 
-- Rendah bila preset sudah dipakai dari awal — posisi caption adalah
-  konfigurasi, bukan efek.
-- Tinggi bila posisi caption ditebak-tebak tanpa metode lingkaran hijau
-  (berputar-putar revisi naik/turun per puluhan piksel).
+- Low if the preset is used from the start — caption position is
+  config, not an effect.
+- High if caption position is guessed without the green-circle method
+  (endless up/down revisions by tens of pixels).
 
-## Risiko visual
+## Visual risks
 
-- Preset salah (Shorts-only dipakai untuk cross-post) → caption ketutup UI
-  TikTok/Reels.
-- Caption pindah posisi terlalu sering (tiap kata) → penonton pusing;
-  pindah hanya saat aksi benar-benar di zona caption.
-- Caption tengah tanpa ruang kosong yang direncanakan → caption menutupi
-  subjek.
+- Wrong preset (Shorts-only used for cross-post) → captions covered by
+  TikTok/Reels UI.
+- Caption changes position too often (every word) → viewers get dizzy;
+  move only when the action is truly in the caption zone.
+- Center captions without planned empty space → captions cover the
+  subject.
 
-## Output & kriteria lulus
+## Output & pass criteria
 
-- Tepi bawah caption masuk rentang PASS preset yang dipakai (diukur dari
-  frame render, tiap segmen).
-- Caption tidak menutupi wajah, aksi, atau on-screen text wajib di segmen
-  mana pun (cek screenshot HP di aplikasi tujuan).
+- Caption bottom edge inside the PASS range of the preset in use (measured from
+  the render frame, every segment).
+- Captions don't cover the face, action, or mandatory on-screen text in any
+  segment (check a phone screenshot in the target app).
 
-## Perangkap
+## Traps
 
-- Menebak posisi caption dari perkiraan ("naik 50px") tanpa screenshot +
-  metode lingkaran hijau.
-- Memakai angka lama "360–420px" / "MarginV=350" sebagai aturan sendiri —
-  pakai preset (tautan di atas).
+- Guessing caption position from estimates ("up 50px") without a screenshot +
+  the green-circle method.
+- Using the old numbers "360–420px" / "MarginV=350" as standalone rules —
+  use the preset (link above).
 
-## Versi yang berjalan
+## Working versions
 
-- ffmpeg 8.1.2 [dari-repo] — filter `subtitles` + MarginV di atas adalah
-  klaim lama; uji ASS PlayRes eksplisit [perlu-verifikasi] (audit §11.2).
-- Remotion 4.0.548 [teruji] — komponen `DynamicCaption.tsx` ter-render contoh 4 Des 2026 (demo 540p, frame diperiksa; caption pindah atas saat segmen 2). Konfigurasi `CAPTION_POS` lama digantikan prop `segments`.
+- ffmpeg 8.1.2 [from-repo] — the `subtitles` filter + MarginV above are
+  old claims; explicit ASS PlayRes test [needs-verification] (audit §11.2).
+- Remotion 4.0.548 [tested] — `DynamicCaption.tsx` component rendered as an example 4 Dec 2026 (540p demo, frames checked; caption moves to top in segment 2). Old `CAPTION_POS` config replaced by the `segments` prop.
 
-## Referensi
+## References
 
-- Preset caption (satu sumber kebenaran):
+- Caption preset (single source of truth):
   `../../clip-production/references/caption-preset.md`.
-- Preset dua varian + safe zone:
+- Two-variant preset + safe zone:
   `../../../references/platform-specs.md` §2.4.
-- Induk: `../SKILL.md` §2 (prinsip 3), §3 (matriks keputusan), §8.1 (anekdot
-  lingkaran hijau).
-- Caption tengah + ruang kosong: `storytelling-3d.md` §7.3.
-- Referensi video: Ref 4, Ref 5 (`../SKILL.md` §9).
+- Parent: `../SKILL.md` §2 (principle 3), §3 (decision matrix), §8.1 (green-circle
+  anecdote).
+- Center captions + empty space: `storytelling-3d.md` §7.3.
+- Reference videos: Ref 4, Ref 5 (`../SKILL.md` §9).

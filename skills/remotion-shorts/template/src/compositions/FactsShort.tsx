@@ -12,13 +12,13 @@ import {IntroCard} from "../components/IntroCard";
 import type {Word} from "../components/Karaoke";
 import {ProgressBar} from "../components/ProgressBar";
 
-// Durasi (frame @30fps): hook 90 (3 dtk) | intro fakta 21 (0,7 dtk) |
-// isi fakta 120 (4 dtk) | CTA 60 (2 dtk).
+// Durations (frames @30fps): hook 90 (3s) | fact intro 21 (0.7s) |
+// fact body 120 (4s) | CTA 60 (2s).
 const HOOK_FRAMES = 90;
 const INTRO_FRAMES = 21;
 const FACT_FRAMES = 120;
 const CTA_FRAMES = 60;
-const SLIDE_FRAMES = 9; // transisi slide 0,3 detik antar scene
+const SLIDE_FRAMES = 9; // 0.3-second slide transition between scenes
 
 export type FactsShortProps = {
 	hookText: string;
@@ -27,7 +27,7 @@ export type FactsShortProps = {
 	words: Word[];
 };
 
-// Slide-in dari kanan selama 0,3 detik di awal tiap Sequence.
+// Slide-in from the right for 0.3 seconds at the start of each Sequence.
 const SlideIn: React.FC<{children: React.ReactNode}> = ({children}) => {
 	const frame = useCurrentFrame();
 	const x = interpolate(frame, [0, SLIDE_FRAMES], [1080, 0], {
@@ -49,12 +49,12 @@ export const FactsShort: React.FC<FactsShortProps> = ({
 
 	return (
 		<AbsoluteFill style={{backgroundColor: "#111"}}>
-			{/* NARASI (opsional): letakkan audio TTS di public/narasi.wav lalu
-			    aktifkan baris di bawah ini. Sesuaikan durationInFrames di
-			    Root.tsx dengan durasi audio sebenarnya (ffprobe). */}
+			{/* NARRATION (optional): put the TTS audio at public/narasi.wav, then
+			    enable the line below. Match durationInFrames in
+			    Root.tsx to the actual audio duration (ffprobe). */}
 			{/* <Audio src={staticFile("narasi.wav")} /> */}
 
-			{/* HOOK — 3 detik pertama, teks besar + badge */}
+			{/* HOOK — first 3 seconds, big text + badge */}
 			<Sequence from={0} durationInFrames={HOOK_FRAMES}>
 				<SlideIn>
 					<AbsoluteFill
@@ -77,7 +77,7 @@ export const FactsShort: React.FC<FactsShortProps> = ({
 								borderRadius: 999,
 							}}
 						>
-							⚡ FAKTA UNIK
+							⚡ UNIQUE FACTS
 						</div>
 						<div
 							style={{
@@ -98,7 +98,7 @@ export const FactsShort: React.FC<FactsShortProps> = ({
 				</SlideIn>
 			</Sequence>
 
-			{/* FAKTA — tiap fakta: kartu intro 0,7 dtk + isi 4 dtk */}
+			{/* FACTS — each fact: 0.7s intro card + 4s body */}
 			{facts.map((fact, i) => {
 				const introFrom = cursor;
 				const factFrom = cursor + INTRO_FRAMES;
@@ -134,7 +134,7 @@ export const FactsShort: React.FC<FactsShortProps> = ({
 				);
 			})}
 
-			{/* CTA — akhir, ajakan + ending loop */}
+			{/* CTA — ending, call to action + ending loop */}
 			<Sequence from={cursor} durationInFrames={CTA_FRAMES}>
 				<SlideIn>
 					<AbsoluteFill
@@ -169,7 +169,7 @@ export const FactsShort: React.FC<FactsShortProps> = ({
 								fontSize: 48,
 							}}
 						>
-							FOLLOW UNTUK FAKTA BERIKUTNYA
+							FOLLOW FOR MORE FACTS
 						</div>
 					</AbsoluteFill>
 				</SlideIn>

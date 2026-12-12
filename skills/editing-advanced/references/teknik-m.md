@@ -1,102 +1,100 @@
-# (m) Color grading per-segmen
+# (m) Per-segment color grading
 
-> Induk: [`../SKILL.md`](../SKILL.md) (prinsip, matriks keputusan, indeks).
-> Label fakta: `[teruji]` = dijalankan/diukur sendiri; `[dari-repo]` = klaim
-> lama, belum diuji ulang; `[perlu-verifikasi]` = belum bisa dipastikan.
+> Parent: [`../SKILL.md`](../SKILL.md) (principles, decision matrix, index).
+> Fact labels: `[tested]` = run/measured ourselves; `[from-repo]` = old claim,
+> not re-tested; `[needs-verification]` = not yet certain.
 
-## Tujuan
+## Purpose
 
-Setiap segmen/fakta punya grade warna sendiri (lebih hangat, lebih
-dingin, lebih jenuh, lebih merah) — penonton merasakan pergantian segmen
-bahkan sebelum membaca teksnya.
+Each segment/fact has its own color grade (warmer, cooler, more saturated,
+redder) — viewers feel the segment change even before reading the text.
 
-## Kapan dipakai
+## When to use
 
-Pergantian fakta/topik, BEFORE vs AFTER, momen emosional
-(hangat = nyaman, dingin = serius, merah = marah/urgent).
+Fact/topic changes, BEFORE vs AFTER, emotional moments
+(warm = comfortable, cool = serious, red = angry/urgent).
 
-## Kapan TIDAK dipakai
+## When NOT to use
 
-- Grade mengubah warna kulit performer sampai aneh (terutama klip musik /
-  campaign Whop — lihat `../recipes/musik-perform.md`).
-- Grade berbeda-beda di dalam SATU segmen tanpa alasan — grade menandai
-  pergantian segmen, bukan hiasan acak.
-- Grade terlalu kuat (saturasi >~1,4) → video terlihat seperti filter
-  Instagram yang salah pilih.
+- Grade changes performer skin color unnaturally (especially music clips /
+  Whop campaigns — see `../recipes/musik-perform.md`).
+- Different grades within ONE segment without reason — grade marks segment
+  changes, not random decoration.
+- Grade too strong (saturation >~1,4) → video looks like a wrongly chosen
+  Instagram filter.
 
-## Input yang dibutuhkan
+## Required inputs
 
-- Emosi / suhu tiap segmen (hangat / dingin / netral / merah-urgent).
-- Nilai grade per segmen (lihat contoh di bawah).
+- Emotion / temperature of each segment (warm / cool / neutral / red-urgent).
+- Grade values per segment (see examples below).
 
-## Langkah
+## Steps
 
-### APA
+### WHAT
 
-Setiap segmen/fakta punya grade warna sendiri (lebih hangat, lebih
-dingin, lebih jenuh, lebih merah) — penonton merasakan pergantian segmen
-bahkan sebelum membaca teksnya.
+Each segment/fact has its own color grade (warmer, cooler, more saturated,
+redder) — viewers feel the segment change even before reading the text.
 
-### CONTOH (dari video referensi)
+### EXAMPLE (from reference videos)
 
-Ref 2 (marksoy): sisi AFTER lebih hangat/merah dibanding
-BEFORE. Ref 3 (marksoy): background ilustrasi berubah warna mengikuti kata.
+Ref 2 (marksoy): AFTER side warmer/redder than BEFORE. Ref 3 (marksoy):
+illustration background changes color following the word.
 
 ### Remotion
 
-Filter CSS per segmen — `saturate` / `hue-rotate` /
-`brightness` di-`interpolate` saat transisi antar segmen; atau overlay warna
-dengan `mixBlendMode: "overlay"` + opacity 0.15–0.25. [dari-repo]
+Per-segment CSS filters — `saturate` / `hue-rotate` / `brightness`
+`interpolate`d during transitions between segments; or a color overlay
+with `mixBlendMode: "overlay"` + opacity 0.15–0.25. [from-repo]
 
 ### ffmpeg
 
-`colorbalance` + `eq` per segmen (potong dulu), lalu rangkai
-dengan `xfade`. Hangat/merah: `colorbalance=rs=0.15:gs=0.02:bs=-0.12,
-eq=saturation=1.25:brightness=0.03`. Dingin: `colorbalance=rs=-0.10:bs=0.12,
+`colorbalance` + `eq` per segment (cut first), then join with `xfade`.
+Warm/red: `colorbalance=rs=0.15:gs=0.02:bs=-0.12,
+eq=saturation=1.25:brightness=0.03`. Cool: `colorbalance=rs=-0.10:bs=0.12,
 eq=saturation=0.9`.
 
-Status resep: [teruji] — perintah hangat di bawah dijalankan 4 Des 2026
-pada input sintetis (testsrc 270x480, ffmpeg 8.1.2); render sukses.
-Varian dingin di bawah BELUM dijalankan di refactor ini [perlu-verifikasi].
+Recipe status: [tested] — the warm command below was run 4 Dec 2026 on
+synthetic input (testsrc 270x480, ffmpeg 8.1.2); render succeeded. The
+cool variant below has NOT been run in this refactor [needs-verification].
 
 ```bash
 ffmpeg -i in.mp4 -vf "colorbalance=rs=0.15:gs=0.02:bs=-0.12,eq=saturation=1.25:brightness=0.03" -c:a copy out.mp4
 ```
 
-## Biaya / efort
+## Cost / effort
 
-- Rendah — satu filter per segmen; pekerjaan utamanya adalah memutuskan
-  grade tiap segmen secara konsisten (satu "bahasa warna" per video).
+- Low — one filter per segment; the main work is deciding each segment's
+  grade consistently (one "color language" per video).
 
-## Risiko visual
+## Visual risks
 
-- Grade tidak konsisten (segmen 1 hangat, segmen 2 hangat juga tapi beda
-  nilai) → pergantian segmen tidak terasa.
-- Kulit jadi oranye/merah tidak wajar — cek frame wajah tiap segmen.
-- Grade + overlay warna (`mixBlendMode`) ditumpuk → warna "pecah" / clipping
-  di area terang.
+- Inconsistent grade (segment 1 warm, segment 2 also warm but different
+  values) → segment change not felt.
+- Skin turns unnatural orange/red — check a face frame per segment.
+- Grade + color overlay (`mixBlendMode`) stacked → colors "break" / clip
+  in bright areas.
 
-## Output & kriteria lulus
+## Output & pass criteria
 
-- Tiap pergantian segmen terasa dari warna sebelum membaca teks (cek dengan
-  menonton tanpa suara, 2x kecepatan).
-- Warna kulit tetap wajar di semua segmen (cek frame wajah).
+- Each segment change is felt from color before reading text (check by
+  watching muted, 2x speed).
+- Skin color stays natural in all segments (check face frames).
 
-## Perangkap
+## Pitfalls
 
-- Mengubah grade di tengah kalimat (bukan di batas segmen) — penonton
-  merasakan "kedip warna" tanpa alasan.
+- Changing grade mid-sentence (not at a segment boundary) — viewers feel a
+  reasonless "color blink".
 
-## Versi yang berjalan
+## Working versions
 
-- ffmpeg 8.1.2 [teruji] — resep hangat di atas (input sintetis, 4 Des 2026);
-  resep dingin [perlu-verifikasi].
-- Remotion 4.0.548 [dari-repo] — contoh filter CSS di atas belum di-render
-  ulang di refactor ini [perlu-verifikasi].
+- ffmpeg 8.1.2 [tested] — warm recipe above (synthetic input, 4 Dec 2026);
+  cool recipe [needs-verification].
+- Remotion 4.0.548 [from-repo] — CSS filter example above not re-rendered
+  in this refactor [needs-verification].
 
-## Referensi
+## References
 
-- Induk: `../SKILL.md` §2 (prinsip), §3 (matriks keputusan).
-- Resep pemakaian: `../recipes/fakta-listicle.md` (grading beda per fakta),
-  `../recipes/musik-perform.md` (grading hangat di chorus).
-- Referensi video: Ref 2, Ref 3 (`../SKILL.md` §9).
+- Parent: `../SKILL.md` §2 (principles), §3 (decision matrix).
+- Usage recipes: `../recipes/fakta-listicle.md` (different grading per fact),
+  `../recipes/musik-perform.md` (warm grading in chorus).
+- Reference videos: Ref 2, Ref 3 (`../SKILL.md` §9).

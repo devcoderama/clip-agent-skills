@@ -1,70 +1,73 @@
-# Hook per Kategori Campaign — Contoh Siap Pakai
+# Hooks by Campaign Category — Ready-to-Use Examples
 
-> Riset 12 Des 2026 (karyawan DeepSeek, ditinjau kepala peneliti).
-> Pelengkap [`hook-library.md`](hook-library.md) (34 pola umum) —
-> file ini khusus kategori campaign operasi clipping. Aturan umum
-> hook (payoff dulu, frame 1, deklaratif) di `../SKILL.md` §5.1.
-> Contoh di bawah adalah pola kalimat, bukan janji performa
-> `[perlu-verifikasi]` — ukur retention 3 detik + APV 48 jam.
+> Research 12 Dec 2026 (DeepSeek worker, reviewed by the research lead).
+> Companion to [`hook-library.md`](hook-library.md) (34 general patterns) —
+> this file covers clipping-operation campaign categories only. General hook
+> rules (payoff first, frame 1, declarative) are in `../SKILL.md` §5.1.
+> Examples below are sentence patterns, not performance promises
+> `[needs-verification]` — measure 3-second retention + 48-hour APV.
+>
+> Note: quoted on-screen hook texts are audience-facing examples and stay
+> verbatim in Indonesian.
 
-## Aturan hook yang berlaku semua kategori
+## Hook rules for all categories
 
-1. Frame 1 = aksi/reaksi manusia atau hadiah fisik. Produk statis
-   dan logo tidak boleh jadi frame 1.
-2. Teks hook 4–7 kata, satu baris, tampil PENUH di frame 1
-   (tanpa fade-in). >8 kata = penonton membaca sambil swipe.
-3. Deklaratif/payoff adalah default. Hook pertanyaan hanya bila
-   pertanyaannya sendiri visual/kontroversial — pertanyaan butuh
-   diproses dulu sebelum keputusan stay/swipe.
-4. Audio terkuat (vokal, suara keramaian, reaksi) mulai detik 0.
-   Narasi AI tidak boleh menimpa momen audio terkuat, dan tidak
-   boleh membuka dengan "Di video ini kita akan…".
-5. Reorder momen terkuat ke depan diizinkan HANYA bila momen itu
-   muncul kembali utuh di dalam klip (≤10 detik pertama). Hook
-   menjanjikan momen yang tidak ada = clickbait, dilarang.
-6. Teks hook tidak menduplikat judul video.
-7. Detik terakhir menyambung ke detik pertama (loop, target
-   APV >100% — pola klip Karomah 131,4%).
+1. Frame 1 = human action/reaction or a physical prize. A static product
+   and a logo must never be frame 1.
+2. Hook text 4–7 words, one line, shown IN FULL at frame 1
+   (no fade-in). >8 words = viewers read while swiping.
+3. Declarative/payoff is the default. Question hooks only when the
+   question itself is visual/controversial — a question must be processed
+   before the stay/swipe decision.
+4. Strongest audio (vocals, crowd noise, reaction) starts at second 0.
+   AI narration must not cover the strongest audio moment, and must not
+   open with "Di video ini kita akan…".
+5. Reordering the strongest moment to the front is allowed ONLY if that
+   moment recurs in full inside the clip (first ≤10 seconds). A hook
+   promising a moment that is not there = clickbait, forbidden.
+6. Hook text must not duplicate the video title.
+7. The last second connects to the first (loop, target
+   APV >100% — Karomah clip pattern 131,4%).
 
-## Contoh per kategori (teks on-screen + visual frame 1)
+## Examples by category (on-screen text + frame-1 visual)
 
-### Jualan/kuliner viral (Karomah susu kambing)
+### Sales/viral food (Karomah goat milk)
 
-- "Rp10.000, rasanya kayak premium" — tangan menuang + uang di frame.
-- "Ini alasan antriannya muter" — antrian panjang, kamera mengikuti.
-- "Perah langsung depan mata" — close-up perah.
-- Hindari klaim brand datar ("Susu kambing X enak") — tidak ada
-  ketegangan, tidak ada alasan bertahan.
+- "Rp10.000, rasanya kayak premium" — hand pouring + money in frame.
+- "Ini alasan antriannya muter" — long queue, camera following.
+- "Perah langsung depan mata" — milking close-up.
+- Avoid flat brand claims ("Susu kambing X enak") — no tension, no
+  reason to stay.
 
-### Musik/lagu (Nada Doaku religi; Ella/Mumford country)
+### Music/songs (Nada Doaku religious; Ella/Mumford country)
 
-- Audio adalah hook utama; teks hanya penguat ("Bagian ini bikin
-  merinding" + momen vokal tertinggi di detik 0).
-- Crowd shot + audio live untuk konser ("Dengar suara penontonnya").
-- Religi: visual jamaah/suasana, bukan logo channel. Jangan timpa
-  momen vokal dengan narasi.
+- Audio is the main hook; text only reinforces ("Bagian ini bikin
+  merinding" + highest vocal moment at second 0).
+- Crowd shot + live audio for concerts ("Dengar suara penontonnya").
+- Religious: congregation/atmosphere visuals, not a channel logo. Do not
+  cover the vocal moment with narration.
 
-### Event keramaian (Miranda Color Corner)
+### Crowd events (Miranda Color Corner)
 
-- "4.500 orang rebutan satu hal" — wide shot kerumunan.
-- Angka keramaian/hadiah di frame 1; skala adalah hook-nya.
+- "4.500 orang rebutan satu hal" — wide shot of the crowd.
+- Crowd/prize numbers in frame 1; scale is the hook.
 
-### Kecantikan/kewanitaan (Secret Clean, Miranda hair color)
+### Beauty/feminine care (Secret Clean, Miranda hair color)
 
-- "Baru sadar selama ini salah pakai" — ekspresi kaget, produk
-  masuk frame 2.
-- Before/after cepat untuk hair color.
-- Kewanitaan: framing kenyamanan/kebersihan; hindari kata eksplisit
-  di teks hook (risiko pembatasan distribusi).
+- "Baru sadar selama ini salah pakai" — surprised expression, product
+  enters at frame 2.
+- Fast before/after for hair color.
+- Feminine care: comfort/cleanliness framing; avoid explicit words in
+  hook text (distribution-restriction risk).
 
-### Produk berhadiah (Milkow)
+### Prize products (Milkow)
 
-- "Beli susu, menang emas" — hadiah fisik di frame 1, produk kedua.
-- "Yang menang kemarin bawa motor" — serah hadiah/pemenang.
-- Hadiah dulu, produk kemudian — kebalikan urutan iklan biasa.
+- "Beli susu, menang emas" — physical prize in frame 1, product second.
+- "Yang menang kemarin bawa motor" — prize handover/winner.
+- Prize first, product second — the reverse of normal ad order.
 
-## Kesalahan yang bikin swipe
+## Mistakes that cause swipes
 
-Logo/branding frame 1; teks hook muncul setelah detik 1–2;
-kalimat >8 kata; narasi pembuka generik; hook = judul; momen
-terkuat disimpan di akhir klip pendek; frame 1 gelap/acak.
+Logo/branding at frame 1; hook text appearing after second 1–2;
+sentences >8 words; generic opening narration; hook = title; strongest
+moment saved for the end of a short clip; dark/random frame 1.

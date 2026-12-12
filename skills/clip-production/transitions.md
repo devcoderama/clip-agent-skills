@@ -1,111 +1,111 @@
-# Transisi Klip — Katalog + Resep Teruji
+# Clip Transitions — Catalog + Tested Recipes
 
-Transisi yang bikin klip terasa "AI-edited" (halus, profesional): **bukan
-transisi yang paling ramai, tapi yang paling pas di momennya** — halus,
-cepat, dan selaras dengan beat/audio.
+Transitions that make a clip feel "AI-edited" (smooth, professional): **not
+the busiest transition, but the one that fits the moment** — smooth,
+fast, and aligned with the beat/audio.
 
-> **Aturan tertinggi:** kebijakan campaign dan platform SELALU menang
-> atas taktik growth. Untuk campaign Whop, transisi adalah edit VISUAL —
-> boleh dipakai selama: audio live tetap dipertahankan, on-screen text
-> wajib tetap terbaca, dan tidak ada watermark tambahan. Detail kebijakan:
+> **Top rule:** campaign and platform policy ALWAYS beats
+> growth tactics. For Whop campaigns, transitions are VISUAL edits —
+> allowed as long as: live audio is preserved, required on-screen text
+> stays readable, and no extra watermark is added. Policy details:
 > [`../../references/policies.md`](../../references/policies.md).
 >
-> Label fakta: `[teruji]` = dijalankan/diukur sendiri (4 Des 2026,
-> ffmpeg 8.1.2, input sintetis `testsrc` 270x480 + `sine` 440 Hz,
-> kecuali disebut lain); `[dari-repo]` = klaim lama, belum diuji ulang;
-> `[perlu-verifikasi]` = belum bisa dipastikan.
+> Fact labels: `[tested]` = run/measured firsthand (4 Dec 2026,
+> ffmpeg 8.1.2, synthetic `testsrc` 270x480 + `sine` 440 Hz input,
+> unless stated otherwise); `[from-repo]` = old claim, not retested;
+> `[needs-verification]` = not yet confirmable.
 
-## Prinsip
+## Principles
 
-1. **Transisi mengikuti beat, bukan asal potong.** Potongan terjadi di
-   ketukan musik / akhir kalimat / momen punchline — bukan di tengah kata.
-2. **Transisi itu pendek.** 0,2–0,4 detik. Lebih dari 0,5 detik terasa
-   lambat untuk Shorts/Reels.
-3. **Satu gaya per video.** Pilih 2–3 transisi andalan, pakai konsisten
-   sepanjang klip. Jangan campur 8 gaya sekaligus.
-4. **Transisi menyembunyikan potongan, bukan memamerkannya.** Penonton
-   harus merasakan energinya, bukan memperhatikan efeknya.
-5. **Suara ikut transisi.** Whoosh/SFX pendek di tiap transisi bikin
-   efeknya terasa 2x lebih halus (lihat §SFX).
+1. **Transitions follow the beat, not random cuts.** Cuts land on
+   the music beat / sentence end / punchline moment — not mid-word.
+2. **Transitions are short.** 0,2–0,4 seconds. Over 0,5 seconds feels
+   slow for Shorts/Reels.
+3. **One style per video.** Pick 2–3 go-to transitions, use them consistently
+   throughout the clip. Do not mix 8 styles at once.
+4. **Transitions hide the cut, not show it off.** Viewers
+   should feel the energy, not notice the effect.
+5. **Sound joins the transition.** A short whoosh/SFX on each transition makes
+   the effect feel 2x smoother (see §SFX).
 
-## Aturan kepadatan + "potong" vs "transisi"
+## Density rules + "cut" vs "transition"
 
-- **Maks 1 transisi per ±5 detik; hard cut adalah default.**
-  2–3 gaya saja per video. Kalau transisi terasa "norak" di review —
-  buang, ganti dengan potongan bersih (hard cut). Hard cut yang tepat
-  waktu selalu lebih baik daripada transisi yang salah tempat.
-- **"Potong tiap 1–2 detik" ≠ "1 transisi per ~5 detik".**
-  *Potongan* (cut) adalah pergantian gambar — klip retention tinggi
-  memang memotong tiap 1–2 detik (pattern interrupt: potongan, zoom,
-  teks, B-roll). *Transisi* adalah EFEK yang menjembatani potongan
-  (crossfade, whip pan, flash). Sebagian besar potongan memakai
-  **hard cut** (tanpa efek); hanya ~1 dari 3–5 potongan yang diberi
-  efek transisi. Jangan memberi efek di tiap potongan — videonya
-  malah terasa murahan.
+- **Max 1 transition per ±5 seconds; hard cut is the default.**
+  Only 2–3 styles per video. If a transition feels "tacky" in review —
+  drop it, replace it with a clean cut (hard cut). A well-timed hard cut
+  always beats a misplaced transition.
+- **"Cut every 1–2 seconds" ≠ "1 transition per ~5 seconds".**
+  A *cut* is a picture change — high-retention clips do
+  cut every 1–2 seconds (pattern interrupts: cuts, zooms,
+  text, B-roll). A *transition* is the EFFECT bridging a cut
+  (crossfade, whip pan, flash). Most cuts use a
+  **hard cut** (no effect); only ~1 of 3–5 cuts gets a
+  transition effect. Do not add effects to every cut — the video
+  will feel cheap.
 
-## Matriks transisi → emosi / tipe konten → kapan dilarang
+## Matrix: transition → emotion / content type → when prohibited
 
-| Transisi | Rasa / emosi | Cocok untuk | DILARANG saat |
+| Transition | Feel / emotion | Suits | PROHIBITED when |
 |---|---|---|---|
-| Zoom punch-in | Energi naik, fokus ke momen | Semua klip (paling sering dipakai) | Momen butuh ketenangan / duka |
-| Zoom punch-out | Napas, ganti topik | Semua klip | Di tengah kalimat |
-| Whip pan / slide | Cepat, dinamis | Fakta listicle, podcast, split bagi dua | Audio live yang harus utuh terdengar tanpa jeda |
-| Flash (putih) | Hentakan, beat drop | Musik/live, klip challenge viral | Berurutan rapat (risiko photosensitive / norak); menutupi teks wajib campaign |
-| Dip to black | Emosional, jeda | Mumford/Ella (live), momen sedih/serius | Terlalu sering (klip jadi terasa putus-putus) |
-| Crossfade / dissolve | Halus, mengalir | Fakta listicle, live, scene nyambung | Potongan yang butuh energi / punch |
-| Speed ramp | Dramatis, sinematik | Sport, klip challenge viral, COD | Audio live (pitch/tempo berubah) — kecuali segmen sangat pendek |
-| Blur in/out | Modern, bersih | Semua klip | Wajah/subjek harus tetap tajam terbaca |
-| Shake (impact) | Hentakan keras | Gaming, "MATI!", gol, ledakan | Durasi >0,2 dtk; klip tenang; teks sedang dibaca |
-| Glitch / RGB split | Energik, Gen Z | Fakta listicle, meme, momen kocak | Konten serius / emosional; campaign yang menuntut teks bersih |
-| Circle open / iris | Klasik, fokus | Pembuka klip, reveal | Tengah klip (terasa kuno) |
-| Spin | Playful | Antar-fakta (hemat — maks 1x/klip) | Lebih dari 1x per klip |
+| Zoom punch-in | Rising energy, focus on the moment | All clips (most used) | The moment needs calm / grief |
+| Zoom punch-out | Breathing room, topic change | All clips | Mid-sentence |
+| Whip pan / slide | Fast, dynamic | Fact listicles, podcasts, split-screen | Live audio that must be heard intact without gaps |
+| Flash (white) | Impact, beat drop | Music/live, viral challenge clips | In tight succession (photosensitive / tacky risk); covering required campaign text |
+| Dip to black | Emotional, pause | Mumford/Ella (live), sad/serious moments | Too often (the clip feels choppy) |
+| Crossfade / dissolve | Smooth, flowing | Fact listicles, live, connected scenes | Cuts that need energy / punch |
+| Speed ramp | Dramatic, cinematic | Sport, viral challenge clips, COD | Live audio (pitch/tempo changes) — except very short segments |
+| Blur in/out | Modern, clean | All clips | Faces/subjects must stay sharp and readable |
+| Shake (impact) | Hard impact | Gaming, "MATI!", goals, explosions | Duration >0,2 sec; calm clips; text being read |
+| Glitch / RGB split | Energetic, Gen Z | Fact listicles, memes, funny moments | Serious / emotional content; campaigns demanding clean text |
+| Circle open / iris | Classic, focus | Clip openers, reveals | Mid-clip (feels dated) |
+| Spin | Playful | Between facts (sparingly — max 1x/clip) | More than 1x per clip |
 
-**JANGAN dipakai di klip Whop:** transisi yang menutup audio live,
-menutupi on-screen text wajib, atau menambah watermark.
-**JANGAN dipakai berlebihan:** spin + glitch + flash dalam satu klip = norak.
+**Do NOT use in Whop clips:** transitions that cover live audio,
+cover required on-screen text, or add a watermark.
+**Do NOT overuse:** spin + glitch + flash in one clip = tacky.
 
-## Indeks (file dipecah 12 Des 2026)
+## Index (file split 12 Dec 2026)
 
-- Katalog resep ffmpeg (zoom punch-in, whip pan, flash, speed ramp,
-  shake, dsb.): [`references/transitions-resep.md`](references/transitions-resep.md)
-- SFX kit — sintesis + mixing (riser, whoosh, hit, pop, ducking):
+- ffmpeg recipe catalog (zoom punch-in, whip pan, flash, speed ramp,
+  shake, etc.): [`references/transitions-resep.md`](references/transitions-resep.md)
+- SFX kit — synthesis + mixing (riser, whoosh, hit, pop, ducking):
   [`references/transitions-sfx.md`](references/transitions-sfx.md)
 
-## Batas dengan editing-advanced
+## Boundary with editing-advanced
 
-File ini = **katalog transisi + resep + SFX mixing**.
+This file = **transition catalog + recipes + SFX mixing**.
 [`../editing-advanced/SKILL.md`](../editing-advanced/SKILL.md) =
-**kapan pakai tiap teknik + emosi + kombinasi per jenis video**
-(teknik a–p, storytelling 3D, matriks keputusan). Jangan duplikasi
-resep dari sana ke sini atau sebaliknya — tautkan saja.
+**when to use each technique + emotion + combinations per video type**
+(techniques a–p, 3D storytelling, decision matrix). Do not duplicate
+recipes from there to here or vice versa — just link.
 
-Teknik visual lanjutan (kinetic typography, pill caption, B-roll
-takeover, overlay grafik, kartu 3D miring, cutout + background
-ilustrasi, mockup UI, matchcut split screen, freeze frame, grow
-effect, caption posisi dinamis) ada di `editing-advanced`.
+Advanced visual techniques (kinetic typography, pill captions, B-roll
+takeover, graphic overlays, tilted 3D cards, cutout + illustrated
+background, UI mockups, matchcut split screen, freeze frame, grow
+effect, dynamic-position captions) live in `editing-advanced`.
 
-**Posisi caption:** angka "minimal 350px di atas bawah frame" di versi
-lama file ini SUDAH DIHAPUS — satu sumber kebenaran posisi caption
-adalah
+**Caption position:** the "at least 350px above the frame bottom" figure in the old
+version of this file HAS BEEN REMOVED — the single source of truth for caption position
+is
 [`../../references/caption-preset.md`](../../references/caption-preset.md)
-(Shorts-only tepi bawah y1500–1560; cross-post ≤1248).
+(Shorts-only bottom edge y1500–1560; cross-post ≤1248).
 
-## Resep Remotion
+## Remotion recipes
 
-Resep Remotion (slide, punch-in spring, blur, flash, shake) dipindah
-ke file contoh yang bisa di-render:
+Remotion recipes (slide, punch-in spring, blur, flash, shake) moved
+to a renderable example file:
 [`examples/Transitions.tsx`](examples/Transitions.tsx)
-(komponen `Transition`, `PunchIn`, `Shake`, `Flash` — lengkap dengan
-import; status `[dari-repo]`, belum diuji render).
+(components `Transition`, `PunchIn`, `Shake`, `Flash` — complete with
+imports; status `[from-repo]`, render not yet tested).
 
-## Checklist sebelum render
+## Pre-render checklist
 
-- [ ] Transisi ditaruh di beat / akhir kalimat / punchline — bukan di tengah kata.
-- [ ] Durasi tiap transisi 0,2–0,4 detik (flash 0,1–0,15; dip to black 0,3).
-- [ ] Maksimal 1 transisi per ~5 detik; 2–3 gaya saja per video; hard cut sebagai default.
-- [ ] Audio live tetap utuh (campaign Whop); SFX hanya di titik transisi, volume di bawah audio live.
-- [ ] On-screen text wajib tetap terbaca selama transisi (Mumford/Ella).
-- [ ] Verifikasi frame di tiap transisi (frame sebelum, tengah, sesudah) — tidak ada frame hitam/pecah/teks terpotong.
-- [ ] Verifikasi durasi A/V (speed ramp) dan luma (flash/dip) sesuai §1–§5.
-- [ ] Cek clipping setelah mixing (`volumedetect` max ≤ −1 dB).
-- [ ] Kalau transisi terasa "norak" di review — buang, ganti dengan potongan bersih (hard cut).
+- [ ] Transitions placed on the beat / sentence end / punchline — not mid-word.
+- [ ] Each transition 0,2–0,4 seconds (flash 0,1–0,15; dip to black 0,3).
+- [ ] Max 1 transition per ~5 seconds; only 2–3 styles per video; hard cut as default.
+- [ ] Live audio stays intact (Whop campaigns); SFX only at transition points, volume below live audio.
+- [ ] Required on-screen text stays readable during transitions (Mumford/Ella).
+- [ ] Verify frames at each transition (before, middle, after) — no black/broken frames or cut-off text.
+- [ ] Verify A/V duration (speed ramp) and luma (flash/dip) per §1–§5.
+- [ ] Check clipping after mixing (`volumedetect` max ≤ −1 dB).
+- [ ] If a transition feels "tacky" in review — drop it, replace it with a clean cut (hard cut).

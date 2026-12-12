@@ -2,7 +2,7 @@
 name = "clipcore"
 version = "0.1.0"
 edition = "2021"
-description = "Core deterministik skill clipping: ASS karaoke, loudness, QA, preflight, enhance. Output ringkas untuk AI agent model kecil."
+description = "Deterministic core for the clipping skills: ASS karaoke, loudness, QA, preflight, enhance. Compact output for small-model AI agents."
 license = "MIT"
 
 [dependencies]

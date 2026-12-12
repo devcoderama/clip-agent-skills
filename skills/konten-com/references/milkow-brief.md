@@ -1,71 +1,69 @@
-# Milkow Berhadiah — Ringkasan Brief
+# Milkow Berhadiah — Brief Summary
 
-> Sumber: halaman campaign + brief konten.com, dibaca langsung
-> 9 Des 2026 ~07:44–07:45 WIB (sesi konten.com aktif sebagai pemilik
-> channel KlipIndo). Brief lengkap (catatan baca): lihat laporan baca
-> brief di workspace pemilik repo. Label fakta: `[teruji]` = sudah
-> dijalankan/diukur, `[dari-repo]` = dari file ini, `[perlu-verifikasi]`
-> = belum dicek langsung.
+> Source: campaign page + konten.com brief, read directly
+> 9 Dec 2026 ~07:44–07:45 WIB (active konten.com session as owner of
+> the KlipIndo channel). Full brief (reading notes): see the brief-reading
+> report in the repo owner's workspace. Fact labels: `[tested]` = already
+> run/measured, `[from-repo]` = from this file, `[needs-verification]`
+> = not yet checked directly.
 
-## Identitas
+## Identity
 
-- Campaign: **Milkow Berhadiah** — brand MILKOW, kategori CLIPPING,
+- Campaign: **Milkow Berhadiah** — brand MILKOW, category CLIPPING,
   MAKANAN & MINUMAN, status ACTIVE.
-- Platform: TikTok, Instagram, YouTube, Facebook.
-- URL campaign: https://konten.com/campaigns/milkow-berhadiah-emas-dan-motor
-- URL brief: https://konten.com/campaigns/milkow-berhadiah-emas-dan-motor/brief
+- Platforms: TikTok, Instagram, YouTube, Facebook.
+- Campaign URL: https://konten.com/campaigns/milkow-berhadiah-emas-dan-motor
+- Brief URL: https://konten.com/campaigns/milkow-berhadiah-emas-dan-motor/brief
 
-## Angka `[teruji]` (9 Des 2026)
+## Numbers `[tested]` (9 Dec 2026)
 
-| Item | Nilai |
+| Item | Value |
 |---|---|
-| Rate (CPM) | **Rp6.000 / 1K views** — catatan rotasi lama Rp4.000 SALAH |
-| CPM Awal (mulai dibayar) | 1.000 views |
-| CPM Penuh (min views campaign) | 10.000 views |
+| Rate (CPM) | **Rp6.000 / 1K views** — old rotation note Rp4.000 is WRONG |
+| Initial CPM (starts paying) | 1.000 views |
+| Full CPM (campaign min views) | 10.000 views |
 | Max views per video | 2.000.000 |
-| Budget tersisa | 75% |
-| Tanggal berakhir / slot | TIDAK DITAMPILKAN |
+| Remaining budget | 75% |
+| End date / slots | NOT DISPLAYED |
 
-Tidak ada keterangan gross/net di halaman — payout NET diasumsikan 80%
-(aturan umum §2.1) sampai ada bukti lain.
+No gross/net note on the page — NET payout assumed 80%
+(general rule §2.1) until there is other evidence.
 
-## Tentang campaign
+## About the campaign
 
 "Milkow berhadiah emas dan motor. Buat video seru dari footage para
 pemenang hadiah Milkow (emas dan motor): tunjukkan momen menang dan
 reaksi pemenang, jelaskan cara penukarannya, lalu bagikan ke TikTok,
 Instagram, YouTube, atau Facebook."
 
-## Wajib
+## Mandatory
 
-- **Narasi wajib (jangan dipotong, diubah, atau diganti):** "Highlight
-  pemenang emas atau motor dari materi tersebut".
-- **Hashtag wajib: `#milkow`.**
-- Durasi **15–120 detik**.
-- Hook wajib di **5 detik pertama**, relevan, tanpa clickbait.
-- Caption relevan, tidak menyesatkan.
-- Review manual tim Konten, hasil maksimal 1x24 jam.
+- **Mandatory narration (don't cut, change, or replace):** "Highlight pemenang emas atau motor dari materi tersebut".
+- **Mandatory hashtag: `#milkow`.**
+- Duration **15–120 seconds**.
+- Mandatory hook in the **first 5 seconds**, relevant, no clickbait.
+- Relevant caption, not misleading.
+- Manual review by the Konten team, result within 1x24 hours at most.
 
-## Materi
+## Material
 
-- HANYA footage asli dari Google Drive materi campaign:
+- ONLY original footage from the campaign material Google Drive:
   https://drive.google.com/drive/folders/1mtawBUColvTKC3tCekv7tcnuDvkaotI6
-- 11 link TikTok di brief = referensi saja — JANGAN pakai footage-nya.
+- The 11 TikTok links in the brief = reference only — DON'T use their footage.
 
-## Dilarang
+## Prohibited
 
-- Reupload materi mentah tanpa editing kreatif.
-- Footage AI; materi dari sumber lain (YouTube/TikTok/Instagram/dll).
-- Elemen tidak relevan; SARA/pornografi/kekerasan; watermark aplikasi lain.
-- Reupload video campaign lain tanpa editing.
-- Video tanpa footage asli / tanpa narasi wajib / tanpa hashtag / durasi
-  di luar 15–120 detik / hook tidak relevan atau clickbait = TIDAK
-  direview.
+- Reuploading raw material without creative editing.
+- AI footage; material from other sources (YouTube/TikTok/Instagram/etc).
+- Irrelevant elements; SARA/pornography/violence; other apps' watermarks.
+- Reuploading another campaign's video without editing.
+- Video without original footage / without mandatory narration / without
+  hashtag / duration outside 15–120 seconds / irrelevant or clickbait
+  hook = NOT reviewed.
 
-## Catatan
+## Notes
 
-- Tidak ada teks CTA terpisah di brief; tidak ada @handle/tag sosial
-  yang wajib.
-- Tidak ada tautan video YouTube di brief maupun halaman campaign.
-- Aturan submit: aturan universal 15 jam (`campaign-rules.md` §2.2) —
-  submit hanya setelah 1.000 views dalam 15 jam setelah posting.
+- No separate CTA text in the brief; no mandatory @handle/social tag.
+- No YouTube video links in the brief or campaign page.
+- Submit rule: universal 15-hour rule (`campaign-rules.md` §2.2) —
+  submit only after 1.000 views within 15 hours after posting.

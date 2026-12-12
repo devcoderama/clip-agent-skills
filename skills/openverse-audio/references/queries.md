@@ -1,97 +1,97 @@
-# Query — pemetaan kebutuhan ke query Openverse
+# Queries — Mapping Needs to Openverse Queries
 
-> Cara memetakan kebutuhan SFX/musik pipeline ke query API.
-> Semua contoh query di bawah memakai `license=cc0` atau
-> `license_type=commercial` — jangan hapus filter itu (lihat §1).
+> How to map pipeline SFX/music needs to API queries.
+> Every example query below uses `license=cc0` or
+> `license_type=commercial` — never drop that filter (see §1).
 
-## 1. Parameter yang dipakai skill ini
+## 1. Parameters this skill uses
 
-| Parameter | Nilai yang dipakai | Keterangan |
+| Parameter | Value used | Notes |
 |---|---|---|
-| `q` | kata kunci Inggris | Judul/tag/deskripsi diindeks; pakai bahasa Inggris |
-| `license` | `cc0` (utama) / `by` / `by-sa` | Satu nilai, atau koma: `license=cc0,by` [teruji] |
-| `license_type` | `commercial` | Buang semua NC; nilai valid: `all`, `commercial`, `non-commercial` — `all-commercial` mengembalikan HTTP 400 [teruji] |
-| `source` | `freesound` (SFX) / `jamendo` (musik) | `wikimedia_audio` jarang cocok untuk SFX/musik bed |
-| `length` | `shortest` (SFX) / `short` / `medium` | `shortest` < 30 dtk; `short` 30 dtk–2 mnt [teruji]; `medium` 2–10 mnt, `long` > 10 mnt [perlu-verifikasi] |
-| `page_size` | 5 (cari) / 20 (maks anonim) | Anonim: maks 20; lebih dari itu API menolak |
+| `q` | English keywords | Title/tag/description are indexed; use English |
+| `license` | `cc0` (primary) / `by` / `by-sa` | One value, or comma list: `license=cc0,by` [tested] |
+| `license_type` | `commercial` | Drops all NC; valid values: `all`, `commercial`, `non-commercial` — `all-commercial` returns HTTP 400 [tested] |
+| `source` | `freesound` (SFX) / `jamendo` (music) | `wikimedia_audio` rarely fits SFX/music beds |
+| `length` | `shortest` (SFX) / `short` / `medium` | `shortest` < 30 s; `short` 30 s–2 min [tested]; `medium` 2–10 min, `long` > 10 min [needs-verification] |
+| `page_size` | 5 (search) / 20 (anonymous max) | Anonymous: max 20; more is rejected by the API |
 
-**JANGAN pakai `category=sound_effect`** — filter itu mengembalikan 0 hasil
-untuk semua query [teruji, 4 Des 2026: `q=whoosh&category=sound_effect` → 0,
-tanpa filter → 240]. Sebagian besar item Freesound tidak punya kategori
-(`category: null`); kategori hanya terisi pada sebagian musik Jamendo.
-Ganti `category` dengan `source=freesound` + `length=shortest`.
+**NEVER use `category=sound_effect`** — that filter returns 0 results
+for every query [tested, 4 Dec 2026: `q=whoosh&category=sound_effect` → 0,
+without the filter → 240]. Most Freesound items have no category
+(`category: null`); category is filled only on some Jamendo music.
+Replace `category` with `source=freesound` + `length=shortest`.
 
-## 2. SFX — peran `assets.yaml` → query
+## 2. SFX — `assets.yaml` role → query
 
-Peran di bawah = kolom `role` di skill `editing-advanced`, file
-`sfx/assets.yaml` (versi repo: 9 peran, semua masih `status: perlu-verifikasi`
-dengan `synth_fallback` dari `synth_sfx.sh`). Unduhan Openverse MENGGANTIKAN
-`synth_fallback` — isi `file_url` (halaman sumber), `sha256`,
-`downloaded_at`, dan ubah `status` jadi `terverifikasi` per file.
+Roles below = the `role` column in skill `editing-advanced`, file
+`sfx/assets.yaml` (repo version: 9 roles, all still `status: perlu-verifikasi`
+with `synth_fallback` from `synth_sfx.sh`). Openverse downloads REPLACE
+`synth_fallback` — fill `file_url` (source page), `sha256`,
+`downloaded_at`, and set `status` to `terverifikasi` per file.
 
-| Peran (`assets.yaml`) | Pakai saat | Query Openverse (tambah `&license=cc0&source=freesound&length=shortest&page_size=5`) |
+| Role (`assets.yaml`) | Use when | Openverse query (add `&license=cc0&source=freesound&length=shortest&page_size=5`) |
 |---|---|---|
-| `whoosh` | transisi whip pan / slide | `q=whoosh` (sinonim bila tipis: `swoosh`, `swish`, `air pass`) |
-| `swoosh` | transisi lembut (blur crossfade) | `q=swoosh` (sinonim: `soft whoosh`, `swish`) |
-| `pop` | punch / angka besar muncul | `q=pop` (sinonim: `click pop`, `bubble pop`) |
-| `thump` | dip / fade ke hitam; impak punchline | `q=thump` (sinonim: `deep impact`, `boom`) |
-| `hit` | impak punchline | **SAMA dengan `thump`** — satu file kit `thump.wav`, jangan unduh file kedua |
-| `riser` | 0,6 dtk sebelum punchline | `q=riser` (sinonim: `build up`, `tension riser`) |
-| `ding` | fakta baru / notifikasi muncul | `q=ding` (sinonim: `notification bell`, `chime`) |
-| `error-sting` | momen seram / ejekan / glitch | `q=error` (sinonim: `horror sting`, `glitch`) |
-| `cash-register` | angka uang / harga muncul | `q=cash register` (sinonim: `money`, `coin`) |
+| `whoosh` | whip pan / slide transition | `q=whoosh` (synonyms if thin: `swoosh`, `swish`, `air pass`) |
+| `swoosh` | soft transition (blur crossfade) | `q=swoosh` (synonyms: `soft whoosh`, `swish`) |
+| `pop` | punch / big number appears | `q=pop` (synonyms: `click pop`, `bubble pop`) |
+| `thump` | dip / fade to black; punchline impact | `q=thump` (synonyms: `deep impact`, `boom`) |
+| `hit` | punchline impact | **SAME as `thump`** — one kit file `thump.wav`, never download a second file |
+| `riser` | 0,6 s before punchline | `q=riser` (synonyms: `build up`, `tension riser`) |
+| `ding` | new fact / notification appears | `q=ding` (synonyms: `notification bell`, `chime`) |
+| `error-sting` | scary moment / mockery / glitch | `q=error` (synonyms: `horror sting`, `glitch`) |
+| `cash-register` | money figure / price appears | `q=cash register` (synonyms: `money`, `coin`) |
 
-Contoh hasil nyata [teruji, 4 Des 2026] — `q=whoosh&license=cc0&length=shortest`:
-`result_count` 240; 5 pertama: "Deep Whoosh #1" (Kinoton, 3.155 dtk),
-"Swosh swoosh whoosh air sound" (0.490 dtk), "Swipe Whoosh" (0.447 dtk),
-"Cartoony whooshes" (2.344 dtk), "processed swish, swoosh, whoosh" (5.800 dtk).
+Real result example [tested, 4 Dec 2026] — `q=whoosh&license=cc0&length=shortest`:
+`result_count` 240; first 5: "Deep Whoosh #1" (Kinoton, 3.155 s),
+"Swosh swoosh whoosh air sound" (0.490 s), "Swipe Whoosh" (0.447 s),
+"Cartoony whooshes" (2.344 s), "processed swish, swoosh, whoosh" (5.800 s).
 
-**Memilih di antara hasil:** dengarkan preview (field `url`) — pilih yang
-durasi dan karakternya paling dekat dengan peran (whoosh transisi idealnya
-0,3–1 dtk; riser ~0,6 dtk; thump < 0,5 dtk). Bila hasil pertama terlalu
-panjang, ambil hasil lain di halaman yang sama sebelum ganti kata kunci.
-Jangan ambil file yang durasinya jauh dari peran lalu dipotong ekstrem —
-potong ≤30% durasi asli masih wajar; lebih dari itu cari file lain.
+**Choosing among results:** listen to the preview (field `url`) — pick the
+duration and character closest to the role (transition whoosh ideally
+0,3–1 s; riser ~0,6 s; thump < 0,5 s). If the first result is too long,
+take another result on the same page before changing keywords. Never take
+a file far from the role's duration and cut it extremely — cutting ≤30% of
+the original duration is reasonable; beyond that, find another file.
 
-## 3. Musik latar — query awal
+## 3. Background music — starting queries
 
-| Kebutuhan bed | Query awal (tambah `&license_type=commercial&source=jamendo&page_size=5`) |
+| Bed need | Starting query (add `&license_type=commercial&source=jamendo&page_size=5`) |
 |---|---|
-| Ambient netral (fakta/misteri) | `q=ambient` |
-| Piano tenang | `q=piano ambient` / `q=soft piano` |
-| Sinematik / tegang | `q=cinematic` |
-| Upbeat ringan (ranking/quote) | `q=upbeat` / `q=happy` |
+| Neutral ambient (facts/mystery) | `q=ambient` |
+| Calm piano | `q=piano ambient` / `q=soft piano` |
+| Cinematic / tense | `q=cinematic` |
+| Light upbeat (ranking/quote) | `q=upbeat` / `q=happy` |
 
-Contoh hasil nyata [teruji, 4 Des 2026] — `q=ambient&source=jamendo&
-license_type=commercial`: 195 hasil, 3 pertama berlisensi `by` ("Ambient
-Flight", "Ambient Dance", "Ambient Voyager", durasi ~4 mnt) — jadi musik
-Jamendo umumnya **BY (atribusi wajib)**, bukan CC0. Jangan asumsikan CC0
-untuk musik; cek `license` tiap hasil. Bila butuh tanpa atribusi, coba
-`license=cc0` dulu — untuk musik hasilnya tipis (contoh: `q=ambient+piano&
-license=cc0&source=jamendo` → 0 hasil [teruji]) — lalu putuskan: BY +
-atribusi, atau cari di sumber lain (YouTube Audio Library / Pixabay Music,
-lihat skill `remotion-shorts` §8).
+Real result example [tested, 4 Dec 2026] — `q=ambient&source=jamendo&
+license_type=commercial`: 195 results, first 3 licensed `by` ("Ambient
+Flight", "Ambient Dance", "Ambient Voyager", ~4 min) — so Jamendo music is
+generally **BY (attribution required)**, not CC0. Never assume CC0 for
+music; check each result's `license`. If attribution-free is required, try
+`license=cc0` first — for music results are thin (example: `q=ambient+piano&
+license=cc0&source=jamendo` → 0 results [tested]) — then decide: BY +
+attribution, or search elsewhere (YouTube Audio Library / Pixabay Music,
+see skill `remotion-shorts` §8).
 
-**Panjang bed:** bed musik dipotong/diloop ke durasi video; pilih trek
-≥ durasi video (Shorts ≤ 60 dtk umumnya — `length=short` atau `medium`).
-Bila trek lebih pendek dari video, loop dengan crossfade pendek, bukan
-diulang mentah dengan jeda hening.
+**Bed length:** music beds are cut/looped to video duration; pick a track
+≥ video duration (Shorts generally ≤ 60 s — `length=short` or `medium`).
+If the track is shorter than the video, loop with a short crossfade, never
+repeat raw with a silent gap.
 
-## 4. Menyimpan hasil — struktur yang sama dengan `assets.yaml`
+## 4. Saving results — same structure as `assets.yaml`
 
-Satu file audio = satu entri. Simpan file di folder kerja proyek
-(mis. `sfx/kit/whoosh.wav` untuk SFX, `music/bed-ambient.wav` untuk bed),
-lalu catat di `CREDITS.md` per proyek:
+One audio file = one entry. Save the file in the project working folder
+(e.g. `sfx/kit/whoosh.wav` for SFX, `music/bed-ambient.wav` for beds),
+then record in the per-project `CREDITS.md`:
 
 ```text
 - sfx/kit/whoosh.wav — "Deep Whoosh #1" by Kinoton, CC0 1.0,
-  halaman sumber: https://freesound.org/people/Kinoton/sounds/351256,
-  lisensi: https://creativecommons.org/publicdomain/zero/1.0/,
-  diunduh: 2026-12-04, via Openverse (tanpa API key)
+  source page: https://freesound.org/people/Kinoton/sounds/351256,
+  license: https://creativecommons.org/publicdomain/zero/1.0/,
+  downloaded: 2026-12-04, via Openverse (no API key)
 ```
 
-Bila file itu masuk kit tetap (`assets.yaml`): isi `file_url` dengan
-`foreign_landing_url` (halaman sumber, BUKAN `url` file langsung),
-`sha256` dari file yang diunduh, `downloaded_at` tanggal unduh, dan
-`status: terverifikasi`. Jangan isi `file_url` dengan tebakan — hanya URL
-halaman yang benar-benar dibuka (aturan yang sama dengan `assets.yaml`).
+If the file enters the permanent kit (`assets.yaml`): set `file_url` to
+`foreign_landing_url` (source page, NOT the direct file `url`),
+`sha256` of the downloaded file, `downloaded_at` download date, and
+`status: terverifikasi`. Never fill `file_url` with a guess — only page
+URLs actually opened (same rule as `assets.yaml`).

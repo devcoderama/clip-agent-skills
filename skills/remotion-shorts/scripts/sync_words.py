@@ -1,43 +1,43 @@
 #!/usr/bin/env python3
-"""Sinkronisasi timing kata dari audio TTS untuk karaoke Remotion.
+"""Sync word timing from TTS audio for Remotion karaoke.
 
-Alur (WAJIB — lihat skills/remotion-shorts/SKILL.md §5.5):
-  1. Resample audio ke 16 kHz mono (ffmpeg). faster-whisper mengasumsikan
-     audio 16 kHz; audio TTS 22,05 kHz membuat timing kata melar ~1,378x
-     bila tidak di-resample [dari-repo].
-  2. faster-whisper dengan word_timestamps=True -> timing tiap kata.
-  3. Teks TAMPILAN diambil dari naskah asli (bukan dari hasil Whisper),
-     agar ejaan benar (mis. "TARDIGRADA", "SEPULUH"). Whisper hanya
-     memberi timing; kata-katanya dipetakan ke kata naskah via pencocokan
-     urutan (difflib). Kata naskah yang tidak ketemu di transkrip diberi
-     timing interpolasi dari tetangganya.
+Flow (REQUIRED — see skills/remotion-shorts/SKILL.md §5.5):
+  1. Resample audio to 16 kHz mono (ffmpeg). faster-whisper assumes
+     16 kHz audio; 22,05 kHz TTS audio stretches word timing ~1,378x
+     if not resampled [from-repo].
+  2. faster-whisper with word_timestamps=True -> timing for each word.
+  3. DISPLAY text comes from the original script (not Whisper output),
+     so spelling is correct (e.g. "TARDIGRADA", "SEPULUH"). Whisper only
+     provides timing; its words are mapped to script words via sequence
+     matching (difflib). Script words not found in the transcript get
+     timing interpolated from their neighbors.
 
-Penggunaan:
+Usage:
   python3 scripts/sync_words.py --audio narasi-16k.wav \
       --script naskah-<topik>.md --output words.json [--model small]
   python3 scripts/sync_words.py --audio narasi.wav \
       --script naskah-<topik>.md --output words.json --resample
 
-  --resample : resample dulu ke 16 kHz mono via ffmpeg (butuh ffmpeg di
-      PATH). Tanpa flag ini, audio dianggap SUDAH 16 kHz mono — script
-      tetap memeriksa sample rate-nya dan berhenti bila bukan 16 kHz.
+  --resample : resample to 16 kHz mono via ffmpeg first (needs ffmpeg on
+      PATH). Without this flag, audio is assumed ALREADY 16 kHz mono — the script
+      still checks its sample rate and stops if it is not 16 kHz.
 
 Output JSON:
   {"model": ..., "sample_rate_hz": 16000, "source_audio": ...,
    "words": [{"word": ..., "start": ..., "end": ..., "fact": ...}, ...],
-   "chunks": [[...5 kata...], ...], "warnings": [...]}
+   "chunks": [[...5 words...], ...], "warnings": [...]}
 
-  "fact" diisi dari penanda fakta di naskah: baris "FAKTA <n>" (atau
-  "## Fakta <n>") memulai fakta ke-n (0-based). Tanpa penanda, semua kata
-  masuk fact 0. "chunks" = kelompok ≤5 kata untuk karaoke (aturan skill).
+  "fact" is filled from fact markers in the script: a "FAKTA <n>" line (or
+  "## Fakta <n>") starts fact n (0-based). Without markers, all words
+  go into fact 0. "chunks" = groups of ≤5 words for karaoke (skill rule).
 
-Instalasi (bila faster-whisper belum ada) [perlu-verifikasi di mesinmu]:
+Install (if faster-whisper is missing) [needs-verification on your machine]:
   python3 -m venv .venv && .venv/bin/pip install faster-whisper
-  # butuh juga ffmpeg di PATH. Model "tiny" (~75 MB) diunduh otomatis
-  # saat pertama dipakai; "small" lebih akurat untuk timing final.
+  # also needs ffmpeg on PATH. The "tiny" model (~75 MB) downloads automatically
+  # on first use; "small" is more accurate for final timing.
 
-Status uji: lihat docs/TESTING.md (bila ada) — script ini [perlu-verifikasi]
-sampai diuji pada audio TTS nyata di mesinmu.
+Test status: see docs/TESTING.md (if present) — this script is [needs-verification]
+until tested on real TTS audio on your machine.
 """
 
 import argparse
@@ -62,30 +62,30 @@ def run(cmd: list[str]) -> subprocess.CompletedProcess:
 
 
 def probe_sample_rate(path: str) -> int:
-    """Sample rate audio via ffprobe. [dari-repo] — ffprobe standar."""
+    """Audio sample rate via ffprobe. [from-repo] — standard ffprobe."""
     r = run(["ffprobe", "-v", "error", "-select_streams", "a:0",
              "-show_entries", "stream=sample_rate,channels",
              "-of", "csv=p=0", path])
     if r.returncode != 0:
-        raise fail(f"ffprobe gagal membaca {path}: {r.stderr.strip()}")
+        raise fail(f"ffprobe failed to read {path}: {r.stderr.strip()}")
     parts = r.stdout.strip().split(",")
     try:
         return int(parts[0])
     except (IndexError, ValueError):
-        raise fail(f"tidak bisa membaca sample rate dari {path}")
+        raise fail(f"cannot read sample rate from {path}")
 
 
 def resample_16k(src: str, dst: str) -> None:
-    """Resample ke 16 kHz mono — perbaikan perangkap timing 1,378x."""
+    """Resample to 16 kHz mono — fixes the 1,378x timing pitfall."""
     r = run(["ffmpeg", "-y", "-v", "error", "-i", src,
              "-ar", str(EXPECTED_SR), "-ac", "1", dst])
     if r.returncode != 0:
-        raise fail(f"ffmpeg resample gagal: {r.stderr.strip()}")
+        raise fail(f"ffmpeg resample failed: {r.stderr.strip()}")
 
 
 def read_script(path: str) -> list[tuple[str, int]]:
-    """Baca naskah -> list (kata, nomor_fakta). Tanda baca dipertahankan
-    pada kata (tampilan karaoke), tapi dinormalisasi saat pencocokan."""
+    """Read script -> list of (word, fact_number). Punctuation is kept
+    on words (karaoke display) but normalized when matching."""
     with open(path, encoding="utf-8") as f:
         text = f.read()
     words: list[tuple[str, int]] = []
@@ -94,7 +94,7 @@ def read_script(path: str) -> list[tuple[str, int]]:
         m = re.search(r"(?i)\bfakta\s+(\d+)\b", line)
         if m:
             fact = int(m.group(1)) - 1  # "FAKTA 1" -> fact 0
-        # Lewati heading/markdown murni & baris penanda fakta itu sendiri.
+        # Skip pure heading/markdown lines & the fact-marker line itself.
         if line.strip().startswith("#") or re.search(r"(?i)^\s*fakta\s+\d+\b", line.strip()):
             continue
         for w in line.split():
@@ -107,14 +107,14 @@ def norm(word: str) -> str:
 
 
 def transcribe(audio_16k: str, model: str, language: str) -> list[dict]:
-    """Transkripsi word-level. Audio di-decode ke numpy via ffmpeg
-    (bukan via PyAV) — menghindari ketidakcocokan versi PyAV vs
-    faster-whisper (mis. av 19 menolak kwarg `metadata_errors`)."""
+    """Word-level transcription. Audio is decoded to numpy via ffmpeg
+    (not via PyAV) — avoids PyAV vs faster-whisper version
+    mismatches (e.g. av 19 rejects the `metadata_errors` kwarg)."""
     try:
         from faster_whisper import WhisperModel
     except ImportError:
         raise fail(
-            "faster-whisper belum terinstal. Instal dulu: "
+            "faster-whisper is not installed. Install it first: "
             "python3 -m venv .venv && .venv/bin/pip install faster-whisper"
         )
     import numpy as np
@@ -125,7 +125,7 @@ def transcribe(audio_16k: str, model: str, language: str) -> list[dict]:
          "-f", "s16le", "-acodec", "pcm_s16le", "-"],
         capture_output=True)
     if r.returncode != 0:
-        raise fail(f"ffmpeg decode gagal: {r.stderr.decode(errors='replace')}")
+        raise fail(f"ffmpeg decode failed: {r.stderr.decode(errors='replace')}")
     pcm = np.frombuffer(r.stdout, dtype=np.int16).astype(np.float32) / 32768.0
     if pcm.size == 0:
         return []
@@ -142,8 +142,8 @@ def transcribe(audio_16k: str, model: str, language: str) -> list[dict]:
 
 def align(script_words: list[tuple[str, int]],
           heard: list[dict]) -> list[dict]:
-    """Petakan timing Whisper ke kata naskah. Teks tampilan SELALU dari
-    naskah; Whisper hanya menyumbang start/end."""
+    """Map Whisper timing onto script words. Display text ALWAYS comes from
+    the script; Whisper only contributes start/end."""
     s_norm = [norm(w) for w, _ in script_words]
     h_norm = [norm(w["word"]) for w in heard]
     sm = difflib.SequenceMatcher(a=s_norm, b=h_norm, autojunk=False)
@@ -156,7 +156,7 @@ def align(script_words: list[tuple[str, int]],
             for k in range(i2 - i1):
                 timed[i1 + k]["start"] = heard[j1 + k]["start"]
                 timed[i1 + k]["end"] = heard[j1 + k]["end"]
-    # Interpolasi kata yang tidak ketemu: bagi rata selisih tetangga.
+    # Interpolate unmatched words: split the neighbor gap evenly.
     n = len(timed)
     i = 0
     while i < n:
@@ -180,21 +180,21 @@ def align(script_words: list[tuple[str, int]],
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--audio", required=True, help="File audio TTS")
-    ap.add_argument("--script", required=True, help="Naskah asli (.md/.txt)")
-    ap.add_argument("--output", required=True, help="File JSON output")
+    ap.add_argument("--audio", required=True, help="TTS audio file")
+    ap.add_argument("--script", required=True, help="Original script (.md/.txt)")
+    ap.add_argument("--output", required=True, help="Output JSON file")
     ap.add_argument("--model", default="tiny",
-                    help="Model faster-whisper (default: tiny; "
-                         "'small' lebih akurat untuk timing final)")
-    ap.add_argument("--language", default="id", help="Kode bahasa (default: id)")
+                    help="faster-whisper model (default: tiny; "
+                         "'small' is more accurate for final timing)")
+    ap.add_argument("--language", default="id", help="Language code (default: id)")
     ap.add_argument("--resample", action="store_true",
-                    help="Resample dulu ke 16 kHz mono via ffmpeg")
+                    help="Resample to 16 kHz mono via ffmpeg first")
     args = ap.parse_args()
 
     if not os.path.exists(args.audio):
-        raise fail(f"audio tidak ditemukan: {args.audio}")
+        raise fail(f"audio not found: {args.audio}")
     if not os.path.exists(args.script):
-        raise fail(f"naskah tidak ditemukan: {args.script}")
+        raise fail(f"script not found: {args.script}")
 
     warnings: list[str] = []
     audio = args.audio
@@ -207,19 +207,19 @@ def main() -> int:
         sr = probe_sample_rate(audio)
         if sr != EXPECTED_SR:
             raise fail(
-                f"audio {sr} Hz, bukan 16 kHz. Jalankan dengan --resample "
-                f"atau: ffmpeg -i {args.audio} -ar 16000 -ac 1 <out-16k.wav>"
+                f"audio is {sr} Hz, not 16 kHz. Run with --resample "
+                f"or: ffmpeg -i {args.audio} -ar 16000 -ac 1 <out-16k.wav>"
             )
 
     script_words = read_script(args.script)
     if not script_words:
-        raise fail(f"tidak ada kata di naskah: {args.script}")
+        raise fail(f"no words in script: {args.script}")
     heard = transcribe(audio, args.model, args.language)
     if not heard:
-        warnings.append("Whisper tidak mendeteksi kata apa pun di audio "
-                        "(audio diam / bukan ucapan / model gagal). "
-                        "Output berisi timing interpolasi dari durasi audio.")
-        # Fallback: bagi rata durasi audio ke semua kata naskah.
+        warnings.append("Whisper detected no words at all in the audio "
+                        "(silent audio / not speech / model failed). "
+                        "Output contains timing interpolated from the audio duration.")
+        # Fallback: split the audio duration evenly across all script words.
         r = run(["ffprobe", "-v", "error", "-show_entries",
                  "format=duration", "-of", "csv=p=0", audio])
         dur = float(r.stdout.strip() or 0) or 1.0
@@ -231,9 +231,9 @@ def main() -> int:
         words = align(script_words, heard)
         if len(heard) < 0.5 * len(script_words):
             warnings.append(
-                f"Whisper hanya mendeteksi {len(heard)} kata dari "
-                f"{len(script_words)} kata naskah — periksa audio/naskah, "
-                f"timing sisanya hasil interpolasi.")
+                f"Whisper detected only {len(heard)} words out of "
+                f"{len(script_words)} script words — check the audio/script, "
+                f"the remaining timing is interpolated.")
 
     chunks = [words[i:i + 5] for i in range(0, len(words), 5)]
     out = {
@@ -248,8 +248,8 @@ def main() -> int:
         json.dump(out, f, ensure_ascii=False, indent=2)
     for w in warnings:
         print(f"WARN: {w}", file=sys.stderr)
-    print(f"OK: {len(words)} kata -> {args.output} "
-          f"({len(chunks)} chunk karaoke)")
+    print(f"OK: {len(words)} words -> {args.output} "
+          f"({len(chunks)} karaoke chunks)")
     if tmpdir:
         try:
             os.remove(audio)

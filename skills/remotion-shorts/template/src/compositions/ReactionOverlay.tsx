@@ -9,15 +9,15 @@ import {Karaoke, type Word} from "../components/Karaoke";
 import {OverlayGraphic} from "../components/OverlayGraphic";
 import {ProgressBar} from "../components/ProgressBar";
 
-// ReactionOverlay — reaksi berkomentar di atas klip sumber, 10 detik
-// (300f @30fps). Props/JSON: sourceLabel (judul klip yang direaksi),
-// reactorName, comment (teks reaksi), words (karaoke komentar),
-// rating (1–5). Panel atas = PLACEHOLDER klip sumber (gradien + label);
-// ganti dengan footage berlisensi / klip sendiri sebelum produksi.
-// ATURAN orisinalitas (YouTube "inauthentic", RESEARCH §1.3): reaction
-// HANYA lolos bila komentar suara/teks memberi konteks/kritik nyata —
-// reaksi mayoritas non-verbal tanpa komentar = DILARANG monetisasi.
-// Karena itu `comment` + `words` WAJIB terisi; jangan render reaksi diam.
+// ReactionOverlay — commented reaction over a source clip, 10 seconds
+// (300f @30fps). Props/JSON: sourceLabel (title of the reacted-to clip),
+// reactorName, comment (reaction text), words (comment karaoke),
+// rating (1-5). Top panel = PLACEHOLDER source clip (gradient + label);
+// replace with licensed footage / your own clip before production.
+// Originality RULE (YouTube "inauthentic", RESEARCH §1.3): a reaction
+// ONLY passes if the voice/text commentary adds real context/critique —
+// a mostly non-verbal reaction without commentary = monetization BANNED.
+// So `comment` + `words` are REQUIRED; never render a silent reaction.
 const SLIDE_FRAMES = 9;
 const FONT = "Montserrat, 'Arial Black', sans-serif";
 
@@ -58,7 +58,7 @@ export const ReactionOverlay: React.FC<ReactionOverlayProps> = ({
 							background: `linear-gradient(160deg, ${gradient[0]}, ${gradient[1]})`,
 						}}
 					>
-						{/* Panel klip sumber (atas, 55%) */}
+						{/* Source clip panel (top, 55%) */}
 						<div
 							style={{
 								position: "absolute",
@@ -85,7 +85,7 @@ export const ReactionOverlay: React.FC<ReactionOverlayProps> = ({
 									borderRadius: 999,
 								}}
 							>
-								KLIP SUMBER
+								SOURCE CLIP
 							</div>
 							<div
 								style={{
@@ -104,7 +104,7 @@ export const ReactionOverlay: React.FC<ReactionOverlayProps> = ({
 							</div>
 						</div>
 						<OverlayGraphic kind="heart" x={880} y={180} label="+1.2K" />
-						{/* Panel reaksi (bawah, 45%) */}
+						{/* Reaction panel (bottom, 45%) */}
 						<div
 							style={{
 								position: "absolute",
@@ -150,10 +150,10 @@ export const ReactionOverlay: React.FC<ReactionOverlayProps> = ({
 								</span>
 							</div>
 						</div>
-						{/* Komentar reaksi = karaoke (chunk ≤5 kata), di luar
-						    panel bawah supaya `top` dihitung dari frame
-						    (bukan dari panel) — teks statis `comment`
-						    TIDAK dirender dua kali. */}
+						{/* Reaction comment = karaoke (chunks of ≤5 words), outside
+						    the bottom panel so `top` is measured from the frame
+						    (not the panel) — the static `comment` text
+						    is NOT rendered twice. */}
 						<div
 							style={{
 								position: "absolute",

@@ -1,34 +1,36 @@
 #!/usr/bin/env python3
-"""Penilai hook short-form berbasis checklist terukur (fyp-strategy).
+"""Measurable-checklist short-form hook scorer (fyp-strategy).
 
-Menilai SATU teks hook (detik 0-3 klip) dari hal yang bisa diukur tanpa
-menonton video: durasi ucapan (estimasi dari jumlah kata), ada tidaknya
-pemicu (pertanyaan / klaim / kontradiksi / angka), keterbacaan tanpa suara
-(teks di layar), jumlah kata, ada tidaknya payoff di klip, dan
-spesifisitas (bukan pembuka generik). Mengeluarkan skor 0-100, saran
-perbaikan, dan 3 varian A/B — tiap varian mengubah SATU variabel saja.
+Scores ONE hook text (seconds 0-3 of a clip) on things measurable
+without watching the video: spoken duration (estimated from word count),
+trigger presence (question / claim / contradiction / number), muted
+readability (on-screen text), word count, payoff presence in the clip,
+and specificity (not a generic opener). Outputs a 0-100 score,
+improvement suggestions, and 3 A/B variants — each variant changes
+exactly ONE variable.
 
-Pemakaian:
+Usage:
     python3 score_hook.py --hook "Dia bilang ini mustahil. Sepuluh detik kemudian..."
     python3 score_hook.py --hook "Halo guys, di video kali ini..." --no-payoff
     python3 score_hook.py --hook "..." --duration 2.5 --json
     python3 score_hook.py --demo
 
-Aturan dan batas kejujuran:
-- Skor ini menilai TEKS hook, bukan performa nyata. Skor tinggi TIDAK
-  menjamin FYP/viral; yang memutuskan adalah retention 3 detik dari data
-  kanal sendiri (lihat fyp-strategy/SKILL.md SS5.4).
-- Estimasi durasi memakai laju bicara ~2,5 kata/detik (150 kata/menit,
-  laju percakapan umum) [perlu-verifikasi] — ukur durasi nyata dengan
-  --duration bila ada transkrip ber-timestamp (faster-whisper).
-- Ambang skor (85/60) adalah ambang KERJA repo, bukan ambang resmi
-  platform — platform tidak mempublikasikan ambang apa pun
-  (docs/RESEARCH-2026-12.md SS2.4). Kalibrasi dari data sendiri setelah
-  >=10 klip tercatat.
-- Varian A/B adalah DRAF yang harus diisi kata-kata momen yang sebenarnya
-  dan diuji sebagai eksperimen variabel tunggal — bukan teks siap posting.
+Rules and honesty limits:
+- This score rates the hook TEXT, not real performance. A high score
+  does NOT guarantee FYP/viral reach; what decides is 3-second retention
+  from your own channel data (see fyp-strategy/SKILL.md SS5.4).
+- Duration estimation uses a speech rate of ~2,5 words/second (150
+  words/minute, typical conversational rate) [perlu-verifikasi] —
+  measure the real duration with --duration if a timestamped transcript
+  exists (faster-whisper).
+- Score thresholds (85/60) are repo WORKING thresholds, not official
+  platform thresholds — platforms publish no thresholds at all
+  (docs/RESEARCH-2026-12.md SS2.4). Calibrate from your own data after
+  >=10 recorded clips.
+- A/B variants are DRAFTS to fill with the moment's actual words and
+  test as single-variable experiments — not ready-to-post text.
 
-Stdlib saja - tanpa dependensi.
+Stdlib only - no dependencies.
 """
 
 import argparse
@@ -36,99 +38,118 @@ import json
 import re
 import sys
 
-# Laju bicara untuk estimasi durasi hook [perlu-verifikasi].
+# Speech rate for hook duration estimation [perlu-verifikasi].
 WORDS_PER_SECOND = 2.5
 DEFAULT_MAX_WORDS = 10
 
+# Detection wordlists: Indonesian audience-hook patterns are kept and
+# English equivalents added, so hooks in either language are scored.
 QUESTION_WORDS = (
     "apa", "siapa", "kenapa", "mengapa", "bagaimana", "berapa",
     "kapan", "di mana", "dimana", "yang mana", "bisakah", "mungkinkah",
+    "what", "who", "why", "how", "when", "where", "which", "can", "could",
 )
 CONTRADICTION_MARKERS = (
     "tapi", "ternyata", "padahal", "justru", "malah", "bukan",
     "tidak seperti", "kira", "pikir", "sangka", "nyatanya",
     "bukannya", "malah",
+    "but", "actually", "turns out", "instead", "not what", "thought",
+    "expected", "in fact", "yet",
 )
 NUMBER_WORDS = (
     "satu", "dua", "tiga", "empat", "lima", "enam", "tujuh", "delapan",
     "sembilan", "sepuluh", "pertama", "kedua", "ketiga", "ratus", "ribu",
     "juta", "miliar", "persen", "%",
+    "one", "two", "three", "four", "five", "six", "seven", "eight",
+    "nine", "ten", "first", "second", "third", "hundred", "thousand",
+    "million", "billion", "percent",
 )
-# Pembuka generik: tidak memberi alasan menonton. Bila hook DIAWALI salah
-# satu frasa ini, cek spesifisitas gagal.
+# Generic openers: give no reason to watch. If a hook STARTS with one of
+# these phrases, the specificity check fails. (Apostrophes become spaces
+# in _norm, hence "don t forget ...".)
 GENERIC_OPENERS = (
     "halo guys", "halo semua", "hai guys", "hai semua",
     "selamat datang", "kembali lagi", "di video kali ini",
     "di video ini", "jangan lupa like", "jangan lupa subscribe",
     "jangan lupa follow", "assalamualaikum guys",
+    "hey guys", "hello guys", "hello everyone", "hi everyone",
+    "welcome back", "welcome to", "in this video", "in today s video",
+    "don t forget to like", "don t forget to subscribe",
+    "don t forget to follow",
 )
-WEAK_OPENERS = ("tahukah kamu", "tau nggak", "tahu nggak", "fakta menarik")
-# Frasa clickbait: janji yang hampir pasti tidak dibayar isi klip.
+WEAK_OPENERS = ("tahukah kamu", "tau nggak", "tahu nggak", "fakta menarik",
+                "did you know", "fun fact")
+# Clickbait phrases: promises the clip content almost certainly won't pay off.
 CLICKBAIT_PATTERNS = (
     "tidak akan percaya", "nggak akan percaya", "tidak bakal percaya",
     "dijamin", "100%", "paling gila di dunia", "terbaik di dunia",
     "rahasia yang tidak pernah", "klik di sini", "biar fyp",
     "komen biar", "tonton sampai habis atau",
+    "you won t believe", "guaranteed", "craziest in the world",
+    "best in the world", "secret that was never", "click here",
+    "watch till the end or", "watch until the end or",
 )
 
 
 def count_words(text):
-    """Jumlah kata: pisah spasi, buang tanda baca di ujung kata."""
+    """Word count: split on spaces, strip punctuation at word ends."""
     words = [w.strip(".,!?;:\"'()[]-") for w in text.split()]
     return len([w for w in words if w])
 
 
 def estimate_seconds(text):
-    """Estimasi durasi ucapan hook dalam detik (kata / 2,5)."""
+    """Estimated hook spoken duration in seconds (words / 2,5)."""
     return count_words(text) / WORDS_PER_SECOND
 
 
 def _norm(text):
-    # Huruf kecil + tanda baca diganti spasi, agar "pertama..." tetap
-    # cocok dengan kata "pertama" dan "?" tidak menempel pada kata.
+    # Lowercase + punctuation replaced with spaces, so "pertama..." still
+    # matches the word "pertama" and "?" does not stick to a word.
     cleaned = re.sub(r"[^\w\s%]", " ", text.lower())
     return " " + re.sub(r"\s+", " ", cleaned.strip()) + " "
 
 
 def detect_triggers(text):
-    """Pemicu yang terdeteksi: pertanyaan / kontradiksi / angka / klaim.
+    """Detected triggers: question / contradiction / number / claim.
 
-    Kembalikan list nama pemicu (bisa kosong). "Klaim" di sini = kalimat
-    pernyataan yang mengandung penanda fakta/kejutan; pertanyaan dan
-    kontradiksi dideteksi terpisah karena lebih kuat.
+    Returns a list of trigger names (may be empty). "Claim" here = a
+    statement sentence containing a fact/surprise marker; question and
+    contradiction are detected separately because they are stronger.
     """
     low = _norm(text)
     found = []
     if "?" in text or any(w in low.split() for w in QUESTION_WORDS):
-        found.append("pertanyaan")
+        found.append("question")
     if any(" " + m + " " in low or low.startswith(" " + m + " ")
            for m in CONTRADICTION_MARKERS):
-        found.append("kontradiksi")
+        found.append("contradiction")
     if re.search(r"\d", text) or any(" " + w + " " in low for w in NUMBER_WORDS):
-        found.append("angka")
-    if any(w in low for w in ("ternyata", "fakta", "rahasia", "bukti", "hasilnya")):
-        if "kontradiksi" not in found:
-            found.append("klaim")
-    # Peringatan/larangan langsung ("Jangan beli...", "Berhenti...") adalah
-    # pemicu juga: penonton bertahan untuk tahu APA yang dilarang.
-    if low.startswith(" jangan ") or low.startswith(" berhenti "):
-        found.append("peringatan")
+        found.append("number")
+    if any(w in low for w in ("ternyata", "fakta", "rahasia", "bukti", "hasilnya",
+                              "actually", "fact", "secret", "proof", "results")):
+        if "contradiction" not in found:
+            found.append("claim")
+    # A direct warning/prohibition ("Jangan beli...", "Berhenti...",
+    # "Don't buy...", "Stop...") is also a trigger: viewers stay to learn
+    # WHAT is prohibited.
+    if low.startswith((" jangan ", " berhenti ", " don t ", " stop ")):
+        found.append("warning")
     return found
 
 
 def is_generic(text):
-    """True bila hook diawali pembuka generik atau hanya basa-basi."""
+    """True if the hook starts with a generic opener or is just small talk."""
     low = _norm(text)
     return any(low.startswith(" " + g) or (" " + g + " ") in low[:40]
                for g in GENERIC_OPENERS)
 
 
 def is_weak(text):
-    """True bila hook mengandalkan pembuka lemah ('tahukah kamu', dsb.).
+    """True if the hook relies on a weak opener ('tahukah kamu', etc.).
 
-    Pembuka seperti ini adalah pertanyaan, tapi terlalu umum: penonton
-    sudah melihatnya di ribuan klip. Skor pemicu + spesifisitas dipotong
-    bila hook diawali frasa ini, apa pun isi lanjutannya.
+    Such openers are questions, but too generic: viewers have seen them
+    in thousands of clips. Trigger + specificity scores are cut if the
+    hook starts with one of these phrases, whatever follows.
     """
     low = _norm(text)
     return any(low.startswith(" " + w + " ") or low.startswith(" " + w + "?")
@@ -136,27 +157,27 @@ def is_weak(text):
 
 
 def clickbait_flags(text):
-    """Frasa clickbait yang terdeteksi (list, bisa kosong)."""
+    """Detected clickbait phrases (list, may be empty)."""
     low = _norm(text)
     return [p for p in CLICKBAIT_PATTERNS if p in low]
 
 
 def score_hook(hook_text, has_on_screen_text=True, payoff_present=True,
                max_words=DEFAULT_MAX_WORDS, duration_sec=None):
-    """Nilai satu hook. Kembalikan dict skor + rincian + saran.
+    """Score one hook. Return a dict of score + breakdown + suggestions.
 
-    Parameter:
-    - hook_text: teks hook yang diucapkan/ditampilkan (wajib, str).
-    - has_on_screen_text: True bila teks hook tampil di layar (terbaca
-      tanpa suara). False bila hook hanya suara.
-    - payoff_present: True bila janji hook BENAR-BENAR dibayar di klip.
-      Ini penilaian manusia atas isi klip — skrip tidak bisa mengeceknya
-      dari teks hook saja, jadi default True hanya bila pemanggil
-      menyatakannya; CLI default False kecuali --payoff diberikan.
-    - max_words: batas kata hook (default 10 ~ 4 detik di laju 2,5 k/dtk;
-      target ideal <=8 kata agar muat <=3 detik).
-    - duration_sec: durasi ucapan nyata (detik) bila diketahui; bila None,
-      diestimasi dari jumlah kata.
+    Parameters:
+    - hook_text: the spoken/shown hook text (required, str).
+    - has_on_screen_text: True if the hook text shows on screen (readable
+      muted). False if the hook is audio only.
+    - payoff_present: True if the hook's promise is REALLY paid off in the
+      clip. This is a human judgment of clip content — the script cannot
+      check it from hook text alone, so default True only if the caller
+      states it; the CLI defaults False unless --payoff is given.
+    - max_words: hook word limit (default 10 ~ 4 seconds at 2,5 w/s;
+      ideal target <=8 words to fit <=3 seconds).
+    - duration_sec: real spoken duration (seconds) if known; if None,
+      estimated from word count.
     """
     text = (hook_text or "").strip()
     words = count_words(text)
@@ -169,83 +190,84 @@ def score_hook(hook_text, has_on_screen_text=True, payoff_present=True,
     checks = {}
     suggestions = []
 
-    # 1. Durasi <=3 detik (20 poin).
+    # 1. Duration <=3 seconds (20 points).
     if seconds <= 3.0:
         checks["durasi<=3dtk"] = 20
     elif seconds <= 4.0:
         checks["durasi<=3dtk"] = 10
         suggestions.append(
-            "Hook %.1f detik (estimasi) — potong ke <=3 detik: buang kata "
-            "pembuka atau mulai dari momen terkuat." % seconds)
+            "Hook %.1fs (estimated) — cut to <=3 seconds: drop opener "
+            "words or start from the strongest moment." % seconds)
     else:
         checks["durasi<=3dtk"] = 0
         suggestions.append(
-            "Hook %.1f detik (estimasi) — TERLALU PANJANG untuk detik 0-3. "
-            "Potong jadi satu kalimat pendek, atau pindahkan konteks ke "
-            "detik 3-5." % seconds)
+            "Hook %.1fs (estimated) — TOO LONG for seconds 0-3. "
+            "Cut it to one short sentence, or move context to "
+            "seconds 3-5." % seconds)
 
-    # 2. Ada pemicu: pertanyaan / klaim / kontradiksi / angka (20 poin).
-    # Pembuka lemah ("tahukah kamu") memotong nilai pemicu jadi 10 — ia
-    # pertanyaan, tapi terlalu umum untuk menghentikan scroll.
+    # 2. Trigger present: question / claim / contradiction / number (20 pts).
+    # A weak opener ("tahukah kamu" / "did you know") cuts the trigger
+    # score to 10 — it is a question, but too generic to stop the scroll.
     if weak:
         checks["pemicu"] = 10
         suggestions.append(
-            "'Tahukah kamu' saja bukan pemicu yang kuat — tambahkan "
-            "kontradiksi ('ternyata...'), angka, atau pertanyaan spesifik "
-            "yang hanya bisa dijawab klip ini.")
+            "'Tahukah kamu' / 'did you know' alone is not a strong trigger "
+            "— add a contradiction ('ternyata...' / 'turns out...'), a "
+            "number, or a specific question only this clip can answer.")
     elif triggers:
         checks["pemicu"] = 20
     else:
         checks["pemicu"] = 0
         suggestions.append(
-            "Tidak ada pemicu (pertanyaan/kontradiksi/angka/klaim). "
-            "Tambahkan satu: pertanyaan spesifik, angka, atau 'ternyata'.")
+            "No trigger (question/contradiction/number/claim). "
+            "Add one: a specific question, a number, or 'ternyata' / "
+            "'turns out'.")
 
-    # 3. Terbaca tanpa suara: teks hook tampil di layar (15 poin).
+    # 3. Muted-readable: hook text on screen (15 points).
     if has_on_screen_text:
         checks["terbaca_tanpa_suara"] = 15
     else:
         checks["terbaca_tanpa_suara"] = 0
         suggestions.append(
-            "Hook hanya suara — sebagian penonton menonton tanpa suara. "
-            "Tampilkan teks hook di layar (safe zone cross-post).")
+            "Audio-only hook — some viewers watch muted. "
+            "Show the hook text on screen (cross-post safe zone).")
 
-    # 4. Jumlah kata <= max_words (15 poin).
+    # 4. Word count <= max_words (15 points).
     if words <= max_words:
         checks["jumlah_kata"] = 15
     elif words <= max_words + 4:
         checks["jumlah_kata"] = 7
         suggestions.append(
-            "Hook %d kata (batas %d) — pangkas 2-4 kata yang tidak mengubah "
-            "janji." % (words, max_words))
+            "Hook is %d words (limit %d) — trim 2-4 words that do not "
+            "change the promise." % (words, max_words))
     else:
         checks["jumlah_kata"] = 0
         suggestions.append(
-            "Hook %d kata (batas %d) — terlalu panjang untuk dibaca sambil "
-            "scroll. Satu kalimat, satu janji." % (words, max_words))
+            "Hook is %d words (limit %d) — too long to read while "
+            "scrolling. One sentence, one promise." % (words, max_words))
 
-    # 5. Payoff ada di klip (15 poin).
+    # 5. Payoff present in the clip (15 points).
     if payoff_present:
         checks["payoff_di_klip"] = 15
     else:
         checks["payoff_di_klip"] = 0
         suggestions.append(
-            "Payoff BELUM dinyatakan ada di klip. Pastikan janji hook "
-            "dibayar JELAS sebelum klip berakhir — bila tidak ada payoff, "
-            "ganti momen, jangan tambah efek.")
+            "Payoff NOT yet stated as present in the clip. Make sure the "
+            "hook promise is CLEARLY paid off before the clip ends — if "
+            "there is no payoff, change the moment, do not add effects.")
 
-    # 6. Spesifik, bukan generik (15 poin).
+    # 6. Specific, not generic (15 points).
     if generic:
         checks["spesifik"] = 0
         suggestions.append(
-            "Hook diawali pembuka generik ('halo guys' / 'di video kali "
-            "ini' / ajakan subscribe). Mulai dari momen terkuat, bukan "
-            "dari salam.")
+            "Hook starts with a generic opener ('halo guys' / 'di video "
+            "kali ini' / 'hey guys' / a subscribe call). Start from the "
+            "strongest moment, not from a greeting.")
     elif weak:
         checks["spesifik"] = 7
         suggestions.append(
-            "Hook terlalu umum — sebut nama/momen/angka yang spesifik dari "
-            "klip ini, bukan topiknya saja.")
+            "Hook too generic — name the specific name/moment/number from "
+            "this clip, not just its topic.")
     else:
         checks["spesifik"] = 15
 
@@ -253,16 +275,17 @@ def score_hook(hook_text, has_on_screen_text=True, payoff_present=True,
     if clickbait:
         total = max(0, total - 10)
         suggestions.append(
-            "CLICKBAIT terdeteksi (%s) — janji seperti ini hampir pasti "
-            "tidak dibayar isi klip dan melanggar kebijakan (judul/cover "
-            "menyesatkan). Tulis ulang janjinya sesuai isi." % ", ".join(clickbait))
+            "CLICKBAIT detected (%s) — such a promise is almost certainly "
+            "not paid off by the clip and violates policy (misleading "
+            "title/cover). Rewrite the promise to match the content."
+            % ", ".join(clickbait))
 
     if total >= 85:
-        verdict = "Kuat"
+        verdict = "Strong"
     elif total >= 60:
-        verdict = "Cukup - perbaiki saran di atas sebelum render"
+        verdict = "Fair - fix the suggestions above before rendering"
     else:
-        verdict = "Lemah - tulis ulang hook-nya"
+        verdict = "Weak - rewrite the hook"
 
     return {
         "hook": text,
@@ -280,19 +303,21 @@ def score_hook(hook_text, has_on_screen_text=True, payoff_present=True,
 
 
 def suggest_variants(text):
-    """3 varian A/B — tiap varian mengubah SATU variabel saja.
+    """3 A/B variants — each variant changes exactly ONE variable.
 
-    V1: kata pembuka (ganti pembuka generik/lemah dengan kontradiksi).
-    V2: sudut pandang (pernyataan <-> pertanyaan).
-    V3: urutan visual (tampilkan hasil/payoff dulu, proses belakangan).
-    Teks varian adalah DRAF — ganti placeholder dengan kata momen nyata.
+    V1: opening words (replace a generic/weak opener with a contradiction).
+    V2: point of view (statement <-> question).
+    V3: visual order (show the result/payoff first, process later).
+    Variant text is a DRAFT — replace placeholders with the moment's
+    actual words, in the hook's own language.
     """
     clean = text.strip().rstrip(".")
     variants = []
 
-    # V1 — kata pembuka: buang salam/pembuka generik (berulang bila perlu),
-    # mulai dari kontradiksi. Bila hook sudah berkontradiksi, ganti kata
-    # pembukanya dengan penanda fakta agar V1 benar-benar berbeda.
+    # V1 — opening words: strip greetings/generic openers (repeatedly if
+    # needed), start from a contradiction. If the hook already has a
+    # contradiction, swap its opening word for a fact marker so V1 really
+    # differs. Draft wording follows the hook's language (rough heuristic).
     low = _norm(clean)
     v1 = clean
     stripped = True
@@ -304,63 +329,72 @@ def suggest_variants(text):
                 v1 = v1[len(opener):].strip(" ,-").capitalize()
                 stripped = True
                 break
+    english = bool(re.search(
+        r"\b(the|you|this|what|why|how|he|she|they|it|turns out)\b", low))
     if v1 == clean:
         if low.startswith(" ternyata"):
             v1 = "Faktanya," + clean[len("Ternyata"):]
+        elif low.startswith(" turns out"):
+            v1 = "In fact," + clean[len("Turns out"):]
+        elif english and "turns out" not in low:
+            v1 = "Turns out, " + clean[0].lower() + clean[1:]
+        elif english:
+            v1 = "In fact, " + clean[0].lower() + clean[1:]
         elif "ternyata" not in low:
             v1 = "Ternyata, " + clean[0].lower() + clean[1:]
         else:
             v1 = "Faktanya, " + clean[0].lower() + clean[1:]
     variants.append({
-        "label": "V1 - kata pembuka",
-        "variable_changed": "kata pembuka saja (isi + sudut pandang sama)",
+        "label": "V1 - opening words",
+        "variable_changed": "opening words only (content + point of view same)",
         "text": v1,
-        "note": "Bandingkan retention 3 detik vs hook asli; bila V1 menang, "
-                "pembuka generik adalah masalahnya.",
+        "note": "Compare 3-second retention vs the original hook; if V1 "
+                "wins, the generic opener was the problem.",
     })
 
-    # V2 — sudut pandang: pernyataan jadi pertanyaan, atau sebaliknya.
+    # V2 — point of view: statement becomes question, or vice versa.
     if "?" in text:
-        v2 = clean.replace("?", "").strip() + " - ini jawabannya."
+        suffix = " - here's the answer." if english else " - ini jawabannya."
+        v2 = clean.replace("?", "").strip() + suffix
     else:
         v2 = clean + "?"
     variants.append({
-        "label": "V2 - sudut pandang",
-        "variable_changed": "pernyataan <-> pertanyaan (kata-kata inti sama)",
+        "label": "V2 - point of view",
+        "variable_changed": "statement <-> question (core words same)",
         "text": v2,
-        "note": "Uji apakah penonton kanal ini lebih merespons pertanyaan "
-                "atau klaim langsung. Jangan ubah kata lain.",
+        "note": "Test whether this channel's viewers respond more to a "
+                "question or a direct claim. Change no other words.",
     })
 
-    # V3 — urutan visual: hasil dulu.
+    # V3 — visual order: result first.
     variants.append({
-        "label": "V3 - urutan visual",
-        "variable_changed": "urutan visual saja (teks sama, frame hasil dulu)",
+        "label": "V3 - visual order",
+        "variable_changed": "visual order only (same text, result frame first)",
         "text": clean,
-        "note": "Teks tidak berubah — yang berubah hanya EDIT: detik 0 "
-                "tampilkan frame HASIL/payoff, lalu mundur ke proses. "
-                "Bila V3 menang, masalahnya bukan kata-kata, tapi urutan.",
+        "note": "Text unchanged — only the EDIT changes: at second 0 show "
+                "the RESULT/payoff frame, then rewind to the process. "
+                "If V3 wins, the problem was order, not words.",
     })
     return variants
 
 
 def format_report(result):
-    """Laporan teks untuk manusia."""
+    """Human-readable text report."""
     lines = [
         "Hook: %s" % result["hook"],
-        "Kata: %d | Estimasi durasi: %.1f dtk | Pemicu: %s"
+        "Words: %d | Estimated duration: %.1fs | Triggers: %s"
         % (result["words"], result["seconds_est"],
-           ", ".join(result["triggers"]) or "tidak ada"),
-        "Skor: %d/100 - %s" % (result["score"], result["verdict"]),
-        "Rincian: " + ", ".join(
+           ", ".join(result["triggers"]) or "none"),
+        "Score: %d/100 - %s" % (result["score"], result["verdict"]),
+        "Breakdown: " + ", ".join(
             "%s=%d" % (k, v) for k, v in result["checks"].items()),
     ]
     if result["clickbait"]:
-        lines.append("PERINGATAN clickbait: " + ", ".join(result["clickbait"]))
+        lines.append("WARNING clickbait: " + ", ".join(result["clickbait"]))
     if result["suggestions"]:
-        lines.append("Saran perbaikan:")
+        lines.append("Suggestions:")
         lines.extend("  - " + s for s in result["suggestions"])
-    lines.append("Varian A/B (ubah SATU variabel per varian):")
+    lines.append("A/B variants (change ONE variable per variant):")
     for v in result["variants"]:
         lines.append("  %s [%s]: %s" % (v["label"], v["variable_changed"], v["text"]))
         lines.append("    -> " + v["note"])
@@ -378,22 +412,22 @@ DEMO_HOOKS = [
 
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        description="Nilai satu teks hook (detik 0-3) dengan checklist "
-                    "terukur + 3 varian A/B.")
-    parser.add_argument("--hook", help="teks hook yang dinilai")
+        description="Score one hook text (seconds 0-3) with a measurable "
+                    "checklist + 3 A/B variants.")
+    parser.add_argument("--hook", help="hook text to score")
     parser.add_argument("--duration", type=float, default=None,
-                        help="durasi ucapan nyata (detik); bila kosong, "
-                             "diestimasi dari jumlah kata")
+                        help="real spoken duration (seconds); if empty, "
+                             "estimated from word count")
     parser.add_argument("--no-on-screen-text", action="store_true",
-                        help="hook TIDAK tampil sebagai teks di layar")
+                        help="hook does NOT appear as on-screen text")
     parser.add_argument("--payoff", action="store_true",
-                        help="janji hook BENAR-BENAR dibayar di dalam klip")
+                        help="the hook promise is REALLY paid off in the clip")
     parser.add_argument("--max-words", type=int, default=DEFAULT_MAX_WORDS,
-                        help="batas kata hook (default %(default)s)")
+                        help="hook word limit (default %(default)s)")
     parser.add_argument("--json", action="store_true",
-                        help="keluarkan hasil sebagai JSON")
+                        help="output the result as JSON")
     parser.add_argument("--demo", action="store_true",
-                        help="nilai 5 contoh hook (baik + buruk)")
+                        help="score 5 example hooks (good + bad)")
     args = parser.parse_args(argv)
 
     if args.demo:
@@ -406,7 +440,7 @@ def main(argv=None):
                 print("-" * 60)
         return 0
     if not args.hook:
-        parser.error("--hook wajib diisi (atau pakai --demo)")
+        parser.error("--hook is required (or use --demo)")
     result = score_hook(
         args.hook,
         has_on_screen_text=not args.no_on_screen_text,

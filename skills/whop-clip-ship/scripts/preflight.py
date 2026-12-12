@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Preflight compliance — tolak submit klip yang melanggar aturan campaign.
+"""Preflight compliance — reject clip submissions that break campaign rules.
 
-Memeriksa metadata klip (JSON) terhadap checklist machine-readable per
-campaign (lihat references/preflight-checklist.md). Bila ada SATU item
-gagal, script MENOLAK submit: exit 1 + daftar item yang gagal.
+Checks clip metadata (JSON) against the machine-readable per-campaign
+checklist (see references/preflight-checklist.md). If ONE item fails, the
+script REJECTS the submission: exit 1 + list of failed items.
 
-Pemakaian:
+Usage:
     python3 preflight.py clip.json
-    python3 preflight.py clip.json --json     # output JSON
+    python3 preflight.py clip.json --json     # JSON output
 
-Format clip.json (contoh lengkap ada di references/preflight-checklist.md):
+clip.json format (full example in references/preflight-checklist.md):
     {
       "campaign": "mumford",           // mumford | ella | slash
       "footage_from_official_folder": true,
@@ -24,50 +24,49 @@ Format clip.json (contoh lengkap ada di references/preflight-checklist.md):
       "watermark": "none",             // "none" | "clip-ship" | "other"
       "overlay_format_used": true,
       "platforms": ["youtube", "instagram", "tiktok"],
-      // --- field opsional untuk preflight lengkap (v2.1.0) ---
-      "file_path": "clip.mp4",         // probe ffprobe: durasi/audio/vertikal
+      // --- optional fields for full preflight (v2.1.0) ---
+      "file_path": "clip.mp4",         // ffprobe probe: duration/audio/vertical
       "accounts_connected": {"whop": true, "content_rewards": true},
       "submission_id": "UUID-dari-Content-Rewards",
       "url": "https://www.youtube.com/shorts/....",
-      "posts_today": 1,                // klip campaign ini hari ini, platform ini
-      // --- field opsional jendela submit 15 jam (v2.3.0) ---
-      "views_now": 1783,              // views saat ini (platform posting)
-      "hours_since_post": 12.5        // jam sejak posting
+      "posts_today": 1,                // this campaign's clips today, this platform
+      // --- optional 15-hour submit-window fields (v2.3.0) ---
+      "views_now": 1783,              // current views (posting platform)
+      "hours_since_post": 12.5        // hours since posting
     }
 
-Cek tambahan v2.1.0 (di luar metadata self-declared):
-- Watermark dibaca PER-CAMPAIGN: Ella mengizinkan "clip-ship", Mumford
-  tetap "none" (bug §1.1.1 UPGRADE-PLAN — dulu semua watermark selain
-  "none" di-FAIL, termasuk yang diizinkan Ella).
-- Probe file nyata (ffprobe): durasi file vs deklarasi, ada/tidaknya
-  audio stream, format vertikal 9:16.
-- Akun terhubung: Whop DAN Content Rewards (daftarnya TERPISAH).
-- Duplikasi submit: baca references/submission-tracker.csv, cocokkan
-  submission_id / url — submit ulang = FAIL.
-- Batas posting harian (maks 3/hari per platform) bila posts_today diisi.
+Extra v2.1.0 checks (beyond self-declared metadata):
+- Watermark read PER-CAMPAIGN: Ella allows "clip-ship", Mumford stays
+  "none" (bug §1.1.1 UPGRADE-PLAN — previously every watermark besides
+  "none" was FAILed, including Ella's allowed one).
+- Real-file probe (ffprobe): file duration vs declared, audio stream
+  presence, vertical 9:16 format.
+- Connected accounts: Whop AND Content Rewards (lists are SEPARATE).
+- Duplicate submission: read references/submission-tracker.csv, match
+  submission_id / url — resubmitting = FAIL.
+- Daily posting limit (max 3/day per platform) if posts_today filled.
 
-Cek tambahan v2.3.0:
-- Jendela submit 15 jam (aturan universal 15 jam [teruji]): views_now +
-  hours_since_post diperiksa terhadap ambang 1.500 views / 15 jam —
-  di bawah ambang = FAIL; tanpa data = WARN (periksa manual).
+Extra v2.3.0 checks:
+- 15-hour submit window (universal 15-hour rule [teruji]): views_now +
+  hours_since_post checked against the 1.500 views / 15 hours threshold —
+  below threshold = FAIL; no data = WARN (check manually).
 
-Item yang datanya tidak tersedia TIDAK dihitung gagal, tapi dicatat
-sebagai WARN (severity "warn"): preflight tetap LOLOS, tapi agen wajib
-memeriksanya manual sebelum submit. Item FAIL (severity "fail")
-membuat preflight DITOLAK (exit 1).
+Items with unavailable data do NOT count as failures, but are recorded
+as WARN (severity "warn"): preflight still LOLOS, but the agent must
+check them manually before submitting. FAIL items (severity "fail")
+make preflight DITOLAK (exit 1).
 
-Aturan tertinggi: kebijakan campaign menang atas taktik growth. Brief /
-Google Doc campaign yang dibaca setelah join adalah sumber terbaru —
-bila checklist di sini bertentangan dengan brief, BRIEF yang dipakai
-dan checklist ini harus diperbarui.
+Top rule: campaign policy beats growth tactics. The campaign brief /
+Google Doc read after joining is the newest source — if this checklist
+conflicts with the brief, the BRIEF wins and this checklist must update.
 
-Label fakta:
-- Aturan Mumford/Ella [dari-repo] (brief yang dibaca setelah join) —
-  cek ulang ke brief terbaru sebelum submit.
-- Slash: brief TERKUNCI sampai aplikasi disetujui [perlu-verifikasi] —
-  preflight Slash selalu GAGAL sampai aturan resminya diketahui.
+Fact labels:
+- Mumford/Ella rules [dari-repo] (brief read after joining) — recheck
+  against the newest brief before submitting.
+- Slash: brief LOCKED until application approved [perlu-verifikasi] —
+  Slash preflight always FAILs until its official rules are known.
 
-Stdlib saja — tanpa dependensi.
+Stdlib only — no dependencies.
 """
 
 import csv
@@ -76,49 +75,49 @@ import os
 import sys
 from pathlib import Path
 
-# Tracker default: references/submission-tracker.csv di folder skill ini.
+# Default tracker: references/submission-tracker.csv in this skill folder.
 DEFAULT_TRACKER_PATH = (
     Path(__file__).resolve().parent.parent
     / "references" / "submission-tracker.csv"
 )
 
-# Hashtag wajib per campaign (huruf kecil, tanpa spasi).
+# Required hashtags per campaign (lowercase, no spaces).
 REQUIRED_HASHTAGS = {
     "mumford": {"#mumfordandsons", "#chrisstapleton", "#cmas", "#performance"},
     "ella": {"#kameronmarlowe", "#country", "#ellalangley"},
 }
 
-# Kata yang wajib ada di judul/caption.
+# Words required in title/caption.
 REQUIRED_TITLE_WORDS = {
     "mumford": set(),
     "ella": {"strangers"},
 }
 
-MIN_DURATION_SEC = 8  # minimum umum semua campaign [dari-repo]
+MIN_DURATION_SEC = 8  # general minimum for all campaigns [dari-repo]
 
-# Watermark yang diizinkan PER CAMPAIGN [teruji dari brief]:
-# - Mumford: "none" saja (campaign-rules.md §3.2 — watermark apa pun DILARANG).
-# - Ella: "none" ATAU "clip-ship" (campaign-rules.md §4.2, §6 — watermark
-#   The Clip Ship secara eksplisit DIIZINKAN).
-# - Slash: "none" saja (brief TERKUNCI; tanpa bukti izin, default paling
-#   ketat — jangan berasumsi diizinkan).
-# Nilai lain ("other", watermark platform lain, dsb.) selalu FAIL.
+# Allowed watermarks PER CAMPAIGN [teruji from brief]:
+# - Mumford: "none" only (campaign-rules.md §3.2 — any watermark FORBIDDEN).
+# - Ella: "none" OR "clip-ship" (campaign-rules.md §4.2, §6 — The Clip Ship
+#   watermark explicitly ALLOWED).
+# - Slash: "none" only (brief LOCKED; without proof of permission, strictest
+#   default — do not assume allowed).
+# Other values ("other", other platforms' watermarks, etc.) always FAIL.
 ALLOWED_WATERMARKS = {
     "mumford": {"none"},
     "ella": {"none", "clip-ship"},
     "slash": {"none"},
 }
 
-MAX_POSTS_PER_DAY = 3  # maks posting per platform per hari [dari-repo]
+MAX_POSTS_PER_DAY = 3  # max posts per platform per day [dari-repo]
 
-# Aturan submit universal 15 jam [teruji] (keputusan pemilik repo
-# 7 Des 2026, diperkuat 16:35 — Whop DAN konten.com): submit HANYA
-# setelah klip mencapai ambang views DALAM 15 jam setelah posting.
-# Whop: 1.500 views (ambang min payout $4,50 pada rate $3/1K).
+# Universal 15-hour submit rule [teruji] (repo owner decision
+# 7 Dec 2026, reinforced 16:35 — Whop AND konten.com): submit ONLY
+# after the clip reaches the view threshold WITHIN 15 hours of posting.
+# Whop: 1.500 views (min-payout threshold $4,50 at $3/1K rate).
 SUBMIT_MIN_VIEWS = 1500
 SUBMIT_WINDOW_HOURS = 15
 
-# Toleransi selisih durasi file nyata vs deklarasi (detik).
+# Tolerance for real-file vs declared duration difference (seconds).
 DURATION_TOLERANCE_SEC = 2.0
 DURATION_TOLERANCE_PCT = 0.05
 
@@ -134,29 +133,29 @@ def _pass(checks, item, detail=""):
 
 
 def _warn(checks, item, detail):
-    """Peringatan: data tidak tersedia / tidak bisa diverifikasi mesin.
+    """Warning: data unavailable / cannot be machine-verified.
 
-    TIDAK membuat preflight gagal (passed=True), tapi wajib diperiksa
-    manual sebelum submit. Muncul di result["warnings"].
+    Does NOT fail preflight (passed=True), but must be checked manually
+    before submitting. Appears in result["warnings"].
     """
     checks.append({"item": item, "passed": True, "detail": detail,
                    "severity": "warn"})
 
 
 def check_common(clip: dict, campaign: str, checks: list) -> None:
-    """Item yang sama untuk semua campaign."""
+    """Items common to all campaigns."""
     if clip.get("footage_from_official_folder") is True:
         _pass(checks, "footage dari folder resmi",
-              "hanya footage folder yang disetujui dipakai")
+              "only approved-folder footage used")
     else:
         _fail(checks, "footage dari folder resmi",
-              "footage BUKAN dari folder yang disetujui — alasan penolakan")
+              "footage NOT from the approved folder — rejection reason")
 
     if clip.get("title_unique") is True and clip.get("title"):
-        _pass(checks, "judul unik per klip", f"judul: {clip['title'][:60]}")
+        _pass(checks, "judul unik per klip", f"title: {clip['title'][:60]}")
     else:
         _fail(checks, "judul unik per klip",
-              "judul kosong atau sama dengan klip lain — bisa ditolak")
+              "title empty or same as another clip — may be rejected")
 
     duration = clip.get("duration_sec")
     if isinstance(duration, (int, float)) and duration >= MIN_DURATION_SEC:
@@ -164,20 +163,20 @@ def check_common(clip: dict, campaign: str, checks: list) -> None:
               f"{duration} dtk >= min {MIN_DURATION_SEC} dtk")
     else:
         _fail(checks, "durasi minimum",
-              f"durasi {duration} dtk < min {MIN_DURATION_SEC} dtk")
+              f"duration {duration} dtk < min {MIN_DURATION_SEC} dtk")
 
-    # Watermark PER-CAMPAIGN (bukan "none atau gagal" untuk semua).
-    # Ella mengizinkan "clip-ship"; Mumford/Slash tidak.
+    # Watermark PER-CAMPAIGN (not "none or fail" for all).
+    # Ella allows "clip-ship"; Mumford/Slash do not.
     watermark = str(clip.get("watermark", "none")).lower()
     allowed = ALLOWED_WATERMARKS.get(campaign, {"none"})
     if watermark in allowed:
         _pass(checks, "watermark diizinkan campaign",
-              f"watermark '{watermark}' diizinkan {campaign} "
-              f"(diizinkan: {', '.join(sorted(allowed))})")
+              f"watermark '{watermark}' allowed for {campaign} "
+              f"(allowed: {', '.join(sorted(allowed))})")
     else:
         _fail(checks, "watermark diizinkan campaign",
-              f"watermark '{watermark}' DILARANG {campaign} "
-              f"(diizinkan: {', '.join(sorted(allowed))})")
+              f"watermark '{watermark}' FORBIDDEN for {campaign} "
+              f"(allowed: {', '.join(sorted(allowed))})")
 
 
 def check_hashtags(clip: dict, campaign: str, checks: list) -> None:
@@ -188,7 +187,7 @@ def check_hashtags(clip: dict, campaign: str, checks: list) -> None:
         _pass(checks, "hashtag wajib", ", ".join(sorted(required)))
     else:
         _fail(checks, "hashtag wajib",
-              "hashtag wajib hilang: " + ", ".join(missing))
+              "required hashtags missing: " + ", ".join(missing))
 
     words_needed = REQUIRED_TITLE_WORDS.get(campaign, set())
     if words_needed:
@@ -200,37 +199,37 @@ def check_hashtags(clip: dict, campaign: str, checks: list) -> None:
                   ", ".join(sorted(words_needed)))
         else:
             _fail(checks, "kata wajib di judul/caption",
-                  "kata wajib hilang: " + ", ".join(missing_words))
+                  "required words missing: " + ", ".join(missing_words))
 
 
 def probe_file(path: str) -> dict:
-    """Probe file video nyata dengan ffprobe.
+    """Probe a real video file with ffprobe.
 
-    Kembalikan dict: duration_sec (float|None), has_audio (bool),
+    Return dict: duration_sec (float|None), has_audio (bool),
     width/height (int|None), vertical (bool), error (str|None).
-    Stdlib + ffprobe eksternal; tanpa ffprobe kembalikan error (pemanggil
-    mengubahnya jadi WARN, bukan FAIL).
+    Stdlib + external ffprobe; without ffprobe return error (caller
+    turns it into WARN, not FAIL).
     """
     import shutil
     import subprocess
 
     ffprobe = shutil.which("ffprobe")
     if ffprobe is None:
-        return {"error": "ffprobe tidak ditemukan di PATH"}
+        return {"error": "ffprobe not found on PATH"}
     try:
         proc = subprocess.run(
             [ffprobe, "-v", "error", "-print_format", "json",
              "-show_format", "-show_streams", str(path)],
             capture_output=True, text=True, timeout=30)
     except (OSError, subprocess.TimeoutExpired) as exc:
-        return {"error": f"ffprobe gagal dijalankan: {exc}"}
+        return {"error": f"ffprobe failed to run: {exc}"}
     if proc.returncode != 0:
         return {"error": f"ffprobe exit {proc.returncode}: "
                          f"{proc.stderr.strip()[:200]}"}
     try:
         info = json.loads(proc.stdout)
     except json.JSONDecodeError:
-        return {"error": "output ffprobe bukan JSON"}
+        return {"error": "ffprobe output is not JSON"}
     duration = None
     try:
         duration = float(info.get("format", {}).get("duration"))
@@ -255,22 +254,22 @@ def probe_file(path: str) -> dict:
 
 
 def check_file_probe(clip: dict, checks: list) -> None:
-    """Cek file nyata (ffprobe) — bukan hanya input self-declared."""
+    """Check the real file (ffprobe) — not just self-declared input."""
     path = clip.get("file_path") or clip.get("video_path")
     if not path:
         _warn(checks, "probe file nyata (ffprobe)",
-              "file_path tidak diisi — durasi/audio/format file nyata "
-              "TIDAK diperiksa; isi file_path untuk probe otomatis")
+              "file_path not filled — real-file duration/audio/format "
+              "NOT checked; fill file_path for automatic probe")
         return
     if not os.path.exists(str(path)):
         _fail(checks, "probe file nyata (ffprobe)",
-              f"file tidak ditemukan: {path}")
+              f"file not found: {path}")
         return
     info = probe_file(str(path))
     if info.get("error"):
         _warn(checks, "probe file nyata (ffprobe)",
-              f"probe gagal ({info['error']}) — periksa durasi/audio/"
-              "format manual sebelum submit")
+              f"probe failed ({info['error']}) — check duration/audio/"
+              "format manually before submitting")
         return
 
     declared = clip.get("duration_sec")
@@ -280,49 +279,49 @@ def check_file_probe(clip: dict, checks: list) -> None:
                   DURATION_TOLERANCE_PCT * declared)
         if abs(actual - declared) <= tol:
             _pass(checks, "durasi file nyata = deklarasi",
-                  f"file {actual:.1f} dtk, deklarasi {declared} dtk "
-                  f"(toleransi {tol:.1f} dtk)")
+                  f"file {actual:.1f} dtk, declared {declared} dtk "
+                  f"(tolerance {tol:.1f} dtk)")
         else:
             _fail(checks, "durasi file nyata = deklarasi",
-                  f"file nyata {actual:.1f} dtk, deklarasi {declared} dtk "
-                  f"(selisih > toleransi {tol:.1f} dtk) — durasi yang "
-                  "di-submit harus durasi file sebenarnya")
+                  f"real file {actual:.1f} dtk, declared {declared} dtk "
+                  f"(difference > tolerance {tol:.1f} dtk) — submitted "
+                  "duration must be the actual file duration")
     elif actual is not None:
         _pass(checks, "durasi file nyata",
-              f"{actual:.1f} dtk (tidak ada deklarasi pembanding)")
+              f"{actual:.1f} dtk (no declared value to compare)")
 
     if info.get("has_audio"):
         _pass(checks, "audio stream ada di file",
-              "file punya audio stream (audio live bisa dipertahankan)")
+              "file has an audio stream (live audio can be kept)")
     else:
         _fail(checks, "audio stream ada di file",
-              "file TIDAK punya audio stream — audio live tidak ada; "
-              "campaign musik menolak klip tanpa audio")
+              "file has NO audio stream — no live audio; "
+              "music campaigns reject clips without audio")
 
     width, height = info.get("width"), info.get("height")
     if width and height:
         if info.get("vertical"):
             _pass(checks, "format vertikal 9:16",
-                  f"resolusi file {width}x{height}")
+                  f"file resolution {width}x{height}")
         else:
             _fail(checks, "format vertikal 9:16",
-                  f"resolusi file {width}x{height} bukan vertikal — "
-                  "campaign mewajibkan format vertikal 9:16")
+                  f"file resolution {width}x{height} is not vertical — "
+                  "campaign requires vertical 9:16 format")
 
 
 def check_accounts(clip: dict, checks: list) -> None:
-    """Cek akun terhubung di Whop DAN Content Rewards (daftar TERPISAH).
+    """Check connected accounts on Whop AND Content Rewards (SEPARATE lists).
 
-    Field accounts_connected: dict {"whop": bool, "content_rewards": bool}
-    atau list ["whop", "content_rewards"]. Bila tidak diisi -> WARN
-    (periksa manual); bila salah satu belum terhubung -> FAIL.
+    accounts_connected field: dict {"whop": bool, "content_rewards": bool}
+    or list ["whop", "content_rewards"]. If not filled -> WARN
+    (check manually); if either not connected -> FAIL.
     """
     conn = clip.get("accounts_connected")
     if conn is None:
         _warn(checks, "akun terhubung (Whop + Content Rewards)",
-              "accounts_connected tidak diisi — periksa manual sebelum "
-              "submit: Content Rewards → Settings → Accounts DAN Whop → "
-              "Settings → External Accounts (daftar keduanya TERPISAH)")
+              "accounts_connected not filled — check manually before "
+              "submitting: Content Rewards → Settings → Accounts AND Whop → "
+              "Settings → External Accounts (both lists are SEPARATE)")
         return
     if isinstance(conn, dict):
         whop = conn.get("whop") is True
@@ -334,29 +333,29 @@ def check_accounts(clip: dict, checks: list) -> None:
                            or "contentrewards" in have)
     else:
         _fail(checks, "akun terhubung (Whop + Content Rewards)",
-              "format accounts_connected tidak dikenal "
-              f"({type(conn).__name__}) — pakai dict "
+              "unrecognized accounts_connected format "
+              f"({type(conn).__name__}) — use dict "
               '{"whop": bool, "content_rewards": bool}')
         return
     if whop and content_rewards:
         _pass(checks, "akun terhubung (Whop + Content Rewards)",
-              "Whop DAN Content Rewards terhubung")
+              "Whop AND Content Rewards connected")
     else:
         missing = [n for n, ok in (("Whop", whop),
                                    ("Content Rewards", content_rewards))
                    if not ok]
         _fail(checks, "akun terhubung (Whop + Content Rewards)",
-              "belum terhubung: " + ", ".join(missing) + " — hubungkan "
-              "langsung di sisi yang hilang (refresh TIDAK menyinkronkan "
-              "keduanya); submission gagal bila akun 'Masuk lagi'")
+              "not connected: " + ", ".join(missing) + " — connect "
+              "directly on the missing side (refresh does NOT sync "
+              "the two); submission fails if account says 'Masuk lagi'")
 
 
 def check_duplicates(clip: dict, checks: list, tracker_path=None) -> None:
-    """Cek duplikasi submit dengan membaca submission-tracker.csv.
+    """Check duplicate submissions by reading submission-tracker.csv.
 
-    Cocokkan submission_id, lalu url. Judul saja TIDAK cukup (tracker
-    tidak menyimpan judul) — bila hanya judul yang tersedia, WARN.
-    Tracker tidak ditemukan -> WARN, bukan FAIL.
+    Match submission_id, then url. Title alone is NOT enough (tracker
+    does not store titles) — if only a title is available, WARN.
+    Tracker not found -> WARN, not FAIL.
     """
     sub_id = str(clip.get("submission_id") or "").strip()
     url = str(clip.get("url") or "").strip()
@@ -364,163 +363,162 @@ def check_duplicates(clip: dict, checks: list, tracker_path=None) -> None:
     if not sub_id and not url:
         if title:
             _warn(checks, "duplikasi submit (tracker)",
-                  "duplikasi hanya bisa dicek via submission_id/url — "
-                  "isi salah satunya (judul saja tidak bisa dicocokkan)")
+                  "duplicates can only be checked via submission_id/url — "
+                  "fill one of them (title alone cannot be matched)")
         else:
             _warn(checks, "duplikasi submit (tracker)",
-                  "tidak ada submission_id/url/judul — duplikasi tidak "
-                  "bisa dicek")
+                  "no submission_id/url/title — duplicates cannot "
+                  "be checked")
         return
     path = tracker_path if tracker_path is not None else DEFAULT_TRACKER_PATH
     if not os.path.exists(str(path)):
         _warn(checks, "duplikasi submit (tracker)",
-              f"tracker tidak ditemukan di {path} — duplikasi tidak "
-              "bisa dicek")
+              f"tracker not found at {path} — duplicates cannot "
+              "be checked")
         return
     try:
         with open(path, newline="", encoding="utf-8") as f:
             rows = list(csv.DictReader(f))
     except OSError as exc:
         _warn(checks, "duplikasi submit (tracker)",
-              f"tracker tidak bisa dibaca ({exc}) — duplikasi tidak "
-              "bisa dicek")
+              f"tracker cannot be read ({exc}) — duplicates cannot "
+              "be checked")
         return
     for row in rows:
         row_id = (row.get("submission_id") or "").strip()
         row_url = (row.get("url") or "").strip()
         if sub_id and row_id and sub_id == row_id:
             _fail(checks, "duplikasi submit (tracker)",
-                  f"submission_id {sub_id} SUDAH ada di tracker "
+                  f"submission_id {sub_id} ALREADY in tracker "
                   f"(platform {row.get('platform')}, status "
                   f"{row.get('review_status') or row.get('status')}) — "
-                  "jangan submit ulang klip yang sama")
+                  "do not resubmit the same clip")
             return
         if url and row_url and url == row_url:
             _fail(checks, "duplikasi submit (tracker)",
-                  f"url {url} SUDAH ada di tracker (submission "
-                  f"{row_id or '[tanpa ID]'}) — jangan submit ulang "
-                  "klip yang sama")
+                  f"url {url} ALREADY in tracker (submission "
+                  f"{row_id or '[no ID]'}) — do not resubmit "
+                  "the same clip")
             return
     _pass(checks, "duplikasi submit (tracker)",
-          "submission ini belum ada di tracker "
-          f"({len(rows)} baris diperiksa)")
+          "this submission is not in the tracker yet "
+          f"({len(rows)} rows checked)")
 
 
 def check_daily_limit(clip: dict, checks: list) -> None:
-    """Batas posting harian (maks 3/hari per platform) — hanya bila
-    posts_today diisi. Tanpa data, item ini dilewati diam-diam."""
+    """Daily posting limit (max 3/day per platform) — only if
+    posts_today is filled. Without data, this item is skipped silently."""
     n = clip.get("posts_today")
     if n is None:
         return
     if isinstance(n, (int, float)) and n < MAX_POSTS_PER_DAY:
         _pass(checks, "batas posting harian",
-              f"{n:.0f} klip campaign ini hari ini di platform ini "
-              f"(maks {MAX_POSTS_PER_DAY}/hari)")
+              f"{n:.0f} clips of this campaign today on this platform "
+              f"(max {MAX_POSTS_PER_DAY}/day)")
     elif isinstance(n, (int, float)):
         _fail(checks, "batas posting harian",
-              f"{n:.0f} klip sudah diposting hari ini (maks "
-              f"{MAX_POSTS_PER_DAY}/hari per platform) — tunda ke besok")
+              f"{n:.0f} clips already posted today (max "
+              f"{MAX_POSTS_PER_DAY}/day per platform) — postpone to tomorrow")
     else:
         _fail(checks, "batas posting harian",
-              f"posts_today bukan angka: {n!r}")
+              f"posts_today is not a number: {n!r}")
 
 
 def check_submit_window(clip: dict, checks: list) -> None:
-    """Jendela submit 15 jam [teruji] (v2.3.0, aturan universal 15 jam).
+    """15-hour submit window [teruji] (v2.3.0, universal 15-hour rule).
 
-    Field opsional: views_now (int) + hours_since_post (number).
-    Tanpa keduanya -> WARN (periksa manual sebelum submit).
-    Di bawah ambang & <15 jam -> FAIL (jangan submit dulu).
-    Di bawah ambang & >=15 jam -> FAIL (JANGAN submit otomatis —
-    laporkan angkanya ke pemilik repo, tunggu keputusan).
-    Sudah >= ambang -> PASS.
+    Optional fields: views_now (int) + hours_since_post (number).
+    Without both -> WARN (check manually before submitting).
+    Below threshold & <15 hours -> FAIL (do not submit yet).
+    Below threshold & >=15 hours -> FAIL (do NOT submit automatically —
+    report the numbers to the repo owner, wait for a decision).
+    Already >= threshold -> PASS.
     """
     views = clip.get("views_now")
     hours = clip.get("hours_since_post")
     if not isinstance(views, (int, float)) or not isinstance(
             hours, (int, float)):
         _warn(checks, "jendela submit 15 jam",
-              "views_now / hours_since_post tidak diisi — periksa manual: "
-              f"submit HANYA bila views >= {SUBMIT_MIN_VIEWS} dalam "
-              f"{SUBMIT_WINDOW_HOURS} jam setelah posting")
+              "views_now / hours_since_post not filled — check manually: "
+              f"submit ONLY if views >= {SUBMIT_MIN_VIEWS} within "
+              f"{SUBMIT_WINDOW_HOURS} hours after posting")
         return
     if views >= SUBMIT_MIN_VIEWS:
         _pass(checks, "jendela submit 15 jam",
-              f"{views:.0f} views dalam {hours:.1f} jam "
-              f"(ambang {SUBMIT_MIN_VIEWS} views / "
-              f"{SUBMIT_WINDOW_HOURS} jam) — boleh submit")
+              f"{views:.0f} views within {hours:.1f} hours "
+              f"(threshold {SUBMIT_MIN_VIEWS} views / "
+              f"{SUBMIT_WINDOW_HOURS} hours) — may submit")
     elif hours < SUBMIT_WINDOW_HOURS:
         _fail(checks, "jendela submit 15 jam",
-              f"baru {views:.0f} views setelah {hours:.1f} jam "
-              f"(ambang {SUBMIT_MIN_VIEWS} views / "
-              f"{SUBMIT_WINDOW_HOURS} jam) — JANGAN submit dulu, "
-              f"tunggu sampai ambang tercapai")
+              f"only {views:.0f} views after {hours:.1f} hours "
+              f"(threshold {SUBMIT_MIN_VIEWS} views / "
+              f"{SUBMIT_WINDOW_HOURS} hours) — do NOT submit yet, "
+              f"wait until the threshold is reached")
     else:
         _fail(checks, "jendela submit 15 jam",
-              f"hanya {views:.0f} views setelah {hours:.1f} jam "
-              f"(ambang {SUBMIT_MIN_VIEWS} views / "
-              f"{SUBMIT_WINDOW_HOURS} jam) — 15 jam LEWAT tanpa "
-              f"nyentuh ambang: JANGAN submit otomatis, laporkan "
-              f"angkanya ke pemilik repo dan tunggu keputusan")
+              f"only {views:.0f} views after {hours:.1f} hours "
+              f"(threshold {SUBMIT_MIN_VIEWS} views / "
+              f"{SUBMIT_WINDOW_HOURS} hours) — 15 hours PASSED without "
+              f"reaching the threshold: do NOT submit automatically, report "
+              f"the numbers to the repo owner and wait for a decision")
 
 
 def check_mumford(clip: dict, checks: list) -> None:
-    """Aturan khusus Mumford & Sons / Chris Stapleton [dari-repo]."""
+    """Mumford & Sons / Chris Stapleton specific rules [dari-repo]."""
     if clip.get("audio_live_kept") is True:
         _pass(checks, "audio live dipertahankan",
-              "audio live TIDAK ditutup musik")
+              "live audio NOT covered by music")
     else:
         _fail(checks, "audio live dipertahankan",
-              "audio live ditutup/diganti — DILARANG di campaign ini")
+              "live audio covered/replaced — FORBIDDEN in this campaign")
 
     if clip.get("on_screen_text") is True:
-        # KOREKSI 9 Des 2026: brief live TIDAK mensyaratkan jumlah kata
-        # hook — aturan lama "hook >= 5 kata" SALAH dan dihapus.
-        # hook_word_count kini hanya informatif (bila diisi). Teks
-        # NON-LIRIK dicek manual lewat C9 (script tidak bisa memeriksa
-        # isi teks).
+        # CORRECTION 9 Dec 2026: live brief does NOT require a hook word
+        # count — old "hook >= 5 words" rule was WRONG and removed.
+        # hook_word_count is now only informative (if filled). NON-LYRIC
+        # text is checked manually via C9 (script cannot inspect text).
         hook_words = clip.get("hook_word_count")
         if isinstance(hook_words, (int, float)):
             _pass(checks, "on-screen text ada (teks NON-LIRIK dicek manual, C9)",
-                  f"on-screen text ada; hook {hook_words} kata (informatif — "
-                  f"tidak ada aturan min kata)")
+                  f"on-screen text present; hook {hook_words} words (informative — "
+                  f"no minimum-word rule)")
         else:
             _pass(checks, "on-screen text ada (teks NON-LIRIK dicek manual, C9)",
-                  "on-screen text ada")
+                  "on-screen text present")
     else:
         _fail(checks, "on-screen text ada (teks NON-LIRIK dicek manual, C9)",
-              "tidak ada on-screen text")
+              "no on-screen text")
 
     if clip.get("overlay_format_used") is True:
         _pass(checks, "format posting dari folder Overlays dipakai",
-              "format ClipShip_Overlays WAJIB di campaign ini")
+              "ClipShip_Overlays format REQUIRED in this campaign")
     else:
         _fail(checks, "format posting dari folder Overlays dipakai",
-              "format Overlays WAJIB — klip tanpa format ini bisa ditolak")
+              "Overlays format REQUIRED — clips without it may be rejected")
 
-    # Lintas platform BOLEH (1x per platform); tidak ada batasan di sini.
+    # Cross-platform ALLOWED (1x per platform); no restriction here.
     _pass(checks, "lintas platform diizinkan",
-          "klip yang sama boleh 1x per platform")
+          "same clip allowed 1x per platform")
 
 
 def check_ella(clip: dict, checks: list) -> None:
-    """Aturan khusus Ella Langley x Kameron Marlowe [dari-repo]."""
+    """Ella Langley x Kameron Marlowe specific rules [dari-repo]."""
     if clip.get("on_screen_text") is True:
         _pass(checks, "on-screen text WAJIB di setiap klip",
-              "teks dari daftar teks per folder")
+              "text from the per-folder text list")
     else:
         _fail(checks, "on-screen text WAJIB di setiap klip",
-              "tanpa on-screen text = TIDAK DIBAYAR")
+              "without on-screen text = NOT PAID")
 
     platforms = clip.get("platforms", [])
     if isinstance(platforms, list) and len(platforms) == 1:
         _pass(checks, "1 klip = 1 platform saja",
-              f"hanya diposting di {platforms[0]}")
+              f"posted only on {platforms[0]}")
     else:
         _fail(checks, "1 klip = 1 platform saja",
-              f"klip dipakai di {len(platforms)} platform "
-              f"({', '.join(map(str, platforms))}) — lintas platform "
-              "DILARANG di campaign ini")
+              f"clip used on {len(platforms)} platforms "
+              f"({', '.join(map(str, platforms))}) — cross-platform "
+              "FORBIDDEN in this campaign")
 
     duration = clip.get("duration_sec")
     if isinstance(duration, (int, float)) and 15 <= duration <= 120:
@@ -528,17 +526,17 @@ def check_ella(clip: dict, checks: list) -> None:
               f"{duration} dtk")
     elif isinstance(duration, (int, float)) and duration >= MIN_DURATION_SEC:
         _pass(checks, "durasi dalam rentang tabel posting (15 dtk–2 mnt)",
-              f"{duration} dtk — di luar 15 dtk–2 mnt tapi di atas min "
-              f"8 dtk; cek brief (rentang tabel posting, bukan hard fail)")
-    # Di bawah min sudah gagal di check_common; tidak diulang di sini.
+              f"{duration} dtk — outside 15 dtk–2 min but above min "
+              f"8 dtk; check brief (posting-table range, not a hard fail)")
+    # Below min already fails in check_common; not repeated here.
 
 
 def check_slash(clip: dict, checks: list) -> None:
-    """Slash: brief terkunci sampai aplikasi disetujui [perlu-verifikasi]."""
+    """Slash: brief locked until application approved [perlu-verifikasi]."""
     _fail(checks, "aturan campaign diketahui (brief terbuka)",
-          "Slash adalah campaign apply-only; rules, folder asset, hashtag, "
-          "dan durasi TERKUNCI sampai aplikasi disetujui — tidak ada "
-          "checklist yang bisa diperiksa sebelum itu")
+          "Slash is an apply-only campaign; rules, asset folder, hashtags, "
+          "and duration are LOCKED until the application is approved — no "
+          "checklist can be checked before then")
 
 
 CAMPAIGN_CHECKERS = {
@@ -549,22 +547,22 @@ CAMPAIGN_CHECKERS = {
 
 
 def run_preflight(clip: dict, tracker_path=None, probe: bool = True) -> dict:
-    """Jalankan semua pemeriksaan; kembalikan hasil terstruktur.
+    """Run all checks; return structured result.
 
-    tracker_path: path CSV tracker (default: references/submission-
-    tracker.csv di folder skill). probe=False mematikan probe file
-    nyata (cek file dilewati diam-diam).
+    tracker_path: tracker CSV path (default: references/submission-
+    tracker.csv in the skill folder). probe=False disables the real-file
+    probe (file check skipped silently).
     """
     campaign = str(clip.get("campaign", "")).lower().strip()
     checks: list = []
     if campaign not in CAMPAIGN_CHECKERS:
         return {
-            "campaign": campaign or "[tidak diisi]",
+            "campaign": campaign or "[not filled]",
             "passed": False,
             "checks": [{
                 "item": "campaign dikenal",
                 "passed": False,
-                "detail": "campaign harus salah satu dari: "
+                "detail": "campaign must be one of: "
                           + ", ".join(sorted(CAMPAIGN_CHECKERS)),
                 "severity": "fail",
             }],
@@ -594,9 +592,9 @@ def run_preflight(clip: dict, tracker_path=None, probe: bool = True) -> dict:
 
 
 def main(argv=None) -> int:
-    # Parsing manual (bukan argparse) — dipertahankan supaya perilaku
-    # "--help" tetap: diperlakukan sebagai path clip.json -> exit 2 +
-    # ERROR (dikunci test_scripts_smoke.py).
+    # Manual parsing (not argparse) — kept so "--help" behavior stays:
+    # treated as a clip.json path -> exit 2 + ERROR (locked by
+    # test_scripts_smoke.py).
     args = list(sys.argv[1:] if argv is None else argv)
     as_json = "--json" in args
     no_probe = "--no-probe" in args
@@ -610,7 +608,7 @@ def main(argv=None) -> int:
             continue
         if a == "--tracker":
             if i + 1 >= len(args):
-                print("ERROR: --tracker butuh path CSV", file=sys.stderr)
+                print("ERROR: --tracker needs a CSV path", file=sys.stderr)
                 return 2
             tracker_path = args[i + 1]
             i += 2
@@ -622,7 +620,7 @@ def main(argv=None) -> int:
         rest.append(a)
         i += 1
     if len(rest) != 1:
-        print("Pemakaian: python3 preflight.py clip.json [--json] "
+        print("Usage: python3 preflight.py clip.json [--json] "
               "[--tracker tracker.csv] [--no-probe]",
               file=sys.stderr)
         return 2
@@ -630,7 +628,7 @@ def main(argv=None) -> int:
         with open(rest[0], encoding="utf-8") as f:
             clip = json.load(f)
     except (OSError, json.JSONDecodeError) as e:
-        print(f"ERROR: tidak bisa membaca {rest[0]}: {e}", file=sys.stderr)
+        print(f"ERROR: cannot read {rest[0]}: {e}", file=sys.stderr)
         return 2
 
     result = run_preflight(clip, tracker_path=tracker_path,
@@ -643,8 +641,8 @@ def main(argv=None) -> int:
                      if c["passed"] and c.get("severity") != "warn")
         n_warn = len(result["warnings"])
         print(f"Preflight [{result['campaign']}]: {status} "
-              f"({n_pass} item lolos, {len(result['failed_items'])} gagal, "
-              f"{n_warn} peringatan)")
+              f"({n_pass} items passed, {len(result['failed_items'])} failed, "
+              f"{n_warn} warnings)")
         for c in result["checks"]:
             if c.get("severity") == "warn":
                 mark = "WARN"
@@ -655,10 +653,10 @@ def main(argv=None) -> int:
             print(f"  [{mark}] {c['item']}"
                   + (f" — {c['detail']}" if c["detail"] else ""))
         if result["warnings"]:
-            print("PERINGATAN — periksa manual sebelum submit: "
+            print("WARNING — check manually before submitting: "
                   + "; ".join(result["warnings"]))
         if not result["passed"]:
-            print("SUBMIT DITOLAK — perbaiki item FAIL di atas sebelum submit.")
+            print("SUBMIT DITOLAK — fix the FAIL items above before submitting.")
     return 0 if result["passed"] else 1
 
 

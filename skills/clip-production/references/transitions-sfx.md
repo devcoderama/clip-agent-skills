@@ -1,68 +1,68 @@
-# Transisi — SFX Kit (Sintesis + Mixing)
+# Transitions — SFX Kit (Synthesis + Mixing)
 
-> Dipecah dari `transitions.md` (12 Des 2026, file induk kepanjangan).
-> Isi tidak diubah; nomor § sama seperti di file induk.
+> Split from `transitions.md` (12 Dec 2026, parent file too long).
+> Content unchanged; § numbers same as in the parent file.
 
-## SFX kit — sintesis + mixing
+## SFX kit — synthesis + mixing
 
-### Sintesis SFX dengan ffmpeg (bisa dibuat ulang, tanpa file eksternal)
+### Synthesizing SFX with ffmpeg (reproducible, no external files)
 
-`status: teruji` `[teruji]` — semua file di bawah dibuat dan diukur
-4 Des 2026 (`volumedetect`: mean/max dB). Sumber SFX bebas lisensi
-tetap boleh dipakai (YouTube Audio Library, Pixabay, Freesound — cek
-lisensi per file); sintesis di sini untuk saat tidak ada file SFX.
+`status: tested` `[tested]` — all files below were made and measured
+4 Dec 2026 (`volumedetect`: mean/max dB). License-free SFX sources
+remain allowed (YouTube Audio Library, Pixabay, Freesound — check
+license per file); synthesis here is for when no SFX file exists.
 
 ```bash
-# Riser (whoosh naik, 0,5 dtk) — sweep sine 300 -> 2300 Hz
+# Riser (rising whoosh, 0,5 s) — sine sweep 300 -> 2300 Hz
 ffmpeg -y -v error -f lavfi -i "aevalsrc=sin(2*PI*(300+2000*t)*t):d=0.5" \
   -af "volume=0.5,afade=t=in:st=0:d=0.4,afade=t=out:st=0.35:d=0.15" riser.wav
-# Terukur: durasi 0,500 dtk, mean -14,7 dB, max -7,2 dB
+# Measured: duration 0,500 s, mean -14,7 dB, max -7,2 dB
 ```
 
-status: teruji `[teruji]`
+status: tested `[tested]`
 ```bash
-# Whoosh (0,3 dtk) — white noise + bandpass + fade in/out
+# Whoosh (0,3 s) — white noise + bandpass + fade in/out
 ffmpeg -y -v error -f lavfi -i "anoisesrc=color=white:d=0.3" \
   -af "bandpass=f=1000:width_type=h:width=4,volume=8.0,afade=t=in:st=0:d=0.12,afade=t=out:st=0.18:d=0.12" whoosh.wav
-# Terukur: durasi 0,300 dtk, mean -24,9 dB, max -16,2 dB
-# PERINGATAN: whoosh SANGAT sensitif terhadap gain — versi volume=0.6
-# terukur max -42,4 dB (nyaris tak terdengar). Selalu cek volumedetect
-# dan naikkan volume= bila max < -20 dB.
+# Measured: duration 0,300 s, mean -24,9 dB, max -16,2 dB
+# WARNING: whoosh is VERY gain-sensitive — the volume=0.6 version
+# measured max -42,4 dB (nearly inaudible). Always check volumedetect
+# and raise volume= if max < -20 dB.
 ```
 
-status: teruji `[teruji]`
+status: tested `[tested]`
 ```bash
-# Hit / thump (0,3 dtk) — sine 90 Hz decay cepat
+# Hit / thump (0,3 s) — 90 Hz sine, fast decay
 ffmpeg -y -v error -f lavfi -i "sine=frequency=90:duration=0.3" \
   -af "volume=0.9,afade=t=out:st=0:d=0.3" hit.wav
-# Terukur: durasi 0,300 dtk, mean -26,8 dB, max -19,1 dB
+# Measured: duration 0,300 s, mean -26,8 dB, max -19,1 dB
 ```
 
-status: teruji `[teruji]`
+status: tested `[tested]`
 ```bash
-# Pop (0,08 dtk) — sine 800 Hz sangat pendek
+# Pop (0,08 s) — very short 800 Hz sine
 ffmpeg -y -v error -f lavfi -i "sine=frequency=800:duration=0.08" \
   -af "volume=0.7,afade=t=out:st=0:d=0.08" pop.wav
-# Terukur: durasi 0,080 dtk, mean -28,9 dB, max -21,2 dB
+# Measured: duration 0,080 s, mean -28,9 dB, max -21,2 dB
 ```
 
-| Transisi | SFX | File sintesis | Durasi |
+| Transition | SFX | Synthesis file | Duration |
 |---|---|---|---|
-| Whip pan / slide | Whoosh | `whoosh.wav` | 0,2–0,3 dtk |
-| Zoom punch-in | Whoosh naik / riser pendek | `riser.wav` | 0,2 dtk |
-| Flash | Hit / impact | `hit.wav` | 0,1 dtk |
-| Dip to black | Suara turun / low thud | `hit.wav` (volume lebih kecil) | 0,3 dtk |
-| Speed ramp | Riser + hit di titik slow-mo | `riser.wav` + `hit.wav` | 0,5 dtk |
-| Glitch | Glitch zap | `pop.wav` | 0,15 dtk |
+| Whip pan / slide | Whoosh | `whoosh.wav` | 0,2–0,3 s |
+| Zoom punch-in | Rising whoosh / short riser | `riser.wav` | 0,2 s |
+| Flash | Hit / impact | `hit.wav` | 0,1 s |
+| Dip to black | Falling sound / low thud | `hit.wav` (lower volume) | 0,3 s |
+| Speed ramp | Riser + hit at the slow-mo point | `riser.wav` + `hit.wav` | 0,5 s |
+| Glitch | Glitch zap | `pop.wav` | 0,15 s |
 
-### Mixing: SFX di bawah dialog (ducking) + cek clipping
+### Mixing: SFX under dialogue (ducking) + clipping check
 
-**Resep utama — volume envelope (deterministis)** `status: teruji`
-`[teruji]`. SFX ditaruh di detik yang diketahui (mis. t=2,0–2,3),
-dialog diturunkan ke 0,35x (−9,1 dB) hanya selama SFX:
+**Main recipe — volume envelope (deterministic)** `status: tested`
+`[tested]`. SFX placed at a known second (e.g. t=2,0–2,3),
+dialogue lowered to 0,35x (−9,1 dB) only during the SFX:
 
 ```bash
-# Dialog ducked 0.35x selama SFX (t=2.0-2.3) + whoosh di t=2.0
+# Dialogue ducked 0.35x during SFX (t=2.0-2.3) + whoosh at t=2.0
 ffmpeg -y -v error -i video.mp4 -i whoosh.wav -filter_complex \
 "[0:a]volume='if(between(t,2,2.3),0.35,1)':eval=frame[duck]; \
  [1:a]adelay=2000|2000,apad[fx]; \
@@ -70,24 +70,24 @@ ffmpeg -y -v error -i video.mp4 -i whoosh.wav -filter_complex \
 -map 0:v -map "[a]" -c:v copy -c:a aac out.mp4
 ```
 
-- `eval=frame` = ekspresi dievaluasi per frame audio; `between(t,2,2.3)`
-  = jendela SFX. Ganti angka 2 / 2.3 dengan waktu transisi dan 0.35
-  dengan kedalaman ducking (0,35 = dialog −9,1 dB di bawah SFX).
-- `adelay=2000|2000` = tunda SFX 2000 ms (stereo: satu nilai per
-  channel — samakan channel input dulu bila sumber mono, lihat
-  catatan di bawah). `apad` mencegah `sidechaincompress`/`amix`
-  terpotong di akhir SFX.
-- **Hasil yang diharapkan (terukur 4 Des 2026):** durasi output
-  5,000 dtk (sama dengan sumber); dialog −21,1 dB di luar jendela →
-  **−30,2 dB di dalam jendela** (diukur via decode PCM + RMS per
-  jendela 0,1 dtk); max campuran −11,0 dB (tanpa clipping).
-- **Verifikasi ducking — JANGAN pakai `volumedetect` + `-ss`/`-to`**
-  (terukur memberi angka menyesatkan, mis. −23,6 dB untuk segmen yang
-  sebenarnya −30,2 dB). Decode ke PCM lalu hitung RMS per jendela
-  (Python + numpy) atau pakai `astats` per segmen.
+- `eval=frame` = expression evaluated per audio frame; `between(t,2,2.3)`
+  = SFX window. Replace 2 / 2.3 with the transition time and 0.35
+  with the ducking depth (0,35 = dialogue −9,1 dB under the SFX).
+- `adelay=2000|2000` = delay SFX by 2000 ms (stereo: one value per
+  channel — match input channels first if the source is mono, see
+  note below). `apad` prevents `sidechaincompress`/`amix`
+  truncating at the SFX end.
+- **Expected result (measured 4 Dec 2026):** output duration
+  5,000 s (same as source); dialogue −21,1 dB outside the window →
+  **−30,2 dB inside the window** (measured via PCM decode + RMS per
+  0,1 s window); mix max −11,0 dB (no clipping).
+- **Verifying ducking — DON'T use `volumedetect` + `-ss`/`-to`**
+  (measured to give misleading numbers, e.g. −23,6 dB for a segment
+  actually at −30,2 dB). Decode to PCM then compute RMS per window
+  (Python + numpy) or use `astats` per segment.
 
-**Alternatif — `sidechaincompress` (otomatis, tapi lambat)**
-`status: teruji` (dengan caveat) `[teruji]`:
+**Alternative — `sidechaincompress` (automatic, but slow)**
+`status: tested` (with caveat) `[tested]`:
 
 ```bash
 ffmpeg -y -v error -i video.mp4 -i whoosh.wav -filter_complex \
@@ -97,30 +97,30 @@ ffmpeg -y -v error -i video.mp4 -i whoosh.wav -filter_complex \
 -map 0:v -map "[a]" -c:v copy -c:a aac out.mp4
 ```
 
-- **Caveat [teruji]:** deteksi RMS `sidechaincompress` bereaksi
-  LAMBAT — sidechain 1 dtk yang di-delay ke t=2 hanya menurunkan
-  dialog ~1,5 dB (dari −24,1 ke −25,6 dB), sementara sidechain yang
-  aktif sejak t=0 menurunkan 13,7 dB. Untuk SFX pendek (0,2–0,3 dtk)
-  ducking-nya nyaris tidak terasa. Pakai resep volume-envelope di
-  atas untuk SFX pendek; `sidechaincompress` hanya untuk musik latar
-  panjang yang terus-menerus.
-- **Perangkap `adelay` pada mono [teruji]:** `adelay=2000|2000`
-  pada input MONO berperilaku aneh (sinyal bocor sebelum tunda,
-  level berubah). Samakan channel dulu
-  (`aformat=channel_layouts=stereo`) atau pakai satu nilai
-  `adelay=2000` untuk mono. Klip final umumnya stereo — cek
-  `ffprobe` channel sebelum mixing.
+- **Caveat [tested]:** `sidechaincompress` RMS detection reacts
+  SLOWLY — a 1 s sidechain delayed to t=2 only lowers
+  dialogue ~1,5 dB (from −24,1 to −25,6 dB), while a sidechain
+  active from t=0 lowers it 13,7 dB. For short SFX (0,2–0,3 s)
+  the ducking is barely noticeable. Use the volume-envelope recipe
+  above for short SFX; `sidechaincompress` only for long,
+  continuous background music.
+- **`adelay` trap on mono [tested]:** `adelay=2000|2000`
+  on a MONO input behaves oddly (signal leaks before the delay,
+  level changes). Match channels first
+  (`aformat=channel_layouts=stereo`) or use a single value
+  `adelay=2000` for mono. Final clips are usually stereo — check
+  `ffprobe` channels before mixing.
 
-**Pemeriksaan clipping (wajib setelah mixing)** `status: teruji`
-`[teruji]`:
+**Clipping check (mandatory after mixing)** `status: tested`
+`[tested]`:
 
 ```bash
 ffmpeg -v info -i out.mp4 -af volumedetect -f null - 2>&1 | grep -E "mean_volume|max_volume"
 ```
 
-- `max_volume` harus ≤ −1 dB (target true peak ≤ −1 dBTP setelah
-  `loudnorm`). Bila max mendekati 0 dB, turunkan `volume=` SFX atau
-  jalankan `scripts/loudnorm.sh`.
-- **Untuk campaign Whop:** SFX boleh ditambahkan ASALKAN audio live
-  tidak ditutupi — SFX hanya di titik transisi (0,2 dtk), volume di
-  bawah audio live. Jangan pernah ganti audio live dengan musik.
+- `max_volume` must be ≤ −1 dB (true peak target ≤ −1 dBTP after
+  `loudnorm`). If max approaches 0 dB, lower the SFX `volume=` or
+  run `scripts/loudnorm.sh`.
+- **For Whop campaigns:** SFX may be added PROVIDED live audio
+  is not covered — SFX only at transition points (0,2 s), volume
+  below live audio. Never replace live audio with music.

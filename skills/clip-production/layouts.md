@@ -1,78 +1,78 @@
-# Layout Klip — Referensi Template ffmpeg
+# Clip Layouts — ffmpeg Template Reference
 
-Referensi layout untuk klip vertikal 1080x1920. Dipakai bersama
-[`SKILL.md`](SKILL.md) (pipeline render) dan
+Layout reference for vertical 1080x1920 clips. Used with
+[`SKILL.md`](SKILL.md) (render pipeline) and
 [`../youtube-clipping/SKILL.md`](../youtube-clipping/SKILL.md)
-(riset momen → `moments.json`).
+(moment research → `moments.json`).
 
-Aturan umum:
+General rules:
 
-- **Posisi facecam BERBEDA tiap video — selalu cek frame dulu**
-  sebelum menentukan crop `[dari-repo]`.
-- **Subtitle:** semua angka caption hanya ada di
+- **Facecam position DIFFERS per video — always check frames first**
+  before setting the crop `[from-repo]`.
+- **Subtitles:** all caption numbers live only in
   [`../../references/caption-preset.md`](../../references/caption-preset.md)
-  (PlayRes 1080x1920, FontSize=88 px nyata, preset Shorts-only /
-  cross-post). Jangan tulis angka caption di file ini.
-- Setiap layout di bawah ini = template ffmpeg berparameter +
-  hasil yang diharapkan. Parameter dalam huruf besar
-  (`$FACE_X`, `$FACE_Y`, `$CROP_X`) diisi per klip.
+  (PlayRes 1080x1920, FontSize=88 real px, Shorts-only /
+  cross-post presets). Do not write caption numbers in this file.
+- Each layout below = a parameterized ffmpeg template +
+  expected result. Uppercase parameters
+  (`$FACE_X`, `$FACE_Y`, `$CROP_X`) are filled per clip.
 
-> Label fakta: `[teruji]` = dijalankan/diukur sendiri (4 Des 2026,
-> ffmpeg 8.1.2, input sintetis); `[dari-repo]` = klaim lama, belum
-> diuji ulang; `[perlu-verifikasi]` = belum bisa dipastikan.
+> Fact labels: `[tested]` = run/measured firsthand (4 Dec 2026,
+> ffmpeg 8.1.2, synthetic input); `[from-repo]` = older claim, not
+> retested; `[needs-verification]` = not yet confirmable.
 
-## Decision tree — kapan pakai layout apa
+## Decision tree — which layout when
 
-Jawab dari atas ke bawah; berhenti di jawaban YA pertama.
+Answer top to bottom; stop at the first YES.
 
-1. **Apakah videonya 16:9 dan TIDAK ada facecam/subjek yang harus
-   di-crop?** (mis. gameplay polos, presentasi, video landscape)
-   → YA: **blur-bg** (§4) atau **gameplay-penuh + facecam kecil**
-   bila ada facecam (§5).
-2. **Apakah ada facecam (wajah streamer di sudut frame)?**
-   → YA: **v3 split** (§1).
-3. **Apakah isinya orang BICARA / gaya podcast (bukan gameplay)?**
-   → YA: **split-bagi-dua [draft — perlu uji klip podcast nyata]**
+1. **Is the video 16:9 with NO facecam/subject that must
+   be cropped?** (e.g. plain gameplay, presentation, landscape video)
+   → YES: **blur-bg** (§4) or **gameplay-penuh + small facecam**
+   if there is a facecam (§5).
+2. **Is there a facecam (streamer's face in a frame corner)?**
+   → YES: **v3 split** (§1).
+3. **Is it someone TALKING / podcast-style (not gameplay)?**
+   → YES: **split-bagi-dua [draft — needs a real podcast clip test]**
    (§3).
-4. **Apakah ini video produksi tanpa facecam (challenge, vlog)?**
-   → YA: **vertical crop** (§2).
-5. **Ragu?** Cek frame dulu: ada wajah di sudut = v3; wajah
-   memenuhi frame = vertical crop / split-bagi-dua; tidak ada wajah
+4. **Is it produced video without a facecam (challenge, vlog)?**
+   → YES: **vertical crop** (§2).
+5. **Unsure?** Check frames first: face in corner = v3; face
+   filling the frame = vertical crop / split-bagi-dua; no face
    = blur-bg.
 
-| Konten | Layout | Alasan |
+| Content | Layout | Reason |
 |---|---|---|
-| Stream dengan facecam | **v3 split** | Gameplay + wajah streamer sama-sama terlihat. |
-| Video produksi tanpa facecam | **vertical crop** | Tidak ada facecam; crop vertikal mengikuti subjek. |
-| Seseorang BICARA / gaya podcast | **split-bagi-dua [draft]** | Orang yang bicara harus tampil penuh. |
-| Konten 16:9 (tanpa facecam dominan) | **blur-bg** | Frame penuh terlihat, tanpa crop. |
-| Gameplay penuh + reaksi kecil | **gameplay-penuh + facecam kecil** | Gameplay jadi fokus, wajah tetap ada. |
+| Stream with facecam | **v3 split** | Gameplay + streamer face both visible. |
+| Produced video without facecam | **vertical crop** | No facecam; vertical crop follows the subject. |
+| Someone TALKING / podcast-style | **split-bagi-dua [draft]** | The speaker must appear in full. |
+| 16:9 content (no dominant facecam) | **blur-bg** | Full frame visible, no crop. |
+| Full gameplay + small reaction | **gameplay-penuh + small facecam** | Gameplay is the focus, face stays present. |
 
-## Indeks (file dipecah 12 Des 2026)
+## Index (file split 12 Dec 2026)
 
 - §1 v3 Split (stream + facecam), §2 Vertical Crop:
   [`references/layouts-stream.md`](references/layouts-stream.md)
 - §3 Split Bagi Dua, §4 Blur-BG, §5 PIP, §6 Layout switching:
   [`references/layouts-podcast-blur.md`](references/layouts-podcast-blur.md)
 
-## 7. Verifikasi frame (berlaku untuk semua layout)
+## 7. Frame verification (all layouts)
 
-Sebelum upload, cek frame kunci (lihat `SKILL.md` Langkah 7):
+Before upload, check key frames (see `SKILL.md` Step 7):
 
-- Awal / tengah / akhir klip: subjek/wajah terlihat, tidak
-  terpotong, tidak ada frame hitam/kosong.
-- Caption tidak menutup wajah/mulut pembicara dan tidak ketutup UI
-  (patokan: `caption-preset.md`).
-- Facecam (v3/PIP): wajah utuh; gameplay (v3/PIP/blur-bg): elemen
-  penting tidak tertutup facecam atau caption.
-- Bila ada frame gagal → perbaiki crop/window, render ulang.
-  Jangan upload klip yang belum dicek frame-nya `[dari-repo]`.
+- Clip start / middle / end: subject/face visible, not
+  cut off, no black/empty frames.
+- Captions do not cover the speaker's face/mouth and are not covered by UI
+  (reference: `caption-preset.md`).
+- Facecam (v3/PIP): face intact; gameplay (v3/PIP/blur-bg): important
+  elements not covered by facecam or captions.
+- If any frame fails → fix crop/window, re-render.
+  Never upload a clip whose frames were not checked `[from-repo]`.
 
-## 8. Referensi
+## 8. References
 
-- [`SKILL.md`](SKILL.md) — pipeline render + QA gate.
-- [`transitions.md`](transitions.md) — transisi antar segmen layout.
+- [`SKILL.md`](SKILL.md) — render pipeline + QA gate.
+- [`transitions.md`](transitions.md) — transitions between layout segments.
 - [`../../references/caption-preset.md`](../../references/caption-preset.md)
-  — satu sumber kebenaran preset subtitle.
+  — single source of truth for subtitle presets.
 - [`../../references/platform-specs.md`](../../references/platform-specs.md)
-  §2 — safe zone per platform.
+  §2 — safe zones per platform.

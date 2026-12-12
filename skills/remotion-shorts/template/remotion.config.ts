@@ -1,6 +1,6 @@
 import {Config} from "@remotion/cli/config";
 
-// Konfigurasi render template Remotion Shorts.
-// Catatan: `Config.setChromiumOpenGl` TIDAK ADA di Remotion 4.0.548 — jangan pakai.
+// Render config for the Remotion Shorts template.
+// Note: `Config.setChromiumOpenGl` does NOT exist in Remotion 4.0.548 — do not use it.
 Config.setVideoImageFormat("jpeg");
 Config.setOverwriteOutput(true);

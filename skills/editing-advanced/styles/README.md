@@ -1,58 +1,58 @@
-# Skema preset gaya — editing-advanced v3
+# Style preset schema — editing-advanced v3
 
-> Dipakai `clipkit.py --style <nama>` (Wave C, clipkit) untuk memilih
-> teknik + caption + pacing + SFX dari jenis konten, tanpa menebak.
-> `last_verified: 2026-12-04`. Aturan repo tetap berlaku: maks 2-3 teknik
-> per video, kebijakan campaign/platform menang (lihat `../../references/policies.md`).
+> Used by `clipkit.py --style <nama>` (Wave C, clipkit) to pick
+> techniques + captions + pacing + SFX from the content type, without guessing.
+> `last_verified: 2026-12-04`. Repo rules still apply: max 2-3 techniques
+> per video, campaign/platform policy wins (see `../../references/policies.md`).
 
-## Skema (semua field wajib kecuali ditandai opsional)
+## Schema (all fields required unless marked optional)
 
-| Field | Tipe | Aturan |
+| Field | Type | Rules |
 |---|---|---|
-| `name` | string | Nama file = nama preset (mis. `podcast-clean.yaml` -> `podcast-clean`). |
-| `version` | integer | Mulai 1; naik tiap perubahan yang mengubah hasil render. |
-| `description` | string | Satu kalimat: konten apa + kesan yang dituju. |
-| `content_type` | string | Jenis konten: `podcast`, `gaming`, `fakta-listicle`, `musik-perform`, `storytelling`. |
-| `techniques` | list 2-3 item | ID teknik (a)-(p) + `name` + `when` (kapan dipakai). WAJIB 2-3, dari SATU baris matriks SKILL.md §3 — jangan campur baris. |
-| `caption.style` | enum | `karaoke` (kata-per-kata, ganti warna saja) / `pill` / `dynamic` (posisi berpindah) / `minimal` (hanya kata kunci). |
-| `caption.font` | string | Font utama caption. Default repo: Montserrat ExtraBold. |
-| `caption.size_px` | integer | 7-9% tinggi frame 1920 = 134-173 px untuk teks raksasa; caption biasa 56-70 px (lihat RESEARCH-2026-12 §3.2). |
-| `caption.active_color` | string | Warna kata aktif (hex). |
-| `caption.preset` | enum | `shorts-only` (tepi bawah y1500-1560) / `cross-post` (y<=1248). Default `cross-post` bila tayang di >1 platform. |
-| `caption.max_words_per_chunk` | integer | Maks 5 kata per chunk (aturan skill). |
-| `pacing.cuts_per_minute` | string "min-max" | Rentang target; diukur `pacing_report.py`. |
-| `pacing.max_static_shot_sec` | number | 3 (aturan: shot diam >3 dtk = peringatan). |
-| `pacing.max_transitions_per_5s` | integer | 1 (hanya transisi berefek; hard cut rapat boleh). |
-| `pacing.visual_change_every_sec` | number | Tiap berapa detik minimal ada perubahan visual (target <=4). |
-| `sfx.transition` | string | SFX default tiap transisi (dari SFX kit: `whoosh`/`pop`/`riser`/`hit`). |
-| `sfx.moment_map` | map | Momen -> SFX matched (teknik (p)); satu momen = satu SFX. |
-| `sfx.ducking_db` | number | SFX di bawah narasi/audio utama, -18 s.d. -12 dB. |
-| `sfx.max_volume_db` | number | Peak akhir < 0 dB (cek `volumedetect`). |
-| `sfx.music_bed_volume` | number/null | Volume bed musik 0-1; `null` = tanpa bed (dialogue/live murni). |
+| `name` | string | File name = preset name (e.g. `podcast-clean.yaml` -> `podcast-clean`). |
+| `version` | integer | Starts at 1; bump on every change that alters render output. |
+| `description` | string | One sentence: what content + the intended feel. |
+| `content_type` | string | Content type: `podcast`, `gaming`, `fakta-listicle`, `musik-perform`, `storytelling`. |
+| `techniques` | list of 2-3 items | Technique IDs (a)-(p) + `name` + `when` (when used). MUST be 2-3, from ONE row of the SKILL.md §3 matrix — do not mix rows. |
+| `caption.style` | enum | `karaoke` (word-by-word, color change only) / `pill` / `dynamic` (moving position) / `minimal` (keywords only). |
+| `caption.font` | string | Main caption font. Repo default: Montserrat ExtraBold. |
+| `caption.size_px` | integer | 7-9% of the 1920 frame height = 134-173 px for giant text; regular captions 56-70 px (see RESEARCH-2026-12 §3.2). |
+| `caption.active_color` | string | Active-word color (hex). |
+| `caption.preset` | enum | `shorts-only` (bottom edge y1500-1560) / `cross-post` (y<=1248). Default `cross-post` when publishing on >1 platform. |
+| `caption.max_words_per_chunk` | integer | Max 5 words per chunk (skill rule). |
+| `pacing.cuts_per_minute` | string "min-max" | Target range; measured by `pacing_report.py`. |
+| `pacing.max_static_shot_sec` | number | 3 (rule: static shot >3 sec = warning). |
+| `pacing.max_transitions_per_5s` | integer | 1 (effect transitions only; tight hard cuts are allowed). |
+| `pacing.visual_change_every_sec` | number | Minimum seconds between visual changes (target <=4). |
+| `sfx.transition` | string | Default SFX per transition (from the SFX kit: `whoosh`/`pop`/`riser`/`hit`). |
+| `sfx.moment_map` | map | Moment -> matched SFX (technique (p)); one moment = one SFX. |
+| `sfx.ducking_db` | number | SFX under narration/main audio, -18 to -12 dB. |
+| `sfx.max_volume_db` | number | Final peak < 0 dB (check `volumedetect`). |
+| `sfx.music_bed_volume` | number/null | Music bed volume 0-1; `null` = no bed (pure dialogue/live). |
 | `colors` | map | `primary`, `accent`, `background` (hex). |
-| `fonts` | map | `headline`, `body`, `script` (opsional). |
-| `notes` | list | Peringatan khusus preset ini (mis. "jangan tutupi wajah performer"). |
+| `fonts` | map | `headline`, `body`, `script` (optional). |
+| `notes` | list | Preset-specific warnings (e.g. "do not cover the performer's face"). |
 
-## Validasi (dijalankan clipkit sebelum render)
+## Validation (run by clipkit before rendering)
 
-1. `techniques` berisi 2-3 ID yang semuanya ada di SKILL.md §4 (a)-(p).
-2. `caption.size_px` dalam 40-200; `max_words_per_chunk` <= 5.
+1. `techniques` contains 2-3 IDs that all exist in SKILL.md §4 (a)-(p).
+2. `caption.size_px` within 40-200; `max_words_per_chunk` <= 5.
 3. `pacing.max_static_shot_sec` <= 3; `max_transitions_per_5s` <= 1.
-4. `sfx.transition` + semua nilai `moment_map` ada di SFX kit
-   (`../sfx/assets.yaml` atau hasil `synth_sfx.sh`).
-5. `sfx.ducking_db` antara -24 dan -6; `max_volume_db` < 0.
+4. `sfx.transition` + all `moment_map` values exist in the SFX kit
+   (`../sfx/assets.yaml` or `synth_sfx.sh` output).
+5. `sfx.ducking_db` between -24 and -6; `max_volume_db` < 0.
 
-## Daftar preset
+## Preset list
 
-| Preset | Untuk | Teknik |
+| Preset | For | Techniques |
 |---|---|---|
-| `podcast-clean` | Podcast / talking-head | (a) kinetic, (e) blur-fokus, (b) pill |
+| `podcast-clean` | Podcast / talking-head | (a) kinetic, (e) blur-focus, (b) pill |
 | `gaming-hype` | Gaming / stream reaction | (a) kinetic, (j) freeze frame, (d) overlay |
-| `fakta-listicle` | Fakta / listicle | (a) kinetic, (k) grow, (b) pill |
-| `musik-perform` | Musik / perform live | (d) overlay, (m) grading, (l) caption dinamis |
-| `storytelling` | Storytelling / proses | (l) caption dinamis, (c) B-roll, (k) grow |
+| `fakta-listicle` | Facts / listicle | (a) kinetic, (k) grow, (b) pill |
+| `musik-perform` | Music / live performance | (d) overlay, (m) grading, (l) dynamic caption |
+| `storytelling` | Storytelling / process | (l) dynamic caption, (c) B-roll, (k) grow |
 
-Status preset: [perlu-verifikasi] di klip nyata — pemetaan tekniknya
-diambil dari matriks SKILL.md §3 [dari-repo]; angka pacing/SFX mengikuti
-aturan repo yang sudah [teruji] di resep ffmpeg/sintesis. Uji A/B via
-performance loop sebelum mengklaim satu preset menaikkan retention.
+Preset status: [needs-verification] on real clips — the technique mapping is
+taken from the SKILL.md §3 matrix [from-repo]; the pacing/SFX numbers follow
+repo rules already [tested] in the ffmpeg/synthesis recipes. A/B test via the
+performance loop before claiming a preset raises retention.

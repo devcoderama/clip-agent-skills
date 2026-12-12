@@ -1,31 +1,31 @@
 #!/usr/bin/env python3
-"""Ducking music bed di bawah narasi — volume envelope deterministis.
+"""Duck a music bed under narration — deterministic volume envelope.
 
-Menggantikan `sidechaincompress` untuk musik latar Remotion Shorts.
-Alasan (lihat skills/clip-production/transitions.md): deteksi RMS
-`sidechaincompress` bereaksi LAMBAT — sidechain 1 dtk yang di-delay
-hanya menurunkan dialog ~1,5 dB, jadi ducking untuk SFX/musik pendek
-nyaris tidak terasa [teruji]. Resep ini deterministis: segmen bicara
-dideteksi dulu (silencedetect), lalu musik diturunkan dengan faktor
-tetap HANYA selama segmen itu — hasilnya bisa diukur ulang per jendela.
+Replaces `sidechaincompress` for Remotion Shorts background music.
+Reason (see skills/clip-production/transitions.md): RMS detection in
+`sidechaincompress` reacts SLOWLY — a 1 s delayed sidechain only
+lowers dialog by ~1,5 dB, so ducking for short SFX/music is barely
+noticeable [tested]. This recipe is deterministic: speech segments are
+detected first (silencedetect), then music is lowered by a fixed
+factor ONLY during those segments — the result can be re-measured per window.
 
-Alur:
-  1. `silencedetect` pada narasi -> interval bicara (kebalikan jeda).
-  2. Musik: gain dasar (`--music-gain-db`, default -12 dB) lalu
-     dikali faktor duck (`--duck-db`, default -12 dB lagi) selama
-     segmen bicara — total musik ~-24 dB di bawah narasi saat bicara.
-  3. Campur narasi (utuh) + musik ducked via `amix`, durasi = narasi.
-  4. Verifikasi: ukur RMS musik di jendela bicara vs jeda pada output
-     (decode PCM, hitung RMS per jendela) — laporkan rasionya.
+Flow:
+  1. `silencedetect` on the narration -> speech intervals (inverse of pauses).
+  2. Music: base gain (`--music-gain-db`, default -12 dB), then
+     multiplied by the duck factor (`--duck-db`, default another -12 dB) during
+     speech segments — music totals ~-24 dB below narration while speaking.
+  3. Mix narration (intact) + ducked music via `amix`, duration = narration.
+  4. Verify: measure music RMS in speech vs pause windows on the output
+     (decode PCM, compute RMS per window) — report the ratio.
 
-Penggunaan:
+Usage:
   python3 scripts/duck_music.py --narration narasi.wav --music music.wav \\
       --output mix.wav [--music-gain-db -12] [--duck-db -12]
-  # [teruji] — lihat tests/test_remotion.py::test_duck_music_synthetic
+  # [tested] — see tests/test_remotion.py::test_duck_music_synthetic
 
-Perangkap (lihat transitions.md): `volumedetect` + `-ss`/`-to` memberi
-angka menyesatkan untuk verifikasi ducking — skrip ini mengukur RMS
-dari PCM hasil decode, per jendela, bukan via volumedetect.
+Pitfall (see transitions.md): `volumedetect` + `-ss`/`-to` gives
+misleading numbers for ducking verification — this script measures RMS
+from decoded PCM, per window, not via volumedetect.
 """
 
 import argparse
@@ -52,12 +52,12 @@ def probe_duration(path: str) -> float:
     r = run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
              "-of", "csv=p=0", path])
     if r.returncode != 0:
-        raise fail(f"ffprobe gagal membaca {path}: {r.stderr.strip()}")
+        raise fail(f"ffprobe failed to read {path}: {r.stderr.strip()}")
     return float(r.stdout.strip())
 
 
 def speech_intervals(narration: str, duration: float) -> list[tuple[float, float]]:
-    """Interval bicara = komplemen jeda sunyi (silencedetect)."""
+    """Speech intervals = complement of silent pauses (silencedetect)."""
     r = run(["ffmpeg", "-v", "info", "-i", narration,
              "-af", f"silencedetect=noise={SILENCE_DB}dB:d={SILENCE_MIN_S}",
              "-f", "null", "-"])
@@ -65,7 +65,7 @@ def speech_intervals(narration: str, duration: float) -> list[tuple[float, float
         r"silence_start: ([\d.]+)\s*\n.*?silence_end: ([\d.]+)",
         r.stderr, re.DOTALL)
     silences = [(float(a), float(b)) for a, b in silences]
-    # Jeda yang terpotong di akhir file (tanpa silence_end) -> sampai akhir.
+    # Pause cut off at end of file (no silence_end) -> extends to the end.
     starts = re.findall(r"silence_start: ([\d.]+)", r.stderr)
     if len(starts) > len(silences):
         silences.append((float(starts[-1]), duration))
@@ -77,7 +77,7 @@ def speech_intervals(narration: str, duration: float) -> list[tuple[float, float
         cursor = max(cursor, s1)
     if duration - cursor > 0.05:
         speech.append((cursor, duration))
-    # Gabung segmen bicara yang dipisah jeda <0,2 dtk (napas, bukan jeda).
+    # Merge speech segments separated by pauses <0,2 s (breaths, not pauses).
     merged: list[tuple[float, float]] = []
     for a, b in speech:
         if merged and a - merged[-1][1] < 0.2:
@@ -88,16 +88,16 @@ def speech_intervals(narration: str, duration: float) -> list[tuple[float, float
 
 
 def duck_expression(speech: list[tuple[float, float]], duck_factor: float) -> str:
-    """volume='if(between(t,a,b)+...,duck,1)':eval=frame — 1 ekspresi."""
+    """volume='if(between(t,a,b)+...,duck,1)':eval=frame — 1 expression."""
     if not speech:
-        return "1"  # Tidak ada bicara terdeteksi -> musik tetap gain dasar.
+        return "1"  # No speech detected -> music stays at base gain.
     cond = "+".join(f"between(t,{a:.3f},{b:.3f})" for a, b in speech)
     return f"if({cond},{duck_factor:.4f},1)"
 
 
 def rms_per_window(pcm: bytes, sr: int, ch: int,
                    windows: list[tuple[float, float]]) -> list[float]:
-    """RMS per jendela dari PCM s16le (campuran stereo -> rata-rata ch)."""
+    """RMS per window from s16le PCM (stereo mix -> channel average)."""
     n = len(pcm) // 2
     samples = struct.unpack(f"<{n}h", pcm)
     out: list[float] = []
@@ -119,26 +119,26 @@ def decode_pcm(path: str, sr: int = 16000) -> tuple[bytes, int, int]:
          "-f", "s16le", "-acodec", "pcm_s16le", "-"],
         capture_output=True)
     if r.returncode != 0:
-        raise fail(f"ffmpeg decode gagal: {r.stderr.decode(errors='replace')}")
+        raise fail(f"ffmpeg decode failed: {r.stderr.decode(errors='replace')}")
     return r.stdout, sr, 2
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--narration", required=True, help="Audio narasi (WAV)")
-    ap.add_argument("--music", required=True, help="Audio musik latar (WAV)")
-    ap.add_argument("--output", required=True, help="File campuran output (WAV)")
+    ap.add_argument("--narration", required=True, help="Narration audio (WAV)")
+    ap.add_argument("--music", required=True, help="Background music audio (WAV)")
+    ap.add_argument("--output", required=True, help="Output mix file (WAV)")
     ap.add_argument("--music-gain-db", type=float, default=-12.0,
-                    help="Gain dasar musik di bawah narasi (default: -12 dB)")
+                    help="Base music gain below narration (default: -12 dB)")
     ap.add_argument("--duck-db", type=float, default=-12.0,
-                    help="Penurunan tambahan musik saat narasi bicara (default: -12 dB)")
+                    help="Extra music reduction while narration speaks (default: -12 dB)")
     args = ap.parse_args()
 
     dur = probe_duration(args.narration)
     speech = speech_intervals(args.narration, dur)
-    # Pad ±0,05 dtk: menutup tepi frame audio `volume` (eval=frame) yang
-    # masih full-gain ~20 ms di batas segmen — tanpa pad, rasio terukur
-    # meleset ~2 dB dari target (teruji di audio sintetis, 4 Des 2026).
+    # Pad ±0,05 s: covers the `volume` audio-frame edge (eval=frame) that
+    # is still full-gain for ~20 ms at segment boundaries — without the pad,
+    # the measured ratio misses the target by ~2 dB (tested on synthetic audio, 4 Dec 2026).
     speech = [(max(0.0, a - 0.05), min(dur, b + 0.05)) for a, b in speech]
     base_gain = 10 ** (args.music_gain_db / 20.0)
     duck_factor = 10 ** (args.duck_db / 20.0)
@@ -150,12 +150,12 @@ def main() -> int:
              "-i", args.music, "-filter_complex", fc,
              "-map", "[a]", args.output])
     if r.returncode != 0:
-        raise fail(f"ffmpeg mix gagal: {r.stderr.strip()}")
+        raise fail(f"ffmpeg mix failed: {r.stderr.strip()}")
 
-    # Verifikasi: RMS musik tidak bisa dipisah dari campuran — ukur RMS
-    # TOTAL campuran di jendela bicara vs jeda. Dengan narasi jauh lebih
-    # keras dari musik, rasio bicara/jeda pada campuran didominasi narasi;
-    # karena itu ukur juga musik-ducked SAJA (render jalur musik terpisah).
+    # Verify: music RMS cannot be separated from the mix — measure the
+    # TOTAL mix RMS in speech vs pause windows. With narration much
+    # louder than the music, the mix speech/pause ratio is narration-dominated;
+    # so also measure the ducked music ALONE (render the music path separately).
     import os
     import tempfile
     probe_path = os.path.join(tempfile.mkdtemp(prefix="duck_music_"),
@@ -164,7 +164,7 @@ def main() -> int:
               "-af", f"volume={base_gain:.4f},volume='{expr}':eval=frame",
               "-t", str(dur), probe_path])
     if r2.returncode != 0:
-        raise fail(f"ffmpeg probe musik gagal: {r2.stderr.strip()}")
+        raise fail(f"ffmpeg music probe failed: {r2.stderr.strip()}")
     pcm, sr, ch = decode_pcm(probe_path)
     gaps: list[tuple[float, float]] = []
     cursor = 0.0
@@ -179,9 +179,9 @@ def main() -> int:
     mean = lambda xs: sum(xs) / len(xs) if xs else 0.0
     ms, mg = mean(rms_speech), mean(rms_gaps)
     ratio_db = 20 * math.log10(ms / mg) if ms > 0 and mg > 0 else float("nan")
-    print(f"OK: {args.output} ({dur:.1f} dtk, {len(speech)} segmen bicara)")
-    print(f"musik RMS bicara={ms:.4f} jeda={mg:.4f} "
-          f"rasio={ratio_db:.1f} dB (target {args.duck_db:.0f} dB)")
+    print(f"OK: {args.output} ({dur:.1f} s, {len(speech)} speech segments)")
+    print(f"music RMS speech={ms:.4f} pause={mg:.4f} "
+          f"ratio={ratio_db:.1f} dB (target {args.duck_db:.0f} dB)")
     return 0
 
 

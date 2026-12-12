@@ -1,72 +1,72 @@
-# Kurva Retensi — Impor + Drop-off → Saran Edit
+# Retention Curve — Import + Drop-off → Edit Suggestions
 
-> Skrip: [`scripts/retention_curve.py`](../scripts/retention_curve.py)
-> (stdlib saja). Input: file CSV lokal; tanpa API, tanpa kredensial.
+> Script: [`scripts/retention_curve.py`](../scripts/retention_curve.py)
+> (stdlib only). Input: a local CSV file; no API, no credentials.
 >
 > `last_verified: 2026-12-04`.
 
-## 1. Yang bisa (dan tidak bisa) diimpor
+## 1. What can (and cannot) be imported
 
-| Platform | Kurva per-detik tersedia? | Jalur |
+| Platform | Per-second curve available? | Route |
 |---|---|---|
-| YouTube (Shorts) | **Ya** — 100 titik (`elapsedVideoTimeRatio` 0,01–1,0) | YouTube Analytics API (dimensi `elapsedVideoTimeRatio`, metrik `audienceWatchRatio` + `relativeRetentionPerformance`) — hasil query disimpan pengguna sebagai CSV; skrip hanya membaca file itu |
-| TikTok | **Tidak** `[perlu-verifikasi]` | Ekspor TikTok Studio hanya memberi rata-rata durasi tonton + "watched full video rate" — tidak ada kurva per-detik |
-| Instagram | **Tidak** `[perlu-verifikasi]` | Ekspor Business Suite tidak memberi kurva; Graph API pun tidak menyediakan kurva 100-titik seperti YouTube |
+| YouTube (Shorts) | **Yes** — 100 points (`elapsedVideoTimeRatio` 0,01–1,0) | YouTube Analytics API (`elapsedVideoTimeRatio` dimension, `audienceWatchRatio` + `relativeRetentionPerformance` metrics) — the user saves the query result as CSV; the script only reads that file |
+| TikTok | **No** `[needs-verification]` | TikTok Studio exports give only average watch duration + "watched full video rate" — no per-second curve |
+| Instagram | **No** `[needs-verification]` | Business Suite exports give no curve; the Graph API also provides no 100-point curve like YouTube |
 
-**Jangan mengarang kurva** untuk TikTok/IG dari angka agregat. Untuk
-kedua platform itu, diagnosis memakai metrik agregat di metrics-log saja
+**Never fabricate a curve** for TikTok/IG from aggregate numbers. For
+those platforms, diagnosis uses the aggregate metrics in metrics-log only
 (retention %, completion %, avg watch).
 
-## 2. Bentuk input yang diterima
+## 2. Accepted input shapes
 
-**A. Per-detik generik** — kolom `second` + `retention_pct` (atau
-`audience_pct`). Satu baris per detik (atau per bucket detik). Dipakai
-bila kurva disalin manual dari grafik Studio atau dari alat lain.
+**A. Generic per-second** — `second` + `retention_pct` columns (or
+`audience_pct`). One row per second (or per second bucket). Used when the
+curve is copied manually from a Studio graph or another tool.
 
-**B. YouTube Analytics API** — kolom `elapsedVideoTimeRatio`,
-`audienceWatchRatio`, opsional `relativeRetentionPerformance`. WAJIB
-`--duration DETIK` (durasi klip) karena rasio harus dikali durasi untuk
-menjadi detik. `audienceWatchRatio` bisa **>1** — itu normal di Shorts
-(penonton memutar ulang / loop); importer mengubahnya ke persen apa
-adanya, jangan dipotong ke 100. `relativeRetentionPerformance` 0–1
-(0,5 = median video sejenis; >0,5 = di atas median).
+**B. YouTube Analytics API** — `elapsedVideoTimeRatio`,
+`audienceWatchRatio` columns, optional `relativeRetentionPerformance`. `--duration SECONDS`
+(clip duration) is REQUIRED because the ratio must be multiplied by duration to
+become seconds. `audienceWatchRatio` can be **>1** — normal on Shorts
+(viewers replay / loop); the importer converts it to percent as-is,
+never cap it at 100. `relativeRetentionPerformance` 0–1
+(0,5 = median of similar videos; >0,5 = above median).
 
-Contoh file (SINTETIS): `templates/examples/retention-seconds-contoh.csv`
-dan `templates/examples/youtube-analytics-retention-contoh.csv`.
+Example files (SYNTHETIC): `templates/examples/retention-seconds-contoh.csv`
+and `templates/examples/youtube-analytics-retention-contoh.csv`.
 
-## 3. Cara membaca hasil
+## 3. Reading the results
 
-Skrip menghitung dari selisih antar titik berurutan (poin persentase):
+The script computes from differences between consecutive points (percentage points):
 
-| Ukuran | Arti |
+| Measure | Meaning |
 |---|---|
-| **Hook drop (0–3 dtk)** | Retensi awal vs titik di/terdekat 3 detik. Turun ≥5 poin = hook bermasalah (ambang kerja repo, bukan ambang resmi — platform tidak mempublikasikan ambang apa pun) |
-| **Drop-off terbesar** | 3 penurunan antar titik terbesar (≥ `--min-drop`, default 5 poin). Dipetakan ke detik klip |
-| **Kenaikan (bump)** | Kenaikan ≥3 poin antar titik — kemungkinan bagian itu ditonton ulang; kandidat "pemenang" |
-| **Menembus 50% / 30%** | Detik pertama retensi jatuh di bawah 50% / 30% dari retensi awal |
-| **Relative retention** | (Hanya bentuk B) median `relativeRetentionPerformance` vs video sejenis |
+| **Hook drop (0–3 s)** | Initial retention vs the point at/nearest 3 seconds. A drop ≥5 points = problem hook (repo working threshold, not an official one — platforms publish no threshold) |
+| **Biggest drop-offs** | The 3 largest point-to-point drops (≥ `--min-drop`, default 5 points). Mapped to clip seconds |
+| **Bump** | A rise ≥3 points between points — that part was likely rewatched; a "winner" candidate |
+| **Crossing 50% / 30%** | First second retention falls below 50% / 30% of initial retention |
+| **Relative retention** | (Shape B only) median `relativeRetentionPerformance` vs similar videos |
 
-**Kurva menjelaskan KAPAN penonton pergi, bukan MENGAPA.** Setiap saran
-edit adalah hipotesis yang dicek manual di detik itu — bukan diagnosis:
+**A curve explains WHEN viewers leave, not WHY.** Every edit suggestion
+is a hypothesis to check manually at that second — not a diagnosis:
 
-| Temuan | Saran edit (cek manual di detik itu) |
+| Finding | Edit suggestion (check manually at that second) |
 |---|---|
-| Hook drop ≥5 poin di 0–3 dtk | "Hook gagal di detik 0–3" — cek apakah 3 detik pertama sudah berisi visual/klaim terkuat; uji varian hook lain (`score_hook.py`) sebelum menyalahkan isi |
-| Drop-off besar di tengah klip | Cek detik itu: dead air? Pergantian topik mendadak? Caption hilang / visual diam? Bila dead air: potong (`remove_deadair.py`). Bila topik berganti: pangkas transisi atau pindah payoff lebih awal |
-| Drop-off di akhir klip | Wajar bila payoff sudah lewat; cek apakah ending memberi alasan menonton ulang (loop close) |
-| Bump (kenaikan) | Catat apa yang terjadi di detik itu sebagai kandidat "pemenang" — pola yang layak diulang |
-| Tidak ada drop-off ≥ ambang | Kurva datar — bila views tetap rendah, masalahnya mungkin distribusi/judul, bukan isi klip |
+| Hook drop ≥5 points at 0–3 s | "Hook failed at seconds 0–3" — check whether the first 3 seconds hold the strongest visual/claim; test another hook variant (`score_hook.py`) before blaming the content |
+| Big drop-off mid-clip | Check that second: dead air? Abrupt topic change? Caption gone / static visual? If dead air: cut it (`remove_deadair.py`). If the topic changes: trim the transition or move the payoff earlier |
+| Drop-off at clip end | Normal if the payoff already passed; check whether the ending gives a reason to rewatch (loop close) |
+| Bump (rise) | Note what happens at that second as a "winner" candidate — a pattern worth repeating |
+| No drop-off ≥ threshold | Flat curve — if views are still low, the problem may be distribution/title, not clip content |
 
-## 4. Batasan jujur
+## 4. Honest limits
 
-- Kurva dari video dengan views sangat sedikit tidak stabil — skrip
-  menulis n titik + rentang, dan memberi peringatan bila titik < 5.
-- Satu kurva = satu klip. Jangan ubah strategi dari satu kurva; tunggu
-  pola yang sama di ≥3 klip.
-- Retensi awal 100% adalah titik pertama kurva (bukan "semua penonton") —
-  baca penurunan RELATIF terhadap titik awal, bukan angka absolutnya.
+- A curve from a video with very few views is unstable — the script
+  prints n points + range, and warns when points < 5.
+- One curve = one clip. Never change strategy from one curve; wait for
+  the same pattern in ≥3 clips.
+- Initial 100% retention is the curve's first point (not "all viewers") —
+  read drops RELATIVE to the starting point, not as absolute numbers.
 
-## 5. Perintah
+## 5. Commands
 
 ```bash
 python3 scripts/retention_curve.py kurva.csv --duration 45 --clip-id CONTOH-001

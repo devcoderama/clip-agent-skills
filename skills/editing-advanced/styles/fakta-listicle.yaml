@@ -1,17 +1,17 @@
 name: fakta-listicle
 version: 1
-description: "Fakta / listicle: hook raksasa + kartu intro per fakta + angka besar yang 'tumbuh' + bunyi pop."
+description: "Facts / listicle: giant hook + intro card per fact + big numbers that 'grow' + pop sound."
 content_type: fakta-listicle
 techniques:
   - id: a
     name: kinetic-typography
-    when: hook + angka besar tiap fakta ("70%", "400 TAHUN")
+    when: hook + big number per fact ("70%", "400 TAHUN")
   - id: k
     name: grow-effect
-    when: reveal objek/angka tiap fakta (scale masuk ~1 dtk)
+    when: object/number reveal per fact (scale-in ~1s)
   - id: b
     name: pill-caption
-    when: nama fakta di kartu intro (0,7 dtk)
+    when: fact name on the intro card (0.7s)
 caption:
   style: karaoke
   font: Montserrat ExtraBold
@@ -42,6 +42,6 @@ fonts:
   body: Montserrat ExtraBold
   script: Caveat
 notes:
-  - "Ganti scene = ganti gambar yang benar-benar berbeda (bukan zoom ulang foto yang sama)."
-  - "Satu bahasa visual per video: kartu intro + grading beda per fakta, gaya transisi 1 macam saja."
-  - "Narasi TTS komersial: ElevenLabs / Google Cloud TTS — JANGAN Piper id_ID-news_tts (non-komersial)."
+  - "Scene change = a genuinely different image (not re-zooming the same photo)."
+  - "One visual language per video: intro card + different grading per fact, only 1 transition style."
+  - "Commercial TTS narration: ElevenLabs / Google Cloud TTS — NEVER Piper id_ID-news_tts (non-commercial)."

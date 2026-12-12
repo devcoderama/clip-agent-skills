@@ -1,53 +1,53 @@
-# config.example.yaml — CONTOH konfigurasi (BUKAN file aktif).
-# Salin ke config.yaml (jangan commit config.yaml bila berisi data asli)
-# dan isi dengan nilai kamu sendiri. File ini TIDAK BOLEH berisi email,
-# nama akun, atau path pribadi asli — hanya placeholder generik.
+# config.example.yaml — EXAMPLE config (NOT the active file).
+# Copy to config.yaml (never commit config.yaml if it holds real data)
+# and fill in your own values. This file must NEVER contain real emails,
+# account names, or personal paths — generic placeholders only.
 #
 # last_verified: 2026-12-04
 
-# --- Akun & channel (placeholder — ganti dengan milikmu) ---
-# PENTING: login SELALU dilakukan sendiri oleh pemilik akun (di browser /
-# aplikasi resmi). Agent TIDAK PERNAH menyimpan, menebak, atau mengirim
-# ulang kode login/OTP, dan tidak pernah meminta pemilik menempelkan kode
-# di chat. Sesi bisa kadaluarsa — pemilik yang login ulang.
+# --- Accounts & channels (placeholders — replace with yours) ---
+# IMPORTANT: the account owner ALWAYS logs in themselves (in the browser /
+# official app). The agent NEVER stores, guesses, or re-sends login/OTP
+# codes, and never asks the owner to paste a code in chat. Sessions can
+# expire — the owner logs in again.
 accounts:
-  youtube_email: "your-email@example.com"   # email akun YouTube
-  whop_username: "your-whop-username"       # username Whop
+  youtube_email: "your-email@example.com"   # YouTube account email
+  whop_username: "your-whop-username"       # Whop username
   content_rewards_email: "your-email@example.com"
 
 channels:
-  english_clips: "@your-english-channel"       # klip Inggris (streamer viral)
-  indonesian_clips: "@your-indonesian-channel" # klip Indonesia (gaming ID)
-  clip_ship: "@your-clipship-channel"          # klip campaign Whop
-  facts_shorts: "@your-facts-channel"          # Shorts listicle (fakta unik)
+  english_clips: "@your-english-channel"       # English clips (viral streamers)
+  indonesian_clips: "@your-indonesian-channel" # Indonesian clips (ID gaming)
+  clip_ship: "@your-clipship-channel"          # Whop campaign clips
+  facts_shorts: "@your-facts-channel"          # listicle Shorts (unique facts)
 
-# --- Profile browser per channel (1 channel = 1 profile, ATURAN TETAP) ---
-# Setiap channel YouTube punya SATU profile browser khusus — JANGAN pakai
-# profile yang sama untuk 2 channel, dan JANGAN "Ganti akun" di dalam satu
-# profile (YouTube menganggapnya spam, trafik views ditekan). Isi dengan
-# ID profile browser masing-masing channel (bukan nama channel).
+# --- Browser profile per channel (1 channel = 1 profile, FIXED RULE) ---
+# Each YouTube channel has ONE dedicated browser profile — NEVER use the
+# same profile for 2 channels, and NEVER "Switch account" inside one
+# profile (YouTube treats it as spam and suppresses view traffic). Fill in
+# each channel's browser profile ID (not the channel name).
 browser_profiles:
-  english_clips: "profile-id-channel-inggris"
-  indonesian_clips: "profile-id-channel-indonesia"
-  clip_ship: "profile-id-channel-clipship"
-  facts_shorts: "profile-id-channel-fakta"
+  english_clips: "english-channel-profile-id"
+  indonesian_clips: "indonesian-channel-profile-id"
+  clip_ship: "clipship-channel-profile-id"
+  facts_shorts: "facts-channel-profile-id"
 
-# --- Google Sheets + Drive (format lengkap: docs/SHEETS-FORMAT.md) ---
-# Isi dengan ID asli dari Drive kamu. Jangan tulis ID asli di dalam teks
-# skill — hanya di config.yaml ini (yang tidak di-commit).
+# --- Google Sheets + Drive (full format: docs/SHEETS-FORMAT.md) ---
+# Fill in the real IDs from your Drive. Never write real IDs inside skill
+# text — only in this config.yaml (which is not committed).
 sheets:
-  channel_list_id: "id-sheet-daftar-channel"
-  daily_report_folder: "id-folder-laporan-harian-bulanan"  # folder <Bulan Tahun>, berisi folder tanggal
-  income_sheet_id: "id-sheet-total-pendapatan-bulanan"
+  channel_list_id: "channel-list-sheet-id"
+  daily_report_folder: "monthly-daily-report-folder-id"  # <Month Year> folder, holds date folders
+  income_sheet_id: "monthly-income-sheet-id"
 
-# --- Path & tools (sesuaikan dengan mesinmu; JANGAN tulis path absolut
-#     pribadi seperti /home/<user>/... di dalam teks skill) ---
+# --- Paths & tools (adjust to your machine; NEVER write personal absolute
+#     paths like /home/<user>/... inside skill text) ---
 paths:
-  workdir: "~/workspace/clips"   # folder kerja (boleh ~)
-  yt_dlp: "yt-dlp"               # binary di PATH, atau path absolut
+  workdir: "~/workspace/clips"   # working folder (~ allowed)
+  yt_dlp: "yt-dlp"               # binary on PATH, or absolute path
   ffmpeg: "ffmpeg"
-  # Bila Python butuh paket di luar sistem (mis. faster-whisper), set
-  # PYTHONPATH di shell / .env, bukan di teks skill:
+  # If Python needs non-system packages (e.g. faster-whisper), set
+  # PYTHONPATH in the shell / .env, not in skill text:
   # PYTHONPATH="$HOME/.local/lib/python3.12/site-packages"
 
 tools:
@@ -56,34 +56,34 @@ tools:
   node_version: "24.x"
   ffmpeg_version: "8.1.2"        # last_verified: 2026-12-03
 
-# --- Caption (satu preset, dua varian — lihat references/platform-specs.md) ---
+# --- Captions (one preset, two variants — see references/platform-specs.md) ---
 caption:
   font: "Montserrat ExtraBold"
-  # ASS PlayRes eksplisit agar FontSize = piksel nyata (tanpa quirk 6,67x):
+  # Explicit ASS PlayRes so FontSize = real pixels (no 6.67x quirk):
   playres_x: 1080
   playres_y: 1920
   presets:
     shorts_only:
-      # Hanya tayang di YouTube Shorts. Tepi bawah caption y1500-1560.
+      # YouTube Shorts only. Caption bottom edge y1500-1560.
       bottom_edge_y: [1500, 1560]
     cross_post:
-      # Tayang di >1 platform (TikTok/Reels/Shorts). Tepi bawah y<=1248.
+      # Runs on >1 platform (TikTok/Reels/Shorts). Bottom edge y<=1248.
       bottom_edge_y_max: 1248
 
-# --- Pipeline clipkit (orkestrator satu perintah — lihat
-#     skills/clip-production/references/clipkit.md; skema: config.schema.yaml) ---
+# --- clipkit pipeline (one-command orchestrator — see
+#     skills/clip-production/references/clipkit.md; schema: config.schema.yaml) ---
 pipeline:
-  workdir: "~/workspace/clips"   # folder output bila --out-dir tidak diberi
-  concurrency: 1                 # HARUS 1 — RAM ketat; jangan render + Whisper bersamaan
-  whisper_model: "small"         # acuan timing subtitle ("base" meleset ~4,5 dtk; "tiny" hanya uji cepat)
-  whisper_language: null         # null = deteksi otomatis (en/id/dll)
+  workdir: "~/workspace/clips"   # output folder when --out-dir is not given
+  concurrency: 1                 # MUST be 1 — tight RAM; never render + Whisper at once
+  whisper_model: "small"         # subtitle-timing reference ("base" is off by ~4.5s; "tiny" quick tests only)
+  whisper_language: null         # null = auto-detect (en/id/etc.)
   layout_default: "v3-split"
-  preroll_seconds: 10.0          # fetch minta start 10 dtk lebih awal (perangkap (a))
-  encoding: "crf"                # crf | bitrate (bitrate = target resmi YouTube)
-  skip_steps: []                 # langkah opsional yang dilewati (deadair, hook, punch, reframe, loop)
-  keep_intermediates: true       # false = hapus file antara setelah klip sukses
+  preroll_seconds: 10.0          # fetch requests a start 10s early (trap (a))
+  encoding: "crf"                # crf | bitrate (bitrate = official YouTube target)
+  skip_steps: []                 # optional steps to skip (deadair, hook, punch, reframe, loop)
+  keep_intermediates: true       # false = delete intermediate files after a successful clip
 
-# --- find_moments (bobot W1 — belum dikalibrasi; lihat references/calibration.md) ---
+# --- find_moments (W1 weights — not yet calibrated; see references/calibration.md) ---
 find_moments:
   weights:
     heatmap: 0.30
@@ -94,44 +94,44 @@ find_moments:
     comments: 0.10
   window:
     target_seconds: 45.0
-    min_seconds: 8.0              # minimum campaign Whop
-    max_seconds: 180.0            # maksimum Shorts 3 menit
+    min_seconds: 8.0              # Whop campaign minimum
+    max_seconds: 180.0            # 3-minute Shorts maximum
     preroll_seconds: 1.5
   layout_default: "v3-split"
   content_type: null              # stream | podcast | production | wide
-  yt_dlp: null                    # null = cari di PATH (atau paths.yt_dlp di atas)
+  yt_dlp: null                    # null = look on PATH (or paths.yt_dlp above)
 
-# --- Preset gaya (editing-advanced/styles/*.yaml) ---
+# --- Style presets (editing-advanced/styles/*.yaml) ---
 styles:
-  default: "podcast-clean"       # dipakai bila --style tidak diberi
+  default: "podcast-clean"       # used when --style is not given
   dir: null                      # null = skills/editing-advanced/styles/
 
-# --- Encoding (target resmi YouTube — lihat references/encoding.md) ---
+# --- Encoding (official YouTube targets — see references/encoding.md) ---
 encoding:
   mode: "crf"                    # crf | bitrate
   crf: 18
   audio_bitrate_kbps: 384        # AAC-LC 384 kbps
-  target_lufs: -14.0             # target loudnorm (praktik umum, bukan spek resmi platform)
-  true_peak_db: -1.0             # BATAS pengiriman <= -1 dBTP (clipkit teruskan --tp = -1.5 ke loudnorm.sh; AAC menaikkan TP ~0,3 dB)
+  target_lufs: -14.0             # loudnorm target (common practice, not an official platform spec)
+  true_peak_db: -1.0             # delivery LIMIT <= -1 dBTP (clipkit passes --tp = -1.5 to loudnorm.sh; AAC raises TP ~0.3 dB)
 
 # --- QA gate ---
 qa:
   min_duration: 8.0
   loudness_target: -14.0
   loudness_tol: 2.0
-  caption_preset: null           # null = dipilih dari --platform (D6)
-  fail_on_warn: false            # true = PASS_WITH_WARNINGS dianggap gagal
+  caption_preset: null           # null = chosen from --platform (D6)
+  fail_on_warn: false            # true = PASS_WITH_WARNINGS counts as failure
 
-# --- Jadwal posting (default operasional; variabel eksperimen di
-#     clip-performance-loop — uji jam lain dengan sampel minimum) ---
+# --- Posting schedule (operational defaults; experiment variables live in
+#     clip-performance-loop — test other hours with a minimum sample) ---
 posting:
   default_times_wib: ["07:00", "19:00"]
   per_day_per_channel: 2
 
 # --- TTS ---
 tts:
-  # Piper (lokal, gratis). Periksa lisensi voice sebelum dipakai komersial.
-  piper_voice: "id_ID-news_tts-medium"   # non-komersial — lihat policies.md
-  # ElevenLabs (cloud, berbayar/kuota). Voice bawaan, bukan kloning.
-  elevenlabs_voice: "Senandika"          # contoh voice bawaan
+  # Piper (local, free). Check the voice license before commercial use.
+  piper_voice: "id_ID-news_tts-medium"   # non-commercial — see policies.md
+  # ElevenLabs (cloud, paid/quota). Stock voice, not a clone.
+  elevenlabs_voice: "Senandika"          # example stock voice
   elevenlabs_model: "Eleven v4"

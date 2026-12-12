@@ -1,248 +1,249 @@
 ---
 name: hyperframes-graphics
-description: "Motion graphics vertikal dari HTML dengan HeyGen HyperFrames: pakai saat membuat segmen judul animasi, lower third, atau overlay gerak untuk klip statis — render HTML + GSAP menjadi MP4 1080x1920 yang digabung ke footage via ffmpeg."
-version: 3.0.1
+description: "Vertical motion graphics from HTML with HeyGen HyperFrames: use when making animated title segments, lower thirds, or motion overlays for static clips — render HTML + GSAP to 1080x1920 MP4 merged into footage via ffmpeg."
+version: 3.0.2
 last_verified: 2026-12-04
 expires: 2027-03-04
 ---
+> Language: see [CONVENTIONS.md](../../CONVENTIONS.md).
 
-# HyperFrames Graphics — Motion Graphics dari HTML
+# HyperFrames Graphics — Motion Graphics from HTML
 
-> Workflow motion graphics **tanpa React dan tanpa build step**: tulis
-> komposisi sebagai `index.html` + animasi GSAP, render jadi MP4 dengan CLI
-> HyperFrames (HeyGen, Apache 2.0, repo `github.com/heygen-com/hyperframes`).
-> Output target: vertikal **1080x1920, 30fps, H.264 + AAC**, loudness akhir
-> **-14 LUFS**. Tidak ada teknik di skill ini yang menjamin FYP/viral — yang
-> bisa dilakukan adalah memberi gerakan pada visual yang diam dan menjaga
-> kualitas teknis. Skill ini ADAPTASI dari skill resmi HyperFrames
-> (`npx skills add heygen-com/hyperframes`) ke pipeline klip — bukan salinan
-> mentahnya: resolusi, fps, audio, dan assembly disesuaikan ke Shorts/Reels.
+> Motion graphics workflow **without React and without a build step**: write
+> the composition as `index.html` + GSAP animation, render to MP4 with the
+> HyperFrames CLI (HeyGen, Apache 2.0, repo `github.com/heygen-com/hyperframes`).
+> Output target: vertical **1080x1920, 30fps, H.264 + AAC**, final loudness
+> **-14 LUFS**. No technique in this skill guarantees FYP/viral — what it
+> can do is add motion to static visuals and keep technical
+> quality. This skill is an ADAPTATION of the official HyperFrames skill
+> (`npx skills add heygen-com/hyperframes`) to the clip pipeline — not a raw
+> copy: resolution, fps, audio, and assembly are adapted to Shorts/Reels.
 
-## 1. Tujuan
+## 1. Goal
 
-Menghasilkan segmen motion graphics pendek (judul animasi, lower third,
-overlay gerak, equalizer/kartu info) yang: ditulis sebagai HTML biasa
-(sehingga bisa di-diff dan di-review seperti kode), deterministik (file
-sama → frame sama), dan digabung ke footage klip via ffmpeg tanpa
-me-render ulang footage-nya. Use case pemicu: klip musik non-vokal yang
-visualnya statis 42 detik — segmen judul + lower third memberi gerakan
-tanpa mengubah footage.
+Produce short motion-graphics segments (animated titles, lower thirds,
+motion overlays, equalizers/info cards) that: are written as plain HTML
+(so they can be diffed and reviewed like code), are deterministic (same file
+→ same frames), and merge into clip footage via ffmpeg without
+re-rendering the footage. Trigger use case: a non-vocal music clip whose
+visuals are static for 42 seconds — title + lower-third segments add motion
+without changing the footage.
 
-## 2. Kapan dipakai — HyperFrames vs Remotion
+## 2. When to use — HyperFrames vs Remotion
 
-| Kebutuhan | Pakai |
+| Need | Use |
 |---|---|
-| Judul animasi / lower third / overlay gerak / kartu info di atas footage statis | **HyperFrames (skill ini)** |
-| Shorts narasi fakta/listicle berbahasa Indonesia, karaoke word-level, 5 format komposisi | `remotion-shorts` |
-| Klip bersumber dari stream/gameplay, potong + caption + hook | `clip-production` |
-| Campaign Whop dengan aturan audio-live | `whop-clip-ship` — kebijakan campaign menang atas taktik di skill ini |
+| Animated title / lower third / motion overlay / info card over static footage | **HyperFrames (this skill)** |
+| Indonesian fact/listicle narration Shorts, word-level karaoke, 5 composition formats | `remotion-shorts` |
+| Clips sourced from streams/gameplay, cut + captions + hook | `clip-production` |
+| Whop campaigns with live-audio rules | `whop-clip-ship` — campaign policy beats tactics in this skill |
 
-**Beda model authoring:** Remotion = komponen React + build step;
-HyperFrames = HTML + CSS + JS biasa, tanpa build. Renderer HyperFrames
-TIDAK memutar animasi — ia men-**seek** timeline ke tiap frame lalu
-screenshot (frame clock `t = floor(frame) / fps`, tanpa jam dinding).
-Karena itu animasi HARUS seekable (GSAP paused, CSS animation, Lottie,
-WAAPI) — `setTimeout`, `Date.now()`, `Math.random()` tanpa seed, dan
-`repeat: -1` merusak determinisme dan dilarang kontrak (§4.2).
+**Authoring model difference:** Remotion = React components + build step;
+HyperFrames = plain HTML + CSS + JS, no build. The HyperFrames renderer
+does NOT play the animation — it **seeks** the timeline to each frame then
+screenshots (frame clock `t = floor(frame) / fps`, no wall clock).
+So animation MUST be seekable (paused GSAP, CSS animation, Lottie,
+WAAPI) — `setTimeout`, `Date.now()`, unseeded `Math.random()`, and
+`repeat: -1` break determinism and are banned by the contract (§4.2).
 
-## 3. Input yang dibutuhkan
+## 3. Required input
 
-| Input | Keterangan |
+| Input | Notes |
 |---|---|
-| Judul/teks + durasi segmen | Teks final, durasi 3–10 dtk (segmen, bukan film penuh) |
-| Footage yang ditempeli (opsional) | Segmen ini bisa berdiri sendiri (judul) atau jadi overlay; footage digabung di §4.6 |
-| Palet + font | Font bawaan HyperFrames (Inter, Montserrat, Outfit, Poppins, dsb.) bisa dipakai by name; font lain butuh `@font-face` ke file lokal |
-| Musik/narasi (opsional) | Audio TIDAK di-render di HyperFrames bila segmen bisu — audio dipasang di assembly ffmpeg (§4.6) |
+| Title/text + segment duration | Final text, duration 3–10 s (a segment, not a full film) |
+| Footage to attach to (optional) | This segment can stand alone (title) or be an overlay; footage is merged in §4.6 |
+| Palette + fonts | Built-in HyperFrames fonts (Inter, Montserrat, Outfit, Poppins, etc.) can be used by name; other fonts need `@font-face` to a local file |
+| Music/narration (optional) | Audio is NOT rendered in HyperFrames if the segment is silent — audio is fitted in the ffmpeg assembly (§4.6) |
 
-## 4. Prasyarat
+## 4. Prerequisites
 
-| Tool | Versi teruji 4 Des 2026 | Keterangan |
+| Tool | Tested version 4 Dec 2026 | Notes |
 |---|---|---|
-| Node | **24.22.1** | Syarat CLI: Node ≥ 22 |
-| HyperFrames CLI | **0.10.11** | `npm install hyperframes` (pin di skrip: `hyperframes@0.10.11`) |
-| ffmpeg / ffprobe | **8.1.2** | Encode akhir + verifikasi output |
-| Chrome Headless Shell | 158.0.8127.88 | Diunduh CLI via `hyperframes browser ensure` [teruji] |
-| RAM | 7,7 GB total | Render pakai `--workers 1 --low-memory-mode` (§4.4) |
+| Node | **24.22.1** | CLI requirement: Node ≥ 22 |
+| HyperFrames CLI | **0.10.11** | `npm install hyperframes` (pin in scripts: `hyperframes@0.10.11`) |
+| ffmpeg / ffprobe | **8.1.2** | Final encode + output verification |
+| Chrome Headless Shell | 158.0.8127.88 | Downloaded by the CLI via `hyperframes browser ensure` [tested] |
+| RAM | 7,7 GB total | Render with `--workers 1 --low-memory-mode` (§4.4) |
 
-**Dua jebakan setup VM (keduanya [teruji]):**
+**Two VM setup traps (both [tested]):**
 
-- **Cache harus privat.** CLI menolak memasang Chrome bila `~/.cache` atau
-  `~` masih group-writable: `chmod go-w ~/.cache ~` (disarankan tool-nya
-  sendiri; bisa dikembalikan dengan `chmod g+w`). Alternatif: set
-  `HYPERFRAMES_CACHE_DIR` ke direktori privat `[perlu-verifikasi]`.
-- **`/tmp` tmpfs hanya 512 MB (0,3 GB bebas saat uji).** Render gagal
-  `Low disk space` bila temp di `/tmp` — set `TMPDIR` ke direktori di disk
-  home + `--frames-cache-dir` ke disk home (§4.4). Jangan render ke `/tmp`.
+- **Cache must be private.** The CLI refuses to install Chrome if `~/.cache` or
+  `~` is still group-writable: `chmod go-w ~/.cache ~` (suggested by the tool
+  itself; can be reverted with `chmod g+w`). Alternative: set
+  `HYPERFRAMES_CACHE_DIR` to a private directory `[needs-verification]`.
+- **`/tmp` tmpfs is only 512 MB (0,3 GB free during testing).** Render fails
+  `Low disk space` if temp is in `/tmp` — set `TMPDIR` to a directory on the home
+  disk + `--frames-cache-dir` to the home disk (§4.4). Don't render to `/tmp`.
 
-## 5. Langkah
+## 5. Steps
 
-### 5.1 Scaffold proyek
+### 5.1 Scaffold the project
 
 ```bash
-# [teruji] — --skip-skills: jangan pasang skill resmi ke ~/.claude/skills; --non-interactive: tanpa prompt
+# [tested] — --skip-skills: don't install the official skill to ~/.claude/skills; --non-interactive: no prompts
 npx hyperframes init judul-klip --resolution portrait --non-interactive --skip-skills
 ```
 
-Hasilnya: `index.html` (komposisi root), `hyperframes.json`, `meta.json`.
-Periksa setup kapan saja:
+Result: `index.html` (root composition), `hyperframes.json`, `meta.json`.
+Check setup any time:
 
 ```bash
-# [teruji]
+# [tested]
 npx hyperframes doctor
 ```
 
-### 5.2 Tulis komposisi — kontrak render (ringkas; detail: `references/composition-contract.md`)
+### 5.2 Write the composition — render contract (summary; details: `references/composition-contract.md`)
 
-1. **Root** menyatakan kanvas: `data-composition-id`, `data-start="0"`,
-   `data-duration` (detik — inilah panjang video), `data-width="1080"`,
+1. **Root** declares the canvas: `data-composition-id`, `data-start="0"`,
+   `data-duration` (seconds — this is the video length), `data-width="1080"`,
    `data-height="1920"`, `data-fps="30"`.
-2. **Tiap elemen berwaktu** = `.clip` + `data-start` + `data-duration`
-   (detik, tampil pada `[start, start + duration)`). `data-track-index`
-   hanya lane Studio — urutan gambar ditentukan CSS `z-index`.
-3. **Satu timeline GSAP paused per komposisi**, didaftarkan di akhir:
-   `window.__timelines["<data-composition-id>"] = tl`. Pakai `fromTo`
-   (bukan `from` — `from` mencatat state awal sekali lalu drift saat
-   seek-back). Jangan pernah `tl.play()`.
-4. **Jangan animasikan `.clip` itu sendiri** (kecuali `opacity`-nya) —
-   animasikan anaknya. Jangan ada CSS `transform` pada elemen yang
-   dianimasikan GSAP (pakai `fromTo` untuk state awal).
-5. **Deterministik saja:** tanpa `Date.now()`, `Math.random()` tanpa seed,
-   fetch jaringan, timer, atau `repeat: -1`. Ulangi gerakan dengan
-   `repeat` berhingga + `yoyo` yang totalnya mengisi durasi.
-6. **Font + aset lokal:** GSAP di-vendor ke `assets/gsap.min.js` (tanpa
-   CDN — render offline); path aset relatif `assets/...`, tanpa `/` di depan.
-7. **Safe zone vertikal:** teks kunci di dalam kotak 80% title-safe;
-   lower third JANGAN di tepi bawah (UI TikTok/Reels/Shorts menutup
-   ~25% bawah — contoh awal di `y≈1440` masih kena warning, lolos setelah
-   naik ke `y≈1010–1220`). Detail + opt-out: `references/composition-contract.md`.
-8. **Frame 0 tidak boleh kosong** — frame pertama = thumbnail: minimal
-   satu elemen (kicker/bar) sudah tampil di `t=0`, jangan semua fade-in
-   dari 0.
+2. **Each timed element** = `.clip` + `data-start` + `data-duration`
+   (seconds, shown on `[start, start + duration)`). `data-track-index`
+   is only a Studio lane — draw order is set by CSS `z-index`.
+3. **One paused GSAP timeline per composition**, registered at the end:
+   `window.__timelines["<data-composition-id>"] = tl`. Use `fromTo`
+   (not `from` — `from` records initial state once then drifts on
+   seek-back). Never `tl.play()`.
+4. **Don't animate `.clip` itself** (except its `opacity`) —
+   animate its children. No CSS `transform` on GSAP-animated
+   elements (use `fromTo` for initial state).
+5. **Deterministic only:** no `Date.now()`, unseeded `Math.random()`,
+   network fetch, timers, or `repeat: -1`. Repeat motion with
+   finite `repeat` + `yoyo` totaling the duration.
+6. **Local fonts + assets:** GSAP vendored to `assets/gsap.min.js` (no
+   CDN — offline render); asset paths relative `assets/...`, no leading `/`.
+7. **Vertical safe zone:** key text inside the 80% title-safe box;
+   lower thirds must NOT sit at the bottom edge (TikTok/Reels/Shorts UI covers
+   ~25% of the bottom — the initial example at `y≈1440` still warned, passed after
+   rising to `y≈1010–1220`). Details + opt-outs: `references/composition-contract.md`.
+8. **Frame 0 must not be empty** — the first frame = thumbnail: at least
+   one element (kicker/bar) already visible at `t=0`, don't fade everything in
+   from 0.
 
-Contoh lengkap (judul + lower third, 6 dtk): `examples/burn-title/index.html`
-— "BURN / 24 BASSOONS", equalizer 24 bar (satu bar per fagot), lower third
+Full example (title + lower third, 6 s): `examples/burn-title/index.html`
+— "BURN / 24 BASSOONS", 24-bar equalizer (one bar per bassoon), lower third
 "Satu panggung, 24 fagot — dengarkan sampai akhir."
 
-### 5.3 Check + snapshot (WAJIB sebelum render)
+### 5.3 Check + snapshot (MANDATORY before render)
 
 ```bash
-# [teruji] — lint + runtime + layout + motion + contrast; 0 error = lanjut
+# [tested] — lint + runtime + layout + motion + contrast; 0 errors = proceed
 npx hyperframes check
 ```
 
 ```bash
-# [teruji] — PNG frame di detik 0, 1, 3, 5 + contact-sheet; baca frame-nya sebelum render
+# [tested] — PNG frames at seconds 0, 1, 3, 5 + contact sheet; read the frames before rendering
 npx hyperframes snapshot --at 0,1,3,5
 ```
 
-Contoh `burn-title` lolos check 0 error; 3 warning `nested_structure_needs_subcomposition`
-diterima sadar (contoh satu-file; film multi-scene dipecah ke `compositions/`
-via `data-composition-src`). Kontras teks 18/18 lolos WCAG AA.
+The `burn-title` example passed check with 0 errors; 3 `nested_structure_needs_subcomposition`
+warnings consciously accepted (single-file example; multi-scene films split into `compositions/`
+via `data-composition-src`). Text contrast 18/18 passed WCAG AA.
 
 ### 5.4 Render
 
 ```bash
-# [teruji] — 6 detik 1080x1920, ~23–28 detik di VM ini (1 worker, software GL)
+# [tested] — 6 seconds 1080x1920, ~23–28 seconds on this VM (1 worker, software GL)
 npx --yes hyperframes@0.10.11 render --quality looks --workers 1 --low-memory-mode \
   --frames-cache-dir "$PWD/.frames-cache" -o out/burn-title.mp4
 ```
 
-Dengan `TMPDIR` di disk home (lihat §4). Atau jalankan skrip yang sama
-isinya (check + render + verifikasi): `scripts/render-example.sh`
-(dijalankan dari direktori proyek berisi `index.html`).
+With `TMPDIR` on the home disk (see §4). Or run the script with the same
+contents (check + render + verify): `scripts/render-example.sh`
+(run from the project directory containing `index.html`).
 
-Kualitas: `--quality draft` (iterasi cepat), `looks` = CRF 16 (default,
-dipakai di sini), `delivery` (final). Format lain: `--format webm|mov|gif`
-— MOV/WebM membawa transparansi bila butuh overlay alpha.
+Quality: `--quality draft` (fast iteration), `looks` = CRF 16 (default,
+used here), `delivery` (final). Other formats: `--format webm|mov|gif`
+— MOV/WebM carry transparency if an alpha overlay is needed.
 
-### 5.5 Verifikasi ffprobe (WAJIB)
+### 5.5 ffprobe verification (MANDATORY)
 
 ```bash
-# [teruji] — hasil contoh burn-title, 4 Des 2026
+# [tested] — burn-title example result, 4 Dec 2026
 ffprobe -v error -select_streams v:0 \
   -show_entries stream=codec_name,width,height,avg_frame_rate,nb_frames \
   -show_entries format=duration -of default=noprint_wrappers=1 out/burn-title.mp4
 ```
 
-Hasil contoh: `codec_name=h264, width=1080, height=1920,
+Example result: `codec_name=h264, width=1080, height=1920,
 avg_frame_rate=30/1, nb_frames=180, duration=6.000000` (704,7 KB).
-Frame kunci diperiksa dari strip frame: frame 0 = kicker + bar datar,
-frame 1 dtk = judul mid-fade, frame 3–6 dtk = judul penuh + lower third,
-tinggi bar berbeda tiap frame (animasi jalan). **Catatan:** segmen ini
-tanpa trek audio (sengaja — audio dipasang di §5.6); `clip-qa-gate`
-`audio_stream` FAIL pada file ini adalah ekspektasi, bukan cacat.
+Key frames checked from a frame strip: frame 0 = kicker + flat bars,
+frame at 1 s = title mid-fade, frames at 3–6 s = full title + lower third,
+bar heights differ every frame (animation running). **Note:** this segment
+has no audio track (deliberate — audio is fitted in §5.6); `clip-qa-gate`
+`audio_stream` FAIL on this file is expected, not a defect.
 
-### 5.6 Gabung ke pipeline klip — judul di depan footage + loudness
+### 5.6 Merge into the clip pipeline — title before footage + loudness
 
-Segmen HyperFrames (bisu) ditempel di depan footage, lalu loudness
-dinormalisasi **dua-pass** ke -14 LUFS, true peak ≤ -1 dBTP:
+The HyperFrames segment (silent) is attached before the footage, then loudness
+is normalized **two-pass** to -14 LUFS, true peak ≤ -1 dBTP:
 
 ```bash
-# [teruji] — scripts/assemble-with-title.sh <judul.mp4> <footage.mp4> <output.mp4>
+# [tested] — scripts/assemble-with-title.sh <judul.mp4> <footage.mp4> <output.mp4>
 bash scripts/assemble-with-title.sh judul.mp4 footage.mp4 final.mp4
 ```
 
-Skrip: beri trek senyap pada judul → `concat` judul + footage →
-loudnorm pass 1 (ukur) → pass 2 (terapkan dari hasil ukur) → ukur ulang.
-**Bukti [teruji, 4 Des 2026]:** gabungan uji 12,0 dtk (judul 6 dtk + footage
-uji 6 dtk) terukur **-14,00 LUFS, true peak -12,8 dBTP**; H.264 + AAC,
-1080x1920, 30 fps. **Satu-pass loudnorm TIDAK cukup:** pada file yang
-sama hasilnya -20,22 LUFS (separuh file senyap menarik rata-rata ke
-bawah) — jangan pakai satu-pass untuk rakitan berisi segmen bisu.
+Script: give the title a silent track → `concat` title + footage →
+loudnorm pass 1 (measure) → pass 2 (apply from measurement) → re-measure.
+**Evidence [tested, 4 Dec 2026]:** 12,0 s test assembly (6 s title + 6 s test
+footage) measured **-14,00 LUFS, true peak -12,8 dBTP**; H.264 + AAC,
+1080x1920, 30 fps. **One-pass loudnorm is NOT enough:** on the same
+file it gave -20,22 LUFS (half the file silent dragging the average
+down) — don't use one-pass for assemblies containing silent segments.
 
-## 6. Output & kriteria lulus
+## 6. Output & pass criteria
 
-| Output | Kriteria lulus |
+| Output | Pass criteria |
 |---|---|
-| `index.html` + `assets/` | `hyperframes check` 0 error; snapshot frame kunci dibaca |
-| Segmen MP4 1080x1920 30fps | `ffprobe` lolos (§5.5); durasi = `data-duration` root; tanpa frame hitam/teks terpotong |
-| Rakitan final (judul + footage) | 1080x1920 30fps H.264 + AAC; ukur ulang -14 LUFS (±0,5), true peak ≤ -1 dBTP |
-| Upload | PRIVATE dulu → review reviewer → baru Public (sama seperti `remotion-shorts` §5.9) |
+| `index.html` + `assets/` | `hyperframes check` 0 errors; key snapshot frames read |
+| 1080x1920 30fps MP4 segment | `ffprobe` passes (§5.5); duration = root `data-duration`; no black frames/clipped text |
+| Final assembly (title + footage) | 1080x1920 30fps H.264 + AAC; re-measured -14 LUFS (±0,5), true peak ≤ -1 dBTP |
+| Upload | PRIVATE first → reviewer review → then Public (same as `remotion-shorts` §5.9) |
 
-## 7. Perangkap
+## 7. Traps
 
-| Gejala | Penyebab | Perbaikan |
+| Symptom | Cause | Fix |
 |---|---|---|
-| `Low disk space` saat render | Temp render di `/tmp` tmpfs 512 MB | `TMPDIR` + `--frames-cache-dir` di disk home (§4, §5.4) |
-| `browser ensure` menolak install Chrome | `~/.cache` / `~` group-writable | `chmod go-w ~/.cache ~` (§4) |
-| Render lambat / Chrome makan RAM | Worker default >1 di RAM 7,7 GB | `--workers 1 --low-memory-mode` |
-| `gsap_css_transform_conflict` | Ada CSS `transform` pada elemen yang dianimasikan GSAP | State awal di `fromTo`, bukan di CSS |
-| Animasi drift saat seek-back | Pakai `from`, bukan `fromTo` | Selalu `fromTo` di dalam scene |
-| Timeline tidak jalan / frame statis | Timeline tidak terdaftar / tidak paused | `window.__timelines["<id>"] = tl`, `paused: true`, jangan `play()` |
-| Frame 0 kosong (thumbnail hitam) | Semua elemen fade-in dari 0 | Satu elemen sudah tampil di `t=0` (§5.2 butir 8) |
-| Warning safe zone tepi bawah | Lower third terlalu rendah (UI platform) | Naikkan ke zona aman, atau `data-layout-allow-caption-zone` bila memang disengaja |
-| Loudness akhir meleset (-20 LUFS) | Satu-pass loudnorm + segmen bisu | Loudnorm dua-pass (§5.6) |
-| `check` warning `nested_structure_*` | Elemen `.clip` berisi `<div>` bersarang | Diterima untuk contoh satu-file; film multi-scene → `compositions/` + `data-composition-src` |
+| `Low disk space` during render | Render temp in `/tmp` tmpfs 512 MB | `TMPDIR` + `--frames-cache-dir` on the home disk (§4, §5.4) |
+| `browser ensure` refuses to install Chrome | `~/.cache` / `~` group-writable | `chmod go-w ~/.cache ~` (§4) |
+| Slow render / Chrome eats RAM | Default workers >1 on 7,7 GB RAM | `--workers 1 --low-memory-mode` |
+| `gsap_css_transform_conflict` | CSS `transform` on a GSAP-animated element | Initial state in `fromTo`, not in CSS |
+| Animation drifts on seek-back | Using `from`, not `fromTo` | Always `fromTo` inside scenes |
+| Timeline doesn't run / static frame | Timeline not registered / not paused | `window.__timelines["<id>"] = tl`, `paused: true`, don't `play()` |
+| Frame 0 empty (black thumbnail) | All elements fade in from 0 | One element already visible at `t=0` (§5.2 item 8) |
+| Bottom-edge safe-zone warning | Lower third too low (platform UI) | Raise to the safe zone, or `data-layout-allow-caption-zone` if deliberate |
+| Final loudness off (-20 LUFS) | One-pass loudnorm + silent segment | Two-pass loudnorm (§5.6) |
+| `check` warning `nested_structure_*` | `.clip` element containing nested `<div>` | Accepted for the single-file example; multi-scene film → `compositions/` + `data-composition-src` |
 
-## 8. Yang tidak boleh dilakukan
+## 8. What not to do
 
-- Jangan memakai `Date.now()`, `Math.random()` tanpa seed, fetch jaringan,
-  timer, atau `repeat: -1` di komposisi (merusak determinisme render).
-- Jangan menganimasikan `.clip` itu sendiri (selain `opacity`); jangan
-  menaruh CSS `transform` pada elemen yang dianimasikan GSAP.
-- Jangan render dari `/tmp` atau dari dalam repo skill — salin contoh ke
-  direktori kerja dulu (`node_modules`, `.tmp`, `.frames-cache`, output
-  MP4 tidak boleh masuk staging/repo).
-- Jangan melewati `check` + snapshot — segmen yang belum dicek frame-nya
-  tidak boleh masuk rakitan final.
-- Jangan memakai musik berhak cipta tanpa izin; jangan mempublikasikan
-  sebelum reviewer approve (upload pertama selalu PRIVATE).
-- Jangan menjalankan `npx hyperframes events` / login HeyGen / cloud render
-  dari pipeline ini — skill resmi memintanya sekali di awal (usage note +
-  telemetri akun); pipeline klip lokal tidak membutuhkannya.
+- Don't use `Date.now()`, unseeded `Math.random()`, network fetch,
+  timers, or `repeat: -1` in compositions (breaks render determinism).
+- Don't animate `.clip` itself (other than `opacity`); don't
+  put CSS `transform` on GSAP-animated elements.
+- Don't render from `/tmp` or from inside the skill repo — copy the example to
+  a working directory first (`node_modules`, `.tmp`, `.frames-cache`, output
+  MP4 must not enter staging/repo).
+- Don't skip `check` + snapshot — a segment whose frames haven't been checked
+  must not enter the final assembly.
+- Don't use copyrighted music without permission; don't publish
+  before reviewer approval (first upload always PRIVATE).
+- Don't run `npx hyperframes events` / HeyGen login / cloud render
+  from this pipeline — the official skill asks for it once at the start (usage note +
+  account telemetry); the local clip pipeline doesn't need it.
 
-## 9. Referensi
+## 9. References
 
-- Kontrak komposisi lengkap (atribut, lane, variabel, font, opt-out layout):
+- Full composition contract (attributes, lanes, variables, fonts, layout opt-outs):
   `references/composition-contract.md`
-- Detail render + assembly + loudness (flag, low-memory, TMPDIR, dua-pass):
+- Render + assembly + loudness details (flags, low-memory, TMPDIR, two-pass):
   `references/render-pipeline.md`
-- Contoh render (judul + lower third "BURN — 24 Bassoons"):
+- Render example (title + lower third "BURN — 24 Bassoons"):
   `examples/burn-title/README.md`
-- Skrip render + verifikasi: `scripts/render-example.sh`; skrip rakitan +
-  loudnorm: `scripts/assemble-with-title.sh`
-- Skill resmi HyperFrames (sumber adaptasi — baca, jangan salin mentah):
+- Render + verify script: `scripts/render-example.sh`; assembly +
+  loudnorm script: `scripts/assemble-with-title.sh`
+- Official HyperFrames skill (adaptation source — read, don't copy raw):
   https://github.com/heygen-com/hyperframes (Apache 2.0); CLI:
   https://hyperframes.heygen.com/packages/cli
-- Skill `remotion-shorts` (Shorts narasi — kapan pakai Remotion, §2) ada di
-  repo yang sama; bandingkan dengan tabel §2 sebelum memilih tool.
+- `remotion-shorts` skill (narration Shorts — when to use Remotion, §2) is in
+  the same repo; compare with the §2 table before choosing a tool.

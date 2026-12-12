@@ -1,34 +1,34 @@
 import React from "react";
 import {interpolate, spring, useCurrentFrame, useVideoConfig} from "remotion";
 
-// (e) Blur-untuk-fokus — background/subjek di-blur sementara satu kata
-// kunci tetap tajam di depan. Blur hanya di momen kata kunci (0,5-2 dtk),
-// bukan sepanjang klip; sigma mulai dari 8, jangan >12 (lihat teknik-e.md).
-// `children` = layer background (video/gambar/gradien); kata kunci di div
-// terpisah sehingga TIDAK ikut blur.
+// (e) Blur-for-focus — background/subject blurred while one keyword
+// stays sharp in front. Blur only at the keyword moment (0.5-2s), not
+// for the whole clip; sigma starts at 8, never >12 (see teknik-e.md).
+// `children` = background layer (video/image/gradient); keyword in a
+// separate div so it does NOT get blurred.
 //
-// Contoh pakai [teruji — render contoh 4 Des 2026, lihat laporan §5.3]:
+// Example usage [tested — sample render 4 Dec 2026, see report §5.3]:
 //   <BlurFocus keyword="INCORPORATE" keywordSize={100} blur={8}>
 //     <div style={{flex: 1, background: "linear-gradient(160deg,#3a3a3a,#111)"}} />
 //   </BlurFocus>
-// Catatan: kata tunggal panjang (>10 huruf) turunkan keywordSize supaya
-// tidak terpotong di tepi frame (cek frame render).
+// Note: for a long single word (>10 letters) lower keywordSize so it
+// is not cut off at the frame edge (check the rendered frame).
 
 export const BlurFocus: React.FC<{
 	children: React.ReactNode;
-	/** Kata kunci yang tetap tajam di depan. */
+	/** Keyword that stays sharp in front. */
 	keyword: string;
 	/** Sigma blur (px CSS). Default 8. */
 	blur?: number;
-	/** Warna kata kunci. Default putih. */
+	/** Keyword color. Default white. */
 	keywordColor?: string;
-	/** Ukuran font kata kunci (px). Default 140. */
+	/** Keyword font size (px). Default 140. */
 	keywordSize?: number;
-	/** Posisi atas kata kunci (px). Default 800 (tengah). */
+	/** Keyword top position (px). Default 800 (center). */
 	top?: number;
-	/** Frame mulai blur (relatif terhadap awal komponen). Default 0. */
+	/** Blur start frame (relative to component start). Default 0. */
 	startFrame?: number;
-	/** Frame blur penuh tercapai. Default 10. */
+	/** Frame where full blur is reached. Default 10. */
 	blurInFrames?: number;
 }> = ({
 	children,
@@ -65,7 +65,7 @@ export const BlurFocus: React.FC<{
 					display: "flex",
 					flexDirection: "column",
 					filter: `blur(${blurPx}px)`,
-					// Blur menyusutkan tepi visual — scale kecil menutup celahnya.
+					// Blur shrinks the visual edges — a slight scale covers the gap.
 					transform: `scale(${1 + blurPx * 0.004})`,
 				}}
 			>

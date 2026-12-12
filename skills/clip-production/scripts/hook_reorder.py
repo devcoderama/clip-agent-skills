@@ -1,29 +1,29 @@
 #!/usr/bin/env python3
-"""hook_reorder.py — pindahkan momen terkuat (hook) ke detik 0-3.
+"""hook_reorder.py — move the strongest moment (hook) to seconds 0-3.
 
-Masalah (UPGRADE-PLAN G2, TERTUTUP-SEBAGIAN): cold open / reorder hook
-hanya instruksi teks di SKILL.md; tidak ada eksekusi. Skrip ini:
+Problem (UPGRADE-PLAN G2, PARTIALLY-CLOSED): cold open / hook reorder
+was text instructions in SKILL.md only; no execution. This script:
 
-  1. Menentukan jendela hook: eksplisit (--hook-start/--hook-end) atau
-     otomatis dari words.json (jendela 3 dtk dengan kepadatan kata
-     tertinggi — proxy energi/intonasi; skor hook sesungguhnya milik
-     score_hook.py di fyp-strategy).
-  2. Memutuskan perlu reorder atau tidak: hook yang mulai >3 dtk dan
-     skornya (dari moments.json, bila ada) lebih tinggi dari skor
-     pembuka -> reorder; bila hook sudah di 0-3 dtk -> salin apa adanya.
-  3. Merender ulang: [hook][awal-sampai-hook][sisa] via trim + concat
-     (video+audio dipotong dengan rentang yang SAMA -> A/V sync
-     terjaga). Tanpa crossfade antar segmen (hard cut = default repo).
-  4. Opsional --ass-out: menulis file ASS berisi event teks hook
-     0-3 dtk (style Hook, posisi atas dalam safe zone) via make_ass.py
-     — dipakai render_clip.sh sesudah reorder.
+  1. Determines the hook window: explicit (--hook-start/--hook-end) or
+     automatic from words.json (the 3 s window with the highest word
+     density — an energy/intonation proxy; the real hook score belongs to
+     score_hook.py in fyp-strategy).
+  2. Decides whether to reorder: a hook starting >3 s in whose
+     score (from moments.json, if present) beats the opening score
+     -> reorder; if the hook is already at 0-3 s -> copy as-is.
+  3. Re-renders: [hook][start-to-hook][rest] via trim + concat
+     (video+audio cut with the SAME ranges -> A/V sync
+     preserved). No crossfade between segments (hard cut = repo default).
+  4. Optional --ass-out: writes an ASS file with the hook-text event
+     0-3 s (Hook style, top position in the safe zone) via make_ass.py
+     — used by render_clip.sh after reordering.
 
-Status: [teruji] 4 Des 2026 — klip sintetis 12 dtk (hook 8-11 dtk):
-  output 12,0 dtk, urutan segmen benar (frame hook di t=0-3),
-  selisih durasi video vs audio <=1 frame. Uji klip nyata (B1 Speed
-  GTA 6, 52 dtk): lihat references/hook-pacing-reframe.md §1.
+Status: [teruji] 4 Dec 2026 — synthetic 12 s clip (hook 8-11 s):
+  output 12.0 s, segment order correct (hook frame at t=0-3),
+  video vs audio duration difference <=1 frame. Real-clip test (B1 Speed
+  GTA 6, 52 s): see references/hook-pacing-reframe.md §1.
 
-Pakai:
+Usage:
   python3 hook_reorder.py --input clip.mp4 --moments moments.json \\
       --moment-index 0 --words words.json --out clip_hook.mp4 \\
       --plan-out plan.json [--ass-out hook.ass] [--hook-text "TEKS"]
@@ -36,7 +36,7 @@ import os
 import subprocess
 import sys
 
-HOOK_LEN = 3.0  # detik — hook harus tampil di 0-3 dtk (RESEARCH §3.1)
+HOOK_LEN = 3.0  # seconds — hook must appear at 0-3 s (RESEARCH §3.1)
 
 
 def load_json(path):
@@ -45,15 +45,15 @@ def load_json(path):
 
 
 def words_from_file(wdata):
-    """Kata-kata dari words.json transcribe_words.py."""
+    """Words from a transcribe_words.py words.json."""
     return [w for s in wdata.get("segments", []) for w in s.get("words", [])]
 
 
 def auto_hook_window(words, hook_len=HOOK_LEN):
-    """Jendela hook otomatis: jendela `hook_len` dtk dengan kata terbanyak.
+    """Automatic hook window: the `hook_len` s window with the most words.
 
-    Mengembalikan (start, end) relatif terhadap awal klip, atau None bila
-    tidak ada kata. Proxy sederhana — skor hook semantik milik
+    Returns (start, end) relative to the clip start, or None if
+    there are no words. A simple proxy — the semantic hook score belongs to
     score_hook.py (fyp-strategy).
     """
     if not words:
@@ -71,30 +71,30 @@ def auto_hook_window(words, hook_len=HOOK_LEN):
 
 
 def decide_reorder(moment, hook_start, hook_end):
-    """Perlu reorder? Ya bila hook mulai setelah 3 dtk.
+    """Reorder needed? Yes if the hook starts after 3 s.
 
-    Bila moments.json membawa skor per momen, bandingkan skor hook
-    (field opsional "hook_score") dengan skor pembuka ("score"): reorder
-    hanya bila hook_score > score. Tanpa skor -> keputusan dari posisi.
+    If moments.json carries per-moment scores, compare the hook score
+    (optional "hook_score" field) with the opening score ("score"): reorder
+    only if hook_score > score. No scores -> decide from position.
     """
     if hook_start is None:
-        return False, "tidak ada jendela hook"
+        return False, "no hook window"
     if hook_start <= HOOK_LEN:
-        return False, f"hook sudah di 0-3 dtk (mulai {hook_start} dtk)"
+        return False, f"hook already at 0-3 s (starts {hook_start} s)"
     hook_score = moment.get("hook_score") if moment else None
     opening_score = moment.get("score") if moment else None
     if hook_score is not None and opening_score is not None:
         if hook_score <= opening_score:
-            return False, (f"hook_score {hook_score} <= skor pembuka "
-                           f"{opening_score} — tidak reorder")
-    return True, f"hook {hook_start}-{hook_end} dtk dipindah ke 0-3 dtk"
+            return False, (f"hook_score {hook_score} <= opening score "
+                           f"{opening_score} — no reorder")
+    return True, f"hook {hook_start}-{hook_end} s moved to 0-3 s"
 
 
 def plan_segments(duration, hook_start, hook_end):
-    """Daftar segmen (start, end) hasil reorder: [hook][depan][sisa].
+    """Reordered segment list (start, end): [hook][front][rest].
 
-    Segmen kosong / di luar durasi dibuang; segmen yang bersentuhan
-    digabung. Bila hook_start <= 0 -> tidak ada reorder (satu segmen).
+    Empty / out-of-duration segments are dropped; touching segments
+    are merged. If hook_start <= 0 -> no reorder (one segment).
     """
     if hook_start is None or hook_start <= 0:
         return [(0.0, duration)]
@@ -102,7 +102,7 @@ def plan_segments(duration, hook_start, hook_end):
     raw = [(hook_start, hook_end), (0.0, hook_start), (hook_end, duration)]
     segs, merged = [], []
     for s, e in raw:
-        if e - s > 0.05:  # buang segmen <50 ms (artefak batas)
+        if e - s > 0.05:  # drop segments <50 ms (boundary artifacts)
             segs.append((round(s, 3), round(e, 3)))
     for s, e in segs:
         if merged and abs(merged[-1][1] - s) < 0.001:
@@ -120,15 +120,15 @@ def ffprobe_duration(path):
 
 
 def render_reordered(input_path, segments, out_path):
-    """Render segmen berurutan dalam SATU pass filter_complex.
+    """Render segments in order in ONE filter_complex pass.
 
-    Tiap segmen dipotong video+audio dengan rentang yang sama
-    (trim + atrim + setpts/asetpts) lalu dirangkai filter `concat`
-    dan di-encode sekali. Satu pass = tanpa akumulasi priming AAC
-    per segmen (percobaan concat-demuxer 3 segmen memberi selisih
-    durasi video vs audio 0,046 dtk — di atas 1 frame; satu pass
-    memberi <=0,02 dtk). A/V sync terjaga karena durasi video dan
-    audio tiap segmen identik.
+    Each segment's video+audio is cut with the same range
+    (trim + atrim + setpts/asetpts) then joined with the `concat` filter
+    and encoded once. One pass = no AAC priming accumulation
+    per segment (a 3-segment concat-demuxer trial gave a video vs
+    audio duration difference of 0.046 s — over 1 frame; one pass
+    gives <=0.02 s). A/V sync holds because each segment's video and
+    audio durations are identical.
     """
     n = len(segments)
     parts = [f"[0:v]split={n}" + "".join(f"[sv{i}]" for i in range(n)),
@@ -148,12 +148,12 @@ def render_reordered(input_path, segments, out_path):
 
 
 def write_hook_ass(hook_text, out_path, preset="cross-post"):
-    """Tulis ASS berisi HANYA event teks hook 0-3 dtk (style Hook).
+    """Write an ASS with ONLY the 0-3 s hook-text event (Hook style).
 
-    Memakai build_ass make_ass.py (satu sumber kebenaran style Hook:
-    Montserrat ExtraBold 100, Alignment 8 / posisi atas, MarginV 300
-    — teruji di klip nyata B1: teks y~313-383, di dalam safe zone).
-    words kosong -> hanya event hook yang ditulis.
+    Uses make_ass.py build_ass (single source of truth for the Hook style:
+    Montserrat ExtraBold 100, Alignment 8 / top position, MarginV 300
+    — tested on the real B1 clip: text y~313-383, inside the safe zone).
+    empty words -> only the hook event is written.
     """
     here = os.path.dirname(os.path.abspath(__file__))
     sys.path.insert(0, here)
@@ -171,23 +171,23 @@ def write_hook_ass(hook_text, out_path, preset="cross-post"):
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--input", required=True, help="Video klip sumber")
-    ap.add_argument("--moments", default=None, help="moments.json (opsional)")
+    ap.add_argument("--input", required=True, help="Source clip video")
+    ap.add_argument("--moments", default=None, help="moments.json (optional)")
     ap.add_argument("--moment-index", type=int, default=0)
     ap.add_argument("--words", default=None,
-                    help="words.json (untuk deteksi hook otomatis)")
+                    help="words.json (for automatic hook detection)")
     ap.add_argument("--hook-start", type=float, default=None,
-                    help="Awal jendela hook, dtk (eksplisit, menang atas auto)")
+                    help="Hook window start, s (explicit, wins over auto)")
     ap.add_argument("--hook-end", type=float, default=None,
-                    help="Akhir jendela hook, dtk")
-    ap.add_argument("--out", required=True, help="Video output (reorder)")
-    ap.add_argument("--plan-out", default=None, help="JSON rencana reorder")
-    ap.add_argument("--hook-text", default=None, help="Teks hook (ASS 0-3 dtk)")
+                    help="Hook window end, s")
+    ap.add_argument("--out", required=True, help="Output video (reordered)")
+    ap.add_argument("--plan-out", default=None, help="Reorder plan JSON")
+    ap.add_argument("--hook-text", default=None, help="Hook text (ASS 0-3 s)")
     ap.add_argument("--ass-out", default=None,
-                    help="File ASS teks hook (butuh --hook-text)")
+                    help="Hook-text ASS file (needs --hook-text)")
     ap.add_argument("--preset", default="cross-post",
                     choices=["shorts-only", "cross-post"],
-                    help="Preset caption ASS hook (default cross-post)")
+                    help="Hook ASS caption preset (default cross-post)")
     args = ap.parse_args()
 
     duration = ffprobe_duration(args.input)
@@ -202,7 +202,7 @@ def main() -> int:
         words = words_from_file(load_json(args.words))
         win = auto_hook_window(words)
         if win is None:
-            print("GAGAL: tidak ada kata di words.json untuk deteksi hook",
+            print("FAILED: no words in words.json for hook detection",
                   file=sys.stderr)
             return 2
         hs, he = win
@@ -210,11 +210,11 @@ def main() -> int:
         hs = float(moment["hook_start"])
         he = float(moment.get("hook_end", hs + HOOK_LEN))
     else:
-        print("GAGAL: beri --hook-start/--hook-end, --words, atau "
-              "moments.json dengan hook_start", file=sys.stderr)
+        print("FAILED: give --hook-start/--hook-end, --words, or "
+              "moments.json with hook_start", file=sys.stderr)
         return 2
     if not (0 <= hs < he <= duration + 0.05):
-        print(f"GAGAL: jendela hook {hs}-{he} di luar durasi {duration:.2f} dtk",
+        print(f"FAILED: hook window {hs}-{he} outside duration {duration:.2f} s",
               file=sys.stderr)
         return 2
 
@@ -229,19 +229,19 @@ def main() -> int:
 
     render_reordered(args.input, segments, args.out)
     out_dur = ffprobe_duration(args.out)
-    print(f"OK: {args.out} — reorder={need} ({reason}); durasi "
-          f"{duration:.2f} -> {out_dur:.2f} dtk, {len(segments)} segmen",
+    print(f"OK: {args.out} — reorder={need} ({reason}); duration "
+          f"{duration:.2f} -> {out_dur:.2f} s, {len(segments)} segments",
           file=sys.stderr)
     if abs(out_dur - duration) > 0.15:
-        print(f"PERINGATAN: durasi berubah {duration:.2f} -> {out_dur:.2f} "
-              "(batas 0,15 dtk)", file=sys.stderr)
+        print(f"WARNING: duration changed {duration:.2f} -> {out_dur:.2f} "
+              "(limit 0.15 s)", file=sys.stderr)
 
     if args.ass_out:
         if not args.hook_text:
-            print("GAGAL: --ass-out butuh --hook-text", file=sys.stderr)
+            print("FAILED: --ass-out needs --hook-text", file=sys.stderr)
             return 2
         write_hook_ass(args.hook_text, args.ass_out, preset=args.preset)
-        print(f"OK: {args.ass_out} — teks hook 0-3 dtk", file=sys.stderr)
+        print(f"OK: {args.ass_out} — hook text 0-3 s", file=sys.stderr)
     return 0
 
 

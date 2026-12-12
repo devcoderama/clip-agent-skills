@@ -1,15 +1,15 @@
-// CONTOH props untuk komposisi §5.6 — GANTI dengan naskah finalmu.
-// Aturan yang sama dengan script.ts: tiap klaim punya sumber di
-// sources.md; kata karaoke (`words`) dihasilkan dari audio TTS nyata
-// via ../scripts/sync_words.py — timing di bawah ini CONTOH (0,35 dtk
-// per kata, mulai dari awal scene) untuk render uji, BUKAN timing nyata.
+// SAMPLE props for the §5.6 compositions — REPLACE with your final script.
+// Same rules as script.ts: every claim has a source in sources.md;
+// karaoke words (`words`) are generated from real TTS audio via
+// ../scripts/sync_words.py — the timing below is a SAMPLE (0.35s per
+// word, from scene start) for test renders, NOT real timing.
 import type {Word} from "../components/Karaoke";
 import type {QuoteShortProps} from "../compositions/QuoteShort";
 import type {RankingShortProps} from "../compositions/RankingShort";
 import type {ReactionOverlayProps} from "../compositions/ReactionOverlay";
 import type {StoryShortProps} from "../compositions/StoryShort";
 
-// Timing contoh: kata ke-k mulai pace*k detik dari awal scene.
+// Sample timing: word k starts pace*k seconds from scene start.
 const sampleWords = (text: string, fact: number, startSec = 0, pace = 0.35): Word[] =>
 	text.split(" ").map((word, k) => ({
 		word,
@@ -61,7 +61,7 @@ const STORY_TEXTS = [
 	"Empat ratus tahun kemudian, hiu itu masih berenang — lebih tua dari negaramu.",
 ];
 
-// Headline pendek per scene (tampil di layar); narasi lengkap hanya di karaoke.
+// Short headline per scene (on screen); full narration only in karaoke.
 const STORY_HEADLINES = [
 	"Seekor hiu lahir di Arktik.",
 	"Tumbuh satu sentimeter setahun.",

@@ -1,28 +1,28 @@
 #!/usr/bin/env python3
-"""auto_punch.py — zoom punch-in / pattern interrupt otomatis.
+"""auto_punch.py — automatic zoom punch-in / pattern interrupt.
 
-Masalah (UPGRADE-PLAN G3, TERTUTUP-SEBAGIAN): aturan pacing hanya
-teks; tidak ada eksekusi auto-zoom. Skrip ini:
+Problem (UPGRADE-PLAN G3, PARTIALLY-CLOSED): pacing rules were text
+only; there was no auto-zoom execution. This script:
 
-  1. Mengukur energi suara per kata (RMS dari WAV 16 kHz mono) +
-     mencocokkan kata kunci penekanan (Indonesia: "banget", "gila",
+  1. Measures per-word voice energy (RMS from 16 kHz mono WAV) +
+     matches emphasis keywords (Indonesian: "banget", "gila",
      "paling", "jangan", "wajib", ...).
-  2. Memilih titik punch dengan jarak MINIMAL 5 dtk antar punch
-     (maks 1 gaya transisi per +-5 dtk — transitions.md) — greedy
-     dari energi tertinggi.
-  3. Menerapkan punch HANYA dengan resep teruji: zoom STATIS
-     (crop 90% + scale kembali — rekomendasi utama transitions.md
-     §2; zoompan d=1 masih [perlu-verifikasi] di footage nyata)
-     + opsional flash `drawbox` 0,15 dtk (resep teruji §4).
-     Shake TIDAK dipakai di sini (hanya via segmentasi, §5 —
-     dan hanya untuk momen impact sangat pendek).
+  2. Picks punch points at least 5 s apart
+     (max 1 transition style per +-5 s — transitions.md) — greedy
+     from highest energy.
+  3. Applies punches ONLY with the tested recipe: STATIC zoom
+     (crop 90% + scale back — main recommendation of transitions.md
+     §2; zoompan d=1 is still [perlu-verifikasi] on real footage)
+     + optional 0.15 s `drawbox` flash (tested recipe §4).
+     Shake is NOT used here (only via segmentation, §5 —
+     and only for very short impact moments).
 
-Status: [teruji] 4 Des 2026 — video sintetis 12 dtk: 1 punch di 4,3 dtk
-  (kata "GILA"/"banget", energi tinggi + keyword), durasi output sama
-  (12,00 dtk), frame di jendela punch ter-zoom (MAD vs sumber 28,47),
-  di luar jendela identik dengan sumber (MAD 0,10) — rasio 276x.
+Status: [teruji] 4 Dec 2026 — synthetic 12 s video: 1 punch at 4.3 s
+  (words "GILA"/"banget", high energy + keyword), output duration same
+  (12.00 s), punch-window frame zoomed (MAD vs source 28.47),
+  outside the window identical to source (MAD 0.10) — 276x ratio.
 
-Pakai:
+Usage:
   python3 auto_punch.py --input clip.mp4 --words words.json \\
       --out clip_punch.mp4 --report-out punch.json [--flash]
 """
@@ -39,16 +39,16 @@ KEYWORDS = {"banget", "gila", "parah", "luar", "paling",
             "terbaik", "jangan", "wajib", "gratis", "rahasia", "pecah",
             "gokil", "sumpah", "wow", "hebat", "menang", "gol",
             "pertama", "terakhir"}
-PUNCH_DUR = 0.5   # detik — jendela zoom per punch
-MIN_GAP = 5.0     # detik — maks 1 gaya transisi per +-5 dtk
+PUNCH_DUR = 0.5   # seconds — zoom window per punch
+MIN_GAP = 5.0     # seconds — max 1 transition style per +-5 s
 
 
 def wav_to_numpy(path):
     with wave.open(path, "rb") as w:
         if w.getnchannels() != 1 or w.getframerate() != 16000:
-            raise ValueError(f"{path}: harus mono 16 kHz")
+            raise ValueError(f"{path}: must be mono 16 kHz")
         if w.getsampwidth() != 2:
-            raise ValueError(f"{path}: harus 16-bit PCM")
+            raise ValueError(f"{path}: must be 16-bit PCM")
         raw = w.readframes(w.getnframes())
     return np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
 
@@ -61,7 +61,7 @@ def extract_wav16k(src, tmpdir):
 
 
 def word_energy(audio, words, sr=16000):
-    """RMS per kata (0,0 bila kata di luar audio / tanpa suara)."""
+    """RMS per word (0.0 if the word is outside the audio / silent)."""
     energies = []
     for w in words:
         s = max(0, int(w["start"] * sr))
@@ -72,9 +72,9 @@ def word_energy(audio, words, sr=16000):
 
 
 def find_emphasis(words, energies, keywords=KEYWORDS):
-    """Kata penekanan: energi >= mean+0,5*std ATAU kata kunci.
+    """Emphasis words: energy >= mean+0.5*std OR a keyword.
 
-    Mengembalikan [(waktu_tengah, alasan, energi)].
+    Returns [(mid_time, reason, energy)].
     """
     if not words:
         return []
@@ -86,13 +86,13 @@ def find_emphasis(words, energies, keywords=KEYWORDS):
         if txt in keywords:
             out.append(((w["start"] + w["end"]) / 2, f"keyword:{txt}", e))
         elif e >= thresh and e > 0.01:
-            out.append(((w["start"] + w["end"]) / 2, "energi-tinggi", e))
+            out.append(((w["start"] + w["end"]) / 2, "high-energy", e))
     return out
 
 
 def select_punches(candidates, min_gap=MIN_GAP, max_punches=None):
-    """Greedy: urutkan energi tertinggi, ambil bila >= min_gap dari
-    punch yang sudah terpilih. Mengembalikan waktu punch terurut."""
+    """Greedy: sort by highest energy, take if >= min_gap from
+    already-chosen punches. Returns sorted punch times."""
     ordered = sorted(candidates, key=lambda c: c[2], reverse=True)
     chosen = []
     for t, why, e in ordered:
@@ -116,12 +116,12 @@ def ffprobe_video(path):
 
 def apply_punches(input_path, punches, out_path, punch_dur=PUNCH_DUR,
                   flash=False):
-    """Terapkan punch via segmentasi + concat (resep teruji).
+    """Apply punches via segmentation + concat (tested recipe).
 
-    Tiap jendela punch [t, t+punch_dur] di-crop 90% tengah + scale
-    kembali ke ukuran asli (zoom statis 1,11x); opsional flash
-    drawbox 0,15 dtk di awal jendela. Audio tiap segmen dipotong
-    dengan rentang yang sama (atrim) -> durasi total tidak berubah.
+    Each punch window [t, t+punch_dur] is center-cropped 90% + scaled
+    back to original size (static 1.11x zoom); optional flash
+    drawbox 0.15 s at the window start. Each segment's audio is cut
+    with the same range (atrim) -> total duration unchanged.
     """
     width, height, duration = ffprobe_video(input_path)
     bounds, cur = [], 0.0
@@ -139,8 +139,8 @@ def apply_punches(input_path, punches, out_path, punch_dur=PUNCH_DUR,
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", input_path,
                         "-c", "copy", out_path], check=True)
         return out_path
-    # Satu pass filter_complex (trim + concat filter, encode sekali):
-    # menghindari akumulasi priming AAC per segmen (lihat hook_reorder).
+    # One filter_complex pass (trim + concat filter, encode once):
+    # avoids per-segment AAC priming accumulation (see hook_reorder).
     n = len(bounds)
     parts = [f"[0:v]split={n}" + "".join(f"[sv{i}]" for i in range(n)),
              f"[0:a]asplit={n}" + "".join(f"[sa{i}]" for i in range(n))]
@@ -172,14 +172,14 @@ def main() -> int:
     ap.add_argument("--input", required=True)
     ap.add_argument("--words", required=True, help="words.json")
     ap.add_argument("--audio", default=None,
-                    help="WAV 16 kHz mono (bila kosong, diekstrak dari input)")
+                    help="16 kHz mono WAV (if empty, extracted from input)")
     ap.add_argument("--keywords", default=None,
-                    help="Kata kunci tambahan, dipisah koma")
+                    help="Extra keywords, comma-separated")
     ap.add_argument("--min-gap", type=float, default=MIN_GAP)
     ap.add_argument("--max-punches", type=int, default=None)
     ap.add_argument("--punch-dur", type=float, default=PUNCH_DUR)
     ap.add_argument("--flash", action="store_true",
-                    help="Flash putih 0,15 dtk di awal tiap punch")
+                    help="White 0.15 s flash at the start of each punch")
     ap.add_argument("--out", required=True)
     ap.add_argument("--report-out", default=None)
     args = ap.parse_args()
@@ -209,9 +209,9 @@ def main() -> int:
     if args.report_out:
         with open(args.report_out, "w", encoding="utf-8") as f:
             json.dump(report, f, ensure_ascii=False, indent=2)
-    print(f"OK: {args.out} — {len(emphasis)} kata penekanan, "
-          f"{len(punches)} punch di {punches}; durasi {dur_in:.2f} -> "
-          f"{dur_out:.2f} dtk", file=sys.stderr)
+    print(f"OK: {args.out} — {len(emphasis)} emphasis words, "
+          f"{len(punches)} punches at {punches}; duration {dur_in:.2f} -> "
+          f"{dur_out:.2f} s", file=sys.stderr)
     return 0
 
 

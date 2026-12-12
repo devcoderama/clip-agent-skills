@@ -1,12 +1,12 @@
-"""Test clipkit.py — orkestrator pipeline clip-production (G1, §5.2/§5.9).
+"""Test clipkit.py — clip-production pipeline orchestrator (G1, §5.2/§5.9).
 
-Unit: parsing argumen, validasi config + pesan error, resolve preset/style,
-resume/dry-run. End-to-end: 1 klip nyata B1 (v3-split, model small) +
-batch 2 momen A3 (model tiny, window pendek).
+Unit: argument parsing, config validation + error messages, preset/style
+resolution, resume/dry-run. End-to-end: 1 real B1 clip (v3-split, small) +
+batch of 2 A3 moments (tiny model, short windows).
 
-Aturan: tanpa jaringan (kecuali fixture lokal yang sudah ada), tanpa unduh
-model (model Whisper small/tiny + YuNet sudah di cache VM). Uji e2e/batch
-lambat (render CPU-only) — jalankan tertarget saat pengembangan:
+Rules: no network (except existing local fixtures), no model downloads
+(Whisper small/tiny + YuNet models already in the VM cache). e2e/batch
+tests are slow (CPU-only render) — run targeted during development:
   ./run_tests.sh tests/test_clipkit.py -k "not e2e and not batch"
   ./run_tests.sh tests/test_clipkit.py -k e2e
 """
@@ -25,7 +25,7 @@ A3 = B1_FIXTURE / "a3-robyn-grant-whiskers.webm"
 
 
 def b1_path():
-    """File B1: repo lokal ~/workspace/... (bukan di repo clip-agent-skills)."""
+    """B1 file: local repo ~/workspace/... (not in the clip-agent-skills repo)."""
     import os
     cand = os.path.expanduser(
         "~/workspace/youtube/media-reactor/speed-clip-source.mp4")
@@ -62,7 +62,7 @@ MOMENT = {"start": 5.0, "end": 30.0, "score": 8, "alasan": "uji",
 
 
 # ---------------------------------------------------------------------------
-# Unit: CLI + validasi config
+# Unit: CLI + config validation
 # ---------------------------------------------------------------------------
 
 def test_parse_args_defaults():
@@ -109,8 +109,8 @@ def test_validate_config_valid_example():
     cfg = mod.load_yaml_file(REPO_ROOT / "config.example.yaml")
     errors, warnings = mod.validate_config(cfg)
     assert errors == [], errors
-    # Bobot contoh jumlahnya 1.0 -> tanpa peringatan bobot.
-    assert not any("jumlah bobot" in w for w in warnings)
+    # Example weights sum to 1.0 -> no weight warning.
+    assert not any("weight sum" in w for w in warnings)
 
 
 def test_validate_config_errors_name_field_value_expected():
@@ -138,9 +138,9 @@ def test_validate_config_errors_name_field_value_expected():
             "caption.size_px = 500",
             "encoding.crf = 99",
             "qa.loudness_tol = 9"):
-        assert fragment in text, f"hilang dari pesan error: {fragment}\n{text}"
-    # Tiap error menyebut yang diharapkan.
-    assert all("diharapkan:" in e for e in errors)
+        assert fragment in text, f"missing from error messages: {fragment}\n{text}"
+    # Every error states what is expected.
+    assert all("expected:" in e for e in errors)
 
 
 def test_validate_config_unknown_section_key_warns_not_errors():
@@ -148,7 +148,7 @@ def test_validate_config_unknown_section_key_warns_not_errors():
     errors, warnings = mod.validate_config(
         {"bagian_asing": {"x": 1},
          "pipeline": {"field_asing": True}})
-    assert any("tidak dikenal" in w for w in warnings)
+    assert any("unknown" in w for w in warnings)
     assert any("pipeline.field_asing" in e for e in errors)
 
 
@@ -156,12 +156,12 @@ def test_validate_config_weights_sum_warns():
     mod = load_script(CLIPKIT)
     _, warnings = mod.validate_config(
         {"find_moments": {"weights": {"heatmap": 0.5, "audio_energy": 0.1}}})
-    assert any("jumlah bobot" in w for w in warnings)
+    assert any("weight sum" in w for w in warnings)
 
 
 def test_load_config_missing_file_errors():
     mod = load_script(CLIPKIT)
-    with pytest.raises(ValueError, match="tidak ditemukan"):
+    with pytest.raises(ValueError, match="not found"):
         mod.load_config("/tmp/tidak-ada-config-clipkit.yaml")
 
 
@@ -183,11 +183,11 @@ def test_resolve_preset_platform_semantics_d6():
     assert mod.resolve_preset(None, "tiktok") == "cross-post"
     assert mod.resolve_preset(None, "reels") == "cross-post"
     assert mod.resolve_preset(None, "auto") == "cross-post"
-    # --preset eksplisit menang atas --platform.
+    # Explicit --preset wins over --platform.
     assert mod.resolve_preset("shorts-only", "tiktok") == "shorts-only"
-    with pytest.raises(ValueError, match="preset tidak dikenal"):
+    with pytest.raises(ValueError, match="unknown preset"):
         mod.resolve_preset("lebar", "auto")
-    with pytest.raises(ValueError, match="platform tidak dikenal"):
+    with pytest.raises(ValueError, match="unknown platform"):
         mod.resolve_preset(None, "netflix")
 
 
@@ -203,9 +203,9 @@ def test_resolve_style_all_five_valid(name):
 
 def test_resolve_style_unknown_and_bad_name():
     mod = load_script(CLIPKIT)
-    with pytest.raises(ValueError, match="style tidak dikenal"):
+    with pytest.raises(ValueError, match="unknown style"):
         mod.resolve_style("bukan-preset")
-    with pytest.raises(ValueError, match="tidak ditemukan"):
+    with pytest.raises(ValueError, match="not found"):
         mod.resolve_style("podcast-clean", "/tmp/tidak-ada-dir-style")
 
 
@@ -232,7 +232,7 @@ def test_normalize_layout_aliases():
     assert mod.normalize_layout("vertical") == "vertical-crop"
     assert mod.normalize_layout("split-bagi-dua") == "split-bagi-dua"
     assert mod.normalize_layout(None) is None
-    with pytest.raises(ValueError, match="layout tidak dikenal"):
+    with pytest.raises(ValueError, match="unknown layout"):
         mod.normalize_layout("kotak")
 
 
@@ -243,13 +243,13 @@ def test_load_moments_validation(tmp_path):
     assert len(moments) == 1
     bad = write_json(tmp_path, "bad.json",
                      {"video_id": "x", "moments": [{"start": 10, "end": 5}]})
-    with pytest.raises(ValueError, match="end.*harus > start"):
+    with pytest.raises(ValueError, match="end.*must be > start"):
         mod.load_moments(str(bad))
     missing = write_json(tmp_path, "missing.json",
                          {"video_id": "x", "moments": [{"start": 0}]})
     with pytest.raises(ValueError, match="moments\\[0\\].end"):
         mod.load_moments(str(missing))
-    with pytest.raises(ValueError, match="tidak ditemukan"):
+    with pytest.raises(ValueError, match="not found"):
         mod.load_moments(str(tmp_path / "tidak-ada.json"))
 
 
@@ -267,7 +267,7 @@ def test_valid_output_helpers(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# CLI: dry-run + config error (subprocess)
+# CLI: dry-run + config errors (subprocess)
 # ---------------------------------------------------------------------------
 
 def test_cli_dry_run_prints_plan(tmp_path):
@@ -282,8 +282,8 @@ def test_cli_dry_run_prints_plan(tmp_path):
     assert res.returncode == 0, res.stderr
     assert "DRY-RUN" in res.stdout
     assert "fetch -> window -> transcribe" in res.stdout
-    assert "v3-split" in res.stdout  # layout momen menang atas style
-    # Dry-run tidak membuat output klip.
+    assert "v3-split" in res.stdout  # moment layout wins over style
+    # Dry-run creates no clip output.
     assert not (out / "a3-00").exists() or \
         not list((out).rglob("final.mp4"))
 
@@ -311,15 +311,15 @@ def test_cli_missing_source_and_url(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# Resume: langkah selesai + valid dilewati
+# Resume: finished + valid steps are skipped
 # ---------------------------------------------------------------------------
 
 def test_resume_skips_completed_fetch(tmp_path):
-    """State 'fetch done' + source.mp4 valid -> step_fetch tidak menyalin ulang."""
+    """State 'fetch done' + valid source.mp4 -> step_fetch does not re-copy."""
     mod = load_script(CLIPKIT)
     out = tmp_path / "out"
     out.mkdir()
-    # Video kecil valid sebagai source.mp4 hasil fetch sebelumnya.
+    # Small valid video as the source.mp4 from a previous fetch.
     src = tmp_path / "src.mp4"
     _ff(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i",
          "testsrc=size=640x360:rate=30:duration=2",
@@ -347,17 +347,17 @@ def test_resume_skips_completed_fetch(tmp_path):
     mtime_before = shutil_copy.stat().st_mtime_ns
     assert runner.step_fetch() is True
     assert runner.summary["steps"]["fetch"]["status"] == "skipped"
-    assert shutil_copy.stat().st_mtime_ns == mtime_before  # tidak ditulis ulang
+    assert shutil_copy.stat().st_mtime_ns == mtime_before  # not rewritten
 
 
 # ---------------------------------------------------------------------------
-# End-to-end: 1 klip nyata B1 (v3-split, model small)
+# End-to-end: 1 real B1 clip (v3-split, small model)
 # ---------------------------------------------------------------------------
 
 def test_e2e_one_real_clip_b1(tmp_path):
     src = b1_path()
     if src is None:
-        pytest.skip("fixture lokal B1 tidak ada di mesin ini")
+        pytest.skip("local B1 fixture not present on this machine")
     moments = make_moments(
         tmp_path, [dict(MOMENT, start=5.0, end=30.0,
                         hook="GTA 6 BIKIN SPEED TERIAK",
@@ -382,10 +382,10 @@ def test_e2e_one_real_clip_b1(tmp_path):
     assert summary["render_seconds"] > 0
     assert summary["av_sync_ok"] is True, summary
     assert summary["av_diff_sec"] is not None
-    assert summary["words_count"] >= 50, summary  # 25 dtk stream = ~80 kata
+    assert summary["words_count"] >= 50, summary  # 25 s stream = ~80 words
     pkg = clip_dir / "upload_package" / "b1speed-00"
     for name in ("video.mp4", "cover.jpg", "metadata.json", "checklist.md"):
-        assert (pkg / name).exists(), f"paket kurang: {name}"
+        assert (pkg / name).exists(), f"package missing: {name}"
     assert (clip_dir / "clip.ass").exists()
     assert (clip_dir / "qa" / "final_qa_report.json").exists()
     run_summary = json.loads((out / "run_summary.json").read_text())
@@ -394,27 +394,27 @@ def test_e2e_one_real_clip_b1(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# Batch: 2 momen A3 (vertical-crop, model tiny, window pendek)
+# Batch: 2 A3 moments (vertical-crop, tiny model, short windows)
 # ---------------------------------------------------------------------------
 
 def test_batch_two_moments_a3(tmp_path):
-    """Batch 2 momen A3 (vertical-crop, model tiny, window 10 dtk).
+    """Batch of 2 A3 moments (vertical-crop, tiny model, 10 s windows).
 
-    Pemilihan window (bukan asal) — dua cacat pipeline lain ditemukan
-    lewat window lain dan DIDOKUMENTASIKAN, bukan disembunyikan:
-    (1) chunk caption lebar ('study the evolution of' -> x951 > 940)
-    gagal ui_overlay — cacat chunking make_ass (lebar tidak dibatasi);
-    (2) ukur piksel qa_check memakai pita +/-60 px di sekitar caption,
-    jadi latar terang bertekstur (bulu hewan) di pita itu ikut terhitung
-    x_range dan false-FAIL ui_overlay (window 220-230, teks asli hanya
-    sampai x~780 — dibuktikan frame). Window batch ini dipilih yang
-    terukur lolos di KEDUA sisi: lebar chunk di video hitam (130: xmax
-    885; 230: xmax 811) + pita kanan gelap di titik sampel event
-    pertama/tengah/akhir (fraksi terang 0.000).
-    hook_start/hook_end dipin 0-3 dtk supaya TIDAK reorder (timeline
-    utuh -> prediksi di atas berlaku); reorder sudah dibuktikan e2e B1.
+    Window choice (not arbitrary) — two other pipeline defects were found
+    via other windows and are DOCUMENTED, not hidden:
+    (1) wide caption chunk ('study the evolution of' -> x951 > 940)
+    fails ui_overlay — make_ass chunking defect (width unbounded);
+    (2) qa_check pixel measurement uses a +/-60 px band around the caption,
+    so a bright textured background (animal fur) in that band counts into
+    x_range and false-FAILs ui_overlay (window 220-230, real text only
+    to x~780 — proven by frame). This batch's windows were chosen to
+    measurably pass on BOTH sides: chunk width on black video (130: xmax
+    885; 230: xmax 811) + dark right band at the first/middle/last event
+    sample points (bright fraction 0.000).
+    hook_start/hook_end pinned 0-3 s so it does NOT reorder (whole
+    timeline -> the prediction above holds); reorder proven by e2e B1.
     """
-    assert A3.exists(), "fixture A3 belum diunduh (tests/fixtures/downloads/)"
+    assert A3.exists(), "A3 fixture not downloaded yet (tests/fixtures/downloads/)"
     moments = make_moments(
         tmp_path, [dict(MOMENT, start=130.0, end=140.0,
                         hook="KUMIS YANG MENAKJUBKAN",

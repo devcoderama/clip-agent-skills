@@ -1,80 +1,80 @@
 # Brief — Teh Pucuk Harum Lychee Bliss (Clipping)
 
-> Ringkasan brief campaign konten.com "Teh Pucuk Harum Lychee Bliss
-> (Clipping)", dibaca penuh 5 Des 2026 `[teruji]`. File sumber:
-> laporan produksi klip 1–3 KlipIndo. Tarif + status terverifikasi ulang
-> dari daftar campaign live 6 Des 2026.
+> Summary of the konten.com campaign brief "Teh Pucuk Harum Lychee Bliss
+> (Clipping)", read in full 5 Dec 2026 `[tested]`. Source file:
+> KlipIndo clip 1–3 production report. Rate + status re-verified
+> from the live campaign list 6 Dec 2026.
 
-## Fakta campaign
+## Campaign facts
 
-| Item | Nilai |
+| Item | Value |
 |---|---|
 | Campaign | Teh Pucuk Harum Lychee Bliss (Clipping) |
-| Tarif kotor | Rp8.000 / 1.000 views |
-| Tarif NET (80%) | Rp6.400 / 1.000 views |
+| Gross rate | Rp8.000 / 1.000 views |
+| NET rate (80%) | Rp6.400 / 1.000 views |
 | Min views | 1.000 |
 | Max views / video | 1.000.000 |
-| Tanggal berakhir | Tidak ada |
-| Durasi (sistem) | KOSONG — produksi memakai ~35 detik |
-| Status | Aktif (6 Des 2026) |
+| End date | None |
+| Duration (system) | EMPTY — production uses ~35 sec |
+| Status | Active (6 Dec 2026) |
 
-## Yang wajib ada di klip
+## Must be in the clip
 
-- **Narasi wajib (satu-satunya narasi):** "BARU! Teh Pucuk Harum hadir
-  dengan sensasi rasa Lychee. Sudah rilis di Jabodetabek!" + 2 poin:
-  rasa Lychee baru + sudah rilis di Jabodetabek.
+- **Mandatory narration (the only narration):** "BARU! Teh Pucuk Harum hadir
+  dengan sensasi rasa Lychee. Sudah rilis di Jabodetabek!" + 2 points:
+  new Lychee flavor + already released in Jabodetabek.
 - **Big idea:** "Pucuk Tehnya, Asli Lychee-nya!"
-- **CTA akhir PERSIS:** "Cobain rasa baru Teh Pucuk Harum Lychee, udah
+- **Exact final CTA:** "Cobain rasa baru Teh Pucuk Harum Lychee, udah
   rilis di Jabodetabek!"
-- Sebut nama produk **"Teh Pucuk Harum Lychee (Lychee Bliss)"**.
-- **Tanpa hashtag.**
-- Gaya: pengalaman pertama / reaksi natural.
+- Say the product name **"Teh Pucuk Harum Lychee (Lychee Bliss)"**.
+- **No hashtags.**
+- Style: first experience / natural reaction.
 
-Catatan: kata "Indomaret" TIDAK ADA di mana pun dalam brief — jangan
-menyebutkannya di klip.
+Note: the word "Indomaret" appears NOWHERE in the brief — do not
+mention it in the clip.
 
-## Materi (7 klip TikTok, opsional, tanpa Drive)
+## Material (7 TikTok clips, optional, no Drive)
 
-| Kreator | Catatan |
+| Creator | Notes |
 |---|---|
-| @anakmamii_7 | Fridge + klaim "Bandung" (lihat segmen terlarang) |
-| @ninoniagaragara | Tutorial bioskop mini + papan harga (lihat segmen terlarang) |
-| @adityadarmawan33 | Reaksi + segmen "gratis om" (lihat segmen terlarang) |
+| @anakmamii_7 | Fridge + "Bandung" claim (see forbidden segments) |
+| @ninoniagaragara | Mini-cinema tutorial + price board (see forbidden segments) |
+| @adityadarmawan33 | Reaction + "gratis om" segment (see forbidden segments) |
 | @icapetamburan | — |
 | @olohomorra | — |
-| @jehanditanita | Segmen domestik — hindari |
+| @jehanditanita | Domestic segment — avoid |
 | @jovanputra3 | — |
 
-## Dilarang
+## Forbidden
 
-- **AI DILARANG** — footage + audio asli saja (text overlay boleh).
-- Kompetitor, testimoni palsu, klaim ketersediaan di luar Jabodetabek,
-  janji promo/harga, klaim rasa berlebihan, SARA/politik/seksual, bot/iklan.
+- **AI FORBIDDEN** — original footage + audio only (text overlay allowed).
+- Competitors, fake testimonials, availability claims outside Jabodetabek,
+  promo/price promises, exaggerated taste claims, SARA/politics/sexual, bots/ads.
 
-## Segmen terlarang (JANGAN dipakai)
+## Forbidden segments (do NOT use)
 
-| Segmen | Alasan |
+| Segment | Reason |
 |---|---|
-| anakmamii_7 t=27–31 (diperluas t=27–32) | Klaim "Bandung" — di luar Jabodetabek |
-| ninoniagaragara t=29,4–46,2 (awal brief t=31–42) | Kertas "Bioskop Mini 7.000/jam Gratis Teh Pucuk Leci" terlihat t=30,5 |
+| anakmamii_7 t=27–31 (extended t=27–32) | "Bandung" claim — outside Jabodetabek |
+| ninoniagaragara t=29,4–46,2 (brief start t=31–42) | "Bioskop Mini 7.000/jam Gratis Teh Pucuk Leci" paper visible t=30,5 |
 | adityadarmawan33 t=37–41,6 | "gratis om" |
-| jehanditanita (segmen domestik) | Tidak sesuai angle |
+| jehanditanita (domestic segment) | Doesn't fit the angle |
 
-## Stok momen untuk klip 4 (dari laporan clip 3, 6 Des 2026)
+## Moment stock for clip 4 (from clip 3 report, 6 Dec 2026)
 
-Stok momen kuat MENIPIS. Sisa terbaik:
+Strong-moment stock is RUNNING LOW. Best remaining:
 
-- ninoniagaragara t=3–23,9 (tutorial bioskop mini, belum dipakai kecuali 0–3)
+- ninoniagaragara t=3–23,9 (mini-cinema tutorial, unused except 0–3)
 - jovanputra3 t=15,5–19,5
-- anakmamii_7 t=0–19,5 (fridge, visual saja)
-- adityadarmawan33 t=15,2–16,5 (ekor pendek)
+- anakmamii_7 t=0–19,5 (fridge, visual only)
+- adityadarmawan33 t=15,2–16,5 (short tail)
 
-## Status klip `[teruji]`
+## Clip status `[tested]`
 
-| Klip | Video | Views (6 Des) | Status konten.com |
+| Clip | Video | Views (6 Dec) | konten.com status |
 |---|---|---|---|
-| 1 | tkt-VjQPsys | 29.872 | Pending (review jatuh tempo 7 Des) |
-| 2 | 2tTX7Bh6Eow | 1.256 | Pending (review jatuh tempo 7 Des) |
-| 3 | RhaWX1iTv24 | 13 | Pending (di bawah min 1.000) |
+| 1 | tkt-VjQPsys | 29.872 | Pending (review due 7 Dec) |
+| 2 | 2tTX7Bh6Eow | 1.256 | Pending (review due 7 Dec) |
+| 3 | RhaWX1iTv24 | 13 | Pending (below min 1.000) |
 
-Payout bila Approved: clip 1 ~Rp191.181, clip 2 ~Rp8.038.
+Payout if Approved: clip 1 ~Rp191.181, clip 2 ~Rp8.038.

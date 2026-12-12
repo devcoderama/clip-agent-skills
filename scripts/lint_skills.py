@@ -1,34 +1,37 @@
 #!/usr/bin/env python3
-"""Lint skill repo clip-agent-skills.
+"""Lint the clip-agent-skills skill repo.
 
-Checks (exit 1 bila ada yang gagal):
- 1. Setiap SKILL.md punya YAML frontmatter (name, description) yang VALID —
-    di-parse ketat dengan PyYAML — dan <= 300 baris.
- 2. Tautan relatif (.md) valid — mengarah ke file yang ada.
- 3. Tidak ada path/data pribadi (/home/, /Users/, email asli).
-    Dikecualikan: docs/AUDIT.md (dokumen audit bertanggal — mencatat temuan,
-    bukan aturan) dan placeholder generik (example.com, <...>).
- 4. Setiap campaign di campaign-rules.md punya status + last_verified;
-    campaign aktif/kandidat tidak boleh punya `expires:` yang sudah lewat.
- 5. Setiap resep ffmpeg/yt-dlp/Remotion (fenced code block) punya label status
-    [teruji] / [dari-repo] / [perlu-verifikasi] di dekatnya (6 baris sebelum
-    fence atau 3 baris sesudah fence ditutup).
- 6. (v3.0.0) Resep BARU di luar cakupan cek 5 — perintah ffprobe, `npx remotion`,
-    scenedetect, atau resep ffmpeg/yt-dlp dalam tag bahasa lain — juga wajib
-    berlabel status (label boleh di dalam blok, mis. komentar `# [teruji]`);
-    tanpa label -> WARN (bukan FAIL, karena format resep baru masih beragam).
- 7. (v3.0.0) Setiap `last_verified: YYYY-MM-DD` di file .md yang sudah
-    >120 hari -> WARN: cek ulang.
- 8. (v3.0.0) Larangan klaim jaminan: kalimat yang menyatakan "pasti FYP",
-    "pasti viral", "pasti masuk FYP", "dijamin viral", "dijamin FYP",
-    "menjamin FYP/viral", atau "jaminan FYP/viral" sebagai JANJI (bukan
-    sebagai penyebutan larangan — baris yang mengandung "tidak"/"tanpa"/
-    "jangan"/"bukan"/"dilarang"/"larangan"/"menolak"/"tolak"/"0 klaim",
-    atau baris SEBELUMNYA mengandung kata itu karena kalimat terbungkus,
-    dikecualikan) -> FAIL.
+Checks (exit 1 if any fail):
+ 1. Every SKILL.md has VALID YAML frontmatter (name, description) —
+    parsed strictly with PyYAML — and <= 300 lines.
+ 2. Relative links (.md) are valid — they point to existing files.
+ 3. No personal paths/data (/home/, /Users/, real emails).
+    Exempt: docs/AUDIT.md (dated audit document — records findings,
+    not rules) and generic placeholders (example.com, <...>).
+ 4. Every campaign in campaign-rules.md has status + last_verified;
+    active/candidate campaigns must not have an `expires:` in the past.
+ 5. Every ffmpeg/yt-dlp/Remotion recipe (fenced code block) has a status
+    label [teruji] / [dari-repo] / [perlu-verifikasi] (or the English
+    [tested] / [from-repo] / [needs-verification]) nearby (6 lines before
+    the fence or 3 lines after it closes).
+ 6. (v3.0.0) NEW recipes outside check 5 — ffprobe commands, `npx remotion`,
+    scenedetect, or ffmpeg/yt-dlp recipes in another language tag — also
+    need a status label (the label may be inside the block, e.g. a
+    `# [teruji]` comment); no label -> WARN (not FAIL, because new recipe
+    formats still vary).
+ 7. (v3.0.0) Every `last_verified: YYYY-MM-DD` in a .md file older than
+    120 days -> WARN: re-check.
+ 8. (v3.0.0) Banned guarantee claims: a sentence stating a banned
+    Indonesian phrase ("pasti FYP", "pasti viral", "pasti masuk FYP",
+    "dijamin viral", "dijamin FYP", "menjamin FYP/viral",
+    "jaminan FYP/viral") or an English equivalent ("guaranteed viral",
+    "guaranteed FYP", "guaranteed to go viral", "guarantee* viral/FYP",
+    "will definitely go viral", etc.) as a PROMISE (not as a mention of
+    the ban — lines containing a negation word, or whose PREVIOUS line
+    contains one because the sentence wraps, are exempt) -> FAIL.
 
-Penggunaan: python3 scripts/lint_skills.py [--root .]
-Butuh PyYAML untuk cek frontmatter (pip install pyyaml); selebihnya stdlib.
+Usage: python3 scripts/lint_skills.py [--root .]
+Needs PyYAML for the frontmatter check (pip install pyyaml); rest stdlib.
 """
 
 import os
@@ -37,20 +40,21 @@ import sys
 from datetime import date
 
 try:
-    import yaml  # PyYAML — wajib untuk validasi frontmatter (lihat check_frontmatter)
+    import yaml  # PyYAML — required for frontmatter validation (see check_frontmatter)
 except ImportError:
     yaml = None
 
-LABEL_RE = re.compile(r"\[(teruji|dari-repo|perlu-verifikasi)\]")
+LABEL_RE = re.compile(
+    r"\[(teruji|dari-repo|perlu-verifikasi|tested|from-repo|needs-verification)\]")
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 DATE_RE = re.compile(r"(\d{4})-(\d{2})-(\d{2})")
 
-# Cek 6 (v3.0.0): resep = perintah tool yang DIJALANKAN, bukan sekadar disebut.
-# Pola: tool di awal baris / sesudah `$`, `&&`, `;`, `|`. Sengaja TIDAK
-# memakai kemunculan kata mentah ("remotion-shorts", path "/path/ke/yt-dlp")
-# karena itu bukan resep yang dijalankan (probe 4 Des 2026: pola mentah
-# memberi false positive di diagram alur README + blok config YAML).
+# Check 6 (v3.0.0): a recipe = a tool command that is RUN, not just mentioned.
+# Pattern: tool at line start / after `$`, `&&`, `;`, `|`. Deliberately does
+# NOT use raw word occurrences ("remotion-shorts", path "/path/ke/yt-dlp")
+# because those are not run recipes (probe 4 Dec 2026: the raw pattern
+# gave false positives in the README flow diagram + YAML config blocks).
 RECIPE_CMD_RE = re.compile(
     r"(^|[;&|]\s*|\$\s*)(ffmpeg|ffprobe|yt-dlp|scenedetect|"
     r"npx\s+remotion|remotion\s+(render|studio|lambda)|pip\s+install)\b",
@@ -59,26 +63,41 @@ RECIPE_CMD_RE = re.compile(
 LAST_VERIFIED_RE = re.compile(r"last_verified:\s*(\d{4})-(\d{2})-(\d{2})")
 LAST_VERIFIED_MAX_AGE_DAYS = 120
 
-# Cek 8 (v3.0.0): klaim jaminan FYP/viral — pola janji positif.
+# Check 8 (v3.0.0): FYP/viral guarantee claims — positive-promise patterns.
+# Indonesian patterns are kept (they still catch Indonesian prose) and
+# English equivalents are added so translated prose is caught too. These
+# are DETECTION patterns for banned claims, not claims themselves.
 CLAIM_RE_LIST = [
     re.compile(r"pasti\s+(masuk\s+|jadi\s+)?(fyp|viral)\b", re.I),
     re.compile(r"dijamin\s+(masuk\s+)?(fyp|viral)\b", re.I),
     re.compile(r"menjamin\s+(fyp|viral)\b", re.I),
     re.compile(r"jaminan\s+(fyp|viral)\b", re.I),
+    re.compile(r"guaranteed\s+(to\s+(go|hit|reach)\s+)?(fyp|viral)\b", re.I),
+    re.compile(r"guarantee[sd]?\s+(to\s+(go|hit|reach)\s+)?(fyp|viral)\b", re.I),
+    re.compile(r"guaranteeing\s+(fyp|viral)\b", re.I),
+    re.compile(r"(fyp|viral)\s+guarantee[sd]?\b", re.I),
+    re.compile(r"will\s+(definitely|certainly|surely)\s+(go\s+)?(fyp|viral)\b", re.I),
+    re.compile(r"(sure|certain)\s+to\s+(go\s+)?(fyp|viral)\b", re.I),
+    re.compile(r"100%\s+(fyp|viral)\b", re.I),
 ]
-# Baris yang MENYEBUT frasa itu sebagai larangan/penolakan, bukan janji —
-# dikecualikan (semua kemunculan frasa itu di repo v2.0.0 adalah penyebutan
-# larangan semacam ini; probe 4 Des 2026: 21 kemunculan, 0 janji positif).
+# Lines that MENTION the phrase as a ban/rejection, not a promise — exempt
+# (every occurrence of the phrase in repo v2.0.0 is such a ban mention;
+# probe 4 Dec 2026: 21 occurrences, 0 positive promises). Indonesian and
+# English negation words; English ones are space-padded where a bare
+# substring would match inside other words ("no" in "now").
 CLAIM_NEGATION_WORDS = (
     "tidak", "tanpa", "jangan", "bukan", "dilarang", "larangan",
     "menolak", "tolak", "0 klaim",
+    " not ", " no ", "never", "don't", "do not", "without", "prohibit",
+    "banned", "ban on", "reject", "0 claim", "no guarantee",
+    '0 "', "zero claims", "no claims",
 )
 
-# File yang dikecualikan dari cek path pribadi (dokumen historis bertanggal).
+# Files exempt from the personal-path check (dated historical documents).
 PERSONAL_EXEMPT = {"docs/AUDIT.md", "docs/TESTING.md"}
-# Pola email yang diizinkan (placeholder generik + alamat pengirim SISTEM
-# publik yang memang diizinkan di repo: no-reply@whop.com,
-# noreply@contentrewards.com — bukan email pribadi).
+# Allowed email patterns (generic placeholders + public SYSTEM sender
+# addresses that are allowed in the repo: no-reply@whop.com,
+# noreply@contentrewards.com — not personal emails).
 EMAIL_ALLOW = ("@example.com", "@example.org", "@example.net", "@example.invalid")
 EMAIL_ALLOW_EXACT = {"no-reply@whop.com", "noreply@contentrewards.com"}
 
@@ -92,7 +111,7 @@ def rel(path: str, root: str) -> str:
 
 def check_frontmatter(path: str, lines: list[str], r: str) -> None:
     if not lines or lines[0].strip() != "---":
-        errors.append(f"{r}: tidak ada YAML frontmatter (baris 1 harus '---')")
+        errors.append(f"{r}: no YAML frontmatter (line 1 must be '---')")
         return
     end = None
     for i in range(1, min(len(lines), 30)):
@@ -100,34 +119,34 @@ def check_frontmatter(path: str, lines: list[str], r: str) -> None:
             end = i
             break
     if end is None:
-        errors.append(f"{r}: frontmatter tidak ditutup '---'")
+        errors.append(f"{r}: frontmatter not closed with '---'")
         return
     head = "\n".join(lines[1:end])
-    # Parse YAML secara ketat — JANGAN hanya cek keberadaan 'name:'/'description:'
-    # dengan regex: deskripsi tanpa kutip yang mengandung ': ' lolos regex tapi
-    # gagal di-parse GitHub ("mapping values are not allowed") — bug 4 Des 2026
-    # yang merusak 4 dari 8 frontmatter (clip-production, editing-advanced,
-    # fyp-strategy, clip-performance-loop).
+    # Parse YAML strictly — do NOT just regex-check for 'name:'/'description:'
+    # presence: an unquoted description containing ': ' passes the regex but
+    # fails to parse on GitHub ("mapping values are not allowed") — the
+    # 4 Dec 2026 bug that broke 4 of 8 frontmatters (clip-production,
+    # editing-advanced, fyp-strategy, clip-performance-loop).
     if yaml is None:
-        errors.append(f"{r}: PyYAML tidak terpasang — frontmatter tidak bisa divalidasi (pip install pyyaml)")
+        errors.append(f"{r}: PyYAML not installed — frontmatter cannot be validated (pip install pyyaml)")
     else:
         try:
             data = yaml.safe_load(head)
         except yaml.YAMLError as e:
-            errors.append(f"{r}: frontmatter YAML tidak valid: {e}")
+            errors.append(f"{r}: invalid frontmatter YAML: {e}")
             data = None
         if data is not None:
             if not isinstance(data, dict):
-                errors.append(f"{r}: frontmatter harus mapping YAML (name/description)")
+                errors.append(f"{r}: frontmatter must be a YAML mapping (name/description)")
             else:
                 if not data.get("name"):
-                    errors.append(f"{r}: frontmatter tidak punya 'name:'")
+                    errors.append(f"{r}: frontmatter has no 'name:'")
                 if not data.get("description"):
-                    errors.append(f"{r}: frontmatter tidak punya 'description:'")
+                    errors.append(f"{r}: frontmatter has no 'description:'")
     if len(lines) > 300:
-        errors.append(f"{r}: {len(lines)} baris — SKILL.md harus <= 300 baris")
+        errors.append(f"{r}: {len(lines)} lines — SKILL.md must be <= 300 lines")
     elif len(lines) > 280:
-        warnings.append(f"{r}: {len(lines)} baris — mendekati batas 300")
+        warnings.append(f"{r}: {len(lines)} lines — approaching the 300 limit")
 
 
 def check_links(path: str, lines: list[str], r: str, root: str) -> None:
@@ -142,7 +161,7 @@ def check_links(path: str, lines: list[str], r: str, root: str) -> None:
                 continue
             full = os.path.normpath(os.path.join(base, target))
             if not os.path.exists(full):
-                errors.append(f"{r}:{i}: tautan relatif rusak -> {target}")
+                errors.append(f"{r}:{i}: broken relative link -> {target}")
 
 
 def check_personal(path: str, lines: list[str], r: str) -> None:
@@ -150,9 +169,9 @@ def check_personal(path: str, lines: list[str], r: str) -> None:
         return
     for i, line in enumerate(lines, 1):
         if re.search(r"/home/[^/\s]+", line) or re.search(r"/Users/[^/\s]+", line):
-            errors.append(f"{r}:{i}: path pribadi terdeteksi: {line.strip()[:90]}")
+            errors.append(f"{r}:{i}: personal path detected: {line.strip()[:90]}")
         if "C:\\Users" in line:
-            errors.append(f"{r}:{i}: path pribadi Windows terdeteksi")
+            errors.append(f"{r}:{i}: Windows personal path detected")
         for m in EMAIL_RE.finditer(line):
             addr = m.group(0)
             if addr in EMAIL_ALLOW_EXACT:
@@ -161,7 +180,7 @@ def check_personal(path: str, lines: list[str], r: str) -> None:
                 continue
             if "<" in line[max(0, m.start() - 1):m.start()]:
                 continue
-            errors.append(f"{r}:{i}: email asli terdeteksi: {addr}")
+            errors.append(f"{r}:{i}: real email detected: {addr}")
 
 
 def check_recipes(path: str, lines: list[str], r: str) -> None:
@@ -192,17 +211,19 @@ def check_recipes(path: str, lines: list[str], r: str) -> None:
             after = "\n".join(lines[j + 1:j + 4]) if j + 1 < n else ""
             if not (LABEL_RE.search(before) or LABEL_RE.search(after)):
                 errors.append(
-                    f"{r}:{i + 1}: resep tanpa label status "
-                    "[teruji]/[dari-repo]/[perlu-verifikasi]"
+                    f"{r}:{i + 1}: recipe without a status label "
+                    "[teruji]/[dari-repo]/[perlu-verifikasi] "
+                    "(or [tested]/[from-repo]/[needs-verification])"
                 )
-        # Cek 6 (v3.0.0): resep BARU di luar cakupan FAIL di atas — perintah
-        # ffprobe / npx remotion / scenedetect, atau ffmpeg/yt-dlp dalam tag
-        # bahasa lain. Label boleh di dalam blok (mis. komentar `# [teruji]`,
-        # seperti remotion-shorts/SKILL.md:149). Tanpa label -> WARN.
-        # Jendela sebelum/sesudah DIPOTONG di batas fence: label milik blok
-        # tetangga (yang tutup/buka dalam jendela) tidak boleh diwarisi —
-        # tanpa pemotongan ini, blok tanpa label yang berdiri tepat sebelum
-        # blok berlabel lolos diam-diam (ditemukan saat uji negatif).
+        # Check 6 (v3.0.0): NEW recipes outside the FAIL scope above —
+        # ffprobe / npx remotion / scenedetect commands, or ffmpeg/yt-dlp in
+        # another language tag. The label may be inside the block (e.g. a
+        # `# [teruji]` comment, as in remotion-shorts/SKILL.md:149).
+        # No label -> WARN.
+        # The before/after window is CUT at fence boundaries: a neighbouring
+        # block's label (closing/opening inside the window) must not be
+        # inherited — without this cut, an unlabeled block standing right
+        # before a labeled block passes silently (found in negative testing).
         if not needs_label and RECIPE_CMD_RE.search(text):
             before_lines = lines[max(0, i - 6):i]
             cut = [k for k, ln in enumerate(before_lines)
@@ -219,21 +240,22 @@ def check_recipes(path: str, lines: list[str], r: str) -> None:
             if not (LABEL_RE.search(before) or LABEL_RE.search(after)
                     or LABEL_RE.search(text)):
                 warnings.append(
-                    f"{r}:{i + 1}: resep baru tanpa label status "
-                    "[teruji]/[dari-repo]/[perlu-verifikasi]"
+                    f"{r}:{i + 1}: new recipe without a status label "
+                    "[teruji]/[dari-repo]/[perlu-verifikasi] "
+                    "(or [tested]/[from-repo]/[needs-verification])"
                 )
         i = j + 1
 
 
 def check_last_verified(path: str, lines: list[str], r: str) -> None:
-    """Cek 7 (v3.0.0): `last_verified:` yang sudah >120 hari -> WARN.
-    Berlaku untuk SEMUA file .md, bukan hanya campaign — tanggal
-    verifikasi yang basi menyesatkan pembaca sama bahayanya di skill
-    mana pun. Placeholder `YYYY-MM-DD` tidak cocok dengan regex.
-    Sengaja TIDAK ada peringatan tanggal "masa depan": jam VM berjalan
-    UTC sementara tanggal repo memakai WIB (4 Des 2026 03:xx WIB =
-    3 Des 2026 20:xx UTC), sehingga tanggal hari ini di WIB terbaca
-    "besok" oleh date.today() UTC — itu bukan kesalahan isi."""
+    """Check 7 (v3.0.0): `last_verified:` older than 120 days -> WARN.
+    Applies to ALL .md files, not just campaigns — a stale verification
+    date misleads readers just as much in any skill. The `YYYY-MM-DD`
+    placeholder does not match the regex.
+    Deliberately NO "future date" warning: the VM clock runs UTC while
+    repo dates use WIB (4 Dec 2026 03:xx WIB = 3 Dec 2026 20:xx UTC), so
+    today's WIB date reads as "tomorrow" to UTC date.today() — that is
+    not a content error."""
     today = date.today()
     for i, line in enumerate(lines, 1):
         for m in LAST_VERIFIED_RE.finditer(line):
@@ -241,31 +263,32 @@ def check_last_verified(path: str, lines: list[str], r: str) -> None:
             age = (today - d).days
             if age > LAST_VERIFIED_MAX_AGE_DAYS:
                 warnings.append(
-                    f"{r}:{i}: last_verified {d} sudah {age} hari "
-                    f"(>120 hari) — cek ulang"
+                    f"{r}:{i}: last_verified {d} is {age} days old "
+                    f"(>120 days) — re-check"
                 )
 
 
 def check_guarantee_claims(path: str, lines: list[str], r: str) -> None:
-    """Cek 8 (v3.0.0): larangan klaim jaminan FYP/viral -> FAIL.
-    Hanya janji positif yang ditangkap; baris yang menyebut frasa itu
-    sebagai larangan/penolakan (mengandung kata di CLAIM_NEGATION_WORDS)
-    dikecualikan — lihat daftar di atas. Penolakan boleh berada di baris
-    SEBELUMNYA: kalimat penolakan sering terbungkus dua baris (mis.
-    "...Tidak ada teknik di sini" / "> yang menjamin FYP/viral." di
-    clipkit.md) — tanpa jendela ini, penolakan yang terbungkus ikut FAIL.
-    Jendela HANYA ke belakang (1 baris), bukan ke depan: janji positif
-    tidak boleh diselamatkan oleh penolakan di baris berikutnya."""
+    """Check 8 (v3.0.0): banned FYP/viral guarantee claims -> FAIL.
+    Only positive promises are caught; lines mentioning the phrase as a
+    ban/rejection (containing a CLAIM_NEGATION_WORDS word) are exempt —
+    see the list above. The rejection may be on the PREVIOUS line:
+    rejection sentences often wrap over two lines (e.g.
+    "...Tidak ada teknik di sini" / "> yang menjamin FYP/viral." in
+    clipkit.md) — without this window, a wrapped rejection would FAIL.
+    The window looks BACK only (1 line), not forward: a positive promise
+    must not be rescued by a rejection on the next line."""
     for i, line in enumerate(lines, 1):
         if not any(p.search(line) for p in CLAIM_RE_LIST):
             continue
-        context = line.lower()
+        # Space-padded so " no "/" not " also match at line start/end.
+        context = " " + line.lower() + " "
         if i >= 2:
-            context = lines[i - 2].lower() + " " + context
+            context = " " + lines[i - 2].lower() + " " + context
         if any(w in context for w in CLAIM_NEGATION_WORDS):
             continue
         errors.append(
-            f"{r}:{i}: klaim jaminan FYP/viral dilarang: {line.strip()[:90]}"
+            f"{r}:{i}: banned FYP/viral guarantee claim: {line.strip()[:90]}"
         )
 
 
@@ -273,11 +296,11 @@ def check_campaigns(root: str) -> None:
     path = os.path.join(root, "skills/whop-clip-ship/campaign-rules.md")
     r = "skills/whop-clip-ship/campaign-rules.md"
     if not os.path.exists(path):
-        errors.append(f"{r}: file tidak ditemukan")
+        errors.append(f"{r}: file not found")
         return
     with open(path, encoding="utf-8") as f:
         text = f.read()
-    # Bagi per campaign: heading level 2/3 yang menyebut nama campaign.
+    # Split per campaign: level 2/3 headings naming a campaign.
     sections = re.split(r"(?m)^#{2,3}\s+", text)
     today = date.today()
     found = 0
@@ -285,32 +308,32 @@ def check_campaigns(root: str) -> None:
         head = sec.split("\n", 1)[0].strip().lower()
         if not any(k in head for k in ("mumford", "ella", "slash")):
             continue
-        # Abaikan bagian arsip (heading mengandung 'arsip').
-        if "arsip" in head:
+        # Ignore archive sections (heading contains 'arsip'/'archive').
+        if "arsip" in head or "archive" in head:
             continue
         found += 1
         if "status:" not in sec:
-            errors.append(f"{r} [{head}]: tidak ada 'status:'")
+            errors.append(f"{r} [{head}]: no 'status:'")
         m = re.search(r"last_verified:\s*(\d{4})-(\d{2})-(\d{2})", sec)
         if not m:
-            errors.append(f"{r} [{head}]: tidak ada 'last_verified: YYYY-MM-DD'")
+            errors.append(f"{r} [{head}]: no 'last_verified: YYYY-MM-DD'")
         else:
             d = date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
             if (today - d).days > 120:
                 warnings.append(
-                    f"{r} [{head}]: last_verified {d} sudah >120 hari — cek live"
+                    f"{r} [{head}]: last_verified {d} is >120 days old — check live"
                 )
         m2 = re.search(r"expires:\s*(\d{4})-(\d{2})-(\d{2})", sec)
         if m2:
             d2 = date(int(m2.group(1)), int(m2.group(2)), int(m2.group(3)))
             status = re.search(r"status:\s*(\w+)", sec)
             st = status.group(1) if status else "?"
-            if d2 < today and st in ("aktif", "kandidat"):
+            if d2 < today and st in ("aktif", "kandidat", "active", "candidate"):
                 errors.append(
-                    f"{r} [{head}]: expires {d2} sudah lewat tapi status '{st}'"
+                    f"{r} [{head}]: expires {d2} has passed but status is '{st}'"
                 )
     if found == 0:
-        warnings.append(f"{r}: tidak ada blok campaign (Mumford/Ella/Slash)")
+        warnings.append(f"{r}: no campaign blocks (Mumford/Ella/Slash)")
 
 
 def main() -> int:
@@ -339,8 +362,8 @@ def main() -> int:
         print(f"WARN: {w}")
     for e in errors:
         print(f"FAIL: {e}")
-    print(f"\n{len(md_files)} file .md diperiksa: "
-          f"{len(errors)} gagal, {len(warnings)} peringatan")
+    print(f"\n{len(md_files)} .md files checked: "
+          f"{len(errors)} failed, {len(warnings)} warnings")
     return 1 if errors else 0
 
 

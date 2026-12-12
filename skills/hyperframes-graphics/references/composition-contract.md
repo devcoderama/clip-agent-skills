@@ -1,144 +1,144 @@
-# Kontrak Komposisi HyperFrames (adaptasi pipeline klip)
+# HyperFrames Composition Contract (clip pipeline adaptation)
 
-Ringkasan kontrak render resmi HyperFrames (skill `/hyperframes`,
-`references/format.md` di repo `heygen-com/hyperframes`) yang disesuaikan
-ke segmen vertikal 1080x1920. Bila bertentangan, kontrak resmi yang berlaku
-— tapi angka di sini adalah yang teruji di pipeline ini.
+Summary of the official HyperFrames render contract (skill `/hyperframes`,
+`references/format.md` in the `heygen-com/hyperframes` repo) adapted
+to vertical 1080x1920 segments. On conflict, the official contract wins
+— but the numbers here are the ones tested in this pipeline.
 
-## Bentuk proyek
+## Project shape
 
-- `index.html` = komposisi root: menyatakan variabel, me-mount satu scene
-  per sub-komposisi dari `compositions/`. Media + font di `assets/`.
-- Proyek baru: `npx hyperframes init <dir> --resolution portrait
-  --non-interactive --skip-skills` [perlu-verifikasi untuk flag di luar
-  yang teruji di SKILL.md §5.1].
-- Beri host, root scene, dan kunci timeline id yang SAMA. Id host yang
-  berbeda dari scene-nya membuat tiap render menunggu 45 detik per scene
-  lalu menampilkan frame statis.
-- Root scene di-`style` dengan `inset: 0`, jangan piksel hardcode; kanvas
-  adalah `data-width` × `data-height`.
-- Id harus unik di seluruh halaman hasil rakitan (beri prefix,
-  mis. `#intro-title`). Timeline satu scene tidak bisa menjangkau elemen
-  di luar file-nya.
+- `index.html` = root composition: declares variables, mounts one scene
+  per sub-composition from `compositions/`. Media + fonts in `assets/`.
+- New project: `npx hyperframes init <dir> --resolution portrait
+  --non-interactive --skip-skills` [needs-verification for flags beyond
+  those tested in SKILL.md §5.1].
+- Give host, scene root, and timeline key the SAME id. A host id that
+  differs from its scene makes every render wait 45 seconds per scene
+  then show a static frame.
+- Style the scene root with `inset: 0`, don't hardcode pixels; canvas
+  is `data-width` × `data-height`.
+- Ids must be unique across the assembled page (prefix them,
+  e.g. `#intro-title`). One scene's timeline can't reach elements
+  outside its file.
 
-## Atribut yang paling dipakai
+## Most-used attributes
 
-| Atribut | Arti |
+| Attribute | Meaning |
 |---|---|
-| `data-start`, `data-duration` | Detik, lokal ke file yang mendeklarasikan elemen |
-| `data-track-index` | Lane Studio saja (lihat Lane); urutan gambar = CSS `z-index` |
-| `data-track-kind` | `graphics` atau `captions` pada host scene (video/audio dari tag-nya) |
-| `data-composition-src`, `data-variable-values` | Mount file scene; nilai variabel per mount (objek JSON) |
-| `data-media-start` | Offset ke dalam media sumber (trim) |
-| `data-playback-rate` | Kecepatan konstan, 0,1–10 |
-| `data-has-audio="true"` | `<video>` menyimpan suaranya; `<video>` berwaktu tanpa ini atau `muted` = gagal lint |
-| `data-volume`, `data-fade-in`, `data-fade-out` | Gain (1 = 0 dB, maks 3,98 = +12 dB) + fade tepi |
-| `data-hidden` | Disembunyikan di preview dan render; bisa dikembalikan |
-| `data-no-timeline` | Pada root komposisi still: tidak ada timeline yang ditunggu |
+| `data-start`, `data-duration` | Seconds, local to the file declaring the element |
+| `data-track-index` | Studio lane only (see Lanes); draw order = CSS `z-index` |
+| `data-track-kind` | `graphics` or `captions` on the scene host (video/audio from their tags) |
+| `data-composition-src`, `data-variable-values` | Mount a scene file; per-mount variable values (JSON object) |
+| `data-media-start` | Offset into source media (trim) |
+| `data-playback-rate` | Constant speed, 0,1–10 |
+| `data-has-audio="true"` | `<video>` keeps its sound; a timed `<video>` without this or `muted` = lint failure |
+| `data-volume`, `data-fade-in`, `data-fade-out` | Gain (1 = 0 dB, max 3,98 = +12 dB) + edge fades |
+| `data-hidden` | Hidden in preview and render; can be restored |
+| `data-no-timeline` | On a still composition root: no timeline to wait for |
 
-## Lane
+## Lanes
 
-`data-track-index` tidak mengubah render; itu cara edit dibaca di Studio.
-Klip yang tidak pernah tumpang-tindih berbagi satu lane:
+`data-track-index` doesn't change the render; it's how edits read in Studio.
+Clips that never overlap share one lane:
 
-- Scene dan bagian full-frame berurutan: satu lane.
-- Overlay, kartu, dan caption di atas scene: lane berikutnya; satu lagi
-  hanya bila dua overlay tumpang-tindih.
-- Tiap efek suara: satu lane; musik: lane sendiri; voice: lane sendiri.
-- Klip baru masuk lane terendah sejenisnya yang tidak tumpang-tindih —
-  jangan buat lane baru untuk tiap klip.
+- Sequential scenes and full-frame parts: one lane.
+- Overlays, cards, and captions over a scene: next lane; one more
+  only if two overlays overlap.
+- Each sound effect: one lane; music: its own lane; voice: its own lane.
+- A new clip goes in the lowest same-kind lane that doesn't overlap —
+  don't create a new lane for every clip.
 
-## Variabel
+## Variables
 
-- Deklarasikan array `{id, type, label, default}`: variabel video di
-  `<html>` `index.html`, variabel scene/block di `<html>` (atau elemen
-  root) file-nya. Tipe: `string`, `number`, `color`, `boolean`, `enum`.
-- Bind tanpa skrip: `data-var-text="id"`, `data-var-src="id"`,
-  `var(--id)` di CSS; untuk logika, `window.__hyperframes.getVariables()`
-  sekali saat init.
-- Nilai adalah objek berkunci id. Host `data-variable-values` mengatur
-  satu mount; panel Variables Studio dan batch render hanya mengatur
-  variabel root — jadi untuk memvariasikan satu block, ubah nilai host-nya.
-  Variabel tidak bisa mengubah `data-duration` root.
+- Declare an array of `{id, type, label, default}`: video variables in
+  the `<html>` of `index.html`, scene/block variables in the `<html>` (or root
+  element) of their file. Types: `string`, `number`, `color`, `boolean`, `enum`.
+- Bind without script: `data-var-text="id"`, `data-var-src="id"`,
+  `var(--id)` in CSS; for logic, `window.__hyperframes.getVariables()`
+  once at init.
+- Values are objects keyed by id. Host `data-variable-values` sets
+  one mount; the Studio Variables panel and batch render only set
+  root variables — so to vary one block, change its host values.
+  Variables can't change the root `data-duration`.
 
-## Font
+## Fonts
 
-- Bawaan (resolve by name): Inter, Montserrat, Outfit, Nunito, Oswald,
+- Built-in (resolve by name): Inter, Montserrat, Outfit, Nunito, Oswald,
   League Gothic, Archivo Black, Space Mono, IBM Plex Mono, JetBrains Mono,
   EB Garamond, Playfair Display, Source Code Pro, Noto Sans JP, Roboto,
-  Open Sans, Lato, Poppins. Font sistem umum (Helvetica, Arial, Times,
-  Menlo, dsb.) ditukar ke yang terdekat dari daftar ini.
-- Bundle hanya berisi teks Latin di beberapa weight per family (Inter:
-  400, 700, 900). Family lain butuh `@font-face` ke file di `assets/fonts/`.
-  Contoh ini memakai Arial (ditukar ke family bawaan terdekat saat render)
-  agar tanpa dependensi font eksternal.
+  Open Sans, Lato, Poppins. Common system fonts (Helvetica, Arial, Times,
+  Menlo, etc.) are swapped to the nearest from this list.
+- The bundle only contains Latin text in a few weights per family (Inter:
+  400, 700, 900). Other families need `@font-face` to files in `assets/fonts/`.
+  This example uses Arial (swapped to the nearest built-in family at render)
+  to avoid external font dependencies.
 
-## Timing dan timeline
+## Timing and timelines
 
-- Klip tampil pada `[start, start + duration)`: end state yang mendarat
-  tepat di ujung tidak pernah ter-render.
-- Hanya timeline root komposisi yang paused; timeline bersarang di
-  dalamnya tidak. Jangan pernah `tl.play()`.
-- Clock scene mulai dari 0 pada `data-start` host-nya; `data-start` media
-  lokal ke komposisinya. `<video>`/`<audio>` tanpa `data-duration`
-  memainkan panjang penuhnya; `<img>` tanpa durasi bertahan 3 detik.
-- Slot host `data-duration` = slot scene: timeline scene yang lebih pendek
-  menahan frame terakhirnya; slot lebih pendek dari video jadi blank saat
-  berakhir.
-- `data-start="intro + 0.5"` mulai setelah `intro` berakhir (spasi wajib).
-  Typo / id hilang / siklus diam-diam jadi 0 — snapshot apa yang di-time
-  dengan cara ini.
-- Klip bersarang di dalam elemen berwaktu lain menghitung `data-start`
-  dari komposisi, bukan dari elemen itu, dan hanya tampil selama elemen
-  itu tampil.
-- `npx hyperframes timeline --json` [perlu-verifikasi] mendaftar tiap klip
-  per jenis dengan `absStart`, `absEnd`, `file`, `src`, `playbackRate`,
-  `nested`, `host`, `durationSource` — baca itu daripada membuka tiap file.
+- Clips show on `[start, start + duration)`: an end state landing
+  exactly at the end is never rendered.
+- Only the root composition timeline is paused; nested timelines inside
+  it aren't. Never `tl.play()`.
+- The scene clock starts from 0 at its host's `data-start`; media `data-start`
+  is local to its composition. `<video>`/`<audio>` without `data-duration`
+  play their full length; `<img>` without duration lasts 3 seconds.
+- Host `data-duration` slot = scene slot: a shorter scene timeline
+  holds its last frame; a slot shorter than the video goes blank when it
+  ends.
+- `data-start="intro + 0.5"` starts after `intro` ends (spaces mandatory).
+  Typos / missing ids / cycles silently become 0 — snapshot anything timed
+  this way.
+- A clip nested inside another timed element counts `data-start`
+  from the composition, not from that element, and only shows while that
+  element shows.
+- `npx hyperframes timeline --json` [needs-verification] lists each clip
+  by kind with `absStart`, `absEnd`, `file`, `src`, `playbackRate`,
+  `nested`, `host`, `durationSource` — read that instead of opening every file.
 
-## Safe zone vertikal (teruji di contoh burn-title)
+## Vertical safe zone (tested in the burn-title example)
 
-- Teks kunci di dalam kotak 80% title-safe; konten di dalam 90%
-  action-safe. Studio menggambar panduannya — jangan tambah garis sendiri.
-- Hasil ukur contoh (1080x1920, `hyperframes check`):
-  - Judul "BURN" 220 px lolos; 240 px + letter-spacing 6 px kena tepi
-    kanan (YouTube Shorts).
-  - Subjudul "24 BASSOONS" 56 px + letter-spacing 10 px kena tepi kanan
-    (TikTok); lolos di 52 px + letter-spacing 4 px.
-  - Lower third di `y≈1242–1437` (margin bawah 480 px) MASIH kena tepi
-    bawah (TikTok, Reels, Shorts); lolos setelah naik ke `y≈1010–1220`
-    (margin bawah 700 px). Teks di `x=60` kena tepi kiri (TikTok, Reels);
-    lolos di `x=134`.
-- `letter-spacing` menambah lebar kotak teks ke kanan (termasuk spasi
-  setelah glyph terakhir) — kecilkan spacing sebelum mengecilkan font.
+- Key text inside the 80% title-safe box; content inside 90%
+  action-safe. Studio draws its guides — don't add your own lines.
+- Measured example results (1080x1920, `hyperframes check`):
+  - Title "BURN" 220 px passes; 240 px + letter-spacing 6 px hits the right
+    edge (YouTube Shorts).
+  - Subtitle "24 BASSOONS" 56 px + letter-spacing 10 px hits the right edge
+    (TikTok); passes at 52 px + letter-spacing 4 px.
+  - Lower third at `y≈1242–1437` (bottom margin 480 px) STILL hits the
+    bottom edge (TikTok, Reels, Shorts); passes after rising to `y≈1010–1220`
+    (bottom margin 700 px). Text at `x=60` hits the left edge (TikTok, Reels);
+    passes at `x=134`.
+- `letter-spacing` widens the text box to the right (including the space
+  after the last glyph) — shrink spacing before shrinking the font.
 
-## Opt-out audit layout
+## Layout audit opt-outs
 
-`check` mengukur kotak pada waktu sampel; `overflow: hidden` tidak
-membungkam temuan. Pakai opt-out tersempit:
+`check` measures boxes at sample times; `overflow: hidden` doesn't
+silence findings. Use the narrowest opt-out:
 
-| Atribut | Membungkam |
+| Attribute | Silences |
 |---|---|
-| `data-layout-allow-overflow` | Overflow pada elemen + semua descendant, termasuk cek teks terpotong — taruh di wrapper dekoratif terkecil |
-| `data-layout-bleed="true"` | Satu crop teks utama yang disengaja |
-| `data-layout-allow-overlap` | Layering teks yang disengaja, pada block itu saja (tidak diwariskan) |
-| `data-layout-allow-occlusion` | Elemen yang memang menutupi teks |
-| `data-layout-allow-caption-zone` | Copy yang disengaja di pita caption |
-| `data-layout-ignore` | Elemen dekoratif yang tidak pernah diaudit |
+| `data-layout-allow-overflow` | Overflow on the element + all descendants, including clipped-text checks — put it on the smallest decorative wrapper |
+| `data-layout-bleed="true"` | One intentional main-text crop |
+| `data-layout-allow-overlap` | Intentional text layering, on that block only (not inherited) |
+| `data-layout-allow-occlusion` | An element that deliberately covers text |
+| `data-layout-allow-caption-zone` | Intentional copy in the caption band |
+| `data-layout-ignore` | Decorative element that is never audited |
 
-## Error lint yang paling sering ditemui
+## Most common lint errors
 
-| Aturan | Perbaikan |
+| Rule | Fix |
 |---|---|
-| `video_missing_muted` | `<video>` berwaktu diberi `data-has-audio="true"` atau `muted` |
-| `gsap_css_transform_conflict` | Set state awal di dalam tween (`gsap.fromTo`), bukan CSS `transform` |
-| `gsap_animates_clip_element` | Animasikan anak `.clip`, atau `opacity`-nya |
-| `video_nested_in_timed_element` | Time `<video>`-nya; wrapper tetap tak berwaktu |
-| `media_missing_id`, `media_crossorigin_breaks_preview` | Tiap `<audio>` diberi `id`; buang `crossorigin` |
-| `gsap_timeline_registered_before_async_build` | Daftarkan timeline di akhir callback async |
-| `standalone_composition_wrapped_in_template` | Hanya file scene yang memakai `<template>` |
-| `subcomposition_root_styled_by_class` | Style root scene sebagai `#root` |
-| `subcomposition_blanks_before_host` | Buat slot scene mencakup waktu ia harus tampil |
-| `clip_ends_past_root_duration` | Naikkan `data-duration` root |
-| `sweep_static` | Video 3 dtk+ tanpa perubahan visual: sebarkan gerakan, atau tandai komposisi still `data-no-timeline` |
-| `missing_data_no_timeline` | Root/host tanpa timeline: tambah `data-no-timeline`, atau tiap render menunggu 45 dtk |
-| `nested_structure_needs_subcomposition` | Elemen `.clip` berisi `<div>` bersarang — pindahkan ke sub-komposisi `compositions/` (warning; diterima untuk contoh satu-file) |
+| `video_missing_muted` | Give the timed `<video>` `data-has-audio="true"` or `muted` |
+| `gsap_css_transform_conflict` | Set initial state inside the tween (`gsap.fromTo`), not CSS `transform` |
+| `gsap_animates_clip_element` | Animate `.clip` children, or its `opacity` |
+| `video_nested_in_timed_element` | Time the `<video>`; wrapper stays untimed |
+| `media_missing_id`, `media_crossorigin_breaks_preview` | Give each `<audio>` an `id`; remove `crossorigin` |
+| `gsap_timeline_registered_before_async_build` | Register the timeline at the end of the async callback |
+| `standalone_composition_wrapped_in_template` | Only scene files use `<template>` |
+| `subcomposition_root_styled_by_class` | Style the scene root as `#root` |
+| `subcomposition_blanks_before_host` | Make the scene slot cover the time it must show |
+| `clip_ends_past_root_duration` | Raise the root `data-duration` |
+| `sweep_static` | Video 3 s+ with no visual change: spread motion, or mark the still composition `data-no-timeline` |
+| `missing_data_no_timeline` | Root/host without timeline: add `data-no-timeline`, or every render waits 45 s |
+| `nested_structure_needs_subcomposition` | `.clip` element containing nested `<div>` — move it to a `compositions/` sub-composition (warning; accepted for the single-file example) |

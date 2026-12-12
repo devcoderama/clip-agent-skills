@@ -1,9 +1,10 @@
 # clip-agent-skills (English summary)
 
-> This is a short English summary. The full documentation — and all skill
-> content — is in Bahasa Indonesia; start with [`README.md`](README.md).
-> Skill files themselves stay in Indonesian by design (consistent with the
-> rest of the pack).
+> This is a short summary. The full documentation — [`README.md`](README.md)
+> and all skill content — is in English (skill files are written in English
+> to save tokens; always reply to the user in the user's language, and clip
+> content stays in the audience's language). Start with `README.md` for the
+> complete guide, including the `clipcore` Rust binary install.
 
 Skill pack for an AI agent (Muse or any other agent) that does **Whop Clip
 Ship clipping** and **short-form video editing**. Clone the repo, read the
@@ -37,7 +38,9 @@ whop-clip-ship = paid-campaign flow (campaign rules beat growth tactics).
 
 `clipkit.py` is the v3 orchestrator: one command runs the whole production
 pipeline from `moments.json`, reads `config.yaml`, logs every step, and can
-resume if interrupted.
+resume if interrupted. Deterministic work (karaoke ASS, loudness, QA,
+preflight, enhance) runs in `clipcore`, a small Rust binary — install it
+first (`cd core && cargo build --release`, see `README.md` / `core/README.md`).
 
 ## Quickstart (5 minutes — your first clip)
 

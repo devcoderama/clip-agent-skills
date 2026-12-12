@@ -1,79 +1,79 @@
-# Template `sources.md` — WAJIB per video (Remotion Shorts)
+# `sources.md` Template — REQUIRED per video (Remotion Shorts)
 
-> Salin file ini menjadi `sources.md` di folder kerja tiap video, isi
-> semua bagian, dan JANGAN render final sebelum terisi penuh.
-> Aturan: `../SKILL.md` §5.2 + `../../references/policies.md` §4.
+> Copy this file as `sources.md` into each video's working folder, fill
+> every section, and do NOT render final until fully filled.
+> Rules: `../SKILL.md` §5.2 + `../../references/policies.md` §4.
 
-## Template (kosong)
+## Template (blank)
 
 ```markdown
-# Sources — <Judul video> (<tanggal>)
+# Sources — <Video title> (<date>)
 
-## Fakta
-| # | Klaim di naskah | Sumber tepercaya (URL) | Diverifikasi |
+## Facts
+| # | Claim in script | Trusted source (URL) | Verified |
 |---|---|---|---|
 | 1 | ... | ... | ... |
 
-## Gambar (satu baris per scene — gambar harus BERBEDA per scene, §5.3)
-| Scene | File | Sumber (URL halaman) | Lisensi | Atribusi |
+## Images (one row per scene — images must DIFFER per scene, §5.3)
+| Scene | File | Source (page URL) | License | Attribution |
 |---|---|---|---|---|
 | Hook | ... | ... | ... | ... |
 
 ## Audio
-| Peran | File | Sumber (URL halaman) | Lisensi | Atribusi |
+| Role | File | Source (page URL) | License | Attribution |
 |---|---|---|---|---|
-| Narasi TTS | ... | ElevenLabs / Piper (draf) / Google Cloud TTS | ... | ... |
-| Musik latar | ... | ... | ... | ... |
+| TTS narration | ... | ElevenLabs / Piper (draft) / Google Cloud TTS | ... | ... |
+| Background music | ... | ... | ... | ... |
 
-## Catatan
-- Narasi memakai TTS (bukan suara manusia direkam): <ya, ElevenLabs voice ...>.
-- Gambar AI: TIDAK ADA / ada di scene ... (bila ada: JANGAN dipakai).
+## Notes
+- Narration uses TTS (not recorded human voice): <yes, ElevenLabs voice ...>.
+- AI images: NONE / present in scene ... (if present: do NOT use).
 ```
 
-## Aturan pengambilan gambar
+## Image-sourcing rules
 
-- **Foto asli ≠ bebas pakai.** Foto jurnalistik / museum / arsip
-  tetap punya pemegang hak cipta — cek lisensi SEBELUM dipakai,
-  simpan buktinya di tabel di atas. Gambar tanpa lisensi yang jelas
-  = **jangan dipakai**.
-- Sumber yang umumnya aman (cek PER FILE, bukan per situs):
-  Wikimedia Commons (perhatikan lisensi tiap file + atribusi),
-  Unsplash/Pexels/Pixabay (baca ketentuan tiap situs), arsip
-  museum/lembaga yang menyatakan domain publik/CC.
-- **JANGAN:** gambar AI; gambar ber-watermark sumber; foto yang sama
-  di dua scene berurutan (re-zoom/re-tint); screenshot video orang
-  lain tanpa transformasi + atribusi.
-- Bila lisensi meminta atribusi (mis. CC BY): tulis nama kreator +
-  tautan + lisensi di `sources.md` DAN di deskripsi video.
+- **Real photo ≠ free to use.** Journalistic / museum / archive photos
+  still have copyright holders — check the license BEFORE use and keep
+  the evidence in the table above. Image without a clear license =
+  **do not use**.
+- Generally safe sources (check PER FILE, not per site):
+  Wikimedia Commons (note each file's license + attribution),
+  Unsplash/Pexels/Pixabay (read each site's terms), museum/institution
+  archives stating public domain/CC.
+- **NEVER:** AI images; watermarked source images; the same photo in
+  two consecutive scenes (re-zoom/re-tint); screenshots of others'
+  videos without transformation + attribution.
+- If the license requires attribution (e.g. CC BY): write creator name +
+  link + license in `sources.md` AND in the video description.
 
-## Contoh terisi (video "3 Sifat Gen Z", 3 Des 2026)
+## Filled example (video "3 Sifat Gen Z", 3 Dec 2026)
 
 ```markdown
 # Sources — 3 Sifat Gen Z yang Bikin Orang Tua Bingung (2026-12-03)
 
-## Fakta
-| # | Klaim di naskah | Sumber tepercaya (URL) | Diverifikasi |
+## Facts
+| # | Claim in script | Trusted source (URL) | Verified |
 |---|---|---|---|
 | 1 | 70% anak muda lebih milih chat daripada telepon; seperempat tidak pernah angkat telepon | Survei Uswitch 2024 (2.000 orang usia 18–34), via Psychology Today / BBC | 2026-12-03 |
 | 2 | Emoji 💀 menggantikan 😂 sebagai tanda ketawa di Gen Z | Emojipedia (Jeremy Burge, Jan 2021); CNN; The Guardian | 2026-12-03 |
 | 3 | 76% Gen Z mempercepat konten video | Studi Sky Broadband (Nov 2026, 2.000 dewasa) | 2026-12-03 |
 
-## Gambar
-| Scene | File | Sumber (URL halaman) | Lisensi | Atribusi |
+## Images
+| Scene | File | Source (page URL) | License | Attribution |
 |---|---|---|---|---|
-| Hook | genz-phone.jpg | <URL halaman foto> | <lisensi file> | <bila wajib> |
+| Hook | genz-phone.jpg | <photo page URL> | <file license> | <if required> |
 
 ## Audio
-| Peran | File | Sumber (URL halaman) | Lisensi | Atribusi |
+| Role | File | Source (page URL) | License | Attribution |
 |---|---|---|---|---|
-| Narasi TTS | narasi-genz-elevenlabs.mp3 | ElevenLabs, voice Senandika (custom) | Lisensi komersial paket berbayar | — |
-| Musik latar | — | — | — | — |
+| TTS narration | narasi-genz-elevenlabs.mp3 | ElevenLabs, voice Senandika (custom) | Lisensi komersial paket berbayar | — |
+| Background music | — | — | — | — |
 
-## Catatan
+## Notes
 - Narasi memakai TTS: ya, ElevenLabs voice Senandika.
 - Gambar AI: TIDAK ADA.
 ```
 
-(Catatan: baris gambar di contoh di atas memakai placeholder
-`<URL halaman foto>` / `<lisensi file>` — isi dengan URL + lisensi
-asli file yang benar-benar dipakai sebelum render final.)
+(Note: the image row in the example above uses placeholders
+`<photo page URL>` / `<file license>` — fill in the real URL + license
+of the file actually used before the final render.)

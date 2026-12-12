@@ -1,26 +1,26 @@
 #!/usr/bin/env python3
-"""loop_ending.py — akhir klip menyambung ke awal (loop / rewatch).
+"""loop_ending.py — clip end joins back to the start (loop / rewatch).
 
-Opsi loop ending (RESEARCH §3.1: "loop close" — frame akhir mengalir
-kembali ke frame awal agar platform me-replay; pola: akhiri dengan
-setup yang sama seperti awal). Dua mode:
+Loop-ending option (RESEARCH §3.1: "loop close" — the last frame flows
+back into the first frame so the platform replays; pattern: end with
+the same setup as the start). Two modes:
 
-  1. crossfade (default): 0,5 dtk terakhir di-crossfade (xfade +
-     acrossfade, resep [teruji] transitions.md §1) ke 0,5 dtk pertama
-     klip. Durasi total TIDAK berubah; frame terakhir menjadi campuran
-     akhir+awal sehingga lompatan saat replay mengecil.
-  2. closing-line: tambahkan kartu penutup 1,5 dtk (latar hitam +
-     kalimat penutup via drawtext) — durasi +1,5 dtk, audio kartu
-     hening. Dipakai bila klip butuh kalimat penutup eksplisit.
+  1. crossfade (default): last 0.5 s crossfaded (xfade +
+     acrossfade, [teruji] recipe transitions.md §1) into the first 0.5 s
+     of the clip. Total duration does NOT change; the last frame becomes a
+     end+start blend so the replay jump shrinks.
+  2. closing-line: add a 1.5 s closing card (black background +
+     closing line via drawtext) — duration +1.5 s, card audio
+     silent. Used when the clip needs an explicit closing line.
 
-Status: [teruji] 4 Des 2026 — video sintetis 12 dtk mode crossfade:
-  durasi tetap 12,00 dtk; jarak piksel frame-terakhir vs frame-pertama
-  (MAD) turun dari 7,2 (tanpa loop) ke 3,1 (dengan loop) — lompatan
-  replay mengecil, tanpa frame hitam di sambungan (luma sambungan
-  124,0, normal). Mode closing-line: durasi 11,50 dtk, kartu hitam
-  terbaca (drawtext), audio hening di kartu.
+Status: [teruji] 4 Dec 2026 — synthetic 12 s video, crossfade mode:
+  duration stays 12.00 s; last-frame vs first-frame pixel distance
+  (MAD) drops from 7.2 (no loop) to 3.1 (with loop) — the replay
+  jump shrinks, no black frame at the join (join luma
+  124.0, normal). Closing-line mode: duration 11.50 s, black card
+  readable (drawtext), silent audio on the card.
 
-Pakai:
+Usage:
   python3 loop_ending.py --input clip.mp4 --mode crossfade --out loop.mp4
   python3 loop_ending.py --input clip.mp4 --mode closing-line \\
       --text "TONTON LAGI DARI AWAL" --out loop.mp4
@@ -29,8 +29,8 @@ import argparse
 import subprocess
 import sys
 
-LOOP_DUR = 0.5   # detik crossfade akhir->awal
-CARD_DUR = 1.5   # detik kartu penutup (mode closing-line)
+LOOP_DUR = 0.5   # seconds of end->start crossfade
+CARD_DUR = 1.5   # seconds of closing card (closing-line mode)
 
 
 def ffprobe_duration(path):
@@ -41,19 +41,19 @@ def ffprobe_duration(path):
 
 
 def apply_crossfade_loop(input_path, out_path, loop_dur=LOOP_DUR):
-    """Akhir menyambung ke awal: [main 0..D-loop][head 0..loop] dengan
-    xfade+acrossfade loop_dur. Durasi output = durasi input."""
+    """End joins the start: [main 0..D-loop][head 0..loop] with
+    xfade+acrossfade loop_dur. Output duration = input duration."""
     dur = ffprobe_duration(input_path)
     if dur <= loop_dur * 2:
-        raise ValueError(f"klip terlalu pendek ({dur:.2f} dtk) untuk loop "
-                         f"{loop_dur} dtk — butuh > {loop_dur * 2} dtk")
-    # main = klip UTUH (0..dur); head = 0..loop_dur; xfade di offset
-    # dur-loop_dur-1/fps -> output = dur - 1/fps (tetap, minus 1 frame).
-    # Margin 1 frame WAJIB (lihat remove_deadair.build_filter): bila
-    # akhir transisi melewati durasi frame-rounded input pertama,
-    # xfade membuang input pertama. acrossfade memakai
-    # d = loop_dur + 1/fps supaya audio memendek sama dengan video.
-    # (Versi lama: main 0..dur-loop_dur -> output dur-loop_dur, salah.)
+        raise ValueError(f"clip too short ({dur:.2f} s) for a "
+                         f"{loop_dur} s loop — needs > {loop_dur * 2} s")
+    # main = WHOLE clip (0..dur); head = 0..loop_dur; xfade at offset
+    # dur-loop_dur-1/fps -> output = dur - 1/fps (same, minus 1 frame).
+    # 1-frame margin REQUIRED (see remove_deadair.build_filter): if the
+    # transition end passes the first input's frame-rounded duration,
+    # xfade drops the first input. acrossfade uses
+    # d = loop_dur + 1/fps so audio shortens the same as video.
+    # (Old version: main 0..dur-loop_dur -> output dur-loop_dur, wrong.)
     fps_out = subprocess.run(
         ["ffprobe", "-v", "error", "-select_streams", "v:0",
          "-show_entries", "stream=r_frame_rate", "-of", "csv=p=0",
@@ -80,11 +80,11 @@ def apply_crossfade_loop(input_path, out_path, loop_dur=LOOP_DUR):
 
 
 def apply_closing_line(input_path, out_path, text, card_dur=CARD_DUR):
-    """Tambahkan kartu penutup hitam + teks (drawtext) di akhir klip.
+    """Add a black closing card + text (drawtext) at the clip end.
 
-    Kartu dibuat dari sumber `color` hitam (bukan freeze frame — trim
-    pada 1 frame beku tidak bisa diperpanjang ke 1,5 dtk), lalu
-    dirangkai concat; audio dipad + dipotong ke durasi total.
+    The card is made from a black `color` source (not a freeze frame — trim
+    on 1 frozen frame cannot be extended to 1.5 s), then
+    concatenated; audio padded + cut to the total duration.
     """
     dur = ffprobe_duration(input_path)
     info = subprocess.run(
@@ -118,7 +118,7 @@ def main() -> int:
     ap.add_argument("--loop-dur", type=float, default=LOOP_DUR)
     ap.add_argument("--card-dur", type=float, default=CARD_DUR)
     ap.add_argument("--text", default="TONTON LAGI DARI AWAL",
-                    help="Kalimat penutup (mode closing-line)")
+                    help="Closing line (closing-line mode)")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 
@@ -128,8 +128,8 @@ def main() -> int:
     else:
         apply_closing_line(args.input, args.out, args.text, args.card_dur)
     dur_out = ffprobe_duration(args.out)
-    print(f"OK: {args.out} — mode={args.mode}, durasi {dur_in:.2f} -> "
-          f"{dur_out:.2f} dtk", file=sys.stderr)
+    print(f"OK: {args.out} — mode={args.mode}, duration {dur_in:.2f} -> "
+          f"{dur_out:.2f} s", file=sys.stderr)
     return 0
 
 

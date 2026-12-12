@@ -8,12 +8,12 @@ import {
 import {KineticType} from "../components/KineticType";
 import {ProgressBar} from "../components/ProgressBar";
 
-// QuoteShort — satu kutipan kuat + atribusi, 10 detik (300f @30fps).
-// Props/JSON: quote, author, source, keyword (kata yang dibesarkan),
-// accent. Dipakai untuk Shorts kutipan/motivasi — BUKAN untuk mengutip
-// orang tanpa sumber: `source` WAJIB diisi (lihat SKILL.md §5.2 +
-// references/sources-template.md). Gambar latar = gradien placeholder;
-// ganti dengan foto asli berlisensi per scene sebelum produksi.
+// QuoteShort — one strong quote + attribution, 10 seconds (300f @30fps).
+// Props/JSON: quote, author, source, keyword (word shown enlarged),
+// accent. For quote/motivation Shorts — NOT for quoting people
+// without a source: `source` is REQUIRED (see SKILL.md §5.2 +
+// references/sources-template.md). Background image = placeholder
+// gradient; replace with a real licensed photo per scene before production.
 const SLIDE_FRAMES = 9;
 const FONT = "Montserrat, 'Arial Black', sans-serif";
 
@@ -129,7 +129,7 @@ export const QuoteShort: React.FC<QuoteShortProps> = ({
 								padding: "0 90px",
 							}}
 						>
-							Sumber: {source}
+							Source: {source}
 						</div>
 					</AbsoluteFill>
 				</SlideIn>

@@ -1,9 +1,9 @@
-"""Test auto_punch.py — punch-in otomatis pada kata penekanan.
+"""Test auto_punch.py — automatic punch-in on emphasis words.
 
-Aturan: tanpa jaringan, tanpa unduh model. Energi kata diukur dari
-WAV sintetis (numpy): kata "keras" (amplitudo 0,5) vs kata biasa
-(0,05). Render uji: video sintetis 12 dtk; frame di jendela punch
-harus ter-zoom, di luar jendela identik dengan sumber.
+Rules: no network, no model downloads. Word energy is measured from
+synthetic WAV (numpy): "loud" words (amplitude 0.5) vs normal words
+(0.05). Render test: synthetic 12 s video; punch-window frame
+must be zoomed, outside the window identical to the source.
 """
 
 import io
@@ -49,7 +49,7 @@ def make_video(path, dur=12.0):
 
 
 def make_wav(path, loud=((4.0, 5.0),), dur=12.0, sr=16000):
-    """Sine 440 Hz: amplitudo 0,5 di jendela `loud`, 0,05 di luar."""
+    """Sine 440 Hz: amplitude 0.5 in the `loud` windows, 0.05 outside."""
     t = np.arange(int(dur * sr)) / sr
     amp = np.full_like(t, 0.05)
     for s, e in loud:
@@ -71,7 +71,7 @@ WORDS = [{"word": "ini ", "start": 0.0, "end": 0.5},
 
 
 # ---------------------------------------------------------------------------
-# Fungsi murni
+# Pure functions
 # ---------------------------------------------------------------------------
 
 def test_word_energy_loud_vs_quiet(tmp_path):
@@ -79,8 +79,8 @@ def test_word_energy_loud_vs_quiet(tmp_path):
     wav = make_wav(tmp_path / "a.wav")
     audio = mod.wav_to_numpy(str(wav))
     energies = mod.word_energy(audio, WORDS)
-    # "GILA" (4,0-4,6, penuh di jendela keras) ~10x kata pelan;
-    # "banget" (4,7-5,2) melintasi batas keras/pelan -> ~7,8x.
+    # "GILA" (4.0-4.6, fully in the loud window) ~10x a quiet word;
+    # "banget" (4.7-5.2) crosses the loud/quiet boundary -> ~7.8x.
     assert energies[1] > 9 * energies[0]
     assert energies[2] > 5 * energies[4]
 
@@ -92,17 +92,17 @@ def test_find_emphasis_keyword_and_energy(tmp_path):
     energies = mod.word_energy(audio, WORDS)
     emph = mod.find_emphasis(WORDS, energies)
     reasons = " ".join(w.lower() for _, w, _ in emph)
-    assert "gila" in reasons  # keyword + energi tinggi
+    assert "gila" in reasons  # keyword + high energy
     assert "banget" in reasons
-    assert "biasa" not in reasons  # pelan + bukan keyword
+    assert "biasa" not in reasons  # quiet + not a keyword
 
 
 def test_select_punches_enforces_min_gap():
     mod = load_script(SCRIPT)
-    cands = [(2.0, "energi-tinggi", 0.9), (3.0, "energi-tinggi", 0.8),
-             (8.0, "keyword:gila", 0.7), (8.5, "energi-tinggi", 0.6)]
+    cands = [(2.0, "high-energy", 0.9), (3.0, "high-energy", 0.8),
+             (8.0, "keyword:gila", 0.7), (8.5, "high-energy", 0.6)]
     punches = mod.select_punches(cands, min_gap=5.0)
-    assert punches == [2.0, 8.0]  # 3,0 dan 8,5 dibuang (jarak <5 dtk)
+    assert punches == [2.0, 8.0]  # 3.0 and 8.5 dropped (gap <5 s)
     assert mod.select_punches(cands, min_gap=5.0, max_punches=1) == [2.0]
 
 
@@ -113,7 +113,7 @@ def test_auto_punch_help():
 
 
 # ---------------------------------------------------------------------------
-# Render sintetis
+# Synthetic render
 # ---------------------------------------------------------------------------
 
 def test_auto_punch_synthetic(tmp_path):
@@ -130,19 +130,19 @@ def test_auto_punch_synthetic(tmp_path):
     assert result.returncode == 0, result.stderr
     data = json.loads(report.read_text(encoding="utf-8"))
     assert len(data["punches"]) >= 1
-    # Jarak antar punch >= 5 dtk (maks 1 gaya per +-5 dtk).
+    # Punch gaps >= 5 s (max 1 style per +-5 s).
     for a, b in zip(data["punches"], data["punches"][1:]):
         assert b - a >= 5.0
     assert data["duration_out"] == pytest.approx(12.0, abs=0.15)
-    # Frame di jendela punch ter-zoom (beda besar vs sumber); di luar
-    # jendela nyaris identik (beda kecil = noise re-encode).
+    # Punch-window frame zoomed (big difference vs source); outside the
+    # window nearly identical (small difference = re-encode noise).
     t_punch = data["punches"][0] + 0.25
     mad_punch = float(np.mean(np.abs(_frame_gray(out, t_punch) -
                                      _frame_gray(src, t_punch))))
     mad_plain = float(np.mean(np.abs(_frame_gray(out, 1.0) -
                                      _frame_gray(src, 1.0))))
     assert mad_punch > 5.0, f"MAD punch {mad_punch}"
-    assert mad_plain < 3.0, f"MAD luar punch {mad_plain}"
+    assert mad_plain < 3.0, f"MAD outside punch {mad_plain}"
     assert mad_punch > 3 * mad_plain
 
 

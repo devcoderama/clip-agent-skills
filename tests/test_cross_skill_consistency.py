@@ -1,20 +1,20 @@
-"""Konsistensi antar-skill (UPGRADE-PLAN G13 / §5.9).
+"""Cross-skill consistency (UPGRADE-PLAN G13 / §5.9).
 
-Tiga kontrak yang bila dilanggar menghasilkan FAIL/PASS palsu atau
-kebingungan pemicu — semuanya dibandingkan dari SUMBERNYA (bukan dari
-salinan di test ini), sehingga perubahan di satu sisi langsung ketahuan:
+Three contracts that, if violated, produce false FAIL/PASS results or
+trigger confusion — all compared from their SOURCE (not from a copy in
+this test), so a change on one side is caught immediately:
 
-(a) Aturan watermark: peta izin watermark `qa_check.py` (compliance)
-    HARUS sama dengan `ALLOWED_WATERMARKS` di `preflight.py`
-    (Ella: none+clip-ship; Mumford/Slash: none). Latar: bug
-    UPGRADE-PLAN §1.1.1 — preflight dulu menolak "clip-ship" untuk
-    semua campaign; kini sudah diperbaiki per-campaign.
-(b) Kontrak preset D6: `PLATFORM_PRESETS` di `make_ass.py` HARUS sama
-    dengan di `qa_check.py` (+ `resolve_preset` berperilaku sama).
-    Latar: UPGRADE-PLAN §1.1.2 — default preset yang tidak konsisten
-    dulu menghasilkan FAIL caption palsu di QA.
-(c) Versi skill di frontmatter SKILL.md HARUS sama dengan yang tercantum
-    di README (bila README mencantumkan versi).
+(a) Watermark rules: the `qa_check.py` watermark permission map
+    (compliance) MUST equal `ALLOWED_WATERMARKS` in `preflight.py`
+    (Ella: none+clip-ship; Mumford/Slash: none). Background: bug
+    UPGRADE-PLAN §1.1.1 — preflight used to reject "clip-ship" for
+    every campaign; now fixed per campaign.
+(b) D6 preset contract: `PLATFORM_PRESETS` in `make_ass.py` MUST equal
+    the one in `qa_check.py` (+ `resolve_preset` behaves the same).
+    Background: UPGRADE-PLAN §1.1.2 — an inconsistent default preset
+    used to produce false caption FAILs in QA.
+(c) The skill version in SKILL.md frontmatter MUST equal the one listed
+    in the README (if the README lists versions).
 """
 
 import re
@@ -52,19 +52,19 @@ def test_watermark_maps_cover_same_campaigns():
 
 @pytest.mark.parametrize("campaign", CAMPAIGNS)
 def test_watermark_allowed_sets_agree(campaign):
-    """Satu campaign, satu izin — di QA gate dan di preflight."""
+    """One campaign, one permission — in the QA gate and in preflight."""
     qa_ok = set(QA_CHECK.CAMPAIGN_WATERMARK_OK[campaign])
     pre_ok = set(PREFLIGHT.ALLOWED_WATERMARKS[campaign])
     assert qa_ok == pre_ok, (
-        f"watermark {campaign}: qa_check mengizinkan {sorted(qa_ok)}, "
-        f"preflight mengizinkan {sorted(pre_ok)} — samakan keduanya "
-        f"(sumber kebenaran: campaign-rules.md)"
+        f"watermark {campaign}: qa_check allows {sorted(qa_ok)}, "
+        f"preflight allows {sorted(pre_ok)} — make them match "
+        f"(source of truth: campaign-rules.md)"
     )
 
 
 def test_ella_allows_clip_ship_and_others_do_not():
-    """Jangkar kebijakan (campaign-rules.md §4.2/§6): hanya Ella yang
-    mengizinkan watermark The Clip Ship; Mumford + Slash hanya 'none'."""
+    """Policy anchor (campaign-rules.md §4.2/§6): only Ella allows the
+    The Clip Ship watermark; Mumford + Slash only 'none'."""
     assert QA_CHECK.CAMPAIGN_WATERMARK_OK["ella"] == {"none", "clip-ship"}
     assert PREFLIGHT.ALLOWED_WATERMARKS["ella"] == {"none", "clip-ship"}
     for campaign in ("mumford", "slash"):
@@ -76,16 +76,16 @@ def test_ella_allows_clip_ship_and_others_do_not():
 
 def test_platform_presets_identical():
     assert MAKE_ASS.PLATFORM_PRESETS == QA_CHECK.PLATFORM_PRESETS, (
-        f"PLATFORM_PRESETS berbeda:\nmake_ass: {MAKE_ASS.PLATFORM_PRESETS}\n"
+        f"PLATFORM_PRESETS differ:\nmake_ass: {MAKE_ASS.PLATFORM_PRESETS}\n"
         f"qa_check: {QA_CHECK.PLATFORM_PRESETS}\n"
-        f"Kontrak D6: jangan ubah sepihak."
+        f"D6 contract: do not change one side only."
     )
 
 
 def test_platform_preset_values_are_known_presets():
-    """Nilai PLATFORM_PRESETS harus merujuk ke preset yang dikenal di
-    kedua modul (kunci PRESETS sama; nilainya beda bentuk by design:
-    make_ass = MarginV, qa_check = batas y)."""
+    """PLATFORM_PRESETS values must refer to presets known in both
+    modules (same PRESETS keys; values differ in form by design:
+    make_ass = MarginV, qa_check = y limit)."""
     assert set(MAKE_ASS.PRESETS) == set(QA_CHECK.PRESETS) == {
         "shorts-only", "cross-post",
     }
@@ -93,15 +93,15 @@ def test_platform_preset_values_are_known_presets():
         for platform, preset in mod.PLATFORM_PRESETS.items():
             assert preset in mod.PRESETS, (
                 f"{mod_name}: PLATFORM_PRESETS[{platform!r}] = {preset!r} "
-                f"bukan preset yang dikenal ({sorted(mod.PRESETS)})"
+                f"is not a known preset ({sorted(mod.PRESETS)})"
             )
 
 
 @pytest.mark.parametrize("platform", ["shorts", "tiktok", "reels", "auto"])
 def test_resolve_preset_agrees_per_platform(platform):
-    """Preset default (tanpa --preset eksplisit) harus sama di render
-    dan di QA — kalau tidak, klip render-default FAIL palsu di QA-default
-    (bug UPGRADE-PLAN §1.1.2)."""
+    """The default preset (no explicit --preset) must be the same in
+    render and in QA — otherwise a render-default clip false-FAILs in
+    QA-default (bug UPGRADE-PLAN §1.1.2)."""
     assert MAKE_ASS.resolve_preset(None, platform) == QA_CHECK.resolve_preset(None, platform)
 
 
@@ -124,7 +124,7 @@ def test_resolve_preset_rejects_unknown():
 # --- (c) Versi SKILL.md frontmatter vs README ---
 
 def read_readme_versions():
-    """Parse tabel skill di README.md: baris `| `skill` | X.Y.Z | ...`."""
+    """Parse the README.md skill table: rows `| `skill` | X.Y.Z | ...`."""
     versions = {}
     for line in (REPO_ROOT / "README.md").read_text(encoding="utf-8").splitlines():
         if not line.startswith("|"):
@@ -140,17 +140,17 @@ def read_readme_versions():
 def test_readme_lists_all_fifteen_skills_with_versions():
     versions = read_readme_versions()
     assert set(versions) == set(SKILL_DIRS), (
-        f"README tidak mencantumkan versi untuk semua skill: "
-        f"hilang {sorted(set(SKILL_DIRS) - set(versions))}"
+        f"README does not list versions for all skills: "
+        f"missing {sorted(set(SKILL_DIRS) - set(versions))}"
     )
 
 
 @pytest.mark.parametrize("skill_dir", SKILL_DIRS)
 def test_skill_version_matches_readme(skill_dir):
-    """Versi frontmatter HARUS sama dengan versi di README."""
+    """The frontmatter version MUST equal the README version."""
     versions = read_readme_versions()
     front = read_frontmatter_version(skill_dir)
     assert versions.get(skill_dir) == front, (
         f"{skill_dir}: frontmatter {front} != README {versions.get(skill_dir)} "
-        f"— sinkronkan keduanya di commit yang sama"
+        f"— sync both in the same commit"
     )

@@ -1,137 +1,144 @@
-# Review Mingguan — Clip Performance Loop
+# Weekly Review — Clip Performance Loop
 
-> Salin file ini per minggu. Jangan timpa review minggu lalu.
-> Isi dengan data dari `templates/metrics-log.csv` + output
-> `scripts/analyze_metrics.py`. Semua angka contoh di file ini generik/fiktif
-> dan diberi label CONTOH — ganti dengan angka asli sebelum dipakai.
+> Copy this file per week. Never overwrite last week's review.
+> Fill it from `templates/metrics-log.csv` + `scripts/analyze_metrics.py`
+> output. All example numbers in this file are generic/fictional
+> and labeled CONTOH — replace with real numbers before use.
+>
+> Note: `CONTOH` labels, hook/rubric values in backticks (e.g. `kejutan`,
+> `pertanyaan`, `angka`, `bisa dikutip`), and decision/status strings the
+> script emits (e.g. `Lakukan lagi`, `Hentikan`, `Uji`,
+> `USULAN — belum diterapkan`, `belum ada pemenang, n = …`) stay verbatim;
+> glosses: do again / stop / test; proposal — not yet applied; no winner yet.
 
-## 1. Identitas review
+## 1. Review identity
 
-- **Periode review:** YYYY-MM-DD s.d. YYYY-MM-DD (CONTOH: 2026-12-01 s.d. 2026-12-07)
-- **Jumlah klip tayang minggu ini:** __ klip (__ Shorts / __ TikTok / __ Reels)
-- **Jumlah klip gagal QA (tidak tayang):** __ klip
-- **Metrik diambil pada umur:** 24 jam / 48 jam / 7 hari (lingkari yang dipakai;
-  jangan campur umur metrik dalam satu perbandingan)
+- **Review period:** YYYY-MM-DD to YYYY-MM-DD (CONTOH: 2026-12-01 to 2026-12-07)
+- **Clips published this week:** __ clips (__ Shorts / __ TikTok / __ Reels)
+- **Clips that failed QA (not published):** __ clips
+- **Metrics taken at age:** 24 hours / 48 hours / 7 days (circle the one used;
+  never mix metric ages in one comparison)
 - **Reviewer:** __________
 
-## 2. Ringkasan otomatis (tempel output `analyze_metrics.py`)
+## 2. Automatic summary (paste `analyze_metrics.py` output)
 
-> Bisa dibuat otomatis dalam satu perintah (lihat
+> Can be generated in one command (see
 > `skills/clip-performance-loop/references/weekly-report.md` §1):
 >
 > ```bash
 > python3 skills/clip-performance-loop/scripts/analyze_metrics.py templates/metrics-log.csv --weekly-report review-YYYY-MM-DD.md --period "YYYY-MM-DD s.d. YYYY-MM-DD"
 > ```
 >
-> Laporan otomatis berisi tabel keputusan + pemenang + status kalibrasi —
-> keputusan final tetap dibaca bersama konteks minggu itu (§5 SKILL.md)
-> sebelum ditulis sebagai keputusan final di file ini.
+> The automatic report contains the decision table + winners + calibration status —
+> final decisions are still read with that week's context (§5 SKILL.md)
+> before being written as final decisions in this file.
 
 ```text
-(TEMPEL OUTPUT SCRIPT DI SINI)
+(PASTE SCRIPT OUTPUT HERE)
 ```
 
-## 3. Pertanyaan review (jawab dengan angka + n, bukan perasaan)
+## 3. Review questions (answer with numbers + n, not feelings)
 
-1. Klip terbaik minggu ini (retention + completion tertinggi) — apa yang sama
-   di antara 2–3 klip teratas? Hook? Durasi? Jam? Layout? Preset caption?
-2. Klip terburuk minggu ini — apa yang sama di antara 2–3 klip terbawah?
-   Apakah penyebabnya teknis (audio rusak, caption keluar safe zone, gagal
-   QA yang lolos) sebelum menyalahkan hook/jam?
-3. Hook mana yang rata-ratanya paling baik / paling buruk minggu ini, dan
-   berapa n (jumlah klip) per hook?
-4. Durasi: apakah klip lebih pendek / lebih panjang menyelesaikan (completion)
-   lebih baik? Pada jenis konten apa?
-5. Jam posting: apakah jam baru yang diuji (bila ada) lebih baik dari baseline
-   07:00/19:00 WIB pada platform dan jenis konten yang sama? Berapa n-nya?
-6. Layout / preset caption: ada pola yang terlihat? Atau n terlalu kecil
-   untuk menyimpulkan?
-7. Kegagalan QA: alasan FAIL apa yang paling sering minggu ini? Apakah ada
-   alasan yang muncul ≥2 kali (sinyal proses, bukan kebetulan)?
-8. Payout Whop (bila ada yang cair): campaign mana yang aktualnya di bawah /
-   sesuai / di atas estimasi? Berapa selisih rata-ratanya?
-9. Rubrik momen (`youtube-clipping`): apakah ada kriteria skor yang terlihat
-   membedakan klip bagus vs jelek minggu ini (n ≥ 5 klip berskor lengkap)?
-   Bila ya, tulis sebagai USULAN di §5 — jangan ubah rubrik di sini.
-10. Kurva retensi (bila diimpor minggu ini — lihat
-    `references/retention-curve.md`): drop-off terbesar di detik berapa,
-    dan apa yang dicek manual di detik itu? Apakah ada bump (bagian yang
-    kemungkinan ditonton ulang)?
-11. Pemenang minggu ini: klip mana yang masuk
-    `skills/fyp-strategy/references/winners.md`, dan pola apa yang berulang
-    di antara mereka (hook? durasi? gaya? jam? layout?) — atau tulis
-    "belum ada pemenang, n = …" bila syarat belum terpenuhi.
+1. Best clips this week (highest retention + completion) — what do the
+   top 2–3 clips share? Hook? Duration? Time? Layout? Caption preset?
+2. Worst clips this week — what do the bottom 2–3 clips share?
+   Is the cause technical (broken audio, caption outside the safe zone, a
+   QA failure that slipped through) before blaming hook/time?
+3. Which hook averaged best / worst this week, and what is n (clip count)
+   per hook?
+4. Duration: do shorter / longer clips complete (completion)
+   better? On which content type?
+5. Posting time: is a newly tested time (if any) better than the
+   07:00/19:00 WIB baseline on the same platform and content type? What is its n?
+6. Layout / caption preset: any visible pattern? Or is n too small
+   to conclude?
+7. QA failures: which FAIL reason was most frequent this week? Did any
+   reason appear ≥2 times (a process signal, not coincidence)?
+8. Whop payout (if any paid out): which campaign's actual came in below /
+   at / above estimate? What is the average difference?
+9. Moment rubric (`youtube-clipping`): does any score criterion visibly
+   separate good from bad clips this week (n ≥ 5 fully scored clips)?
+   If yes, write it as a PROPOSAL in §5 — do not change the rubric here.
+10. Retention curve (if imported this week — see
+    `references/retention-curve.md`): at what second is the biggest drop-off,
+    and what was checked manually at that second? Any bump (a part
+    likely rewatched)?
+11. This week's winners: which clips enter
+    `skills/fyp-strategy/references/winners.md`, and what pattern repeats
+    among them (hook? duration? style? time? layout?) — or write
+    "belum ada pemenang, n = …" if the requirements are not met.
 
-## 4. Klip terbaik & terburuk
+## 4. Best & worst clips
 
-### 4.1 Terbaik (2–3 klip)
+### 4.1 Best (2–3 clips)
 
-| # | clip_id | Platform | Retention % | Completion % | Yang sama di antara mereka |
+| # | clip_id | Platform | Retention % | Completion % | What they share |
 |---|---|---|---|---|---|
-| 1 | CONTOH-001 | shorts | 63,3 (CONTOH) | 58,0 (CONTOH) | CONTOH: hook `kejutan`, durasi 38–45 dtk |
+| 1 | CONTOH-001 | shorts | 63,3 (CONTOH) | 58,0 (CONTOH) | CONTOH: hook `kejutan`, duration 38–45 s |
 | 2 | | | | | |
 
-### 4.2 Terburuk (2–3 klip)
+### 4.2 Worst (2–3 clips)
 
-| # | clip_id | Platform | Retention % | Completion % | Dugaan penyebab (cek teknis dulu) |
+| # | clip_id | Platform | Retention % | Completion % | Suspected cause (check technical first) |
 |---|---|---|---|---|---|
-| 1 | CONTOH-002 | shorts | 41,0 (CONTOH) | 35,0 (CONTOH) | CONTOH: hook `angka` + durasi >60 dtk |
+| 1 | CONTOH-002 | shorts | 41,0 (CONTOH) | 35,0 (CONTOH) | CONTOH: hook `angka` + duration >60 s |
 | 2 | | | | | |
 
-## 5. Tabel keputusan — "lakukan lagi / hentikan / uji"
+## 5. Decision table — "do again / stop / test"
 
-> Satu baris per variabel yang diputuskan minggu ini. Keputusan tanpa n dan
-> tanpa alasan TIDAK SAH — isi kolomnya atau tulis "belum cukup data".
+> One row per variable decided this week. A decision without n and
+> without a reason is INVALID — fill the columns or write "belum cukup data"
+> (not enough data).
 
-| Variabel | Nilai yang diuji | n | Rata-rata retention / completion | Keputusan | Alasan + data pendukung |
+| Variable | Value tested | n | Average retention / completion | Decision | Reason + supporting data |
 |---|---|---|---|---|---|
-| Hook | `pertanyaan` | 4 (CONTOH) | 62% / 57% (CONTOH) | Lakukan lagi | CONTOH: konsisten di atas hook `angka` (n=3) |
-| Durasi | >60 dtk | 3 (CONTOH) | 45% / 38% (CONTOH) | Hentikan (jenis konten ini) | CONTOH: completion rendah konsisten |
-| Jam posting | 12:00 WIB | 2 (CONTOH) | campur (CONTOH) | Uji | CONTOH: n=2 < minimum 3 — tambah 1 klip lagi |
-| Layout | `blur-bg` | 1 (CONTOH) | 70% / 65% (CONTOH) | Uji | CONTOH: n=1 tidak cukup; ulangi 2 klip lagi |
-| Preset caption | `cross-post` | 5 (CONTOH) | 60% / 55% (CONTOH) | Lakukan lagi | CONTOH: tidak ada keluhan keterbacaan |
-| Campaign Whop | CONTOH-Campaign | 2 (CONTOH) | aktual − estimasi: −US$2,50 (CONTOH) | Uji | CONTOH: selisih kecil, n=2 — pantau 1 minggu lagi |
+| Hook | `pertanyaan` | 4 (CONTOH) | 62% / 57% (CONTOH) | Lakukan lagi | CONTOH: consistently above hook `angka` (n=3) |
+| Duration | >60 s | 3 (CONTOH) | 45% / 38% (CONTOH) | Hentikan (jenis konten ini) | CONTOH: consistently low completion |
+| Posting time | 12:00 WIB | 2 (CONTOH) | campur (CONTOH) | Uji | CONTOH: n=2 < minimum 3 — add 1 more clip |
+| Layout | `blur-bg` | 1 (CONTOH) | 70% / 65% (CONTOH) | Uji | CONTOH: n=1 is not enough; repeat with 2 more clips |
+| Caption preset | `cross-post` | 5 (CONTOH) | 60% / 55% (CONTOH) | Lakukan lagi | CONTOH: no readability complaints |
+| Whop campaign | CONTOH-Campaign | 2 (CONTOH) | actual − estimate: −US$2,50 (CONTOH) | Uji | CONTOH: small difference, n=2 — monitor 1 more week |
 
-### 5.1 Usulan bobot rubrik momen (ke `youtube-clipping` — USULAN, bukan perubahan)
+### 5.1 Moment-rubric weight proposals (to `youtube-clipping` — PROPOSALS, not changes)
 
-| Kriteria rubrik | Arah usulan | Data pendukung (n + angka) | Status |
+| Rubric criterion | Proposed direction | Supporting data (n + numbers) | Status |
 |---|---|---|---|
-| `bisa dikutip` | Naik (CONTOH) | CONTOH: 5 klip — skor 4–5 pada 3 klip teratas, 1–2 pada 2 terbawah | USULAN — belum diterapkan |
+| `bisa dikutip` | Naik (CONTOH) | CONTOH: 5 clips — scores 4–5 on the top 3 clips, 1–2 on the bottom 2 | USULAN — belum diterapkan |
 | | | | |
 
-> Kriteria **risiko hak cipta tidak pernah diusulkan turun** demi performa.
+> The **copyright-risk criterion is never proposed downward** for performance.
 
-### 5.2 Pemenang minggu ini → `winners.md`
+### 5.2 This week's winners → `winners.md`
 
-| clip_id | Hook | Varian | Durasi | Gaya | Jam WIB | Skor |
+| clip_id | Hook | Variant | Duration | Style | Time WIB | Score |
 |---|---|---|---|---|---|---|
-| CONTOH-001 | `kejutan` (CONTOH) | A (CONTOH) | 45 dtk (CONTOH) | standar (CONTOH) | 19:00 (CONTOH) | 60,7 (CONTOH) |
+| CONTOH-001 | `kejutan` (CONTOH) | A (CONTOH) | 45 s (CONTOH) | standar (CONTOH) | 19:00 (CONTOH) | 60,7 (CONTOH) |
 | | | | | | | |
 
-> Pemenang ditulis otomatis oleh `analyze_metrics.py --winners` ke
-> `skills/fyp-strategy/references/winners.md`. Bila belum ada yang
-> memenuhi syarat, tulis "belum ada pemenang, n = …" — jangan isi tabel
-> ini dari 1–2 klip.
+> Winners are written automatically by `analyze_metrics.py --winners` to
+> `skills/fyp-strategy/references/winners.md`. If none meet the
+> requirements yet, write "belum ada pemenang, n = …" — never fill this
+> table from 1–2 clips.
 
-## 6. Log keputusan (akumulasi — salin dari minggu lalu, tambah baris baru)
+## 6. Decision log (accumulating — copy from last week, add new rows)
 
-| Tanggal | Keputusan | Variabel / nilai | Alasan singkat |
+| Date | Decision | Variable / value | Short reason |
 |---|---|---|---|
-| 2026-12-07 (CONTOH) | Uji | Jam 12:00 WIB | n=2, tambah 1 klip lagi |
+| 2026-12-07 (CONTOH) | Uji | Time 12:00 WIB | n=2, add 1 more clip |
 | | | | |
 
-## 7. Tindak lanjut minggu depan
+## 7. Next week's follow-ups
 
-- [ ] Klip yang harus dibuat dengan variabel "lakukan lagi": __________
-- [ ] Variabel "hentikan" yang TIDAK BOLEH diulang: __________
-- [ ] Eksperimen "uji" yang dilanjutkan (variabel + target n): __________
-- [ ] Perbaikan proses dari pola gagal QA: __________
-- [ ] Perubahan default jam posting (bila ada — catat juga di `config.yaml`): __________
+- [ ] Clips to make with "do again" variables: __________
+- [ ] "Stop" variables that must NOT be repeated: __________
+- [ ] "Test" experiments to continue (variable + target n): __________
+- [ ] Process fix from the QA-failure pattern: __________
+- [ ] Default posting-time change (if any — also record in `config.yaml`): __________
 
-## 8. Hal yang belum bisa disimpulkan minggu ini
+## 8. What cannot be concluded this week
 
-> Tulis jujur di sini: kelompok dengan n < 3, variabel yang bercampur,
-> metrik yang tidak tersedia di satu platform, payout yang belum cair.
+> Write honestly here: groups with n < 3, mixed variables,
+> metrics unavailable on one platform, payouts not yet paid.
 
-- CONTOH: jam 21:00 WIB baru n=1 — belum bisa disimpulkan.
-- CONTOH: retention % tidak tersedia di satu platform minggu ini — kolom dikosongkan, bukan diisi 0.
+- CONTOH: 21:00 WIB time is only n=1 — cannot conclude yet.
+- CONTOH: retention % unavailable on one platform this week — column left blank, not filled with 0.

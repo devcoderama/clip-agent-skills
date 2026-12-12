@@ -1,46 +1,47 @@
-# Pemenang — Pola Klip yang Berkinerja Terbaik
+# Winners — Best-Performing Clip Patterns
 
-> File ini ditulis OTOMATIS oleh
-> `clip-performance-loop/scripts/analyze_metrics.py --winners` dari
-> `templates/metrics-log.csv` begitu ada data nyata. **Isi di bawah ini
-> adalah STATUS AWAL (4 Des 2026), bukan hasil analisis** — jangan
-> dibaca sebagai pola. Pemenang di sini adalah pola yang TERUKUR lebih
-> baik dari median kanal sendiri, BUKAN janji FYP/viral (lihat
+> This file is written AUTOMATICALLY by
+> `clip-performance-loop/scripts/analyze_metrics.py --winners` from
+> `templates/metrics-log.csv` once real data exists. **The content below
+> is the INITIAL STATUS (4 Dec 2026), not an analysis result** — don't
+> read it as a pattern. A winner here is a pattern MEASURED better than
+> the channel's own median, NOT a promise of FYP/viral (see
 > `references/policies.md` §6).
 
-- Sumber data: `skills/clip-performance-loop/templates/metrics-log.csv`
-- Klip nyata dihitung: **0** (template hanya berisi baris CONTOH fiktif)
-- Status: **belum ada data** — belum ada pemenang.
+- Data source: `skills/clip-performance-loop/templates/metrics-log.csv`
+- Real clips counted: **0** (the template only contains fictional
+  EXAMPLE rows)
+- Status: **no data yet** — no winners yet.
 
-## Pemenang
+## Winners
 
-Belum ada pemenang — belum ada data yang memenuhi syarat (butuh >= 3 klip
-tayang nyata; pemenang = skor gabungan >= median + 5 dan retention >=
-median retention kanal sendiri).
+No winners yet — no data meets the requirements (needs >= 3 real
+published clips; winner = combined score >= median + 5 and retention >=
+the channel's own median retention).
 
-## Pola yang berulang di antara pemenang
+## Patterns recurring among winners
 
-Belum ada pola — belum ada pemenang.
+No patterns yet — no winners yet.
 
-## Cara pemenang ditentukan (begitu data ada)
+## How winners are determined (once data exists)
 
-1. Jalankan:
+1. Run:
    `python3 skills/clip-performance-loop/scripts/analyze_metrics.py templates/metrics-log.csv --winners skills/fyp-strategy/references/winners.md`
-2. Skrip menimpa file ini dengan: daftar pemenang (hook, varian hook,
-   durasi, layout, gaya, jam posting, retention, completion, skor) +
-   pola yang berulang di antara mereka.
-3. Bila umur metrik (`metric_age`) dalam data tidak seragam, skrip
-   menulis peringatan itu — pemenang bersifat awal sampai semua klip
-   mencapai 7 hari.
-4. Jangan edit file ini manual — jalankan ulang skripnya.
+2. The script overwrites this file with: the winner list (hook, hook
+   variant, duration, layout, style, posting time, retention,
+   completion, score) + the patterns recurring among them.
+3. If metric age (`metric_age`) in the data is not uniform, the script
+   writes that warning — winners are preliminary until all clips reach
+   7 days.
+4. Don't edit this file manually — rerun the script.
 
-## Usulan bobot rubrik (kalibrasi youtube-clipping)
+## Proposed rubric weights (youtube-clipping calibration)
 
-Status: **belum memenuhi syarat, n = 0** klip (butuh >= 5 klip berskor
-rubrik lengkap + metrik 7 hari + >= 2 platform — lihat
+Status: **requirements not met, n = 0** clips (needs >= 5 clips with a
+complete rubric score + 7-day metrics + >= 2 platforms — see
 `skills/youtube-clipping/references/calibration.md` §2).
 
-Belum ada usulan: sampel belum memenuhi syarat. Usulan yang lolos nanti
-tetap berstatus **USULAN — belum diterapkan**; perubahan rubrik
-diputuskan dan dilakukan di skill `youtube-clipping`, bukan di sini.
-Kriteria risiko hak cipta tidak pernah diusulkan turun.
+No proposal yet: the sample does not meet the requirements. A proposal
+that passes later stays **PROPOSAL — not yet applied**; rubric changes
+are decided and made in the `youtube-clipping` skill, not here.
+Copyright-risk criteria are never proposed for lowering.

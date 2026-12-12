@@ -1,29 +1,29 @@
 #!/usr/bin/env python3
-"""Cek tautan eksternal (http/https) di file .md repo.
+"""Check external links (http/https) in the repo's .md files.
 
-Dipakai CI job `links` (.github/workflows/ci.yml) dan test jaringan
-(tests/test_links.py, marker `network`). Stdlib saja — tanpa dependensi.
+Used by the CI `links` job (.github/workflows/ci.yml) and the network
+tests (tests/test_links.py, `network` marker). Stdlib only — no deps.
 
-Aturan:
-- Hanya file .md di repo, kecuali `.git`, `node_modules`,
-  `tests/fixtures/downloads/` (fixture video lokal, bukan tautan publik).
-- URL dibersihkan dari tanda baca akhir markdown (`)`, `]`, `,`, `;`, `.`).
-- DILEWATI (skip, bukan gagal):
-  * localhost / 127.0.0.1 — layanan lokal, bukan tautan publik.
-  * domain contoh (example.com/.org/.net/.invalid) dan URL placeholder
-    yang mengandung `<...>`, `{...}` (mis. `watch?v=<VIDEO_ID>`).
-  * ALLOWLIST di bawah — URL yang memang tidak bisa dicek mesin karena
-    butuh login atau memblokir bot HEAD (bukan tautan rusak).
-- GAGAL: HTTP 404/410, DNS gagal, koneksi ditolak/reset. HEAD yang 404
-  dipastikan dulu dengan GET — Google Support menjawab 404 untuk HEAD
-  padahal halaman hidup (GET = 200).
-- PERINGATAN (bukan gagal): 401/403/429/5xx/timeout — situs memblokir
-  bot atau sedang bermasalah sesaat; flaky bila dijadikan gagal.
-  HEAD yang ditolak (405/501) dicoba ulang dengan GET ringan.
+Rules:
+- Only .md files in the repo, except `.git`, `node_modules`,
+  `tests/fixtures/downloads/` (local video fixtures, not public links).
+- URLs are cleaned of trailing markdown punctuation (`)`, `]`, `,`, `;`, `.`).
+- SKIPPED (skip, not fail):
+  * localhost / 127.0.0.1 — local services, not public links.
+  * example domains (example.com/.org/.net/.invalid) and placeholder URLs
+    containing `<...>`, `{...}` (e.g. `watch?v=<VIDEO_ID>`).
+  * The ALLOWLIST below — URLs a machine genuinely cannot check because
+    they need login or block HEAD bots (not broken links).
+- FAIL: HTTP 404/410, DNS failure, connection refused/reset. A HEAD 404
+  is confirmed with GET first — Google Support answers 404 to HEAD even
+  though the page is alive (GET = 200).
+- WARNING (not fail): 401/403/429/5xx/timeout — the site blocks bots or
+  has a transient problem; flaky if made a failure.
+  A rejected HEAD (405/501) is retried with a light GET.
 
-Penggunaan:
+Usage:
     python3 scripts/check_links.py [--root .] [--timeout 8] [--verbose]
-Keluar 0 bila tidak ada tautan gagal; 1 bila ada.
+Exits 0 if no links fail; 1 if any do.
 """
 
 import os
@@ -34,14 +34,14 @@ import urllib.request
 
 URL_RE = re.compile(r"https?://[^\s)>\]\"'`]+")
 
-# URL yang memang tidak bisa dicek mesin (login / anti-bot), BUKAN rusak.
-# Tambah entri di sini hanya bila URL terbukti tidak bisa dicek, dengan
-# alasan di komentar — jangan jadikan tempat sembunyi tautan rusak.
+# URLs a machine genuinely cannot check (login / anti-bot), NOT broken.
+# Add an entry here only if the URL is proven uncheckable, with the
+# reason in a comment — do not make this a hiding place for broken links.
 ALLOWLIST = [
-    # Login-gated: redirect ke halaman login / 403 untuk anonim.
+    # Login-gated: redirects to a login page / 403 for anonymous.
     (re.compile(r"https://contentrewards\.com/(login|c/settings)"), "login-gated"),
     (re.compile(r"https://whop\.com/@me/settings"), "login-gated"),
-    # Google Drive sering 403 untuk HEAD anonim tanpa cookie.
+    # Google Drive often 403s anonymous HEAD without cookies.
     (re.compile(r"https://drive\.google\.com/"), "bot-blocked (Drive)"),
 ]
 
@@ -56,9 +56,9 @@ TRAILING_PUNCT = ".,;:!?`'\"*"
 
 
 def clean_url(url: str) -> str:
-    """Buang tanda baca akhir yang menempel dari markdown."""
+    """Strip trailing punctuation stuck on from markdown."""
     url = url.rstrip(TRAILING_PUNCT)
-    # URL yang berakhiran `>` dari placeholder `<...>` sudah dipotong regex.
+    # URLs ending in `>` from `<...>` placeholders are already cut by the regex.
     return url
 
 
@@ -67,14 +67,14 @@ def _host(url: str) -> str:
 
 
 def is_skippable(url: str) -> str | None:
-    """Kembalikan alasan skip, atau None bila URL layak dicek."""
+    """Return the skip reason, or None if the URL is worth checking."""
     if "<" in url or ">" in url or "{" in url or "}" in url:
         return "placeholder"
     host = _host(url)
     if host in SKIP_HOSTS or host.endswith(SKIP_HOSTS):
         return "localhost"
     if host in SKIP_EXACT or host.endswith(SKIP_SUFFIXES):
-        return "domain contoh"
+        return "example domain"
     for pattern, reason in ALLOWLIST:
         if pattern.search(url):
             return f"allowlist: {reason}"
@@ -82,7 +82,7 @@ def is_skippable(url: str) -> str | None:
 
 
 def extract_urls(text: str) -> list[str]:
-    """Ambil URL http(s) unik dari teks markdown, sudah dibersihkan."""
+    """Extract unique http(s) URLs from markdown text, cleaned."""
     seen: list[str] = []
     for raw in URL_RE.findall(text):
         url = clean_url(raw)
@@ -92,11 +92,11 @@ def extract_urls(text: str) -> list[str]:
 
 
 def check_url(url: str, timeout: float = 8.0) -> tuple[str, str]:
-    """Cek satu URL. Kembalikan (status, detail); status ok/fail/skip.
+    """Check one URL. Return (status, detail); status ok/fail/skip.
 
-    HEAD dulu (ringan); bila HEAD ditolak atau 404, coba GET — sebagian
-    situs (mis. Google Support) menjawab 404 untuk HEAD padahal halaman
-    hidup (GET browser = 200). Gagal hanya bila GET juga 404/410.
+    HEAD first (light); if HEAD is rejected or 404, try GET — some sites
+    (e.g. Google Support) answer 404 to HEAD even though the page is
+    alive (browser GET = 200). Fail only if GET is also 404/410.
     """
     skip = is_skippable(url)
     if skip:
@@ -107,19 +107,19 @@ def check_url(url: str, timeout: float = 8.0) -> tuple[str, str]:
         req = urllib.request.Request(url, headers=headers, method=method)
         try:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
-                # GET penuh bisa besar; baca 1 byte saja lalu tutup.
+                # A full GET can be large; read 1 byte, then close.
                 if method == "GET":
                     resp.read(1)
                 return "ok", f"HTTP {resp.status} ({method})"
         except urllib.error.HTTPError as e:
             if e.code in (404, 410) and method == "HEAD":
-                continue  # pastikan dengan GET sebelum menyatakan rusak
+                continue  # confirm with GET before declaring it broken
             if e.code in (404, 410):
                 return "fail", f"HTTP {e.code}"
             if e.code in (401, 403, 429) or e.code >= 500:
-                return "skip", f"HTTP {e.code} (tidak bisa dipastikan)"
+                return "skip", f"HTTP {e.code} (cannot confirm)"
             if e.code in (405, 501) and method == "HEAD":
-                continue  # coba GET
+                continue  # try GET
             return "skip", f"HTTP {e.code}"
         except urllib.error.URLError as e:
             reason = str(getattr(e, "reason", e))
@@ -128,30 +128,30 @@ def check_url(url: str, timeout: float = 8.0) -> tuple[str, str]:
                     or "remote end closed connection" in low
                     or "connection reset" in low
                     or "connection aborted" in low):
-                # Situs menutup koneksi / masalah jaringan sesaat — flaky,
-                # bukan bukti tautan rusak (mis. openverse.org kadang 403,
-                # kadang menutup koneksi karena anti-bot).
-                return "skip", f"masalah jaringan sesaat ({reason})"
-            return "fail", f"tidak bisa dijangkau: {reason}"
+                # Site closed the connection / transient network problem —
+                # flaky, not proof of a broken link (e.g. openverse.org
+                # sometimes 403s, sometimes closes the connection, anti-bot).
+                return "skip", f"transient network problem ({reason})"
+            return "fail", f"unreachable: {reason}"
         except (TimeoutError, OSError) as e:
             low = str(e).lower()
             if ("remote end closed connection" in low
                     or "connection reset" in low
                     or "connection aborted" in low):
-                # Sama seperti di atas (URLError): RemoteDisconnected bisa
-                # muncul tanpa dibungkus URLError — masalah jaringan sesaat.
-                return "skip", f"masalah jaringan sesaat ({e})"
-            return "fail", f"tidak bisa dijangkau: {e}"
+                # Same as above (URLError): RemoteDisconnected can surface
+                # unwrapped by URLError — a transient network problem.
+                return "skip", f"transient network problem ({e})"
+            return "fail", f"unreachable: {e}"
         except (UnicodeError, ValueError) as e:
-            # URL malformed (mis. host berisi '...' -> label IDNA kosong,
-            # atau skema tak dikenal) — jangan jatuhkan seluruh pengecekan;
-            # laporkan sebagai FAIL per-URL agar penulis memperbaikinya.
-            return "fail", f"URL tidak valid: {e}"
-    return "skip", "HEAD/GET ditolak"
+            # Malformed URL (e.g. host containing '...' -> empty IDNA label,
+            # or unknown scheme) — do not crash the whole check; report a
+            # per-URL FAIL so the author fixes it.
+            return "fail", f"invalid URL: {e}"
+    return "skip", "HEAD/GET rejected"
 
 
 def collect_md_files(root: str) -> list[str]:
-    """Semua .md di root kecuali direktori yang dikecualikan."""
+    """All .md files under root except excluded directories."""
     out = []
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames if d not in EXCLUDE_DIRS]
@@ -167,7 +167,7 @@ def collect_md_files(root: str) -> list[str]:
 
 
 def check_root(root: str, timeout: float = 8.0, verbose: bool = False) -> dict:
-    """Cek semua URL di semua .md. Kembalikan ringkasan + daftar gagal."""
+    """Check every URL in every .md. Return a summary + failure list."""
     result = {"checked": 0, "ok": 0, "skipped": [], "failed": []}
     for path in collect_md_files(root):
         with open(path, encoding="utf-8", errors="strict") as f:
@@ -203,12 +203,12 @@ def main(argv=None) -> int:
         elif args[i] == "--verbose":
             verbose, i = True, i + 1
         else:
-            print(f"argumen tidak dikenal: {args[i]}", file=sys.stderr)
+            print(f"unknown argument: {args[i]}", file=sys.stderr)
             return 2
     root = os.path.abspath(root)
     result = check_root(root, timeout=timeout, verbose=verbose)
-    print(f"\n{result['checked']} tautan diperiksa: {result['ok']} OK, "
-          f"{len(result['skipped'])} dilewati, {len(result['failed'])} gagal")
+    print(f"\n{result['checked']} links checked: {result['ok']} OK, "
+          f"{len(result['skipped'])} skipped, {len(result['failed'])} failed")
     return 1 if result["failed"] else 0
 
 

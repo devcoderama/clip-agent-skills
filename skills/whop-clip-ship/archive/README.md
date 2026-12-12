@@ -1,50 +1,49 @@
-# Arsip Campaign — The Clip Ship
+# Campaign Archive — The Clip Ship
 
-> Folder ini menampung aturan campaign yang **sudah berakhir** — bukan
-> campaign aktif. Aturan arsip TIDAK BOLEH dipakai sebagai aturan aktif.
+> This folder holds campaign rules that **have ended** — not
+> active campaigns. Archived rules MUST NOT be used as active rules.
 
 ---
 
-## Status saat ini (2026-12-04): TIDAK ADA campaign yang diarsip
+## Current status (2026-12-04): NO campaigns archived
 
-**Tidak ada campaign yang diarsip di ronde ini.** Ketiga campaign
+**No campaigns are archived in this round.** All three campaigns
 (Mumford & Sons / Chris Stapleton, Ella Langley x Kameron Marlowe, Slash)
-terbukti **AKTIF** dari cek live halaman publik Content Rewards pada
-4 Des 2026 00:10 WIB — ketiganya menerima klip dan budget-nya terus
-terpakai. Rekomendasi audit 3 Des 2026 untuk mengarsipkan Mumford (berdasar
-deadline brief lama 31 Mei 2026) terbukti salah dan sudah ditarik; lihat
-koreksi bertanggal di `../campaign-rules.md` §0.
+proved **ACTIVE** from a live check of the public Content Rewards pages on
+4 Dec 2026 00:10 WIB — all three accept clips and their budgets keep
+being spent. The 3 Dec 2026 audit recommendation to archive Mumford (based on an
+old brief deadline of 31 May 2026) proved wrong and has been withdrawn; see the
+dated correction in `../campaign-rules.md` §0.
 
-Folder ini dibuat siap pakai untuk masa depan — bukan karena ada isinya
-sekarang.
-
----
-
-## Kapan sebuah campaign dipindah ke sini
-
-Pindahkan blok campaign dari `../campaign-rules.md` ke file arsip di folder
-ini bila **SEMUANYA** terpenuhi (dibuktikan cek live, bukan dari tanggal
-brief lama):
-
-1. Halaman campaign tidak lagi menerima klip (status bukan "Menerima klip"),
-   ATAU budget sudah habis dan tidak ada sisa yang bisa dibayar, ATAU
-   deadline yang tercantum di halaman campaign sudah lewat.
-2. Cek live dilakukan langsung di halaman publik Content Rewards dan
-   dicatat tanggalnya (`last_verified`).
-3. Tidak ada submission yang masih menunggu review untuk campaign itu
-   (cek daftar Kiriman) — atau, bila masih ada, dicatat di file arsip.
-
-**Jangan mengarsipkan hanya karena tanggal di brief lama sudah lewat.**
-Pelajaran 4 Des 2026: brief lama Mumford menyebut 31 Mei 2026, tapi
-campaign-nya tetap live, menerima klip, dan budget-nya bergerak. Tanggal
-brief lama tanpa cek live BUKAN bukti berakhir.
+This folder was created ready for future use — not because it has contents
+now.
 
 ---
 
-## Format file arsip
+## When to move a campaign here
 
-Satu file per campaign: `archive/<nama-campaign>.md` (huruf kecil, strip
-tanda hubung). Isi minimal:
+Move a campaign block from `../campaign-rules.md` to an archive file in this
+folder only if **ALL** are met (proven by a live check, not an old brief date):
+
+1. The campaign page no longer accepts clips (status not "Menerima klip"),
+   OR the budget is exhausted with nothing left payable, OR the deadline
+   listed on the campaign page has passed.
+2. The live check was done directly on the public Content Rewards page and
+   its date recorded (`last_verified`).
+3. No submissions are still awaiting review for that campaign
+   (check the Kiriman list) — or, if there are, they are recorded in the archive file.
+
+**Do not archive just because an old brief date has passed.**
+Lesson of 4 Dec 2026: the old Mumford brief said 31 May 2026, but the
+campaign stayed live, accepting clips, with its budget moving. An old brief
+date without a live check is NOT proof of ending.
+
+---
+
+## Archive file format
+
+One file per campaign: `archive/<nama-campaign>.md` (lowercase, hyphen
+separators). Minimum contents:
 
 ```yaml
 status: diarsipkan
@@ -60,20 +59,20 @@ budget_sisa: $X
 creators: N
 ```
 
-Di bawah blok metadata, salin aturan DO/DON'T campaign itu apa adanya
-(supaya riwayatnya tidak hilang), lalu tambahkan catatan: submission terakhir
-yang masih berjalan (bila ada) dan tanggal pengarsipan.
+Below the metadata block, copy that campaign's DO/DON'T rules as-is
+(so its history is not lost), then add notes: the last submission
+still running (if any) and the archiving date.
 
-Setelah memindahkan, perbarui:
+After moving, update:
 
-- Tabel perbandingan di `../campaign-rules.md` §1 (hapus baris campaign itu).
-- Preset `../scripts/campaign_calc.py` (hapus preset campaign itu bila ada).
-- Tracker `../references/submission-tracker.csv` TIDAK diubah — riwayat
-  submission tetap di sana.
+- The comparison table in `../campaign-rules.md` §1 (remove that campaign's row).
+- The `../scripts/campaign_calc.py` preset (remove that campaign's preset if any).
+- The `../references/submission-tracker.csv` tracker is NOT changed — submission
+  history stays there.
 
 ---
 
-## Referensi
+## References
 
-- Aturan campaign aktif: `../campaign-rules.md`
-- Koreksi arsip Mumford (4 Des 2026): `../campaign-rules.md` §0
+- Active campaign rules: `../campaign-rules.md`
+- Mumford archive correction (4 Dec 2026): `../campaign-rules.md` §0

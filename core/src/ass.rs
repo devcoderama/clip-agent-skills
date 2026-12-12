@@ -1,7 +1,7 @@
-//! Generator karaoke ASS event-per-kata.
-//! Aturan pemilik: TANPA tag \t (rusak/sticky di libass), tepat satu
-//! kata berwarna aktif per event. Preset angka dari
-//! references/caption-preset.md + katalog subtitle-styles.md.
+//! ASS karaoke generator, one event per word.
+//! Owner rule: NO \t tag (broken/sticky in libass), exactly one
+//! active-colored word per event. Numeric presets from
+//! references/caption-preset.md + the subtitle-styles.md catalog.
 
 use serde::Deserialize;
 
@@ -24,7 +24,7 @@ pub struct StyleDef {
     pub default_chunk: usize,
 }
 
-/// 5 gaya katalog subtitle-styles.md.
+/// The 5 subtitle-styles.md catalog styles.
 pub fn style_def(id: &str) -> Option<StyleDef> {
     Some(match id {
         "1" | "klasik" | "kuning-klasik" => StyleDef {
@@ -133,7 +133,7 @@ pub fn valid_color(c: &str) -> bool {
         && c[2..].chars().all(|x| x.is_ascii_hexdigit())
 }
 
-/// Kelompokkan kata jadi baris: maks `chunk` kata, putus bila jeda >0,6 dtk.
+/// Group words into lines: max `chunk` words, break on a gap >0.6s.
 fn group(words: &[Word], chunk: usize) -> Vec<Vec<usize>> {
     let mut groups = Vec::new();
     let mut cur: Vec<usize> = Vec::new();

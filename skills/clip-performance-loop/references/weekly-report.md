@@ -1,104 +1,104 @@
-# Laporan Mingguan Otomatis, Pemenang & Kalibrasi
+# Automatic Weekly Report, Winners & Calibration
 
-> Cara kerja `--weekly-report`, `--winners`, dan `--compare` di
-> [`scripts/analyze_metrics.py`](../scripts/analyze_metrics.py), plus aturan
-> kapan sebuah usulan kalibrasi boleh ditulis.
+> How `--weekly-report`, `--winners`, and `--compare` work in
+> [`scripts/analyze_metrics.py`](../scripts/analyze_metrics.py), plus the rules
+> for when a calibration proposal may be written.
 >
 > `last_verified: 2026-12-04`.
 
-## 1. Laporan mingguan satu perintah
+## 1. One-command weekly report
 
 ```bash
 python3 scripts/analyze_metrics.py templates/metrics-log.csv \
   --weekly-report review-2026-12-07.md --period "2026-12-01 s.d. 2026-12-07"
 ```
 
-Laporan berisi: klip terbaik/terburuk, tabel keputusan otomatis per
-variabel (hook, jam, durasi, layout, platform, preset, gaya, varian hook,
-jumlah cut, skor QA), pola gagal QA, pemenang, dan status kalibrasi.
-**Keputusan otomatis BUKAN keputusan final** — baca konteks tiap klip
-(SKILL.md §5) lalu salin yang disetujui ke `templates/weekly-review.md`.
-Jangan timpa review minggu lalu.
+The report contains: best/worst clips, an automatic decision table per
+variable (hook, time, duration, layout, platform, preset, style, hook variant,
+cut count, QA score), QA failure patterns, winners, and calibration status.
+**Automatic decisions are NOT final decisions** — read each clip's context
+(SKILL.md §5), then copy approved items into `templates/weekly-review.md`.
+Do not overwrite last week's review.
 
-## 2. Statistik yang dipakai (dan mengapa median)
+## 2. Statistics used (and why median)
 
-- **Median + IQR** dilaporkan di samping rata-rata untuk tiap kelompok.
-  Median lebih tahan terhadap satu klip ekstrem daripada rata-rata; IQR
-  (rentang antar-kuartil) menunjukkan seberapa bervariasi hasil dalam
-  kelompok itu — IQR lebar = kesimpulan belum kokoh walau mediannya bagus.
-- **Saran "lakukan lagi / hentikan / uji"** memakai median skor gabungan
-  `(retention + completion) / 2` vs median keseluruhan, ambang **±5 poin**
-  (ambang kerja repo, bukan ambang resmi platform) dan **n >= 3** per
-  kelompok. Di bawah n = 3: hanya "uji".
-- **Outlier** dideteksi via pagar IQR 1,5x pada skor gabungan (hanya bila
-  total n >= 5). Outlier dicek dulu penyebab teknis/datanya sebelum
-  dipakai sebagai bukti pola — satu klip ekstrem bukan pola.
+- **Median + IQR** are reported beside the mean for each group.
+  The median resists a single extreme clip better than the mean; IQR
+  (interquartile range) shows how varied results are within
+  the group — wide IQR = conclusion not yet solid even if the median is good.
+- **"Repeat / stop / test" suggestions** use the median combined score
+  `(retention + completion) / 2` vs the overall median, threshold **±5 points**
+  (repo working threshold, not an official platform threshold) and **n >= 3** per
+  group. Below n = 3: only "test".
+- **Outliers** are detected via the 1,5x IQR fence on the combined score (only when
+  total n >= 5). Check an outlier's technical/data cause first before
+  using it as pattern evidence — one extreme clip is not a pattern.
 
-## 3. Uji antar varian — `--compare A B --by <variabel>`
+## 3. Variant test — `--compare A B --by <variabel>`
 
 ```bash
 python3 scripts/analyze_metrics.py metrics-log.csv --compare A B --by hook_variant
 python3 scripts/analyze_metrics.py metrics-log.csv --compare 07:00 19:00 --by post_time_wib
 ```
 
-Uji yang dipakai: **Mann-Whitney U** (non-parametrik, dua sisi,
-aproksimasi normal + koreksi ties) pada skor gabungan. Ini UJI SEDERHANA,
-bukan bukti kausal: tidak memisahkan variabel yang bercampur (hook bagus
-+ jam bagus dalam satu klip tetap tidak bisa diatribusikan), dan p hanya
-agak stabil pada **n >= 5 per varian** (di bawah itu skrip menulis
-peringatan eksplisit).
+Test used: **Mann-Whitney U** (non-parametric, two-sided,
+normal approximation + ties correction) on the combined score. This is a SIMPLE TEST,
+not causal proof: it does not separate mixed variables (good hook
++ good time in one clip still cannot be attributed), and p is only
+somewhat stable at **n >= 5 per variant** (below that the script writes an
+explicit warning).
 
-Verdict repo:
+Repo verdicts:
 
-| Kondisi | Verdict |
+| Condition | Verdict |
 |---|---|
-| Salah satu n < 3 | `belum cukup data` |
-| \|selisih median\| >= 5 DAN p < 0,05 DAN n >= 5 tiap varian | `beda konsisten` |
-| \|selisih median\| >= 5 tapi p >= 0,05 atau n < 5 | `beda terlihat tapi belum meyakinkan` |
-| \|selisih median\| < 5 | `tidak ada beda yang jelas` |
+| Any n < 3 | `belum cukup data` |
+| \|median difference\| >= 5 AND p < 0,05 AND n >= 5 per variant | `beda konsisten` |
+| \|median difference\| >= 5 but p >= 0,05 or n < 5 | `beda terlihat tapi belum meyakinkan` |
+| \|median difference\| < 5 | `tidak ada beda yang jelas` |
 
-## 4. Pemenang → `winners.md`
+## 4. Winners → `winners.md`
 
 ```bash
 python3 scripts/analyze_metrics.py templates/metrics-log.csv \
   --winners ../fyp-strategy/references/winners.md
 ```
 
-**Definisi pemenang:** klip tayang dengan skor gabungan **>= median + 5**
-DAN retention **>= median retention** (median kanal sendiri — bukan
-ambang universal; platform tidak mempublikasikan ambang apa pun, lihat
-docs/RESEARCH-2026-12.md §2.4). Butuh total **n >= 3 klip tayang**;
-sebelum itu file berisi "belum ada pemenang — n = …".
+**Winner definition:** a published clip with combined score **>= median + 5**
+AND retention **>= median retention** (own channel median — not a
+universal threshold; platforms publish no threshold, see
+docs/RESEARCH-2026-12.md §2.4). Requires total **n >= 3 published clips**;
+before that the file contains "belum ada pemenang — n = …".
 
-File `winners.md` ditulis OTOMATIS oleh skrip (jangan edit manual —
-jalankan ulang skripnya). Isinya: daftar pemenang + pola yang berulang di
-antara mereka (hook, durasi, gaya, jam, layout, varian) + status
-kalibrasi. Pemenang adalah pola TERUKUR, bukan janji FYP/viral.
+The `winners.md` file is written AUTOMATICALLY by the script (do not edit manually —
+rerun the script). Contents: winner list + patterns recurring among
+them (hook, duration, style, time, layout, variant) + calibration
+status. Winners are a MEASURED pattern, not an FYP/viral promise.
 
-Bila umur metrik (`metric_age`) dalam data tidak seragam, skrip menulis
-peringatan itu di file — pemenang bersifat awal sampai semua klip
-mencapai 7 hari.
+If metric age (`metric_age`) in the data is not uniform, the script writes
+that warning in the file — winners are preliminary until all clips
+reach 7 days.
 
-## 5. Kalibrasi bobot rubrik — kapan usulan boleh ditulis
+## 5. Rubric weight calibration — when a proposal may be written
 
-Syarat (dari `youtube-clipping/references/calibration.md` §2 — dipatuhi
-di sini, bukan dihafal ulang):
+Requirements (from `youtube-clipping/references/calibration.md` §2 — obeyed
+here, not re-memorized):
 
-1. **>= 5 klip** dengan ketujuh skor rubrik lengkap di `notes`
-   (`skor-hook:…` dst., lihat [metrics-columns.md](metrics-columns.md) §2)
-   DAN `metric_age = 7d` DAN retention + completion terisi.
-2. Klip-klip itu dari **>= 2 platform**; bila 1 platform saja, usulan
-   hanya berlaku untuk platform itu (ditulis eksplisit di status).
-3. Klip yang dibandingkan sejenis (jenis konten/campaign sama atau
-   perbedaannya dicatat).
+1. **>= 5 clips** with all seven rubric scores complete in `notes`
+   (`skor-hook:…` etc., see [metrics-columns.md](metrics-columns.md) §2)
+   AND `metric_age = 7d` AND retention + completion filled.
+2. Those clips from **>= 2 platforms**; if only 1 platform, the proposal
+   applies only to that platform (written explicitly in the status).
+3. Compared clips are alike (same content type/campaign, or
+   differences recorded).
 
-**Cara usulan dihitung:** klip dibagi kelompok atas (skor >= median) vs
-bawah. Kriteria diusulkan **naik** bila rata-rata kelompok atas melebihi
-bawah **>= 20% dari rentang skor kriteria itu**, **turun** bila sebaliknya.
-Kriteria **risiko hak cipta tidak pernah diusulkan turun** — bila
-hitungannya mengarah ke sana, skrip menulis "TIDAK DIUSULKAN" + alasannya.
+**How the proposal is calculated:** clips split into upper group (score >= median) vs
+lower. A criterion is proposed **up** when the upper group's mean exceeds the
+lower by **>= 20% of that criterion's score range**, **down** when the reverse.
+The **copyright-risk criterion is never proposed down** — if
+the calculation points that way, the script writes "TIDAK DIUSULKAN" + the reason.
 
-**Sebelum syarat terpenuhi**, skrip menulis di konsol, laporan mingguan,
-dan winners.md: **"belum memenuhi syarat, n = …"** — bukan usulan palsu.
-Usulan yang lolos tetap berstatus **USULAN — belum diterapkan**; perubahan
-rubrik diputuskan dan dilakukan di skill `youtube-clipping`, bukan di sini.
+**Before requirements are met**, the script writes in the console, weekly report,
+and winners.md: **"belum memenuhi syarat, n = …"** — not a fake proposal.
+A passing proposal stays **PROPOSAL — not yet applied**; rubric changes
+are decided and made in the `youtube-clipping` skill, not here.

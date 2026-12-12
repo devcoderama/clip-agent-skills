@@ -1,7 +1,7 @@
-"""Unit test skills/editing-advanced/scripts/pacing_report.py.
+"""Unit tests for skills/editing-advanced/scripts/pacing_report.py.
 
-Data sintetis + satu video sintetis kecil (testsrc, bila ffmpeg ada).
-Tanpa jaringan, tanpa unduh model, tanpa render Remotion.
+Synthetic data + one small synthetic video (testsrc, if ffmpeg exists).
+No network, no model downloads, no Remotion renders.
 """
 
 import json
@@ -48,7 +48,7 @@ def test_clean_pacing_passes(mod):
 def test_long_static_shot_warns(mod):
     shots = [
         {"start": 0, "end": 2},
-        {"start": 2, "end": 11},  # 9 dtk tanpa cut
+        {"start": 2, "end": 11},  # 9s without a cut
         {"start": 11, "end": 13},
     ]
     report = mod.analyze_shots(shots, 13)
@@ -61,13 +61,13 @@ def test_long_static_shot_warns(mod):
 
 
 def test_effect_transitions_warn_but_hard_cuts_do_not(mod):
-    # 3 hard cut dalam 5 detik = BOLEH (potongan rapat pakai hard cut).
+    # 3 hard cuts in 5 seconds = ALLOWED (tight cuts use hard cuts).
     hard = [{"start": i, "end": i + 2, "transition": "cut"} for i in range(0, 6, 2)]
     report = mod.analyze_shots(hard, 6)
-    assert report["max_cuts_per_5s"] == 2  # cut di 2 dtk dan 4 dtk
+    assert report["max_cuts_per_5s"] == 2  # cuts at 2s and 4s
     assert report["max_transitions_per_5s"] == 0
     assert report["passed"] is True
-    # 2 transisi berefek (whip) dalam 5 detik = peringatan.
+    # 2 effect transitions (whip) in 5 seconds = warning.
     fx = [
         {"start": 0, "end": 2, "transition": "cut"},
         {"start": 2, "end": 4, "transition": "whip"},
@@ -90,7 +90,7 @@ def test_no_transition_info_means_no_transition_warning(mod):
 def test_shots_from_cuts(mod):
     shots = mod.shots_from_cuts([2.0, 4.0], 6.0)
     assert [(s["start"], s["end"]) for s in shots] == [(0, 2.0), (2.0, 4.0), (4.0, 6.0)]
-    # Cut di luar durasi / duplikat diabaikan.
+    # Cuts outside the duration / duplicates are ignored.
     assert len(mod.shots_from_cuts([0, 6, 3, 3], 6.0)) == 2
 
 
@@ -111,7 +111,7 @@ def test_cli_shots_json_and_fail_flag(tmp_path):
     path = write_json(tmp_path, "shots.json", {"shots": SHOTS_OK, "duration": 10})
     result = run_script(SCRIPT, ["--shots", str(path), "--fail-on-warning"])
     assert result.returncode == 0
-    assert "LULUS" in result.stdout
+    assert "PASS" in result.stdout
     out = tmp_path / "pacing.json"
     result = run_script(SCRIPT, ["--shots", str(path), "--json", str(out)])
     assert result.returncode == 0
@@ -130,18 +130,18 @@ def test_cli_cuts_json_warns_and_exits_1(tmp_path):
 def test_cli_plain_cut_list_needs_duration(tmp_path):
     path = write_json(tmp_path, "cuts.json", [2, 4])
     result = run_script(SCRIPT, ["--cuts", str(path)])
-    assert result.returncode == 2  # durasi wajib
+    assert result.returncode == 2  # duration required
     result = run_script(SCRIPT, ["--cuts", str(path), "--duration", "6"])
     assert result.returncode == 0
-    assert "3 shot" in result.stdout
+    assert "3 shots" in result.stdout
 
 
-@pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="ffmpeg tidak ada")
+@pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="ffmpeg not available")
 def test_cli_video_mode_detects_hard_cut(tmp_path):
-    """Video sintetis 6 dtk: 3 dtk testsrc + 3 dtk merah polos.
+    """Synthetic 6s video: 3s testsrc + 3s solid red.
 
-    Scene detection harus menemukan cut di ~3 dtk dan melaporkan shot
-    terpanjang ~3 dtk (bukan 6 dtk). Resolusi kecil (320x180) — hemat RAM.
+    Scene detection must find the cut at ~3s and report a longest shot
+    of ~3s (not 6s). Small resolution (320x180) — saves RAM.
     """
     video = tmp_path / "cut.mp4"
     cmd = [
@@ -155,5 +155,5 @@ def test_cli_video_mode_detects_hard_cut(tmp_path):
     subprocess.run(cmd, check=True, timeout=120)
     result = run_script(SCRIPT, ["--video", str(video)], timeout=180)
     assert result.returncode == 0, result.stdout + result.stderr
-    assert "2 shot" in result.stdout
-    assert "terpanjang 3.0 dtk" in result.stdout
+    assert "2 shots" in result.stdout
+    assert "longest 3.0s" in result.stdout

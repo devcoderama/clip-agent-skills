@@ -1,75 +1,75 @@
-# Loudnorm Notes — dua-pass, fallback, dan tangga --tp
+# Loudnorm Notes — two-pass, fallback, and the --tp ladder
 
-> Ringkasan perilaku `clip-production/scripts/loudnorm.sh` (repo
-> clip-agent-skills, v3.0.0) + temuan teruji 4 Des 2026. Target kerja
-> repo: **-14 LUFS integrated, true peak <= -1 dBTP, LRA 11** — ini
-> target kerja praktik umum (YouTube "preferred loudness"), BUKAN spek
-> resmi TikTok/IG (tidak ada spek publik). Batas verifikasi yang
-> ditegakkan script: I terukur dalam **±2 LU** dari target, TP terukur
+> Summary of `clip-production/scripts/loudnorm.sh` behavior (repo
+> clip-agent-skills, v3.0.0) + tested findings from 4 Dec 2026. Repo working
+> target: **-14 LUFS integrated, true peak <= -1 dBTP, LRA 11** — this is
+> a common-practice working target (YouTube "preferred loudness"), NOT an official
+> TikTok/IG spec (no public spec exists). Verification limits
+> enforced by the script: measured I within **±2 LU** of target, measured TP
 > **<= -1,0 dBTP**.
 
-## 1. Alur normal — two-pass
+## 1. Normal flow — two-pass
 
-1. **Pass 1 ukur:** `loudnorm` dengan `print_format=json`, tanpa
-   `measured_*` — ambil `input_i`, `input_tp`, `input_lra`,
+1. **Pass 1 measure:** `loudnorm` with `print_format=json`, without
+   `measured_*` — take `input_i`, `input_tp`, `input_lra`,
    `input_thresh`, `target_offset`.
-2. **Pass 2 terapkan:** `loudnorm` yang sama + `measured_I`,
+2. **Pass 2 apply:** the same `loudnorm` + `measured_I`,
    `measured_TP`, `measured_LRA`, `measured_thresh`, `offset`,
-   `linear=true`. Video disalin (`-c:v copy`), audio di-encode AAC.
-3. **Verifikasi:** ukur ulang output; lolos hanya bila I ±2 LU dan
-   TP <= -1,0 dBTP. Versi lama hanya mencetak "OK" tanpa memeriksa TP
-   — jangan pakai cara itu.
+   `linear=true`. Video is copied (`-c:v copy`), audio encoded to AAC.
+3. **Verify:** re-measure the output; it passes only if I ±2 LU and
+   TP <= -1,0 dBTP. The old version only printed "OK" without checking TP
+   — do not use that approach.
 
-## 2. AAC menaikkan true peak ~0,3 dB
+## 2. AAC raises true peak by ~0,3 dB
 
-`[teruji]` e2e 4 Des 2026: loudnorm `--tp -1` -> TP terukur -0,73 dBTP;
-`--tp -1,5` -> TP terukur -1,17 dBTP. Aturan praktis: **set `--tp`
-0,5 dB di bawah batas yang dibutuhkan** (mis. `--tp -1,5` untuk
-batas -1,0 dBTP). `--tp` adalah setelan limiter, BUKAN batas
-verifikasi.
+`[tested]` e2e 4 Dec 2026: loudnorm `--tp -1` -> measured TP -0,73 dBTP;
+`--tp -1,5` -> measured TP -1,17 dBTP. Practical rule: **set `--tp`
+0,5 dB below the required limit** (e.g. `--tp -1,5` for a
+-1,0 dBTP limit). `--tp` is a limiter setting, NOT the verification
+limit.
 
-## 3. Temuan B1 — two-pass DIVERGEN pada input yang sudah keras
+## 3. Finding B1 — two-pass DIVERGES on already-loud input
 
-`[teruji]` 4 Des 2026, file `rendered.mp4` B1: input I=-16,14 LUFS,
-TP=-0,17 dBTP. TP terukur NAIK saat `--tp` diturunkan:
+`[tested]` 4 Dec 2026, file `rendered.mp4` B1: input I=-16,14 LUFS,
+TP=-0,17 dBTP. Measured TP ROSE as `--tp` was lowered:
 
-| --tp two-pass | TP terukur |
+| two-pass --tp | Measured TP |
 |---|---|
 | -1,5 | -0,88 |
 | -2,5 | -0,82 |
 | -3,5 | +0,63 |
-| -4,5 | +0,79 (meleset 5,3 dB) |
+| -4,5 | +0,79 (missed by 5,3 dB) |
 
-Empat retry gagal semua. Two-pass tanpa `linear` (dynamic) juga
-gagal (I=-13,59, TP=+0,70).
+All four retries failed. Two-pass without `linear` (dynamic) also
+failed (I=-13,59, TP=+0,70).
 
-## 4. Fallback single-pass — dan kenapa tidak monotonik
+## 4. Single-pass fallback — and why it is not monotonic
 
-Pada file B1 yang sama, single-pass (tanpa `measured_*`/`offset`)
-**lulus**: `--tp -1,5` -> I=-14,63, TP=-1,20. Tapi `--tp -1`
-**gagal**: I=-14,34, TP=-0,82 — jadi single-pass TIDAK monotonik
-terhadap `--tp`: menurunkan `--tp` tidak selalu menurunkan TP
-terukur. Karena itu tangga fallback yang andal adalah:
+On the same B1 file, single-pass (without `measured_*`/`offset`)
+**passed**: `--tp -1,5` -> I=-14,63, TP=-1,20. But `--tp -1`
+**failed**: I=-14,34, TP=-0,82 — so single-pass is NOT monotonic
+in `--tp`: lowering `--tp` does not always lower measured TP.
+The reliable fallback ladder is therefore:
 
-1. Two-pass pada `--tp` yang diminta.
-2. Bila verifikasi gagal -> single-pass pada `--tp` yang sama.
-3. Bila masih gagal -> single-pass sekali lagi pada `--tp - 0,5 dB`.
-4. Bila ketiganya gagal -> exit 1; panggil ulang dengan `--tp` lebih
-   rendah (jangan retry tanpa batas).
+1. Two-pass at the requested `--tp`.
+2. If verification fails -> single-pass at the same `--tp`.
+3. If it still fails -> single-pass once more at `--tp - 0,5 dB`.
+4. If all three fail -> exit 1; call again with a lower `--tp`
+   (do not retry without limit).
 
-Fallback dipakai HANYA bila verifikasi two-pass gagal — two-pass
-tetap default karena `[teruji]` pada input normal (input -35,76 LUFS
+The fallback is used ONLY if two-pass verification fails — two-pass
+stays the default because `[tested]` on normal input (input -35,76 LUFS
 -> output -14,01 LUFS, TP -4,26 dBTP, audio-only).
 
-## 5. Perangkap nama file temp
+## 5. Temp file name pitfall
 
-Nama temp fallback HARUS punya ekstensi container yang dikenal
-ffmpeg: `${OUT%.*}.singlepass.tmp.${OUT##*.}`. Nama
-`${OUT}.singlepass.tmp` (tanpa ekstensi) membuat ffmpeg gagal memilih
-muxer. `[teruji]` — perbaikan dari kegagalan nyata.
+The fallback temp name MUST have a container extension ffmpeg recognizes:
+`${OUT%.*}.singlepass.tmp.${OUT##*.}`. The name
+`${OUT}.singlepass.tmp` (no extension) makes ffmpeg fail to choose a
+muxer. `[tested]` — a fix from a real failure.
 
-## 6. Artefak sinyal uji
+## 6. Test-signal artifact
 
-Pada sinyal uji sine murni, verifikasi mengukur -15,15 LUFS (1,15 LU
-di bawah target) — artefak sinyal uji, bukan kesalahan script. Pada
-audio program nyata, baca angka verifikasi yang dicetak script.
+On a pure sine test signal, verification measures -15,15 LUFS (1,15 LU
+below target) — a test-signal artifact, not a script error. On
+real program audio, read the verification numbers the script prints.

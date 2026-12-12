@@ -1,17 +1,17 @@
-# Campaign Rules — §6 Folder Overlays (Format Posting)
+# Campaign Rules — §6 Folder Overlays (Posting Formats)
 
-> Dipecah dari `campaign-rules.md` (12 Des 2026, file induk kepanjangan).
-> Isi tidak diubah; nomor § sama seperti di file induk.
+> Split from `campaign-rules.md` (12 Dec 2026; parent file too long).
+> Content unchanged; § numbering matches the parent file.
 
-## 6. Folder Overlays (Format Posting)
+## 6. Folder Overlays (Posting Formats)
 
-> Satu sumber folder Overlays — `SKILL.md` menautkan ke sini, bukan mengulang
-> isinya.
+> Single source for the Overlays folder — `SKILL.md` links here instead of
+> repeating it.
 
-Sebagian campaign (termasuk **Mumford — WAJIB**) mengharuskan format posting dari folder ini:
+Some campaigns (including **Mumford — MANDATORY**) require a posting format from this folder:
 
 - **Google Drive:** https://drive.google.com/drive/folders/1tNb55mmteEYkZIs2GRyl-yI3pqQBEvYP
-- **Isi:** 13 format + `HOW_TO_USE.txt`:
+- **Contents:** 13 formats + `HOW_TO_USE.txt`:
 
 | # | Format |
 |---|---|
@@ -29,15 +29,15 @@ Sebagian campaign (termasuk **Mumford — WAJIB**) mengharuskan format posting d
 | 12 | Collage Pill |
 | 13 | Reaction Split Pill |
 
-**Cara memilih format:** baca `HOW_TO_USE.txt` dan brief campaign. Pilih format yang membuat hook paling jelas dan tidak menutupi performer / subjek utama.
+**Choosing a format:** read `HOW_TO_USE.txt` and the campaign brief. Pick the format that makes the hook clearest without covering the performer / main subject.
 
-Contoh yang terbukti `[dari-repo]`:
+Proven examples `[from-repo]`:
 
-- **Live music (Mumford):** **04_Big_Meme_Caption** — caption besar di bar atas, jendela video besar di bawah (67% frame) sehingga penampilan live tetap jadi bintang.
-- Format tweet / Reddit / News (01, 02, 03, 08, 10) terlalu kecil dan berorientasi screenshot — kurang cocok untuk live music.
-- **09_Fullscreen_Text_Box** (kotak teks putih di tengah) akan menutupi performer — hindari untuk live performance.
-- Pill (12, 13) untuk reaksi / komparasi, bukan live music.
+- **Live music (Mumford):** **04_Big_Meme_Caption** — large caption in the top bar, large video window below (67% of frame), so the live performance stays the star.
+- Tweet / Reddit / News formats (01, 02, 03, 08, 10) are too small and screenshot-oriented — poor fit for live music.
+- **09_Fullscreen_Text_Box** (white text box in the center) covers the performer — avoid for live performance.
+- Pills (12, 13) suit reactions / comparisons, not live music.
 
-**Catatan watermark:** sebagian campaign menulis aturan "posting di halaman sendiri: hapus layer Clip Ship, tanpa watermark". Periksa brief campaign — jangan memakai watermark The Clip Ship kecuali campaign secara eksplisit mengizinkannya (Ella mengizinkan; Mumford tidak). Bila brief dan aturan Overlays berbenturan, **brief menang** (lihat §3.3).
+**Watermark note:** some campaigns state "posting on your own page: remove the Clip Ship layer, no watermark". Check the campaign brief — never use The Clip Ship watermark unless the campaign explicitly allows it (Ella allows it; Mumford does not). If the brief and the Overlays rules conflict, **the brief wins** (see §3.3).
 
 ---

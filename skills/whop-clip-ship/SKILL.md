@@ -1,277 +1,277 @@
 ---
 name: whop-clip-ship
-description: Mengerjakan campaign clipping The Clip Ship di Whop dan mengirim hasilnya lewat Content Rewards sampai dibayar per 1.000 views — pilih campaign, baca brief, buat klip dari folder resmi, posting, submit, dan pantau review. Dipakai saat memilih atau mengerjakan campaign clipping Whop/Content Rewards, saat submit klip, atau saat troubleshooting login dan submission.
-version: 2.3.0
+description: Work The Clip Ship clipping campaigns on Whop and submit results via Content Rewards until paid per 1.000 views — pick a campaign, read the brief, make clips from the official folder, post, submit, and monitor review. Use when choosing or working a Whop/Content Rewards clipping campaign, submitting clips, or troubleshooting login and submissions.
+version: 2.3.1
 last_verified: 2026-12-09
 ---
 
 # Whop Clip Ship
 
-Panduan mengerjakan campaign clipping di **The Clip Ship** (komunitas clipping
-di Whop) dan mengirim hasilnya lewat **Content Rewards** sampai dibayar.
+> Language: see [CONVENTIONS.md](../../CONVENTIONS.md).
 
-> **Bahasa:** Bahasa Indonesia; istilah teknis (campaign, submission, clip
-> picker, dll.) tetap dalam Bahasa Inggris seperti yang dipakai platformnya.
->
-> **Label fakta:** setiap angka/fakta di skill ini berlabel `[teruji]`
-> (dijalankan/diukur sendiri), `[dari-repo]` (klaim lama, belum diuji ulang),
-> atau `[perlu-verifikasi]`. Hal yang belum diketahui tertulis
-> `[perlu-verifikasi]` — jangan ditebak. Tidak ada teknik yang menjamin
-> FYP/viral; yang bisa dilakukan adalah meningkatkan peluang dan mengukurnya.
+Guide to working clipping campaigns in **The Clip Ship** (clipping
+community on Whop) and submitting results via **Content Rewards** until paid.
 
----
-
-## 1. Tujuan
-
-Mengubah satu campaign clipping aktif menjadi klip yang lolos review,
-terposting di platform yang ditentukan, tersubmit di Content Rewards, dan
-terbayar per 1.000 views — tanpa melanggar aturan campaign atau kebijakan
-platform.
-
-**Aturan tertinggi:** kebijakan campaign dan platform SELALU menang atas
-taktik growth. Bila taktik bertentangan dengan aturan campaign Whop (audio
-live, teks wajib, larangan watermark, lintas platform), aturan campaign yang
-dipakai. Brief / Google Doc campaign yang dibaca **setelah join** adalah
-sumber terbaru — skill ini referensi, bukan pengganti brief.
-
-**Larangan etika (berlaku selalu):** tidak ada fake engagement/views, tidak
-ada judul menyesatkan, tidak ada repost video orang lain tanpa transformasi,
-tidak ada musik berhak cipta tanpa izin, tidak ada konten AI "slop" massal,
-tidak ada klaim palsu di formulir. Detail lengkap: `../../references/policies.md`.
+> **Fact labels:** every number/fact in this skill is labeled `[tested]`
+> (run/measured ourselves), `[from-repo]` (older claim, not re-tested),
+> or `[needs-verification]`. Unknowns are written
+> `[needs-verification]` — never guess. No technique guarantees
+> FYP/viral; all we can do is raise the odds and measure.
 
 ---
 
-## 2. Kapan dipakai
+## 1. Goal
 
-- Memilih campaign clipping baru di The Clip Ship.
-- Mengerjakan campaign yang sudah di-join (buat klip → posting → submit).
-- Submit klip ke Content Rewards atau memeriksa status submission.
-- Troubleshooting: login, akun "Masuk lagi", kode verifikasi, clip picker,
-  submission gagal, klaim Content ID, sesi media sosial terlempar.
-- Menilai kelayakan campaign sebelum menghabiskan waktu edit.
+Turn one active clipping campaign into review-passing clips, posted on
+the specified platform, submitted on Content Rewards, and paid per
+1.000 views — without violating campaign rules or platform policy.
 
-**Tidak dipakai untuk:** clipping non-Whop (pakai `clip-production` /
-`youtube-clipping`), strategi distribusi umum (pakai `fyp-strategy`),
-analisis performa pasca-posting (pakai `clip-performance-loop`).
+**Top rule:** campaign and platform policy ALWAYS beat growth tactics.
+If a tactic conflicts with Whop campaign rules (live audio, required
+text, watermark ban, cross-platform), the campaign rule wins. The
+campaign brief / Google Doc read **after joining** is the newest source
+— this skill is a reference, not a brief replacement.
+
+**Ethics bans (always):** no fake engagement/views, no misleading
+titles, no reposting others' videos without transformation, no
+copyrighted music without permission, no mass AI "slop" content, no
+false claims on forms. Full detail: `../../references/policies.md`.
 
 ---
 
-## 3. Input yang dibutuhkan
+## 2. When to use
 
-| Input | Keterangan |
+- Choosing a new clipping campaign in The Clip Ship.
+- Working an already-joined campaign (make clip → post → submit).
+- Submitting clips to Content Rewards or checking submission status.
+- Troubleshooting: login, "Masuk lagi" accounts, verification codes,
+  clip picker, failed submissions, Content ID claims, ejected social
+  media sessions.
+- Judging campaign viability before spending edit time.
+
+**Not for:** non-Whop clipping (use `clip-production` /
+`youtube-clipping`), general distribution strategy (use `fyp-strategy`),
+post-posting performance analysis (use `clip-performance-loop`).
+
+---
+
+## 3. Required inputs
+
+| Input | Notes |
 |---|---|
-| Campaign target | Nama campaign + halaman Content Rewards-nya (lihat `campaign-rules.md`) |
-| Akun terhubung | TikTok, Instagram, YouTube terhubung di Whop **DAN** Content Rewards (lihat `references/accounts.md`) |
-| Folder asset | Folder footage resmi campaign (terbuka setelah join/approved) |
-| Brief campaign | Google Doc / guidelines lengkap — dibaca sampai habis |
-| Akun posting | Akun sosial milik sendiri yang sudah terhubung, sesuai platform campaign |
-| Konfigurasi | Placeholder akun/channel/path ada di `../../config.example.yaml` — JANGAN tulis data akun asli di skill |
+| Target campaign | Campaign name + its Content Rewards page (see `campaign-rules.md`) |
+| Connected accounts | TikTok, Instagram, YouTube connected on Whop **AND** Content Rewards (see `references/accounts.md`) |
+| Asset folder | Official campaign footage folder (opens after join/approval) |
+| Campaign brief | Google Doc / full guidelines — read to the end |
+| Posting account | Own connected social account, matching the campaign platform |
+| Configuration | Account/channel/path placeholders live in `../../config.example.yaml` — NEVER write real account data in the skill |
 
-**Keamanan login (wajib):** agent TIDAK menyimpan, menebak, atau mengirim
-ulang kode login/OTP apa pun. Login (Whop, Content Rewards, TikTok, Instagram,
-YouTube) selalu dilakukan **pemilik akun sendiri** — termasuk login QR TikTok
-dan penyelesaian checkpoint keamanan. Agent hanya memberi tahu langkahnya dan
-menunggu pemilik akun menyelesaikan login. Detail: `references/accounts.md`.
+**Login safety (required):** the agent NEVER stores, guesses, or resends
+any login/OTP code. Login (Whop, Content Rewards, TikTok, Instagram,
+YouTube) is always done by the **account owner personally** — including
+TikTok QR login and security-checkpoint completion. The agent only
+states the steps and waits for the owner to finish logging in. Detail:
+`references/accounts.md`.
 
 ---
 
-## 4. Langkah
+## 4. Steps
 
-### Langkah 1 — Pilih dan join campaign
+### Step 1 — Pick and join a campaign
 
-1. Buka halaman clipping The Clip Ship.
-2. Bandingkan campaign dari angka publiknya: rate, min/max payout, sisa
-   budget, jumlah creator, platform. Aturan detail + angka live tiap campaign:
-   lihat `campaign-rules.md`.
-3. Nilai kelayakan dengan kalkulator sebelum edit — ROI sebagai RENTANG
-   tiga skenario (pesimis/realistis/optimis), bukan angka tunggal, bersih
-   setelah fee platform 10% dan dibagi jam kerja/klip (angka live
-   4 Des 2026 sudah jadi preset) `[teruji]`:
+1. Open The Clip Ship clipping page.
+2. Compare campaigns by their public numbers: rate, min/max payout,
+   remaining budget, creator count, platform. Detailed rules + live
+   numbers per campaign: see `campaign-rules.md`.
+3. Judge viability with the calculator before editing — ROI as a
+   three-scenario RANGE (pessimistic/realistic/optimistic), not a single
+   number, net after the 10% platform fee and divided by work hours/clip
+   (live 4 Dec 2026 numbers are already presets) `[tested]`:
 
 ```bash
 python3 scripts/campaign_calc.py --demo
 python3 scripts/campaign_calc.py --campaign ella --expected-views 5000
-# Ganti asumsi views dengan median kanal sendiri + ukur jam kerja/klip:
+# Replace view assumptions with your own channel median + measure work hours/clip:
 python3 scripts/campaign_calc.py --campaign mumford --expected-views 5000 \
   --views-pesimis 2000 --views-optimis 20000 --hours-per-clip 0.5
 ```
 
-   Output: ambang views, rentang ROI per klip ($/jam bersih tiap
-   skenario), risiko budget habis + laju bakar budget (estimasi),
-   rekomendasi KERJAKAN / KERJAKAN DENGAN HATI-HATI / LEWATI. Estimasi
-   adalah ASUMSI (parameter `--expected-views` dkk.), bukan prediksi.
-   Asumsi default (1.000/5.000/20.000 views, 1 jam/klip) wajib diganti
-   data kanal sendiri (median views 24 jam dari tracker).
-4. Klik campaign → **Join** (atau **Apply** kalau apply-only). Formulir
-   apply-only: isi dengan JUJUR — jangan pernah menulis klaim palsu (lihat
+   Output: view threshold, ROI range per clip (net $/hour per scenario),
+   budget-exhaustion risk + budget burn rate (estimate), recommendation
+   KERJAKAN / KERJAKAN DENGAN HATI-HATI / LEWATI. Estimates are
+   ASSUMPTIONS (`--expected-views` etc. parameters), not predictions.
+   Default assumptions (1.000/5.000/20.000 views, 1 hour/clip) must be
+   replaced with your own channel data (24-hour median views from the tracker).
+4. Click the campaign → **Join** (or **Apply** if apply-only). Apply-only
+   form: fill in HONESTLY — never write false claims (see
    `campaign-rules.md` §5.2).
 
-### Langkah 2 — Baca rules sampai paham
+### Step 2 — Read the rules until understood
 
-1. **Baca brief / Google Doc campaign sampai habis.** Detail yang menentukan
-   lolos/tidaknya monetisasi ada di sini (audio, teks, watermark, hashtag,
-   durasi, batas posting per hari).
-2. **Periksa folder asset** — catat file mana saja yang BOLEH dipakai. Hanya
-   footage dari folder yang disetujui yang boleh dipakai.
-3. **Periksa folder Overlays** bila campaign mewajibkannya — aturan + daftar
-   13 format ada satu sumber di `campaign-rules.md` §6.
-4. Catat untuk campaign itu: rate, min, max, budget, deadline; aturan audio;
-   teks wajib; hashtag + kata judul; durasi minimum; batas posting harian;
-   boleh/tidaknya lintas platform; larangan; kapan kirim analitik.
+1. **Read the campaign brief / Google Doc to the end.** The details that
+   decide monetization pass/fail live here (audio, text, watermark,
+   hashtag, duration, daily posting limit).
+2. **Check the asset folder** — note which files MAY be used. Only
+   footage from the approved folder may be used.
+3. **Check the Overlays folder** if the campaign requires it — rules +
+   the 13-format list have one source in `campaign-rules.md` §6.
+4. Record for that campaign: rate, min, max, budget, deadline; audio
+   rules; required text; hashtag + title words; minimum duration; daily
+   posting limit; cross-platform allowed or not; bans; when to send analytics.
 
-### Langkah 3 — Buat klip
+### Step 3 — Make the clip
 
-1. **Gunakan HANYA footage dari folder yang disetujui.** Sumber lain (YouTube, TikTok orang lain, dsb.) = alasan penolakan.
-2. **Ikuti aturan audio campaign:** bila brief bilang pertahankan audio live, jangan menutupnya dengan musik.
-3. **On-screen text** (bila wajib): teks dari daftar yang disediakan campaign; tebal, kontras tinggi, hook di 1 detik pertama
-   (TIDAK ada aturan jumlah kata — koreksi 9 Des 2026: brief live tidak mensyaratkan min/maks kata hook). **WAJIB teks NON-LIRIK** (hook/komentar/narasi) — **lirik karaoke TIDAK dihitung sebagai
-   on-screen text** `[teruji]` (penolakan 6 Des 2026: Mumford + Ella Clip 1 ditolak, $10,08 dibalikkan). Karaoke lirik BOLEH tetap
-   ada sebagai subtitle, tapi klip WAJIB punya teks non-lirik yang jelas — klip yang teksnya HANYA lirik = DITOLAK.
-4. **Format vertikal 9:16**, resolusi tinggi. Jangan re-encode sampai kualitas turun.
-5. **Jangan tambahkan watermark apa pun** — kecuali campaign secara eksplisit mengizinkannya. Aturan watermark PER-CAMPAIGN:
-   **Ella mengizinkan watermark The Clip Ship** (`clip-ship`); **Mumford tidak mengizinkan watermark apa pun** (`none` saja);
-   Slash `none` saja (brief terkunci). Preflight menegakkan aturan ini per campaign (lihat §5).
-6. **Judul:** buat judul sendiri untuk tiap klip (judul sama untuk semua klip bisa ditolak). Sertakan kata kunci yang diwajibkan brief
-   di judul/caption.
-7. **Durasi:** patuhi minimum (umumnya min 8 detik) dan rentang yang disarankan.
-8. **Verifikasi sebelum posting:** tonton klip sampai habis — cek subtitle benar, tidak ada teks sumber yang ikut tampil, tidak ada
-   frame hitam/kosong, audio jelas.
+1. **Use ONLY footage from the approved folder.** Other sources (YouTube, others' TikTok, etc.) = rejection reason.
+2. **Follow campaign audio rules:** if the brief says keep the live audio, never cover it with music.
+3. **On-screen text** (if required): text from the campaign-provided list; bold, high contrast, hook in the first 1 second
+   (NO word-count rule — correction 9 Dec 2026: the live brief does not require min/max hook words). **NON-LYRIC text REQUIRED** (hook/comment/narration) — **lyric karaoke does NOT count as
+   on-screen text** `[tested]` (6 Dec 2026 rejection: Mumford + Ella Clip 1 rejected, $10,08 reversed). Lyric karaoke MAY stay
+   as subtitles, but the clip MUST have clear non-lyric text — a clip whose only text is lyrics = REJECTED.
+4. **Vertical 9:16 format**, high resolution. Never re-encode until quality drops.
+5. **Add no watermark at all** — unless the campaign explicitly allows it. Watermark rules are PER-CAMPAIGN:
+   **Ella allows The Clip Ship watermark** (`clip-ship`); **Mumford allows no watermark at all** (`none` only);
+   Slash `none` only (locked brief). Preflight enforces this per campaign (see §5).
+6. **Title:** write your own title per clip (the same title on every clip can be rejected). Include the brief-required keywords
+   in title/caption.
+7. **Duration:** obey the minimum (generally min 8 seconds) and the suggested range.
+8. **Verify before posting:** watch the clip to the end — check subtitles are right, no source text shows through, no
+   black/empty frames, audio clear.
 
-### Langkah 4 — Posting ke platform
+### Step 4 — Post to the platform
 
-1. Posting sesuai batas harian (umumnya **1–2 klip/hari, maks 3/hari** per platform).
-2. **Aturan lintas platform BERBEDA tiap campaign** — cek di `campaign-rules.md`: Mumford BOLEH (1x per platform),
-   Ella DILARANG (1 klip = 1 platform). Salah di sini = tidak dibayar.
-3. Pakai hashtag yang diwajibkan + kata kunci di judul/caption.
-4. **Jangan posting video yang sama lebih dari 1x per platform** (termasuk repost dengan edit berbeda).
-5. Catat URL publik tiap postingan — URL ini yang akan di-submit.
+1. Post within the daily limit (generally **1–2 clips/day, max 3/day** per platform).
+2. **Cross-platform rules DIFFER per campaign** — check `campaign-rules.md`: Mumford ALLOWED (1x per platform),
+   Ella PROHIBITED (1 clip = 1 platform). Getting this wrong = unpaid.
+3. Use the required hashtags + keywords in title/caption.
+4. **Never post the same video more than 1x per platform** (including reposts with different edits).
+5. Record each post's public URL — that URL is what gets submitted.
 
-### Langkah 5 — Submit ke Content Rewards (satu sumber cara submit)
+### Step 5 — Submit to Content Rewards (single source for how to submit)
 
-**Aturan submit universal 15 jam `[teruji]`** (keputusan pemilik repo 7 Des 2026, diperkuat 16:35 — Whop DAN konten.com): submit HANYA setelah klip mencapai **1.500 views DALAM 15 jam setelah posting**. Bila tidak nyentuh dalam 15 jam → **JANGAN submit otomatis** — laporkan angkanya ke pemilik repo, tunggu keputusan. Preflight menegakkan lewat `check_submit_window` (`views_now` + `hours_since_post`; tanpa data = WARN). Ambang 1.500 = min payout $4,50 @ $3/1K — beda dari ambang mulai menghasilkan 2.000 views (`campaign-rules.md` §4.4).
+**Universal 15-hour submit rule `[tested]`** (repo-owner decision 7 Dec 2026, reinforced 16:35 — Whop AND konten.com): submit ONLY after the clip reaches **1.500 views WITHIN 15 hours after posting**. If it does not reach that within 15 hours → **NEVER auto-submit** — report the numbers to the repo owner and wait for a decision. Preflight enforces via `check_submit_window` (`views_now` + `hours_since_post`; no data = WARN). The 1.500 threshold = min payout $4,50 @ $3/1K — different from the 2.000-view earnings-start threshold (`campaign-rules.md` §4.4).
 
-1. Buka Content Rewards → halaman campaign → **Kiriman / Submit**.
-2. **Pilih akun + klip lewat pemilih klip bawaan form** (clip picker): pilih
-   akun sosial yang sesuai, lalu pilih klip yang sudah diposting.
-3. **Kalau klip tidak muncul di pemilih** (terutama YouTube): batalkan pilihan
-   pemilih, lalu **tempel URL publik klip langsung di kotak tautan** form.
-   Ini cara yang terbukti berhasil `[dari-repo]`.
-4. Kirim. Dialog **"Klip terkirim"** menandakan berhasil.
-5. **Catat ID submission** (format UUID) dan tanggal submit — masukkan ke
-   `references/submission-tracker.csv` (satu baris per submission × platform,
-   kolom `account`, `submitted_at`, `review_status`, `payout_actual_usd`,
-   `rejection_reason` wajib diisi bila datanya ada; kosongkan bila belum
-   ada — jangan ditebak). Akun + URL postingan yang belum diketahui tulis
-   `[perlu-verifikasi]`, lalu dilengkapi pemilik akun.
-6. Verifikasi di daftar Kiriman: submission baru harus muncul di baris
-   teratas (urutan Terbaru dulu) dengan status **MENUNGGU REVIEW**.
+1. Open Content Rewards → campaign page → **Kiriman / Submit**.
+2. **Pick the account + clip via the form's built-in clip picker**: choose
+   the matching social account, then pick the already-posted clip.
+3. **If the clip does not appear in the picker** (especially YouTube):
+   cancel the picker selection, then **paste the clip's public URL
+   directly into the form's link box**. This is the proven method
+   `[from-repo]`.
+4. Submit. The **"Klip terkirim"** dialog signals success.
+5. **Record the submission ID** (UUID format) and submit date — enter into
+   `references/submission-tracker.csv` (one row per submission × platform;
+   `account`, `submitted_at`, `review_status`, `payout_actual_usd`,
+   `rejection_reason` columns must be filled when data exists; leave empty
+   when not — never guess). Unknown account + post URL: write
+   `[needs-verification]`, to be completed by the account owner.
+6. Verify in the Kiriman list: the new submission must appear at the top
+   row (Newest-first order) with status **MENUNGGU REVIEW**.
 
-### Langkah 6 — Setelah submit
+### Step 6 — After submitting
 
-- Status **MENUNGGU REVIEW** — review **24–48 jam** `[dari-repo]`.
-- **Views dihitung SETELAH disetujui.** Views sebelum approval tidak
-  menghasilkan apa-apa.
-- Sebagian campaign meminta **kirim analitik setelah klip mencapai ambang
-  tertentu** (mis. 1.500 views) — catat dan lakukan saat tercapai.
-- Pantau daftar Kiriman untuk perubahan status (Disetujui / Ditolak).
-- Total akun di halaman Kiriman: **Klip, Menunggu, Disetujui, Ditolak,
+- Status **MENUNGGU REVIEW** — review takes **24–48 hours** `[from-repo]`.
+- **Views count AFTER approval.** Pre-approval views earn nothing.
+- Some campaigns ask to **send analytics after the clip reaches a set
+  threshold** (e.g. 1.500 views) — record and do it when reached.
+- Monitor the Kiriman list for status changes (Disetujui / Ditolak).
+- Account totals on the Kiriman page: **Klip, Menunggu, Disetujui, Ditolak,
   Dihapus**.
-- Catat views @24 jam / @48 jam / @7 hari + estimasi payout di `references/submission-tracker.csv`; saat review berubah, isi
-  `review_status` + `payout_actual_usd` (bila sudah dibayar) atau `rejection_reason` (bila ditolak). Analisis polanya di
-  `clip-performance-loop` (skill batch berikut).
+- Record views @24 hours / @48 hours / @7 days + payout estimate in `references/submission-tracker.csv`; when review changes, fill
+  `review_status` + `payout_actual_usd` (if paid) or `rejection_reason` (if rejected). Analyze patterns in
+  `clip-performance-loop` (next-batch skill).
 
 ---
 
-## 5. Output & kriteria lulus
+## 5. Outputs & pass criteria
 
-| Output | Kriteria lulus |
+| Output | Pass criterion |
 |---|---|
-| Campaign terpilih | Lolos `campaign_calc.py` (bukan LEWATI); brief dibaca habis |
-| Klip | Lolos `scripts/preflight.py` (exit 0); tonton habis tanpa cacat |
-| Postingan | URL publik tercatat; hashtag + kata wajib ada; batas harian dipatuhi |
-| Submission | Dialog "Klip terkirim"; ID tercatat; muncul di daftar Kiriman, status MENUNGGU REVIEW |
-| Tracker | Baris baru di `references/submission-tracker.csv` per (submission × platform), kolom `account` / `submitted_at` / `review_status` / `payout_actual_usd` / `rejection_reason` terisi bila datanya ada |
+| Chosen campaign | Passes `campaign_calc.py` (not LEWATI); brief read fully |
+| Clip | Passes `scripts/preflight.py` (exit 0); watched fully, no defects |
+| Post | Public URL recorded; required hashtags + words present; daily limit obeyed |
+| Submission | "Klip terkirim" dialog; ID recorded; appears in Kiriman list, status MENUNGGU REVIEW |
+| Tracker | New row in `references/submission-tracker.csv` per (submission × platform); `account` / `submitted_at` / `review_status` / `payout_actual_usd` / `rejection_reason` filled when data exists |
 
-**Preflight compliance (wajib sebelum submit):**
+**Compliance preflight (required before submit):**
 
 ```bash
 python3 scripts/preflight.py clip.json
 python3 scripts/preflight.py clip.json --tracker path/ke/tracker.csv
-python3 scripts/preflight.py clip.json --no-probe   # lewati probe file
+python3 scripts/preflight.py clip.json --no-probe   # skip file probe
 ```
 
-Script memeriksa metadata klip terhadap checklist per campaign
-(`references/preflight-checklist.md`) dan **MENOLAK submit bila ada item
-gagal** (exit 1 + daftar item gagal). Perbaiki item FAIL dulu, baru submit.
-Yang diperiksa v2.2.0 — bukan hanya metadata self-declared:
+The script checks clip metadata against the per-campaign checklist
+(`references/preflight-checklist.md`) and **REJECTS submission if any
+item fails** (exit 1 + failed-item list). Fix FAIL items first, then
+submit. What v2.2.0 checks — not only self-declared metadata:
 
-- **Watermark per-campaign** (Ella boleh `clip-ship`, Mumford `none` saja).
-- **Teks non-lirik (CEK MANUAL, v2.2.0):** script TIDAK bisa memeriksa isi teks — produser WAJIB menonton klip dan
-  memastikan ada teks non-lirik (hook/komentar/narasi) yang jelas, bukan hanya lirik karaoke. Lihat
+- **Per-campaign watermark** (Ella may use `clip-ship`, Mumford `none` only).
+- **Non-lyric text (MANUAL CHECK, v2.2.0):** the script CANNOT check text content — the producer MUST watch the clip and
+  confirm clear non-lyric text (hook/comment/narration), not only lyric karaoke. See
   `references/preflight-checklist.md` item C9.
-- **Probe file nyata (ffprobe):** durasi file vs deklarasi, ada/tidaknya
-  audio stream, format vertikal 9:16 — isi `file_path` di `clip.json`.
-- **Akun terhubung:** Whop DAN Content Rewards (daftarnya TERPISAH).
-- **Duplikasi submit:** `submission_id`/`url` dicocokkan ke tracker.
-- **Batas harian:** maks 3 klip/hari per platform (bila `posts_today` diisi).
-- **Jendela submit 15 jam (v2.3.0):** `views_now` + `hours_since_post` vs ambang 1.500 views — di bawah ambang = FAIL (<15 jam: "jangan submit dulu"; ≥15 jam: "jangan submit otomatis, laporkan ke pemilik repo"). Tanpa data = WARN.
-- Item yang datanya tidak tersedia jadi **WARN** (bukan FAIL) — tetap
-  LOLOS, tapi wajib diperiksa manual sebelum submit.
+- **Real file probe (ffprobe):** file duration vs declaration, audio
+  stream presence, vertical 9:16 format — fill `file_path` in `clip.json`.
+- **Connected accounts:** Whop AND Content Rewards (lists are SEPARATE).
+- **Submit duplication:** `submission_id`/`url` matched against the tracker.
+- **Daily limit:** max 3 clips/day per platform (if `posts_today` filled).
+- **15-hour submit window (v2.3.0):** `views_now` + `hours_since_post` vs the 1.500-view threshold — below threshold = FAIL (<15 hours: "jangan submit dulu"; ≥15 hours: "jangan submit otomatis, laporkan ke pemilik repo"). No data = WARN.
+- Items without available data become **WARN** (not FAIL) — still
+  PASS, but must be checked manually before submitting.
 
 ---
 
-## 6. Perangkap
+## 6. Traps
 
-| Perangkap | Penjelasan |
+| Trap | Explanation |
 |---|---|
-| On-screen text HANYA lirik karaoke | **DITOLAK — lirik tidak dihitung sebagai on-screen text** `[teruji]` (6 Des 2026: Mumford Clip 1 + Ella Clip 1 ditolak, $10,08 dibalikkan). Klip WAJIB punya teks NON-LIRIK yang jelas (hook/komentar/narasi); karaoke lirik boleh tetap ada sebagai subtitle, tapi bukan satu-satunya teks |
-| Daftar akun Whop vs Content Rewards TERPISAH | Refresh TIDAK menyinkronkan keduanya. Akun "Masuk lagi" di Content Rewards = submission gagal. Perbaiki langsung di Content Rewards → Settings → Accounts. Detail: `references/accounts.md` |
-| Sign-in lewat iframe Whop | TIDAK BISA (cross-origin). Sign-in langsung di halaman login Content Rewards |
-| Kode login 5 menit | Kode Whop dan Content Rewards datang dari pengirim BERBEDA dan kedaluwarsa dalam 5 menit. Cek pengirim yang benar |
-| Verifikasi IG via kode bio | Kode ditambahkan ke bio, diverifikasi, lalu **DIHAPUS** dari bio |
-| Clip picker kosong (YouTube) | Batalkan pemilih, tempel URL publik langsung di kotak tautan |
-| Klaim palsu di formulir | Aplikasi ditolak + akun Whop bisa di-flag. Bila tidak ada halaman yang memenuhi syarat, LEWATI campaign itu |
-| Tertukar aturan lintas platform | Mumford BOLEH, Ella DILARANG. Cek `campaign-rules.md` tiap kali |
-| Tertukar aturan watermark | Ella BOLEH `clip-ship`, Mumford TIDAK BOLEH apa pun. Jangan samakan; preflight menegakkan per campaign |
-| Brief lama vs brief baru | Brief setelah join adalah sumber terbaru. Bila skill ini bertentangan dengan brief, BRIEF yang menang |
-| "Prioritas yang terbukti" | ANEKDOT (1 orang, tanpa data): kerjakan campaign yang rate-nya bagus DAN budget-nya masih besar, dengan hook kuat. Bukan bukti — ukur lewat tracker |
+| On-screen text ONLY lyric karaoke | **REJECTED — lyrics do not count as on-screen text** `[tested]` (6 Dec 2026: Mumford Clip 1 + Ella Clip 1 rejected, $10,08 reversed). Clips MUST have clear NON-LYRIC text (hook/comment/narration); lyric karaoke may stay as subtitles, but never as the only text |
+| Whop vs Content Rewards account lists are SEPARATE | Refresh does NOT sync them. A "Masuk lagi" account on Content Rewards = failed submission. Fix directly in Content Rewards → Settings → Accounts. Detail: `references/accounts.md` |
+| Sign-in via the Whop iframe | IMPOSSIBLE (cross-origin). Sign in directly on the Content Rewards login page |
+| 5-minute login codes | Whop and Content Rewards codes come from DIFFERENT senders and expire within 5 minutes. Check the right sender |
+| IG verification via bio code | Code added to bio, verified, then **DELETED** from bio |
+| Empty clip picker (YouTube) | Cancel the picker, paste the public URL directly in the link box |
+| False claims on forms | Application rejected + Whop account can be flagged. If no page qualifies, SKIP that campaign |
+| Mixed-up cross-platform rules | Mumford ALLOWED, Ella PROHIBITED. Check `campaign-rules.md` every time |
+| Mixed-up watermark rules | Ella MAY use `clip-ship`, Mumford may use NOTHING. Never equate; preflight enforces per campaign |
+| Old brief vs new brief | The post-join brief is the newest source. If this skill conflicts with the brief, the BRIEF wins |
+| "Proven priority" | ANECDOTE (1 person, no data): work campaigns with good rates AND large remaining budgets, with strong hooks. Not evidence — measure via the tracker |
 
-Troubleshooting lengkap (§6.1–§6.8 lama, dirapikan):
+Full troubleshooting (old §6.1–§6.8, tidied):
 `references/troubleshooting.md`.
 
 ---
 
-## 7. Aturan Emas
+## 7. Golden Rules
 
-1. Jangan repost video orang lain tanpa transformasi.
-2. Jangan klaim palsu di formulir aplikasi.
-3. Verifikasi hasil posting (tonton klip, cek URL publik, cek status
-   submission) sebelum menganggap selesai.
-4. Laporkan kegagalan apa adanya — tanpa retry di run yang sama bila
-   kegagalan itu butuh tindakan pemilik akun (login, checkpoint, OTP).
-5. **Submit HANYA setelah 1.500 views dalam 15 jam** (aturan universal 15 jam, Langkah 5) — di bawah ambang = laporkan ke pemilik repo, jangan submit otomatis.
-6. Aturan umum Whop (wajib/dilarang) + folder Overlays: satu sumber di
-   `campaign-rules.md` — jangan menghafal dari sini.
+1. Never repost others' videos without transformation.
+2. Never make false claims on application forms.
+3. Verify posting results (watch the clip, check the public URL, check
+   submission status) before considering it done.
+4. Report failures as they are — no retry in the same run if the failure
+   needs account-owner action (login, checkpoint, OTP).
+5. **Submit ONLY after 1.500 views within 15 hours** (universal 15-hour rule, Step 5) — below threshold = report to the repo owner, never auto-submit.
+6. General Whop rules (required/prohibited) + Overlays folder: one source in
+   `campaign-rules.md` — never memorize from here.
 
 ---
 
-## 8. Referensi
+## 8. References
 
-- Aturan detail per campaign + tabel perbandingan + template campaign baru:
+- Detailed per-campaign rules + comparison table + new-campaign template:
   `campaign-rules.md`
-- Akun Whop vs Content Rewards, sign-in, kode login, verifikasi IG:
+- Whop vs Content Rewards accounts, sign-in, login codes, IG verification:
   `references/accounts.md`
 - Troubleshooting: `references/troubleshooting.md`
-- Checklist preflight machine-readable:
+- Machine-readable preflight checklist:
   `references/preflight-checklist.md`
-- Tracker submission: `references/submission-tracker.csv`
-- Kebijakan (hak cipta, orisinalitas, etika): `../../references/policies.md`
-- Spesifikasi platform (durasi, safe zone, loudness):
+- Submission tracker: `references/submission-tracker.csv`
+- Policies (copyright, originality, ethics): `../../references/policies.md`
+- Platform specs (duration, safe zone, loudness):
   `../../references/platform-specs.md`
-- Konfigurasi (placeholder akun/channel): `../../config.example.yaml`
+- Configuration (account/channel placeholders): `../../config.example.yaml`
 - The Clip Ship (Whop): https://whop.com/theclipship/exp_gELKSum0xoWk9l/app/?type=clipping
-- Content Rewards (login langsung): https://contentrewards.com/login
-- Content Rewards (daftar Kiriman): https://contentrewards.com/c/submissions
-- Content Rewards (pengaturan akun): https://contentrewards.com/c/settings
-- Whop (pengaturan akun eksternal): https://whop.com/@me/settings/external-accounts/
-- Folder Overlays: https://drive.google.com/drive/folders/1tNb55mmteEYkZIs2GRyl-yI3pqQBEvYP
+- Content Rewards (direct login): https://contentrewards.com/login
+- Content Rewards (Kiriman list): https://contentrewards.com/c/submissions
+- Content Rewards (account settings): https://contentrewards.com/c/settings
+- Whop (external account settings): https://whop.com/@me/settings/external-accounts/
+- Overlays folder: https://drive.google.com/drive/folders/1tNb55mmteEYkZIs2GRyl-yI3pqQBEvYP

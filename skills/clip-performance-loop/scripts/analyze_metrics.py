@@ -1,46 +1,46 @@
 #!/usr/bin/env python3
-"""Analisis metrik klip short-form — clip-performance-loop.
+"""Short-form clip metrics analysis — clip-performance-loop.
 
-Membaca templates/metrics-log.csv lalu mencetak:
-  1. Klip terbaik / terburuk berdasar retention + completion.
-  2. Pola per hook / durasi / jam posting / layout / platform /
-     preset caption / gaya / varian hook / jumlah cut / skor QA —
-     rata-rata + MEDIAN + IQR (median lebih tahan terhadap satu klip
-     ekstrem daripada rata-rata).
-  3. Uji sederhana antar dua varian (Mann-Whitney U, aproksimasi normal)
-     + deteksi outlier (pagar IQR 1,5x).
-  4. Saran awal "lakukan lagi / hentikan / uji" per kelompok, lengkap
-     dengan alasan (n, median, IQR) — bukan sekadar angka.
-  5. Laporan mingguan Markdown (--weekly-report) dan file pemenang
-     (--winners) untuk skills/fyp-strategy/references/winners.md.
+Reads templates/metrics-log.csv and prints:
+  1. Best / worst clips by retention + completion.
+  2. Patterns by hook / duration / posting hour / layout / platform /
+     caption preset / style / hook variant / cut count / QA score —
+     mean + MEDIAN + IQR (median resists one extreme clip better
+     than the mean).
+  3. Simple two-variant test (Mann-Whitney U, normal approximation)
+     + outlier detection (1,5x IQR fence).
+  4. Initial "do again / stop / test" advice per group, with reasons
+     (n, median, IQR) — not just numbers.
+  5. Weekly Markdown report (--weekly-report) and winners file
+     (--winners) for skills/fyp-strategy/references/winners.md.
 
-Stdlib saja (csv, argparse, statistics, math, re, json). Tanpa dependensi.
+Stdlib only (csv, argparse, statistics, math, re, json). No dependencies.
 
-Kejujuran sampel [teruji pada CSV sintetis — lihat docs/TESTING.md bila
-sudah dicatat]:
-  - Kelompok dengan n < --min-n (default 3) ditandai "data tipis" dan TIDAK
-    diberi saran "lakukan lagi / hentikan" — hanya "uji".
-  - Baris FAIL QA (qa_result diawali "FAIL") TIDAK masuk statistik performa
-    (klip tidak tayang = tidak ada metrik); dihitung terpisah sebagai pola
-    kegagalan QA.
-  - Uji Mann-Whitney di sini adalah UJI SEDERHANA, bukan bukti kausal:
-    butuh n >= 5 per varian untuk p yang agak stabil; di bawah itu p
-    dilaporkan apa adanya dengan peringatan. Ambang keputusan (+/-5 poin
-    dari median, p < 0,05) adalah AMBANG KERJA REPO — bukan ambang resmi
-    platform (platform tidak mempublikasikan ambang apa pun; lihat
+Sample honesty [teruji on synthetic CSV — see docs/TESTING.md if
+recorded there]:
+  - Groups with n < --min-n (default 3) are flagged "thin data" and get
+    NO "do again / stop" advice — only "test".
+  - FAIL QA rows (qa_result starts with "FAIL") do NOT enter performance
+    stats (unpublished clip = no metrics); counted separately as QA
+    failure patterns.
+  - The Mann-Whitney test here is a SIMPLE TEST, not causal proof:
+    needs n >= 5 per variant for a fairly stable p; below that p is
+    reported as-is with a warning. Decision thresholds (+/-5 points
+    from median, p < 0,05) are REPO WORKING THRESHOLDS — not official
+    platform thresholds (platforms publish none; see
     docs/RESEARCH-2026-12.md §2.4).
-  - Script ini TIDAK memisahkan variabel yang bercampur (mis. hook bagus
-    + jam bagus dalam satu klip) dan TIDAK melihat efek distribusi
-    platform. Saran di sini adalah titik awal review mingguan (SKILL.md
-    §5), bukan keputusan final.
-  - Kalibrasi bobot rubrik (usulan ke youtube-clipping) HANYA valid bila
-    sampel memenuhi syarat calibration.md: >= 5 klip berskor rubrik
-    lengkap + metrik 7 hari + >= 2 platform. Sebelum itu script menulis
-    "belum memenuhi syarat, n = ..." — bukan usulan palsu.
+  - This script does NOT separate confounded variables (e.g. good hook
+    + good hour in one clip) and does NOT see platform distribution
+    effects. Advice here is a starting point for the weekly review
+    (SKILL.md §5), not a final decision.
+  - Rubric-weight calibration (proposal to youtube-clipping) is ONLY
+    valid if the sample meets calibration.md: >= 5 clips with full
+    rubric scores + 7-day metrics + >= 2 platforms. Before that the
+    script writes "not yet eligible, n = ..." — not a fake proposal.
 
-Penggunaan:
+Usage:
     python3 scripts/analyze_metrics.py templates/metrics-log.csv
-    python3 scripts/analyze_metrics.py --min-n 5 path/ke/metrics-log.csv
+    python3 scripts/analyze_metrics.py --min-n 5 path/to/metrics-log.csv
     python3 scripts/analyze_metrics.py metrics-log.csv --compare A B --by hook
     python3 scripts/analyze_metrics.py metrics-log.csv \\
         --weekly-report review-2026-12-07.md --period "2026-12-01 s.d. 2026-12-07"
@@ -64,16 +64,16 @@ REQUIRED_COLUMNS = {
     "follower_gain", "qa_result",
 }
 
-# Kolom opsional (boleh kosong di CSV lama). Kolom baru §5.7: style_preset,
-# hook_variant, cut_count, qa_score + metric_age (umur snapshot metrik).
+# Optional columns (may be empty in old CSVs). New §5.7 columns: style_preset,
+# hook_variant, cut_count, qa_score + metric_age (metric snapshot age).
 OPTIONAL_COLUMNS = {
     "notes", "campaign", "submission_id", "payout_estimate_usd",
     "payout_actual_usd", "style_preset", "hook_variant", "cut_count",
     "qa_score", "metric_age",
 }
 
-# Header metrics-log.csv — HARUS SAMA dengan templates/metrics-log.csv dan
-# METRICS_COLUMNS di import_metrics.py (diuji di tests/test_analyze_metrics.py).
+# metrics-log.csv header — MUST MATCH templates/metrics-log.csv and
+# METRICS_COLUMNS in import_metrics.py (tested in tests/test_analyze_metrics.py).
 METRICS_COLUMNS = [
     "clip_id", "title", "platform", "posted_at", "post_time_wib", "hook",
     "duration_s", "layout", "caption_preset", "views", "avg_watch_s",
@@ -83,8 +83,8 @@ METRICS_COLUMNS = [
     "style_preset", "hook_variant", "cut_count", "qa_score", "metric_age",
 ]
 
-# 7 kriteria rubrik youtube-clipping: (token di notes, label, skor maks).
-# Token dicatat di notes metrics-log, mis. "skor-hook:16, skor-emosi:14".
+# 7 youtube-clipping rubric criteria: (token in notes, label, max score).
+# Tokens are recorded in metrics-log notes, e.g. "skor-hook:16, skor-emosi:14".
 RUBRIC_CRITERIA = [
     ("skor-hook", "Hook kuat", 20),
     ("skor-emosi", "Puncak emosi", 20),
@@ -94,7 +94,7 @@ RUBRIC_CRITERIA = [
     ("skor-visual", "Dinamika visual", 10),
     ("skor-risiko", "Risiko hak cipta (tinggi = skor tinggi)", 10),
 ]
-# Nama kunci panjang (dari find_moments.py) juga diterima sebagai token.
+# Long key names (from find_moments.py) are also accepted as tokens.
 RUBRIC_ALIASES = {
     "skor-hook_kuat": "skor-hook", "skor-puncak_emosi": "skor-emosi",
     "skor-berdiri_sendiri": "skor-mandiri", "skor-payoff_jelas": "skor-payoff",
@@ -106,13 +106,13 @@ SCORE_TOKEN_RE = re.compile(r"skor-([a-z_]+)\s*:\s*(\d+(?:[.,]\d+)?)")
 
 
 def to_float(value):
-    """Kembalikan float atau None bila kosong / bukan angka."""
+    """Return float or None if empty / not a number."""
     if value is None:
         return None
     value = str(value).strip()
     if not value:
         return None
-    # Skor QA boleh tertulis "27/30" -> ambil pembilangnya.
+    # QA score may be written "27/30" -> take the numerator.
     if "/" in value:
         value = value.split("/", 1)[0].strip()
     try:
@@ -122,7 +122,7 @@ def to_float(value):
 
 
 def duration_bucket(seconds):
-    """Kelompokkan durasi ke rentang yang gampang dibaca."""
+    """Bucket duration into a readable range."""
     if seconds is None:
         return "tidak diketahui"
     if seconds <= 30:
@@ -135,7 +135,7 @@ def duration_bucket(seconds):
 
 
 def cut_bucket(cuts):
-    """Kelompokkan jumlah cut."""
+    """Bucket cut count."""
     if cuts is None:
         return "tidak diketahui"
     if cuts <= 5:
@@ -148,7 +148,7 @@ def cut_bucket(cuts):
 
 
 def qa_bucket(score):
-    """Kelompokkan skor QA (0-30; ambang lolos >= 18, SKILL.md clip-qa-gate)."""
+    """Bucket QA score (0-30; pass threshold >= 18, SKILL.md clip-qa-gate)."""
     if score is None:
         return "tidak diketahui"
     if score >= 24:
@@ -159,12 +159,12 @@ def qa_bucket(score):
 
 
 def median_iqr(values):
-    """(median, Q1, Q3, IQR) atau (None, None, None, None) bila n < 2.
+    """(median, Q1, Q3, IQR) or (None, None, None, None) if n < 2.
 
-    Kuartil memakai metode inklusif (statistics.quantiles, n=4) —
-    interpolasi di DALAM rentang data, tanpa ekstrapolasi (metode
-    eksklusif menggelembungkan IQR melewati rentang data pada n=2).
-    Untuk n = 2, Q1/Q3 = titik seperempat / tiga-perempat rentang.
+    Quartiles use the inclusive method (statistics.quantiles, n=4) —
+    interpolation INSIDE the data range, no extrapolation (the exclusive
+    method inflates IQR beyond the data range at n=2).
+    For n = 2, Q1/Q3 = quarter / three-quarter points of the range.
     """
     vals = sorted(v for v in values if v is not None)
     if not vals:
@@ -177,11 +177,11 @@ def median_iqr(values):
 
 
 def group_stats(rows, key_fn):
-    """Statistik per kelompok. Kembalikan dict per kunci.
+    """Per-group statistics. Return dict by key.
 
-    Kunci lama dipertahankan (n, retention, completion, views = rata-rata);
-    ditambah median_* + iqr_* agar pembaca melihat sebaran, bukan hanya
-    rata-rata yang bisa ditarik satu klip ekstrem.
+    Old keys kept (n, retention, completion, views = means); median_* +
+    iqr_* added so readers see spread, not just a mean one extreme clip
+    can drag.
     """
     groups = defaultdict(list)
     for row in rows:
@@ -191,8 +191,8 @@ def group_stats(rows, key_fn):
         rets = [m["_retention"] for m in members if m["_retention"] is not None]
         comps = [m["_completion"] for m in members if m["_completion"] is not None]
         views = [m["_views"] for m in members if m["_views"] is not None]
-        # _score boleh tidak ada (pemakaian lama / uji unit) — median/IQR
-        # skor jadi None, statistik lain tetap dihitung.
+        # _score may be absent (old usage / unit tests) — score median/IQR
+        # become None, other stats still computed.
         scores = [m["_score"] for m in members
                   if m.get("_score") is not None]
         med_ret, _, _, iqr_ret = median_iqr(rets)
@@ -214,11 +214,11 @@ def group_stats(rows, key_fn):
 
 
 def mann_whitney_u(sample_a, sample_b):
-    """Uji Mann-Whitney U dua sisi (aproksimasi normal, koreksi ties).
+    """Two-sided Mann-Whitney U test (normal approximation, tie correction).
 
-    Kembalikan dict {u, z, p, n1, n2, warning} atau None bila salah satu
-    sampel kosong. p memakai aproksimasi normal — untuk n1, n2 >= 5 cukup
-    stabil sebagai UJI SEDERHANA; di bawah itu warning ditulis eksplisit.
+    Return dict {u, z, p, n1, n2, warning} or None if either sample is
+    empty. p uses the normal approximation — for n1, n2 >= 5 stable
+    enough as a SIMPLE TEST; below that warning is written explicitly.
     """
     a = sorted(sample_a)
     b = sorted(sample_b)
@@ -241,7 +241,7 @@ def mann_whitney_u(sample_a, sample_b):
     u1 = rank_sum_a - n1 * (n1 + 1) / 2.0
     u = min(u1, n1 * n2 - u1)
     mean_u = n1 * n2 / 2.0
-    # Koreksi ties untuk simpangan baku.
+    # Tie correction for standard deviation.
     tie_sum = 0.0
     i = 0
     while i < len(combined):
@@ -260,23 +260,23 @@ def mann_whitney_u(sample_a, sample_b):
         z, p = 0.0, 1.0
     else:
         z = (u - mean_u) / sd_u
-        p = math.erfc(abs(z) / math.sqrt(2.0))  # dua sisi
+        p = math.erfc(abs(z) / math.sqrt(2.0))  # two-sided
     warning = None
     if min(n1, n2) < 5:
-        warning = (f"n kecil (n1={n1}, n2={n2} < 5) — p tidak stabil, "
-                   "anggap sebagai sinyal awal saja")
+        warning = (f"small n (n1={n1}, n2={n2} < 5) — p unstable, "
+                   "treat as an early signal only")
     return {"u": u, "z": round(z, 2), "p": round(p, 4), "n1": n1, "n2": n2,
             "warning": warning}
 
 
 def compare_groups(rows, key_fn, group_a, group_b):
-    """Bandingkan dua nilai kelompok (mis. hook A vs B) pada skor gabungan.
+    """Compare two group values (e.g. hook A vs B) on combined score.
 
-    Kembalikan dict dengan median tiap kelompok, selisih, hasil
-    Mann-Whitney, dan verdict repo:
-      - "belum cukup data" bila salah satu n < 3
-      - "beda konsisten" bila |selisih median| >= 5 DAN p < 0,05 DAN n >= 5
-      - selain itu "beda terlihat tapi belum meyakinkan" / "tidak ada beda"
+    Return dict with each group median, difference, Mann-Whitney result,
+    and repo verdict:
+      - "belum cukup data" if either n < 3
+      - "beda konsisten" if |median difference| >= 5 AND p < 0,05 AND n >= 5
+      - otherwise "beda terlihat tapi belum meyakinkan" / "tidak ada beda"
     """
     groups = defaultdict(list)
     for row in rows:
@@ -287,7 +287,7 @@ def compare_groups(rows, key_fn, group_a, group_b):
         return {"a": group_a, "b": group_b, "n_a": len(a), "n_b": len(b),
                 "verdict": "belum cukup data",
                 "reason": f"n({group_a})={len(a)}, n({group_b})={len(b)} — "
-                          "butuh n >= 3 per varian"}
+                          "need n >= 3 per variant"}
     med_a, _, _, iqr_a = median_iqr(a)
     med_b, _, _, iqr_b = median_iqr(b)
     diff = med_a - med_b
@@ -305,9 +305,9 @@ def compare_groups(rows, key_fn, group_a, group_b):
 
 
 def detect_outliers(rows):
-    """Outlier skor gabungan via pagar IQR 1,5x. Hanya bila n >= 5.
+    """Combined-score outliers via 1,5x IQR fence. Only if n >= 5.
 
-    Kembalikan list (clip_id, skor, arah) — arah 'tinggi'/'rendah'.
+    Return list (clip_id, score, direction) — direction 'tinggi'/'rendah'.
     """
     if len(rows) < 5:
         return []
@@ -326,11 +326,11 @@ def detect_outliers(rows):
 
 
 def parse_rubric_scores(notes):
-    """Skor rubrik dari notes: `skor-hook:16, skor-emosi:14, ...`.
+    """Rubric scores from notes: `skor-hook:16, skor-emosi:14, ...`.
 
-    Kembalikan dict token->float (hanya 7 kriteria yang dikenal); token
-    alias (skor-hook_kuat dsb.) dipetakan ke token pendek. Bila notes
-    kosong / tidak ada token, kembalikan {}.
+    Return dict token->float (only the 7 known criteria); alias tokens
+    (skor-hook_kuat etc.) map to short tokens. If notes empty / no
+    tokens, return {}.
     """
     scores = {}
     for token, value in SCORE_TOKEN_RE.findall(notes or ""):
@@ -345,15 +345,15 @@ def parse_rubric_scores(notes):
 
 
 def calibration_status(rows):
-    """Status kalibrasi bobot rubrik (calibration.md §2).
+    """Rubric-weight calibration status (calibration.md §2).
 
-    Syarat: >= 5 klip dengan ketujuh skor rubrik + metric_age 7d +
-    retention/completion; >= 2 platform (bila 1 platform, usulan hanya
-    berlaku untuk platform itu).
-    Kembalikan dict: eligible, n, platforms, note, proposals[].
-    Proposal: kriteria yang rata-ratanya di kelompok atas (skor >= median)
-    berbeda >= 20% dari rentang skornya vs kelompok bawah. Risiko hak
-    cipta TIDAK PERNAH diusulkan turun.
+    Requires: >= 5 clips with all seven rubric scores + metric_age 7d +
+    retention/completion; >= 2 platforms (if 1 platform, proposals apply
+    only to that platform).
+    Return dict: eligible, n, platforms, note, proposals[].
+    Proposal: criterion whose mean in the top group (score >= median)
+    differs by >= 20% of its score range vs the bottom group. Copyright
+    risk is NEVER proposed to decrease.
     """
     eligible_rows = []
     for row in rows:
@@ -368,8 +368,8 @@ def calibration_status(rows):
     platforms = sorted({r.get("platform") for r, _ in eligible_rows})
     if n < 5:
         return {"eligible": False, "n": n, "platforms": platforms,
-                "note": f"belum memenuhi syarat, n = {n} klip (butuh >= 5 "
-                        "klip berskor rubrik lengkap + metrik 7 hari)",
+                "note": f"not yet eligible, n = {n} clips (need >= 5 "
+                        "clips with full rubric scores + 7-day metrics)",
                 "proposals": []}
     scores_all = sorted(r["_score"] for r, _ in eligible_rows)
     med = median(scores_all)
@@ -377,8 +377,8 @@ def calibration_status(rows):
     bottom = [s for (r, s) in eligible_rows if r["_score"] < med]
     if not bottom:
         return {"eligible": False, "n": n, "platforms": platforms,
-                "note": f"belum memenuhi syarat, n = {n} — semua klip "
-                        "skornya sama, tidak ada kelompok atas/bawah",
+                "note": f"not yet eligible, n = {n} — all clips have "
+                        "the same score, no top/bottom groups",
                 "proposals": []}
     proposals = []
     for token, label, max_score in RUBRIC_CRITERIA:
@@ -391,28 +391,28 @@ def calibration_status(rows):
         if token == "skor-risiko" and direction == "turun":
             proposals.append({
                 "criterion": label, "direction": "TIDAK DIUSULKAN",
-                "reason": "kriteria risiko hak cipta tidak pernah "
-                          "diturunkan bobotnya demi performa"})
+                "reason": "copyright-risk criterion weight is never "
+                          "lowered for performance"})
             continue
         proposals.append({
             "criterion": label, "direction": direction,
             "mean_top": round(mean_top, 1), "mean_bottom": round(mean_bottom, 1),
             "diff": round(diff, 1), "n_top": len(top),
             "n_bottom": len(bottom)})
-    scope = ("semua platform" if len(platforms) >= 2
-             else f"hanya platform {platforms[0]}")
+    scope = ("all platforms" if len(platforms) >= 2
+             else f"platform {platforms[0]} only")
     return {"eligible": True, "n": n, "platforms": platforms,
-            "note": f"memenuhi syarat, n = {n} klip ({scope})",
+            "note": f"eligible, n = {n} clips ({scope})",
             "proposals": proposals}
 
 
 def find_winners(rows, min_n=3):
-    """Pemenang = klip dengan skor gabungan >= median + 5 DAN retention
-    >= median retention (di antara klip tayang). Butuh total n >= min_n;
-    bila kurang, kembalikan [] + alasan. Urut skor tertinggi dulu."""
+    """Winners = clips with combined score >= median + 5 AND retention
+    >= median retention (among published clips). Needs total n >= min_n;
+    if less, return [] + reason. Sorted highest score first."""
     if len(rows) < min_n:
-        return [], (f"belum ada pemenang — total klip tayang n = {len(rows)} "
-                    f"(butuh >= {min_n})")
+        return [], (f"no winners yet — total published clips n = {len(rows)} "
+                    f"(need >= {min_n})")
     scores = [r["_score"] for r in rows]
     med_score = median(scores)
     rets = [r["_retention"] for r in rows if r["_retention"] is not None]
@@ -426,10 +426,10 @@ def find_winners(rows, min_n=3):
         winners.append(row)
     winners.sort(key=lambda r: r["_score"], reverse=True)
     ages = sorted({(r.get("metric_age") or "-") for r in rows})
-    note = (f"median skor {med_score:.1f} (n={len(rows)}); pemenang = skor "
-            f">= median+5. Umur metrik dalam data: {', '.join(ages)}"
-            + (" — umur campur, pemenang bersifat awal; verifikasi ulang "
-               "saat semua mencapai 7 hari." if len(ages) > 1 else "."))
+    note = (f"median score {med_score:.1f} (n={len(rows)}); winners = score "
+            f">= median+5. Metric ages in data: {', '.join(ages)}"
+            + (" — mixed metric ages, winners are preliminary; re-verify "
+               "once all reach 7 days." if len(ages) > 1 else "."))
     return winners, note
 
 
@@ -442,44 +442,44 @@ def print_group(title, stats, min_n, overall_median):
     for key in sorted(stats, key=lambda k: str(k)):
         s = stats[key]
         score = s["median_score"]
-        thin = "  [data tipis: n<%d — jangan putuskan dari sini]" % min_n \
+        thin = "  [thin data: n<%d — do not decide from this]" % min_n \
             if s["n"] < min_n else ""
         print(f"  {key}: n={s['n']}, retention {fmt(s['retention'], '%')} "
               f"(median {fmt(s['median_retention'], '%')}, "
               f"IQR {fmt(s['iqr_retention'])}), completion "
               f"{fmt(s['completion'], '%')} (median "
               f"{fmt(s['median_completion'], '%')}, IQR "
-              f"{fmt(s['iqr_completion'])}), rata-rata views "
+              f"{fmt(s['iqr_completion'])}), mean views "
               f"{fmt(s['views'])}{thin}")
         if score is not None and overall_median is not None and s["n"] >= min_n:
             if score >= overall_median + 5:
-                print(f"    -> saran: LAKUKAN LAGI (median skor {score:.1f} "
-                      f"vs median keseluruhan {overall_median:.1f}; "
+                print(f"    -> advice: LAKUKAN LAGI (median score {score:.1f} "
+                      f"vs overall median {overall_median:.1f}; "
                       f"IQR {fmt(s['iqr_score'])})")
             elif score <= overall_median - 5:
-                print(f"    -> saran: HENTIKAN / perbaiki (median skor "
-                      f"{score:.1f} vs median keseluruhan "
+                print(f"    -> advice: HENTIKAN / perbaiki (median score "
+                      f"{score:.1f} vs overall median "
                       f"{overall_median:.1f}; IQR {fmt(s['iqr_score'])})")
             else:
-                print(f"    -> saran: UJI (median skor {score:.1f} dalam "
-                      f"5 poin dari median {overall_median:.1f} — belum "
-                      f"jelas lebih baik/buruk)")
+                print(f"    -> advice: UJI (median score {score:.1f} within "
+                      f"5 points of median {overall_median:.1f} — not yet "
+                      f"clearly better/worse)")
 
 
 def load_metrics(csv_path):
-    """Baca metrics-log.csv -> (rows, qa_failures, perf_rows).
+    """Read metrics-log.csv -> (rows, qa_failures, perf_rows).
 
-    rows = semua baris; qa_failures = baris FAIL QA; perf_rows = klip
-    tayang dengan retention/completion (siap statistik, punya _score).
-    Gagal (ValueError/FileNotFoundError) bila file hilang / header kurang.
+    rows = all rows; qa_failures = FAIL QA rows; perf_rows = published
+    clips with retention/completion (ready for stats, have _score).
+    Fails (ValueError/FileNotFoundError) if file missing / header short.
     """
     with open(csv_path, newline="", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
         if reader.fieldnames is None:
-            raise ValueError(f"{csv_path} kosong / tanpa header.")
+            raise ValueError(f"{csv_path} empty / no header.")
         missing = REQUIRED_COLUMNS - set(reader.fieldnames)
         if missing:
-            raise ValueError("kolom wajib hilang: "
+            raise ValueError("missing required columns: "
                              + ", ".join(sorted(missing)))
         rows = list(reader)
     qa_failures = []
@@ -496,8 +496,8 @@ def load_metrics(csv_path):
         row["_cuts"] = to_float(row.get("cut_count"))
         row["_qa_score"] = to_float(row.get("qa_score"))
         if row["_retention"] is None and row["_completion"] is None:
-            print(f"PERINGATAN: {row.get('clip_id')} tanpa retention & "
-                  f"completion — dilewati dari peringkat.")
+            print(f"WARNING: {row.get('clip_id')} has no retention & "
+                  f"completion — skipped from ranking.")
             continue
         row["_score"] = (
             (row["_retention"] or 0) + (row["_completion"] or 0)
@@ -507,27 +507,27 @@ def load_metrics(csv_path):
 
 
 def decision_for_group(stat, overall_median, min_n):
-    """Keputusan otomatis per kelompok + alasan (untuk laporan mingguan)."""
+    """Automatic per-group decision + reason (for weekly report)."""
     if stat["n"] < min_n:
-        return ("Uji", f"n={stat['n']} < minimum {min_n} — tambah klip lagi")
+        return ("Uji", f"n={stat['n']} < minimum {min_n} — add more clips")
     score = stat["median_score"]
     if score is None or overall_median is None:
-        return ("Uji", "median skor tidak bisa dihitung (metrik kosong)")
+        return ("Uji", "median score cannot be computed (empty metrics)")
     if score >= overall_median + 5:
         return ("Lakukan lagi",
-                f"median skor {score:.1f} vs median {overall_median:.1f} "
+                f"median score {score:.1f} vs median {overall_median:.1f} "
                 f"(IQR {fmt(stat['iqr_score'])})")
     if score <= overall_median - 5:
         return ("Hentikan / perbaiki",
-                f"median skor {score:.1f} vs median {overall_median:.1f} "
+                f"median score {score:.1f} vs median {overall_median:.1f} "
                 f"(IQR {fmt(stat['iqr_score'])})")
-    return ("Uji", f"median skor {score:.1f} dalam 5 poin dari median "
-                   f"{overall_median:.1f} — belum jelas")
+    return ("Uji", f"median score {score:.1f} within 5 points of median "
+                   f"{overall_median:.1f} — unclear yet")
 
 
 def render_weekly_report(csv_path, rows, qa_failures, perf_rows, period,
                          min_n):
-    """Laporan mingguan Markdown (siap ditempel/disimpan sebagai review)."""
+    """Weekly Markdown report (ready to paste/save as review)."""
     scores = [r["_score"] for r in perf_rows]
     overall_med = median(scores) if scores else None
     _, _, _, iqr_all = median_iqr(scores)
@@ -535,20 +535,20 @@ def render_weekly_report(csv_path, rows, qa_failures, perf_rows, period,
     winners, winners_note = find_winners(perf_rows, min_n=min_n)
     calib = calibration_status(perf_rows)
     lines = []
-    lines.append("# Review Mingguan — Clip Performance Loop (otomatis)")
+    lines.append("# Weekly Review — Clip Performance Loop (automatic)")
     lines.append("")
-    lines.append(f"- Periode review: {period or '— (isi manual)'}")
-    lines.append(f"- Sumber data: `{csv_path}`")
-    lines.append(f"- Jumlah klip tayang: {len(perf_rows)} klip "
-                 f"({len(rows)} baris total, {len(qa_failures)} gagal QA)")
+    lines.append(f"- Review period: {period or '— (fill in manually)'}")
+    lines.append(f"- Data source: `{csv_path}`")
+    lines.append(f"- Published clips: {len(perf_rows)} clips "
+                 f"({len(rows)} rows total, {len(qa_failures)} QA failures)")
     if overall_med is not None:
-        lines.append(f"- Median skor gabungan (retention+completion)/2: "
+        lines.append(f"- Median combined score (retention+completion)/2: "
                      f"{overall_med:.1f} (IQR {fmt(iqr_all)})")
-    lines.append(f"- Sampel minimum per kelompok: n >= {min_n}")
+    lines.append(f"- Minimum sample per group: n >= {min_n}")
     lines.append("")
-    lines.append("## 1. Klip terbaik & terburuk")
+    lines.append("## 1. Best & worst clips")
     lines.append("")
-    lines.append("| # | clip_id | Platform | Jam WIB | Hook | Durasi | "
+    lines.append("| # | clip_id | Platform | Hour WIB | Hook | Duration | "
                  "Retention | Completion | Skor |")
     lines.append("|---|---|---|---|---|---|---|---|---|")
     for i, row in enumerate(ranked[:3], 1):
@@ -566,106 +566,106 @@ def render_weekly_report(csv_path, rows, qa_failures, perf_rows, period,
                      f"{fmt(row['_completion'], '%')} | "
                      f"{row['_score']:.1f} |")
     lines.append("")
-    lines.append("## 2. Tabel keputusan (otomatis — baca konteks tiap klip "
-                 "sebelum final, SKILL.md §5)")
+    lines.append("## 2. Decision table (automatic — read each clip's context "
+                 "before finalizing, SKILL.md §5)")
     lines.append("")
-    lines.append("| Variabel | Nilai | n | Median skor | Keputusan | Alasan |")
+    lines.append("| Variable | Value | n | Median score | Decision | Reason |")
     lines.append("|---|---|---|---|---|---|")
     group_defs = [
         ("Hook", lambda r: r.get("hook") or "?"),
-        ("Jam posting", lambda r: r.get("post_time_wib") or "?"),
-        ("Durasi", lambda r: duration_bucket(r["_duration"])),
+        ("Posting hour", lambda r: r.get("post_time_wib") or "?"),
+        ("Duration", lambda r: duration_bucket(r["_duration"])),
         ("Layout", lambda r: r.get("layout") or "?"),
         ("Platform", lambda r: r.get("platform") or "?"),
-        ("Preset caption", lambda r: r.get("caption_preset") or "?"),
-        ("Gaya/preset", lambda r: r.get("style_preset") or "?"),
-        ("Varian hook", lambda r: r.get("hook_variant") or "?"),
-        ("Jumlah cut", lambda r: cut_bucket(r["_cuts"])),
-        ("Skor QA", lambda r: qa_bucket(r["_qa_score"])),
+        ("Caption preset", lambda r: r.get("caption_preset") or "?"),
+        ("Style/preset", lambda r: r.get("style_preset") or "?"),
+        ("Hook variant", lambda r: r.get("hook_variant") or "?"),
+        ("Cut count", lambda r: cut_bucket(r["_cuts"])),
+        ("QA score", lambda r: qa_bucket(r["_qa_score"])),
     ]
     for label, key_fn in group_defs:
         stats = group_stats(perf_rows, key_fn)
         for key in sorted(stats, key=lambda k: str(k)):
             s = stats[key]
             if key in ("?", "tidak diketahui") and s["n"] == len(perf_rows):
-                continue  # kolom kosong di semua baris — tidak informatif
+                continue  # column empty in all rows — uninformative
             decision, reason = decision_for_group(s, overall_med, min_n)
             lines.append(f"| {label} | `{key}` | {s['n']} | "
                          f"{fmt(s['median_score'])} | {decision} | {reason} |")
     lines.append("")
-    lines.append("## 3. Kegagalan QA")
+    lines.append("## 3. QA failures")
     lines.append("")
     if qa_failures:
         reasons = defaultdict(int)
         for row in qa_failures:
             reasons[(row.get("qa_result") or "").strip()] += 1
         for reason, count in sorted(reasons.items()):
-            flag = " — POLA: perbaiki langkah produksinya" if count >= 2 else ""
+            flag = " — PATTERN: fix the production step" if count >= 2 else ""
             lines.append(f"- {reason}: {count}x{flag}")
     else:
-        lines.append("Tidak ada klip gagal QA minggu ini.")
+        lines.append("No QA-failed clips this week.")
     lines.append("")
-    lines.append("## 4. Pemenang minggu ini")
+    lines.append("## 4. This week's winners")
     lines.append("")
     lines.append(winners_note)
     if winners:
         for row in winners:
             lines.append(f"- {row.get('clip_id')} [{row.get('platform')}, "
                          f"hook={row.get('hook')}, "
-                         f"varian={row.get('hook_variant') or '-'}, "
+                         f"variant={row.get('hook_variant') or '-'}, "
                          f"{row.get('duration_s')} dtk, "
                          f"layout={row.get('layout')}, "
-                         f"gaya={row.get('style_preset') or '-'}, "
-                         f"jam {row.get('post_time_wib')} WIB] skor "
+                         f"style={row.get('style_preset') or '-'}, "
+                         f"hour {row.get('post_time_wib')} WIB] score "
                          f"{row['_score']:.1f}")
     lines.append("")
-    lines.append("## 5. Usulan bobot rubrik (kalibrasi)")
+    lines.append("## 5. Rubric-weight proposals (calibration)")
     lines.append("")
     lines.append(f"Status: {calib['note']}")
     if calib["eligible"] and calib["proposals"]:
         for p in calib["proposals"]:
-            lines.append(f"- {p['criterion']}: usulan bobot {p['direction']} "
-                         f"(rata-rata kelompok atas {p['mean_top']} vs bawah "
-                         f"{p['mean_bottom']}; n atas {p['n_top']}, bawah "
-                         f"{p['n_bottom']}) — USULAN, belum diterapkan")
+            lines.append(f"- {p['criterion']}: proposed weight {p['direction']} "
+                         f"(top-group mean {p['mean_top']} vs bottom "
+                         f"{p['mean_bottom']}; n top {p['n_top']}, bottom "
+                         f"{p['n_bottom']}) — PROPOSAL, not applied")
     elif calib["eligible"]:
-        lines.append("- Tidak ada kriteria yang membedakan kelompok atas vs "
-                     "bawah (>= 20% rentang skor) — tidak ada usulan.")
+        lines.append("- No criterion distinguishes top vs bottom groups "
+                     "(>= 20% of score range) — no proposals.")
     lines.append("")
-    lines.append("> Laporan ini dibuat otomatis oleh analyze_metrics.py. "
-                 "Setiap keputusan di §2 wajib dibaca bersama konteks minggu "
-                 "itu sebelum ditulis sebagai keputusan final di "
+    lines.append("> This report is generated automatically by analyze_metrics.py. "
+                 "Every decision in §2 must be read with that week's context "
+                 "before being written as a final decision in "
                  "templates/weekly-review.md.")
     return "\n".join(lines) + "\n"
 
 
 def render_winners_md(csv_path, perf_rows, min_n):
-    """Isi skills/fyp-strategy/references/winners.md dari data nyata."""
+    """Contents of skills/fyp-strategy/references/winners.md from real data."""
     winners, note = find_winners(perf_rows, min_n=min_n)
     calib = calibration_status(perf_rows)
     lines = []
-    lines.append("# Pemenang — Pola Klip yang Berkinerja Terbaik")
+    lines.append("# Winners — Best-Performing Clip Patterns")
     lines.append("")
-    lines.append("> File ini ditulis OTOMATIS oleh "
+    lines.append("> This file is written AUTOMATICALLY by "
                  "`clip-performance-loop/scripts/analyze_metrics.py --winners` "
-                 "dari `templates/metrics-log.csv`. Jangan edit manual — "
-                 "jalankan ulang skripnya. Pemenang di sini adalah pola yang "
-                 "TERUKUR lebih baik dari median kanal sendiri, BUKAN janji "
-                 "FYP/viral (lihat references/policies.md §6).")
+                 "from `templates/metrics-log.csv`. Do not edit manually — "
+                 "rerun the script. Winners here are patterns MEASURED better "
+                 "than the channel's own median, NOT an FYP/viral promise "
+                 "(see references/policies.md §6).")
     lines.append("")
-    lines.append(f"- Sumber data: `{csv_path}`")
-    lines.append(f"- Klip tayang dihitung: {len(perf_rows)}")
+    lines.append(f"- Data source: `{csv_path}`")
+    lines.append(f"- Published clips counted: {len(perf_rows)}")
     lines.append(f"- Status: {note}")
     lines.append("")
-    lines.append("## Pemenang")
+    lines.append("## Winners")
     lines.append("")
     if not winners:
-        lines.append("Belum ada pemenang — belum ada data yang memenuhi syarat "
-                     "(butuh >= 3 klip tayang; pemenang = skor gabungan "
-                     ">= median + 5 dan retention >= median).")
+        lines.append("No winners yet — no data meets the requirements "
+                     "(need >= 3 published clips; winner = combined score "
+                     ">= median + 5 and retention >= median).")
     else:
-        lines.append("| clip_id | Platform | Hook | Varian hook | Durasi | "
-                     "Layout | Gaya | Jam WIB | Retention | Completion | Skor |")
+        lines.append("| clip_id | Platform | Hook | Hook variant | Duration | "
+                     "Layout | Style | Hour WIB | Retention | Completion | Score |")
         lines.append("|---|---|---|---|---|---|---|---|---|---|---|")
         for row in winners:
             lines.append(f"| {row.get('clip_id')} | {row.get('platform')} | "
@@ -677,13 +677,13 @@ def render_winners_md(csv_path, perf_rows, min_n):
                          f"{fmt(row['_completion'], '%')} | "
                          f"{row['_score']:.1f} |")
     lines.append("")
-    lines.append("## Pola yang berulang di antara pemenang")
+    lines.append("## Recurring patterns among winners")
     lines.append("")
     if winners:
         for field, label in (("hook", "Hook"), ("layout", "Layout"),
-                             ("style_preset", "Gaya"),
-                             ("post_time_wib", "Jam posting"),
-                             ("hook_variant", "Varian hook")):
+                             ("style_preset", "Style"),
+                             ("post_time_wib", "Posting hour"),
+                             ("hook_variant", "Hook variant")):
             values = defaultdict(int)
             for row in winners:
                 values[row.get(field) or "-"] += 1
@@ -692,66 +692,66 @@ def render_winners_md(csv_path, perf_rows, min_n):
                                                   key=lambda kv: -kv[1]))
             lines.append(f"- {label}: {common}")
     else:
-        lines.append("Belum ada pola — belum ada pemenang.")
+        lines.append("No patterns yet — no winners yet.")
     lines.append("")
-    lines.append("## Usulan bobot rubrik (kalibrasi youtube-clipping)")
+    lines.append("## Rubric-weight proposals (youtube-clipping calibration)")
     lines.append("")
     lines.append(f"Status: {calib['note']}")
     if calib["eligible"] and calib["proposals"]:
         for p in calib["proposals"]:
-            lines.append(f"- {p['criterion']}: usulan bobot {p['direction']} "
-                         f"(atas {p['mean_top']} vs bawah {p['mean_bottom']}) "
-                         "— USULAN, belum diterapkan")
+            lines.append(f"- {p['criterion']}: proposed weight {p['direction']} "
+                         f"(top {p['mean_top']} vs bottom {p['mean_bottom']}) "
+                         "— PROPOSAL, not applied")
     elif calib["eligible"]:
-        lines.append("- Tidak ada kriteria yang membedakan — tidak ada usulan.")
+        lines.append("- No distinguishing criterion — no proposals.")
     else:
-        lines.append("- Belum ada usulan: sampel belum memenuhi syarat "
-                     "calibration.md (>= 5 klip berskor rubrik lengkap + "
-                     "metrik 7 hari + >= 2 platform).")
+        lines.append("- No proposals yet: sample does not meet "
+                     "calibration.md (>= 5 clips with full rubric scores + "
+                     "7-day metrics + >= 2 platforms).")
     return "\n".join(lines) + "\n"
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        description="Analisis metrics-log.csv (clip-performance-loop).")
-    parser.add_argument("csv_path", help="path ke metrics-log.csv")
+        description="Analyze metrics-log.csv (clip-performance-loop).")
+    parser.add_argument("csv_path", help="path to metrics-log.csv")
     parser.add_argument("--min-n", type=int, default=3,
-                        help="sampel minimum per kelompok (default 3)")
+                        help="minimum sample per group (default 3)")
     parser.add_argument("--compare", nargs=2, metavar=("A", "B"),
-                        help="bandingkan dua nilai varian, mis. --compare A B")
+                        help="compare two variant values, e.g. --compare A B")
     parser.add_argument("--by", default="hook",
                         choices=["hook", "layout", "platform",
                                  "caption_preset", "style_preset",
                                  "hook_variant", "post_time_wib",
                                  "duration"],
-                        help="variabel yang dibandingkan --compare "
+                        help="variable compared by --compare "
                              "(default hook)")
     parser.add_argument("--weekly-report",
-                        help="tulis laporan mingguan Markdown ke file ini")
+                        help="write weekly Markdown report to this file")
     parser.add_argument("--period",
-                        help="periode review, mis. '2026-12-01 s.d. 2026-12-07'")
+                        help="review period, e.g. '2026-12-01 s.d. 2026-12-07'")
     parser.add_argument("--winners",
-                        help="tulis file pemenang (winners.md) ke path ini")
+                        help="write winners file (winners.md) to this path")
     parser.add_argument("--json", action="store_true",
-                        help="cetak ringkasan hasil sebagai JSON (di samping "
-                             "output teks)")
+                        help="print result summary as JSON (alongside "
+                             "text output)")
     args = parser.parse_args(argv)
 
     try:
         rows, qa_failures, perf_rows = load_metrics(args.csv_path)
     except FileNotFoundError:
-        print(f"ERROR: file tidak ditemukan: {args.csv_path}")
+        print(f"ERROR: file not found: {args.csv_path}")
         return 1
     except (OSError, ValueError) as exc:
         print(f"ERROR: {exc}")
         return 1
 
-    print(f"=== Analisis metrik: {args.csv_path} ===")
-    print(f"Total baris: {len(rows)} | klip tayang (ada metrik): "
-          f"{len(perf_rows)} | gagal QA (tidak tayang): {len(qa_failures)}")
+    print(f"=== Metrics analysis: {args.csv_path} ===")
+    print(f"Total baris: {len(rows)} | published clips (with metrics): "
+          f"{len(perf_rows)} | QA failures (unpublished): {len(qa_failures)}")
 
     if qa_failures:
-        print("\n-- Kegagalan QA (dicatat sebagai data, bukan dibuang) --")
+        print("\n-- QA failures (recorded as data, not discarded) --")
         reasons = defaultdict(int)
         for row in qa_failures:
             reasons[(row.get("qa_result") or "").strip()] += 1
@@ -759,24 +759,24 @@ def main(argv=None):
                   f" — {row.get('notes') or ''}")
         for reason, count in sorted(reasons.items()):
             if count >= 2:
-                print(f"  POLA: '{reason}' muncul {count}x minggu ini — "
-                      f"perbaiki langkah produksinya, bukan klipnya saja.")
+                print(f"  PATTERN: '{reason}' appears {count}x this week — "
+                      f"fix the production step, not just the clip.")
 
     if not perf_rows:
-        print("\nTidak ada klip tayang dengan metrik — tidak ada yang bisa "
-              "dianalisis.")
+        print("\nNo published clips with metrics — nothing to "
+              "analyze.")
         return 0
 
     scores = [r["_score"] for r in perf_rows]
     overall_mean = sum(scores) / len(scores)
     overall_median = median(scores)
     _, _, _, iqr_all = median_iqr(scores)
-    print(f"\nSkor gabungan rata-rata (retention+completion)/2: "
+    print(f"\nMean combined score (retention+completion)/2: "
           f"{overall_mean:.1f} | median: {overall_median:.1f} "
           f"(IQR {fmt(iqr_all)})")
 
     ranked = sorted(perf_rows, key=lambda r: r["_score"], reverse=True)
-    print("\n-- Klip terbaik (skor gabungan tertinggi) --")
+    print("\n-- Best clips (highest combined score) --")
     for row in ranked[:3]:
         print(f"  {row.get('clip_id')} [{row.get('platform')} "
               f"{row.get('post_time_wib')} WIB, hook={row.get('hook')}, "
@@ -784,7 +784,7 @@ def main(argv=None):
               f"retention {fmt(row['_retention'], '%')}, "
               f"completion {fmt(row['_completion'], '%')}, "
               f"views {fmt(row['_views'])}")
-    print("\n-- Klip terburuk (skor gabungan terendah) --")
+    print("\n-- Worst clips (lowest combined score) --")
     for row in ranked[-3:][::-1]:
         print(f"  {row.get('clip_id')} [{row.get('platform')} "
               f"{row.get('post_time_wib')} WIB, hook={row.get('hook')}, "
@@ -793,55 +793,55 @@ def main(argv=None):
               f"completion {fmt(row['_completion'], '%')}, "
               f"views {fmt(row['_views'])}")
 
-    # Outlier skor gabungan (pagar IQR 1,5x) — hanya bila n >= 5.
+    # Combined-score outliers (1,5x IQR fence) — only if n >= 5.
     outliers = detect_outliers(perf_rows)
     if len(perf_rows) >= 5:
-        print("\n-- Outlier (pagar IQR 1,5x pada skor gabungan) --")
+        print("\n-- Outliers (1,5x IQR fence on combined score) --")
         if outliers:
             for clip_id, score, direction in outliers:
-                print(f"  {clip_id}: skor {score:.1f} ({direction} dari "
-                      "pagar) — cek dulu apakah penyebabnya teknis/data "
-                      "sebelum dipakai sebagai bukti pola.")
+                print(f"  {clip_id}: score {score:.1f} ({direction} of "
+                      "fence) — first check for a technical/data cause "
+                      "before using it as pattern evidence.")
         else:
-            print("  Tidak ada outlier.")
+            print("  No outliers.")
 
-    print_group("Pola per hook",
+    print_group("Pattern by hook",
                 group_stats(perf_rows, lambda r: r.get("hook") or "?"),
                 args.min_n, overall_median)
-    print_group("Pola per jam posting (WIB)",
+    print_group("Pattern by posting hour (WIB)",
                 group_stats(perf_rows, lambda r: r.get("post_time_wib") or "?"),
                 args.min_n, overall_median)
-    print_group("Pola per durasi",
+    print_group("Pattern by duration",
                 group_stats(perf_rows, lambda r: duration_bucket(r["_duration"])),
                 args.min_n, overall_median)
-    print_group("Pola per layout",
+    print_group("Pattern by layout",
                 group_stats(perf_rows, lambda r: r.get("layout") or "?"),
                 args.min_n, overall_median)
-    print_group("Pola per platform",
+    print_group("Pattern by platform",
                 group_stats(perf_rows, lambda r: r.get("platform") or "?"),
                 args.min_n, overall_median)
-    print_group("Pola per preset caption",
+    print_group("Pattern by caption preset",
                 group_stats(perf_rows, lambda r: r.get("caption_preset") or "?"),
                 args.min_n, overall_median)
-    # Kelompok baru §5.7 — hanya bila kolomnya terisi di sebagian baris.
+    # New §5.7 groups — only if the column is filled in some rows.
     if any((r.get("style_preset") or "").strip() for r in perf_rows):
-        print_group("Pola per gaya/preset",
+        print_group("Pattern by style/preset",
                     group_stats(perf_rows, lambda r: r.get("style_preset") or "?"),
                     args.min_n, overall_median)
     if any((r.get("hook_variant") or "").strip() for r in perf_rows):
-        print_group("Pola per varian hook",
+        print_group("Pattern by hook variant",
                     group_stats(perf_rows, lambda r: r.get("hook_variant") or "?"),
                     args.min_n, overall_median)
     if any(r["_cuts"] is not None for r in perf_rows):
-        print_group("Pola per jumlah cut",
+        print_group("Pattern by cut count",
                     group_stats(perf_rows, lambda r: cut_bucket(r["_cuts"])),
                     args.min_n, overall_median)
     if any(r["_qa_score"] is not None for r in perf_rows):
-        print_group("Pola per skor QA",
+        print_group("Pattern by QA score",
                     group_stats(perf_rows, lambda r: qa_bucket(r["_qa_score"])),
                     args.min_n, overall_median)
 
-    # Perbandingan dua varian (uji sederhana Mann-Whitney U).
+    # Two-variant comparison (simple Mann-Whitney U test).
     if args.compare:
         key_fns = {
             "hook": lambda r: r.get("hook") or "?",
@@ -855,71 +855,71 @@ def main(argv=None):
         }
         comp = compare_groups(perf_rows, key_fns[args.by],
                               args.compare[0], args.compare[1])
-        print(f"\n-- Perbandingan varian ({args.by}: {comp['a']} vs "
+        print(f"\n-- Variant comparison ({args.by}: {comp['a']} vs "
               f"{comp['b']}) --")
         print(f"  n: {comp['n_a']} vs {comp['n_b']} | "
-              f"median skor: {fmt(comp.get('median_a'))} vs "
-              f"{fmt(comp.get('median_b'))} | selisih median: "
+              f"median score: {fmt(comp.get('median_a'))} vs "
+              f"{fmt(comp.get('median_b'))} | median difference: "
               f"{fmt(comp.get('diff'))}")
         if comp.get("test"):
             t = comp["test"]
             print(f"  Mann-Whitney U: U={t['u']}, z={t['z']}, p={t['p']}")
             if t["warning"]:
-                print(f"  PERINGATAN: {t['warning']}")
+                print(f"  WARNING: {t['warning']}")
         print(f"  Verdict: {comp['verdict']} — {comp.get('reason', '')}")
 
-    # Payout Whop: aktual vs estimasi, hanya bila kedua kolom terisi.
+    # Whop payout: actual vs estimate, only if both columns filled.
     payout_rows = [r for r in rows
                    if to_float(r.get("payout_estimate_usd")) is not None
                    and to_float(r.get("payout_actual_usd")) is not None]
     if payout_rows:
-        print("\n-- Payout Whop: aktual vs estimasi --")
+        print("\n-- Whop payout: actual vs estimate --")
         by_campaign = defaultdict(list)
         for row in payout_rows:
             by_campaign[row.get("campaign") or "?"].append(row)
         for campaign, members in sorted(by_campaign.items()):
             est = sum(to_float(m["payout_estimate_usd"]) for m in members)
             act = sum(to_float(m["payout_actual_usd"]) for m in members)
-            print(f"  {campaign}: n={len(members)}, estimasi total "
-                  f"US${est:.2f}, aktual total US${act:.2f}, "
-                  f"selisih US${act - est:+.2f}")
+            print(f"  {campaign}: n={len(members)}, total estimate "
+                  f"US${est:.2f}, total actual US${act:.2f}, "
+                  f"difference US${act - est:+.2f}")
     else:
-        print("\n-- Payout Whop: belum ada klip dengan estimasi + aktual "
-              "terisi --")
+        print("\n-- Whop payout: no clips with estimate + actual "
+              "filled yet --")
 
-    # Kalibrasi bobot rubrik — hanya status + usulan bila syarat terpenuhi.
+    # Rubric-weight calibration — status + proposals only if eligible.
     calib = calibration_status(perf_rows)
-    print("\n-- Kalibrasi bobot rubrik (youtube-clipping) --")
+    print("\n-- Rubric-weight calibration (youtube-clipping) --")
     print(f"  Status: {calib['note']}")
     for p in calib["proposals"]:
-        print(f"  USULAN: {p['criterion']} — bobot {p['direction']} "
-              f"(atas {p['mean_top']} vs bawah {p['mean_bottom']})")
+        print(f"  PROPOSAL: {p['criterion']} — weight {p['direction']} "
+              f"(top {p['mean_top']} vs bottom {p['mean_bottom']})")
 
-    # Pemenang minggu ini (ringkas di konsol; lengkap di winners.md).
+    # This week's winners (brief in console; full in winners.md).
     winners, winners_note = find_winners(perf_rows, min_n=args.min_n)
-    print("\n-- Pemenang minggu ini --")
+    print("\n-- This week's winners --")
     print(f"  {winners_note}")
     for row in winners:
         print(f"  {row.get('clip_id')} [{row.get('platform')}, "
               f"hook={row.get('hook')}, {row.get('duration_s')} dtk, "
-              f"layout={row.get('layout')}] skor {row['_score']:.1f}")
+              f"layout={row.get('layout')}] score {row['_score']:.1f}")
 
     if args.weekly_report:
         report = render_weekly_report(args.csv_path, rows, qa_failures,
                                       perf_rows, args.period, args.min_n)
         with open(args.weekly_report, "w", encoding="utf-8") as f:
             f.write(report)
-        print(f"\nLaporan mingguan ditulis ke {args.weekly_report}")
+        print(f"\nWeekly report written to {args.weekly_report}")
     if args.winners:
         text = render_winners_md(args.csv_path, perf_rows, args.min_n)
         with open(args.winners, "w", encoding="utf-8") as f:
             f.write(text)
-        print(f"File pemenang ditulis ke {args.winners}")
+        print(f"Winners file written to {args.winners}")
 
-    print("\nCatatan: saran di atas memakai median skor + ambang kasar "
-          "(+/-5 poin dari median) dan n >= %d. Keputusan final tetap di "
-          "review mingguan (SKILL.md §5) — baca konteks tiap klip sebelum "
-          "memutuskan." % args.min_n)
+    print("\nNote: advice above uses median score + rough threshold "
+          "(+/-5 points from median) and n >= %d. Final decisions stay in "
+          "the weekly review (SKILL.md §5) — read each clip's context before "
+          "deciding." % args.min_n)
 
     if args.json:
         print("\n-- JSON --")

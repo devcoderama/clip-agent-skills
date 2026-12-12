@@ -1,9 +1,9 @@
-"""Smoke test ringan tiap skrip Python repo.
+"""Lightweight smoke tests for each repo Python script.
 
-Aturan: tanpa jaringan, tanpa unduh model, tanpa render video.
-Yang diuji: --help (bila ada argparse), import, dan fungsi murni dengan
-data sintetis. Skrip yang butuh model/fixture berat di-SKIP dengan alasan
-jelas — tidak dipalsukan.
+Rules: no network, no model downloads, no video rendering.
+Tested: --help (where argparse exists), imports, and pure functions with
+synthetic data. Scripts needing models/heavy fixtures are SKIPPED with a clear
+reason — never faked.
 """
 
 import csv
@@ -15,7 +15,7 @@ import pytest
 from conftest import REPO_ROOT, load_script, run_script, write_json
 
 # ---------------------------------------------------------------------------
-# Data sintetis bersama
+# Shared synthetic data
 # ---------------------------------------------------------------------------
 
 WORDS = [
@@ -58,7 +58,7 @@ def _ffprobe_1080x1920():
 
 
 # ---------------------------------------------------------------------------
-# make_ass.py — generator subtitle ASS karaoke
+# make_ass.py — ASS karaoke subtitle generator
 # ---------------------------------------------------------------------------
 
 def test_make_ass_help():
@@ -72,13 +72,13 @@ def test_make_ass_pure_functions():
     assert mod.fmt_time(65.5) == "0:01:05.50"
     assert mod.fmt_time(0) == "0:00:00.00"
     chunks = mod.chunk_words(WORDS)
-    assert len(chunks) == 2  # 5 kata, chunk maks 4
+    assert len(chunks) == 2  # 5 words, max chunk 4
     assert "".join(w["word"] for w in chunks[0]).strip().startswith("Halo")
     text = mod.build_ass(MOMENT, WORDS, "shorts-only", hook_text="HOOK UJI")
     assert "PlayResX: 1080" in text and "PlayResY: 1920" in text
     assert "MarginV, 360" in text or "40,40,360" in text
     assert "HOOK UJI" in text
-    assert "{\\k" in text  # tag karaoke per kata
+    assert "{\\k" in text  # per-word karaoke tag
     cross = mod.build_ass(MOMENT, WORDS, "cross-post")
     assert "40,40,672" in cross
 
@@ -88,7 +88,7 @@ def _chunk_text(chunk):
 
 
 def _timed_words(text):
-    """Kata-kata ber-timestamp (0,4 dtk/kata) dari satu string."""
+    """Timestamped words (0,4 s/word) from one string."""
     words, t = [], 0.0
     for w in text.split(" "):
         words.append({"word": " " + w, "start": t, "end": t + 0.4})
@@ -97,16 +97,16 @@ def _timed_words(text):
 
 
 def test_make_ass_chunk_width_pixel_limit():
-    """DEFECT-1: chunking berbasis lebar piksel render, bukan jumlah kata.
+    """DEFECT-1: chunking by rendered pixel width, not word count.
 
-    4 kata panjang ('whiskers because Harry Potter') HARUS pecah —
-    lebar rendernya > 760 px (xmax > 940, rail TikTok) — sementara 4
-    kata biasa tetap satu chunk. Setiap chunk hasil HARUS <= 760 px
-    render (teks terpusat x=540 -> xmax <= 920 < rail x940).
+    4 long words ('whiskers because Harry Potter') MUST split —
+    their render width is > 760 px (xmax > 940, TikTok rail) — while 4
+    ordinary words stay one chunk. Every resulting chunk MUST be <= 760 px
+    rendered (text centered at x=540 -> xmax <= 920 < rail x940).
     """
     mod = load_script("skills/clip-production/scripts/make_ass.py")
     assert mod._text_render_width("study the evolution of") is not None, \
-        "metrik font tidak tersedia di VM ini — ukur ulang instalasi font"
+        "font metrics unavailable on this VM — re-check the font install"
     wide = mod.chunk_words(_timed_words("whiskers because Harry Potter"))
     assert len(wide) == 2, [_chunk_text(c) for c in wide]
     for c in wide:
@@ -117,9 +117,9 @@ def test_make_ass_chunk_width_pixel_limit():
 
 
 def test_make_ass_chunk_a3_study_evolution():
-    """DEFECT-1 regresi: kata-kata A3 window 60-70 (transkrip nyata
-    whisper tiny, baseline 4 Des 2026) — 'study the evolution of'
-    tetap satu chunk dan SEMUA chunk HARUS <= 760 px render
+    """DEFECT-1 regression: A3 window 60-70 words (real whisper tiny
+    transcript, baseline 4 Dec 2026) — 'study the evolution of'
+    stays one chunk and ALL chunks MUST be <= 760 px rendered
     (xmax <= 920 < rail TikTok x940)."""
     mod = load_script("skills/clip-production/scripts/make_ass.py")
     words = _timed_words(
@@ -133,9 +133,9 @@ def test_make_ass_chunk_a3_study_evolution():
 
 
 def test_make_ass_chunk_fallback_no_font_metrics():
-    """DEFECT-1 fallback: tanpa metrik font (PIL/font tidak ada),
-    chunking memakai batas karakter darurat FALLBACK_MAX_CHARS —
-    tiap chunk (kecuali satu kata yang sendirian) <= 20 karakter."""
+    """DEFECT-1 fallback: without font metrics (no PIL/font),
+    chunking uses the emergency FALLBACK_MAX_CHARS character limit —
+    each chunk (except a lone single word) <= 20 characters."""
     mod = load_script("skills/clip-production/scripts/make_ass.py")
     saved = dict(mod._MEASURER_CACHE)
     mod._MEASURER_CACHE.update({"done": True, "fn": None})
@@ -152,7 +152,7 @@ def test_make_ass_chunk_fallback_no_font_metrics():
 
 
 def test_make_ass_cli_writes_file(tmp_path):
-    # words.json memakai format transcribe_words.py: {"segments": [{"words": [...]}]}
+    # words.json uses the transcribe_words.py format: {"segments": [{"words": [...]}]}
     words_p = write_json(tmp_path, "words.json", {"segments": [{"words": WORDS}]})
     moments_p = write_json(tmp_path, "moments.json", MOMENTS)
     out = tmp_path / "out.ass"
@@ -166,7 +166,7 @@ def test_make_ass_cli_writes_file(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# campaign_calc.py — kalkulator kelayakan campaign
+# campaign_calc.py — campaign eligibility calculator
 # ---------------------------------------------------------------------------
 
 def test_campaign_calc_help_and_demo():
@@ -180,9 +180,9 @@ def test_campaign_calc_help_and_demo():
 def test_campaign_calc_pure_functions():
     mod = load_script("skills/whop-clip-ship/scripts/campaign_calc.py")
     assert mod.views_for_payout(100, 2.0) == 50_000.0
-    # Di bawah ambang min payout -> 0.
+    # Below the min payout threshold -> 0.
     assert mod.estimate_payout(1_000, 2.0, 10.0, 600.0) == 0.0
-    # Di atas ambang, di bawah cap.
+    # Above the threshold, below the cap.
     assert mod.estimate_payout(100_000, 2.0, 10.0, 600.0) == 200.0
     # Cap max payout.
     assert mod.estimate_payout(1_000_000, 2.0, 10.0, 600.0) == 600.0
@@ -194,7 +194,7 @@ def test_campaign_calc_pure_functions():
 
 
 # ---------------------------------------------------------------------------
-# preflight.py — gerbang compliance campaign
+# preflight.py — campaign compliance gate
 # ---------------------------------------------------------------------------
 
 def test_preflight_valid_mumford_passes():
@@ -218,15 +218,15 @@ def test_preflight_other_watermark_fails():
 
 
 def test_preflight_ella_clipship_watermark_allowed():
-    # Regression test bug UPGRADE-PLAN §1.1.1 (diperbaiki v2.1.0):
-    # Ella mengizinkan watermark "clip-ship" (campaign-rules.md §4.2, §6).
-    # Dulu xfail — check_common menolak watermark apa pun selain "none".
+    # Regression test for UPGRADE-PLAN §1.1.1 bug (fixed in v2.1.0):
+    # Ella allows the "clip-ship" watermark (campaign-rules.md §4.2, §6).
+    # Formerly xfail — check_common rejected any watermark other than "none".
     mod = load_script("skills/whop-clip-ship/scripts/preflight.py")
     clip = dict(VALID_MUMFORD_CLIP, campaign="ella",
                 hashtags=["#kameronmarlowe", "#country", "#ellalangley"],
                 title="Strangers live duet Ella Langley",
                 watermark="clip-ship",
-                platforms=["tiktok"])  # Ella: 1 klip = 1 platform saja
+                platforms=["tiktok"])  # Ella: 1 clip = 1 platform only
     result = mod.run_preflight(clip)
     assert result["passed"] is True, result["failed_items"]
 
@@ -241,17 +241,17 @@ def test_preflight_cli_exit_codes(tmp_path):
     result = run_script("skills/whop-clip-ship/scripts/preflight.py", [str(bad_p)])
     assert result.returncode == 1
     assert "DITOLAK" in result.stdout
-    # preflight.py TIDAK punya argparse --help: satu argumen apa pun
-    # diperlakukan sebagai path clip.json. "--help" -> file tidak ada,
-    # exit 2 + ERROR (bukan crash, bukan usage). Perilaku ini dikunci
-    # di sini; bila nanti ditambah argparse, ubah test ini.
+    # preflight.py has NO argparse --help: any single argument is
+    # treated as a clip.json path. "--help" -> file missing,
+    # exit 2 + ERROR (not a crash, not usage). This behavior is locked in
+    # here; if argparse is added later, change this test.
     result = run_script("skills/whop-clip-ship/scripts/preflight.py", ["--help"])
     assert result.returncode == 2
     assert "ERROR" in result.stderr
 
 
 # ---------------------------------------------------------------------------
-# analyze_metrics.py — analisis metrics-log.csv
+# analyze_metrics.py — metrics-log.csv analysis
 # ---------------------------------------------------------------------------
 
 def test_analyze_metrics_help():
@@ -300,7 +300,7 @@ def test_analyze_metrics_cli_synthetic_csv(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# qa_check.py — gerbang QA (hanya cek murni, tanpa ffmpeg/video)
+# qa_check.py — QA gate (pure checks only, no ffmpeg/video)
 # ---------------------------------------------------------------------------
 
 def test_qa_check_help():
@@ -333,7 +333,7 @@ def test_qa_check_container_wrong_resolution_fails():
 
 
 def test_qa_check_ass_from_make_ass_output(tmp_path):
-    """ASS hasil make_ass.py harus lolos estimasi safe zone qa_check."""
+    """make_ass.py ASS output must pass qa_check safe-zone estimation."""
     make_ass = load_script("skills/clip-production/scripts/make_ass.py")
     qa = load_script("skills/clip-qa-gate/scripts/qa_check.py")
     ass_path = tmp_path / "clip.ass"
@@ -344,7 +344,7 @@ def test_qa_check_ass_from_make_ass_output(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# transcribe_words.py — decode WAV (tanpa model Whisper)
+# transcribe_words.py — WAV decoding (no Whisper model)
 # ---------------------------------------------------------------------------
 
 def test_transcribe_words_help():
@@ -367,10 +367,10 @@ def test_transcribe_words_wav_to_numpy(tmp_path):
     assert arr.dtype == np.float32
     assert len(arr) == 16000
     assert float(np.max(np.abs(arr))) <= 1.0
-    # File hilang -> FileNotFoundError dari modul wave.
+    # Missing file -> FileNotFoundError from the wave module.
     with pytest.raises(FileNotFoundError):
         mod.wav_to_numpy(str(tmp_path / "tidak-ada.wav"))
-    # Format salah (stereo) -> ValueError eksplisit dari skrip.
+    # Wrong format (stereo) -> explicit ValueError from the script.
     stereo = tmp_path / "stereo.wav"
     with wave.open(str(stereo), "wb") as w:
         w.setnchannels(2)
@@ -381,15 +381,15 @@ def test_transcribe_words_wav_to_numpy(tmp_path):
         mod.wav_to_numpy(str(stereo))
 
 
-@pytest.mark.skip(reason="Butuh model faster-whisper (unduh ~500 MB, jaringan) "
-                         "dan audio nyata — uji e2e transkripsi masuk Fase 3, "
-                         "bukan kerangka test ini.")
+@pytest.mark.skip(reason="Needs the faster-whisper model (~500 MB download, network) "
+                         "and real audio — e2e transcription testing belongs to Phase 3, "
+                         "not this test framework.")
 def test_transcribe_words_end_to_end():
     pass
 
 
 # ---------------------------------------------------------------------------
-# sync_words.py — sinkronisasi timing kata (tanpa model/TTS)
+# sync_words.py — word timing sync (no model/TTS)
 # ---------------------------------------------------------------------------
 
 def test_sync_words_help():
@@ -407,19 +407,19 @@ def test_sync_words_pure_functions(tmp_path):
                       encoding="utf-8")
     words = mod.read_script(str(script))
     assert words[0] == ("Halo", 0)
-    assert words[-1][1] == 1  # kata terakhir masuk fakta 2
-    # align: kata yang cocok dapat timing Whisper, yang hilang diinterpolasi.
+    assert words[-1][1] == 1  # last word belongs to fact 2
+    # align: matched words get Whisper timing, missing ones are interpolated.
     script_words = [("halo", 0), ("semua", 0), ("dunia", 0)]
     heard = [{"word": "halo", "start": 0.1, "end": 0.4},
              {"word": "semua", "start": 0.4, "end": 0.9}]
     timed = mod.align(script_words, heard)
     assert timed[0]["start"] == 0.1 and timed[1]["end"] == 0.9
     assert timed[2]["start"] is not None and timed[2]["end"] is not None
-    assert timed[2]["start"] >= timed[1]["end"]  # interpolasi setelah tetangga
+    assert timed[2]["start"] >= timed[1]["end"]  # interpolated after neighbor
 
 
-@pytest.mark.skip(reason="Butuh model faster-whisper + audio TTS nyata "
-                         "(unduh model, jaringan) — uji sync_words di audio "
-                         "nyata masuk Fase 3 (UPGRADE-PLAN G11).")
+@pytest.mark.skip(reason="Needs the faster-whisper model + real TTS audio "
+                         "(model download, network) — sync_words testing on real "
+                         "audio belongs to Phase 3 (UPGRADE-PLAN G11).")
 def test_sync_words_end_to_end():
     pass

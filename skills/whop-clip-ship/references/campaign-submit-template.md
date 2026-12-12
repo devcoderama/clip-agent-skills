@@ -1,38 +1,38 @@
-# Campaign Rules — Cara Submit, Template, Referensi (§7–§9)
+# Campaign Rules — How to Submit, Template, References (§7–§9)
 
-> Dipecah dari `campaign-rules.md` (12 Des 2026, file induk kepanjangan).
-> Isi tidak diubah; nomor § sama seperti di file induk.
+> Split from `campaign-rules.md` (12 Dec 2026, parent file too long).
+> Content unchanged; § numbers same as in the parent file.
 
-## 7. Cara Submit (Ringkasan)
+## 7. How to Submit (Summary)
 
-Detail lengkap cara submit adalah satu sumber di **`SKILL.md` Langkah 5**
-(clip picker → tempel URL bila klip tidak muncul → catat ID submission →
-verifikasi di daftar Kiriman). **Syarat sebelum submit: aturan jendela
-15 jam (§2.4) — klip harus sudah 1.500 views dalam 15 jam setelah
-posting; bila belum, JANGAN submit, laporkan ke pemilik repo.** Ringkasan:
+Full submission details live in one source: **`SKILL.md` Step 5**
+(clip picker → paste URL if the clip does not appear → record submission ID →
+verify in the Kiriman list). **Pre-submit requirement: the 15-hour window
+rule (§2.4) — the clip must already have 1.500 views within 15 hours after
+posting; if not, do NOT submit, report to the repo owner.** Summary:
 
-1. Buka campaign di https://contentrewards.com → **Kiriman / Submit**.
-2. Pilih akun + klip lewat **pemilih klip bawaan form**.
-3. **Kalau klip tidak muncul di pemilih (terutama YouTube):** batalkan pemilih, lalu **tempel URL publik klip langsung di kotak tautan**.
-4. Kirim — dialog **"Klip terkirim"** menandakan berhasil.
-5. **Catat ID submission** (UUID) di `references/submission-tracker.csv`.
-6. Verifikasi di https://contentrewards.com/c/submissions — status harus **MENUNGGU REVIEW**.
-7. Total akun di halaman Kiriman: **Klip, Menunggu, Disetujui, Ditolak, Dihapus**.
+1. Open the campaign at https://contentrewards.com → **Kiriman / Submit**.
+2. Choose the account + clip via the **form's built-in clip picker**.
+3. **If the clip does not appear in the picker (especially YouTube):** cancel the picker, then **paste the clip's public URL directly into the link box**.
+4. Send — the **"Klip terkirim"** dialog signals success.
+5. **Record the submission ID** (UUID) in `references/submission-tracker.csv`.
+6. Verify at https://contentrewards.com/c/submissions — status must be **MENUNGGU REVIEW**.
+7. Account totals on the Kiriman page: **Klip, Menunggu, Disetujui, Ditolak, Dihapus**.
 
 ---
 
-## 8. Template Aturan Campaign Baru
+## 8. New Campaign Rules Template
 
-> Salin blok ini saat menambah campaign baru. Isi dari halaman publik
-> Content Rewards (tanpa login) + brief setelah join. Yang belum diketahui
-> tulis `[perlu-verifikasi]` — jangan ditebak. Setelah terisi, jalankan
-> `python3 scripts/lint_skills.py` dari root repo: tiap blok campaign wajib
-> lolos cek `status:` + `last_verified:`.
+> Copy this block when adding a new campaign. Fill from the public
+> Content Rewards page (no login) + the brief after joining. Write
+> `[needs-verification]` for anything unknown — do not guess. Once filled, run
+> `python3 scripts/lint_skills.py` from the repo root: every campaign block must
+> pass the `status:` + `last_verified:` check.
 
 ```yaml
 status: aktif            # aktif | kandidat | (arsip -> pindah ke archive/)
 last_verified: 2026-12-04
-expires: [perlu-verifikasi]   # tanggal YYYY-MM-DD bila ada, atau [perlu-verifikasi]
+expires: [perlu-verifikasi]   # YYYY-MM-DD date if any, or [perlu-verifikasi]
 rate: $X per 1.000 views
 min_payout: $X
 max_payout: $X
@@ -42,27 +42,27 @@ budget_sisa: $X
 creators: N
 ```
 
-Checklist pengisian:
+Fill-in checklist:
 
-1. Rate, min/max payout, budget total/terpakai/sisa, creators — dari halaman publik campaign; cantumkan tanggal cek sebagai `last_verified`.
-2. Deadline — hanya tulis tanggal bila tercantum di halaman campaign atau brief. Bila tidak ada tanggalnya, tulis `[perlu-verifikasi]` dan perlakukan sebagai "sampai anggaran habis". **Jangan memakai tanggal brief lama sebagai dasar arsip tanpa cek live** (lihat koreksi §0).
-3. Lintas platform: BOLEH (1x per platform) / DILARANG (1 klip = 1 platform) / `[perlu-verifikasi]`.
-4. Aturan DO/DON'T: audio (live/diganti), on-screen text (wajib/opsional + daftar teks), hashtag wajib + kata judul, durasi min + rentang, batas posting harian, format Overlays (wajib/opsional), watermark (dilarang/diizinkan), kapan kirim analitik, maks payout per clipper.
-5. Tipe: join langsung / apply-only (+ syarat screening bila ada).
-6. Bila campaign berakhir (cek live: tidak menerima klip + budget habis + deadline lewat), pindahkan bloknya ke `archive/` dengan catatan tanggal + bukti — jangan hapus diam-diam.
-7. Perbarui tabel perbandingan (§1) dan preset `scripts/campaign_calc.py` bila campaign ini masuk preset.
+1. Rate, min/max payout, total/spent/remaining budget, creators — from the public campaign page; state the check date as `last_verified`.
+2. Deadline — write a date only if listed on the campaign page or brief. If there is no date, write `[needs-verification]` and treat it as "until the budget runs out". **Do not use an old brief date as an archive basis without a live check** (see correction §0).
+3. Cross-platform: ALLOWED (1x per platform) / PROHIBITED (1 clip = 1 platform) / `[needs-verification]`.
+4. DO/DON'T rules: audio (live/replaced), on-screen text (required/optional + text list), mandatory hashtags + title words, min duration + range, daily posting limit, Overlays format (required/optional), watermark (prohibited/allowed), when to send analytics, max payout per clipper.
+5. Type: join directly / apply-only (+ screening requirements if any).
+6. If the campaign ends (live check: not accepting clips + budget exhausted + deadline passed), move its block to `archive/` with date + proof notes — do not delete silently.
+7. Update the comparison table (§1) and the `scripts/campaign_calc.py` preset if this campaign enters the preset.
 
 ---
 
-## 9. Referensi
+## 9. References
 
 - The Clip Ship (Whop): https://whop.com/theclipship/exp_gELKSum0xoWk9l/app/?type=clipping
-- Content Rewards (login langsung): https://contentrewards.com/login
-- Content Rewards (daftar Kiriman): https://contentrewards.com/c/submissions
-- Content Rewards (pengaturan akun): https://contentrewards.com/c/settings
-- Whop (pengaturan akun eksternal): https://whop.com/@me/settings/external-accounts/
-- Folder Overlays: https://drive.google.com/drive/folders/1tNb55mmteEYkZIs2GRyl-yI3pqQBEvYP
-- Panduan lengkap workflow: lihat `SKILL.md` di folder skill ini.
-- Campaign Mumford: https://contentrewards.com/c/campaigns/ab601e43-9404-4375-8e1e-2b49db1aef26
-- Campaign Ella: https://contentrewards.com/c/campaigns/73994536-d25c-4577-b351-ddfee2e18586
-- Arsip campaign berakhir: `archive/README.md`
+- Content Rewards (direct login): https://contentrewards.com/login
+- Content Rewards (Kiriman list): https://contentrewards.com/c/submissions
+- Content Rewards (account settings): https://contentrewards.com/c/settings
+- Whop (external account settings): https://whop.com/@me/settings/external-accounts/
+- Overlays folder: https://drive.google.com/drive/folders/1tNb55mmteEYkZIs2GRyl-yI3pqQBEvYP
+- Full workflow guide: see `SKILL.md` in this skill folder.
+- Mumford campaign: https://contentrewards.com/c/campaigns/ab601e43-9404-4375-8e1e-2b49db1aef26
+- Ella campaign: https://contentrewards.com/c/campaigns/73994536-d25c-4577-b351-ddfee2e18586
+- Ended-campaign archive: `archive/README.md`

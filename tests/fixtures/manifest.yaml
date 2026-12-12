@@ -1,22 +1,22 @@
-# manifest.yaml — SATU sumber kebenaran fixture uji clip-agent-skills v3
+# manifest.yaml — SINGLE source of truth for clip-agent-skills v3 test fixtures
 #
-# Aturan:
-# - Video TIDAK PERNAH di-commit. File video + subtitle hasil unduhan hidup
-#   di downloads/ (gitignored). Yang di-commit: file ini + skrip + README +
+# Rules:
+# - Videos are NEVER committed. Downloaded video + subtitle files live
+#   in downloads/ (gitignored). Committed: this file + scripts + README +
 #   ATTRIBUTION.md.
-# - sha256 / size_bytes / duration_sec / resolution / fps di bawah ini
-#   DIUKUR dari file yang benar-benar diunduh pada 2026-12-04 (bukan dari
-#   klaim halaman sumber). Bila file di Commons berubah, fetch-fixtures.sh
-#   akan GAGAL verifikasi — perbarui entri ini secara eksplisit, jangan
-#   longgarkan pengecekan.
-# - Semua fixture CC di bawah ini dirilis SEBELUM 1 Agu 2025, jadi versi
-#   lisensinya CC BY 3.0 (YouTube baru beralih CC BY 3.0 -> 4.0 pada
-#   1 Agu 2025, tidak retroaktif). Versi dipin per file + license_proof_url
-#   menunjuk halaman Commons masing-masing.
-# - Fixture local_only: materi komersial/stream — HANYA input uji lokal,
-#   tanpa download_url, TIDAK BOLEH di-commit atau didistribusikan.
-# - local_path memakai "~" (= $HOME agen). JANGAN ganti dengan path absolut
-#   mesin tertentu bila memindahkan repo ke mesin lain.
+# - The sha256 / size_bytes / duration_sec / resolution / fps below were
+#   MEASURED from the actually downloaded files on 2026-12-04 (not from
+#   source-page claims). If a Commons file changes, fetch-fixtures.sh
+#   verification will FAIL — update this entry explicitly, never
+#   loosen the checks.
+# - All CC fixtures below were released BEFORE 1 Aug 2025, so their
+#   license version is CC BY 3.0 (YouTube only switched CC BY 3.0 -> 4.0
+#   on 1 Aug 2025, not retroactive). Version pinned per file +
+#   license_proof_url points at each Commons page.
+# - local_only fixtures: commercial/stream material — local test input
+#   ONLY, no download_url, must NEVER be committed or distributed.
+# - local_path uses "~" (= agent $HOME). Do NOT replace with a
+#   machine-specific absolute path when moving the repo to another machine.
 
 version: 1
 fetched_at: "2026-12-04"
@@ -45,13 +45,13 @@ fixtures:
     subtitle_download_url: "https://commons.wikimedia.org/w/index.php?title=TimedText:Interview_with_Ton_Roosendaal_introducing_Project_Gooseberry.ogv.en.srt&action=raw"
     subtitle_sha256: 0a67ce80d703b3b8b2f06d5050aebcb324548a9df78a9dc22f7770f8200054e9
     subtitle_size_bytes: 12713
-    subtitle_note: "Subtitle Inggris (TimedText Commons, 110 cue) = ground truth transkrip."
+    subtitle_note: "English subtitles (Commons TimedText, 110 cues) = transcript ground truth."
     local_only: false
     local_path: null
     expected:
       role: "primary podcast / talking-head"
       speakers: 2
-      notes: "Wawancara 2 orang, talking-head, Q&A panjang, ada jeda/filler. Pewawancara sering off-camera, jadi uji speaker-switch visual lebih lemah. Dipakai untuk: hook reorder, hapus dead air, reframe, caption, kalibrasi momen."
+      notes: "2-person interview, talking-head, long Q&A, with pauses/filler. Interviewer often off-camera, so visual speaker-switch tests are weaker. Used for: hook reorder, dead-air removal, reframe, captions, moment calibration."
 
   - id: a3
     category: podcast
@@ -82,7 +82,7 @@ fixtures:
     expected:
       role: "smoke test podcast"
       speakers: 1
-      notes: "Terpendek & teringan di (a). Format '5 hal' = momen terstruktur, mudah dinilai. Dipakai untuk: smoke test pipeline end-to-end sebelum A1."
+      notes: "Shortest & lightest in (a). '5 things' format = structured moments, easy to score. Used for: end-to-end pipeline smoke test before A1."
 
   - id: c1
     category: music
@@ -113,7 +113,7 @@ fixtures:
     expected:
       role: "smoke test music / live performance"
       speakers: 1
-      notes: "Terpendek & teringan di (c). Live audio asli, vokalis + band. Dipakai untuk: smoke test pipeline pada materi musik sebelum C2."
+      notes: "Shortest & lightest in (c). Real live audio, vocalist + band. Used for: pipeline smoke test on music material before C2."
 
   - id: c2
     category: music
@@ -144,11 +144,11 @@ fixtures:
     expected:
       role: "primary music / live performance"
       speakers: 0
-      notes: "Ensemble 24 pemain, gerakan panggung nyata, audio polifonik live. Menguji deteksi momen NON-vokal — persis kelemahan pipeline berbasis speech. Musik klasik tanpa vokal/lirik: tidak menguji clipping berbasis lirik/hook vokal (disengaja, uji ketahanan). Jangan jadikan satu-satunya fixture (c)."
+      notes: "24-player ensemble, real stage movement, live polyphonic audio. Tests NON-vocal moment detection — exactly the weakness of speech-based pipelines. Classical music with no vocals/lyrics: does not test lyric/vocal-hook clipping (deliberate, robustness test). Do not make it the only (c) fixture."
 
   - id: b1
     category: stream
-    title: "IShowSpeed GTA 6 stream + facecam (sumber lokal)"
+    title: "IShowSpeed GTA 6 stream + facecam (local source)"
     file: speed-clip-source.mp4
     source_url: null
     download_url: null
@@ -157,7 +157,7 @@ fixtures:
     license: "NONE - local test input only, NOT redistributable"
     license_url: null
     license_proof_url: null
-    attribution: "n/a - materi stream komersial, input uji lokal saja; JANGAN didistribusikan, JANGAN di-commit."
+    attribution: "n/a - commercial stream material, local test input only; do NOT distribute, do NOT commit."
     sha256: 9dd648527e320b8bd7daf1b8cddbce23ee44030409da83fa19561607d4c3d4fc
     size_bytes: 42527225
     duration_sec: 52.0
@@ -175,11 +175,11 @@ fixtures:
     expected:
       role: "primary stream / gameplay + facecam"
       speakers: 1
-      notes: "Stream GTA 6 + facecam, 60 fps. Sumber utama kategori (b). Transkrip tidak tersedia di samping file sumber — generate via faster-whisper bila perlu."
+      notes: "GTA 6 stream + facecam, 60 fps. Main source for category (b). No transcript next to the source file — generate via faster-whisper if needed."
 
   - id: b2
     category: stream
-    title: "Windah CoD + facecam (sumber lokal)"
+    title: "Windah CoD + facecam (local source)"
     file: windah-cod-source.mp4.mkv
     source_url: null
     download_url: null
@@ -188,7 +188,7 @@ fixtures:
     license: "NONE - local test input only, NOT redistributable"
     license_url: null
     license_proof_url: null
-    attribution: "n/a - materi stream komersial, input uji lokal saja; JANGAN didistribusikan, JANGAN di-commit."
+    attribution: "n/a - commercial stream material, local test input only; do NOT distribute, do NOT commit."
     sha256: a1fb393c6ed43626b0be2304ba0387b556b5f73f2e3360c167f98b84aeb3d1bf
     size_bytes: 18434715
     duration_sec: 48.003
@@ -206,4 +206,4 @@ fixtures:
     expected:
       role: "stream / gameplay + facecam"
       speakers: 1
-      notes: "Windah CoD + facecam, 60 fps. Transkrip ADA sebagai sidecar lokal di folder yang sama: windah-cod-subs.srt (746 byte, sha256 3f96888f507f45de886d45f94d2a3f1cd34a546f1badebc94170cf950957f56a) + windah-cod-clip-transcript.txt (760 byte, sha256 7d3ebacd67bcd830b5854af0eed2b6b99f356c91f684e74cb737cb6c7dbb0802) — faster-whisper model small, bahasa Indonesia, mencakup 0–43,79 dtk dari sumber 48 dtk. (Koreksi 2026-12-04: klaim awal 'tidak ditemukan transkrip' salah; file-file itu ada. Sidecar tidak dicek mesin fetch-fixtures.sh karena hidup di luar downloads/.)"
+      notes: "Windah CoD + facecam, 60 fps. A transcript EXISTS as a local sidecar in the same folder: windah-cod-subs.srt (746 bytes, sha256 3f96888f507f45de886d45f94d2a3f1cd34a546f1badebc94170cf950957f56a) + windah-cod-clip-transcript.txt (760 bytes, sha256 7d3ebacd67bcd830b5854af0eed2b6b99f356c91f684e74cb737cb6c7dbb0802) — faster-whisper small model, Indonesian language, covering 0-43.79s of the 48s source. (Correction 2026-12-04: the initial claim 'no transcript found' was wrong; those files exist. Sidecars are not machine-checked by fetch-fixtures.sh because they live outside downloads/.)"

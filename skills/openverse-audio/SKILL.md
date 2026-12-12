@@ -1,274 +1,272 @@
 ---
 name: openverse-audio
-description: "Cari + unduh audio berlisensi terbuka (SFX & musik latar) via API Openverse — pakai saat butuh SFX asli pengganti sintesis, atau musik latar aman Content ID untuk Shorts dan klip."
-version: 3.0.2
+description: "Search + download openly licensed audio (SFX & background music) via the Openverse API — use when real SFX are needed instead of synthesis, or Content ID-safe background music for Shorts and clips."
+version: 3.0.3
 last_verified: 2026-12-09
 expires: 2027-03-04
 ---
 
-# Openverse Audio — SFX & Musik Latar Berlisensi Terbuka
+# Openverse Audio — Openly Licensed SFX & Background Music
 
-> Cari + unduh audio berlisensi terbuka dari **Openverse**
-> (openverse.org, WordPress Foundation) — mesin pencari media berlisensi
-> terbuka. Katalog audio ~5,2 juta file: Wikimedia Commons ~4,01 juta,
-> Jamendo ~645 ribu, Freesound ~592 ribu [teruji — `GET /v1/audio/stats/`,
-> 4 Des 2026]. Tidak ada teknik di skill ini yang menjamin FYP/viral —
-> yang dijaga adalah kepatuhan lisensi + kualitas teknis audio.
+> Language: see [CONVENTIONS.md](../../CONVENTIONS.md).
 
-## 1. Tujuan
+> Search + download openly licensed audio from **Openverse**
+> (openverse.org, WordPress Foundation) — a search engine for openly
+> licensed media. Audio catalog ~5,2 million files: Wikimedia Commons
+> ~4,01 million, Jamendo ~645 thousand, Freesound ~592 thousand [tested —
+> `GET /v1/audio/stats/`, 4 Dec 2026]. No technique in this skill guarantees
+> FYP/viral — what it protects is license compliance + audio technical quality.
 
-Mengganti SFX hasil sintesis (`synth_fallback` di skill `editing-advanced`)
-dengan SFX ASLI dari Freesound, dan menyediakan musik latar (bed) yang aman
-untuk konten monetisasi — semuanya dicari lewat satu API publik, tanpa API
-key, tanpa menyimpan kredensial apa pun.
+## 1. Purpose
 
-## 2. Kapan dipakai
+Replace synthesized SFX (`synth_fallback` in the `editing-advanced` skill)
+with REAL SFX from Freesound, and provide background music (bed) safe for
+monetized content — all searched via one public API, no API key, no
+credentials stored.
 
-**Pakai saat:** butuh SFX nyata (whoosh, thump, riser, ding, dan lain-lain)
-untuk transisi/momen di Shorts atau klip; butuh bed musik untuk narasi;
-mengganti satu peran `synth_fallback` dengan file unduhan berlisensi.
-**Jangan pakai saat:** butuh musik/efek dari lagu komersial atau rekaman
-berhak cipta (Openverse TIDAK menyediakan itu); butuh suara yang direkam
-khusus (pakai TTS/sintesis/foley sendiri); butuh gambar (endpoint gambar
-`/v1/images/` di luar cakupan skill ini).
+## 2. When to use
 
-## 3. Aturan lisensi — baca dulu, tanpa kecuali
+**Use when:** real SFX needed (whoosh, thump, riser, ding, etc.) for
+transitions/moments in Shorts or clips; music bed needed for narration;
+replacing one `synth_fallback` role with a licensed downloaded file.
+**Do not use when:** music/effects from commercial songs or copyrighted
+recordings are needed (Openverse does NOT provide those); specially
+recorded voice is needed (use TTS/synthesis/own foley); images are needed
+(the `/v1/images/` image endpoint is outside this skill's scope).
 
-Aturan lengkap + matriks lisensi + template atribusi: `references/licenses.md`.
-Ringkasnya:
+## 3. License rules — read first, no exceptions
 
-1. **Filter utama: `license=cc0`** (tanpa atribusi, bebas pakai) — bila
-   hasilnya tipis, longgarkan ke `license_type=commercial` (buang NC).
-2. **SKIP hasil yang lisensinya mengandung `nd`** (no derivatives) —
-   trimming, fade, mixing, dan ducking adalah perubahan, jadi ND tidak
-   boleh dipakai. **SKIP juga yang mengandung `nc`** — monetisasi YouTube
-   = penggunaan komersial.
-3. **BY / BY-SA: WAJIB tulis string `attribution`** (dari API, siap tempel)
-   ke deskripsi video atau `CREDITS.md`. CC0/PDM tidak wajib atribusi,
-   tapi tetap simpan jejaknya.
-4. **Openverse TIDAK memverifikasi lisensi** — selalu buka halaman sumber
-   (`foreign_landing_url`) dan pastikan lisensinya sama dengan yang
-   dikembalikan API sebelum memakai file itu.
-5. **Musik latar harus aman Content ID:** pilih CC0/CC-BY + atribusi, bukan
-   sekadar label "bebas royalti". Sebagian trek terdaftar di Content ID —
-   simpan `license_url` + `foreign_landing_url` + tanggal unduh sebagai
-   bukti sengketa.
+Full rules + license matrix + attribution templates: `references/licenses.md`.
+Summary:
 
-## 4. API — endpoint, parameter, batas
+1. **Main filter: `license=cc0`** (no attribution, free to use) — if results
+   are thin, loosen to `license_type=commercial` (drops NC).
+2. **SKIP results whose license contains `nd`** (no derivatives) — trimming,
+   fade, mixing, and ducking are changes, so ND must not be used. **SKIP
+   `nc` too** — YouTube monetization = commercial use.
+3. **BY / BY-SA: MUST write the `attribution` string** (from the API,
+   paste-ready) into the video description or `CREDITS.md`. CC0/PDM do not
+   require attribution, but keep a record anyway.
+4. **Openverse does NOT verify licenses** — always open the source page
+   (`foreign_landing_url`) and confirm its license matches the API's before
+   using the file.
+5. **Background music must be Content ID-safe:** pick CC0/CC-BY + attribution,
+   not just a "royalty-free" label. Some tracks are registered in Content
+   ID — keep `license_url` + `foreign_landing_url` + download date as
+   dispute evidence.
 
-| Item | Nilai |
+## 4. API — endpoint, parameters, limits
+
+| Item | Value |
 |---|---|
 | Endpoint | `GET https://api.openverse.org/v1/audio/?q=...` |
-| Auth | **Tanpa API key (anonim)**. Registrasi gratis opsional untuk limit lebih tinggi — registrasi dilakukan pengguna sendiri bila mau; skill ini TIDAK menyimpan kredensial apa pun |
-| Rate limit anonim | ~20 req/menit, ~200 req/hari; lewat → HTTP 429 |
-| `page_size` | Maks **20** untuk anonim |
-| Hasil per item | `title`, `creator`, `creator_url`, `license`, `license_url`, `url` (file langsung), `foreign_landing_url`, `attribution`, `duration` (ms), `filetype`, `source`, `tags` |
+| Auth | **No API key (anonymous)**. Optional free registration for higher limits — registration is done by the user themselves if wanted; this skill stores NO credentials |
+| Anonymous rate limit | ~20 req/minute, ~200 req/day; over → HTTP 429 |
+| `page_size` | Max **20** for anonymous |
+| Per-item results | `title`, `creator`, `creator_url`, `license`, `license_url`, `url` (direct file), `foreign_landing_url`, `attribution`, `duration` (ms), `filetype`, `source`, `tags` |
 
-Parameter yang dipakai skill ini: `q`, `license`, `license_type`,
-`source`, `length`, `page_size` (detail + nilai valid:
-`references/queries.md` §1).
+Parameters this skill uses: `q`, `license`, `license_type`, `source`,
+`length`, `page_size` (details + valid values: `references/queries.md` §1).
 
-**Dua perangkap API [teruji, 4 Des 2026] — jangan ulangi:**
+**Two API traps [tested, 4 Dec 2026] — do not repeat:**
 
-- **JANGAN pakai `category=sound_effect`** — filter itu mengembalikan
-  **0 hasil untuk semua query** (`q=whoosh&category=sound_effect` → 0,
-  tanpa filter → 240). Sebagian besar item Freesound tidak punya kategori.
-  Gantinya: `source=freesound` + `length=shortest`.
-- **`license_type` hanya menerima `all` / `commercial` / `non-commercial`**
-  — nilai `all-commercial` mengembalikan **HTTP 400**.
+- **Do NOT use `category=sound_effect`** — that filter returns **0 results
+  for every query** (`q=whoosh&category=sound_effect` → 0, without the
+  filter → 240). Most Freesound items have no category. Instead:
+  `source=freesound` + `length=shortest`.
+- **`license_type` only accepts `all` / `commercial` / `non-commercial`** —
+  the value `all-commercial` returns **HTTP 400**.
 
-## 5. Langkah — cari → saring → cek sumber → unduh → verifikasi
+## 5. Steps — search → filter → check source → download → verify
 
-### 5.1 Cari SFX
+### 5.1 Search SFX
 
-Perintah berikut [teruji] — HTTP 200, `result_count` 240, 4 Des 2026:
+Command below [tested] — HTTP 200, `result_count` 240, 4 Dec 2026:
 
 ```bash
-# [teruji] — query SFX whoosh CC0, durasi < 30 dtk, 5 hasil
+# [tested] — CC0 whoosh SFX query, duration < 30 s, 5 results
 curl -s --max-time 30 "https://api.openverse.org/v1/audio/?q=whoosh&license=cc0&length=shortest&page_size=5" -o whoosh.json
 python3 -c "import json; d=json.load(open('whoosh.json')); print(d['result_count']); [print(r['title'],'|',r['license'],'|',r['duration'],'ms') for r in d['results']]"
 ```
 
-Hasil pertama saat itu: "Deep Whoosh #1" oleh Kinoton, CC0, 3.155 dtk,
-Freesound. Bila hasil tipis, ganti kata kunci dengan sinonim
-(`whoosh` → `swoosh`, `swish`, `air pass`) sebelum melonggarkan filter
-lisensi — jangan melonggarkan lisensi dulu.
+First result then: "Deep Whoosh #1" by Kinoton, CC0, 3.155 s, Freesound.
+If results are thin, swap keywords for synonyms (`whoosh` → `swoosh`,
+`swish`, `air pass`) before loosening the license filter — do not loosen
+license first.
 
-### 5.2 Saring hasil
+### 5.2 Filter results
 
-- Buang hasil yang `license`-nya mengandung `nc` atau `nd` — walau
-  `license_type=commercial` sudah dipakai, periksa lagi per hasil
-  (filter API + saringan manual = dua lapis).
-- Untuk SFX: pilih durasi yang dekat dengan peran (whoosh transisi ideal
-  0,3–1 dtk; riser ~0,6 dtk; thump < 0,5 dtk). Bila hasil pertama terlalu
-  panjang, ambil hasil lain di halaman yang sama.
-- Untuk musik: cek `license` tiap hasil — musik Jamendo umumnya `by`
-  (atribusi wajib), bukan CC0. Detail: `references/queries.md` §3.
+- Drop results whose `license` contains `nc` or `nd` — even if
+  `license_type=commercial` was used, re-check per result (API filter +
+  manual filter = two layers).
+- For SFX: pick durations close to the role (transition whoosh ideally
+  0,3–1 s; riser ~0,6 s; thump < 0,5 s). If the first result is too long,
+  take another result on the same page.
+- For music: check each result's `license` — Jamendo music is usually `by`
+  (attribution required), not CC0. Details: `references/queries.md` §3.
 
-### 5.3 Cek halaman sumber (wajib)
+### 5.3 Check the source page (mandatory)
 
-Buka `foreign_landing_url` tiap file yang akan dipakai. Pastikan lisensi
-di halaman sumber sama dengan lisensi API. Bila halaman tidak bisa dibuka
-atau lisensinya berbeda/tidak jelas — **jangan pakai file itu**, ambil
-hasil lain.
+Open `foreign_landing_url` for every file to be used. Confirm the source
+page license matches the API license. If the page cannot be opened or the
+license differs/is unclear — **do not use that file**, take another result.
 
-### 5.4 Unduh + verifikasi file
+### 5.4 Download + verify the file
 
-Perintah berikut [teruji] — unduh 69.196 byte, ffprobe 3,156 dtk, 4 Des 2026:
+Command below [tested] — downloaded 69.196 bytes, ffprobe 3,156 s, 4 Dec 2026:
 
 ```bash
-# [teruji] — unduh hasil pertama + verifikasi codec/durasi
+# [tested] — download first result + verify codec/duration
 curl -sL --max-time 60 "https://cdn.freesound.org/previews/351/351256_2247456-hq.mp3" -o whoosh.mp3
 file whoosh.mp3
 ffprobe -v error -show_entries stream=codec_name,codec_type,sample_rate,channels -show_entries format=duration -of default=noprint_wrappers=1 whoosh.mp3
 ```
 
-Hasil yang diharapkan: `file` = MPEG layer III 44,1 kHz; `ffprobe` =
-`codec_name=mp3`, `codec_type=audio`, `duration` > 0 dan cocok dengan
-`duration` API (±0,1 dtk). Bila durasi 0 / codec bukan audio / unduhan
-gagal — hapus file, ambil hasil lain, jangan pakai file rusak.
+Expected result: `file` = MPEG layer III 44,1 kHz; `ffprobe` =
+`codec_name=mp3`, `codec_type=audio`, `duration` > 0 and matching the API
+`duration` (±0,1 s). If duration is 0 / codec is not audio / download
+fails — delete the file, take another result, do not use a broken file.
 
-Catatan: field `url` adalah **preview** (Freesound: MP3 128 kbps) — cukup
-untuk SFX dan bed Shorts. `alt_files` kadang berisi WAV kualitas penuh
-via URL unduh Freesound [perlu-verifikasi — belum diuji karena butuh akun
-Freesound].
+Note: the `url` field is a **preview** (Freesound: MP3 128 kbps) — enough
+for SFX and Shorts beds. `alt_files` sometimes contains full-quality WAV
+via Freesound download URLs [needs-verification — untested because it needs
+a Freesound account].
 
-### 5.5 Konversi ke format kerja pipeline
+### 5.5 Convert to the pipeline working format
 
-Perintah berikut [teruji] — WAV 48 kHz mono, 3,156 dtk, 4 Des 2026:
+Command below [tested] — WAV 48 kHz mono, 3,156 s, 4 Dec 2026:
 
 ```bash
-# [teruji] — MP3 preview -> WAV 48 kHz mono (format kerja pipeline)
+# [tested] — MP3 preview -> WAV 48 kHz mono (pipeline working format)
 ffmpeg -y -v error -i whoosh.mp3 -ar 48000 -ac 1 -c:a pcm_s16le whoosh-48k.wav
 ffprobe -v error -show_entries stream=codec_name,sample_rate,channels -show_entries format=duration -of default=noprint_wrappers=1 whoosh-48k.wav
 ```
 
-SFX di-mix di bawah narasi (volume 0,2–0,3; target SFX -18 s.d. -12 dB di
-bawah narasi) — aturan mixing + ducking lengkap tetap di skill
-`editing-advanced` (`sfx/README.md` §3), bukan di sini.
+SFX are mixed under narration (volume 0,2–0,3; target SFX -18 to -12 dB
+below narration) — full mixing + ducking rules stay in the
+`editing-advanced` skill (`sfx/README.md` §3), not here.
 
-### 5.6 Simpan + catat atribusi
+### 5.6 Save + record attribution
 
-- Simpan file di folder kerja proyek (`sfx/kit/whoosh.wav`,
+- Save files in the project working folder (`sfx/kit/whoosh.wav`,
   `music/bed-ambient.wav`).
-- Tulis satu baris per file di `CREDITS.md` (judul, kreator, lisensi,
-  `foreign_landing_url`, tanggal unduh) — template:
-  `references/queries.md` §4. Untuk BY/BY-SA, salin juga string
-  `attribution` ke deskripsi video.
-- Bila file masuk kit tetap: isi `file_url` (halaman sumber, BUKAN `url`
-  file langsung), `sha256`, `downloaded_at`, `status: terverifikasi` di
-  `assets.yaml`. Jangan isi `file_url` dengan tebakan.
+- Write one line per file in `CREDITS.md` (title, creator, license,
+  `foreign_landing_url`, download date) — template:
+  `references/queries.md` §4. For BY/BY-SA, also copy the `attribution`
+  string into the video description.
+- If the file enters a permanent kit: fill `file_url` (source page, NOT the
+  direct file `url`), `sha256`, `downloaded_at`, `status: terverifikasi` in
+  `assets.yaml`. Do not fill `file_url` with a guess.
 
-## 6. SFX — mengganti `synth_fallback` di `assets.yaml`
+## 6. SFX — replacing `synth_fallback` in `assets.yaml`
 
-File `sfx/assets.yaml` di skill `editing-advanced` mendaftarkan 9 peran
-(whoosh, swoosh, pop, thump, hit, riser, ding, error-sting, cash-register),
-semua masih `status: perlu-verifikasi` dengan `synth_fallback` dari
-`synth_sfx.sh`. Pemetaan tiap peran ke query Openverse + sinonim +
-contoh hasil nyata: `references/queries.md` §2.
+The `sfx/assets.yaml` file in the `editing-advanced` skill registers 9
+roles (whoosh, swoosh, pop, thump, hit, riser, ding, error-sting,
+cash-register), all still `status: perlu-verifikasi` with `synth_fallback`
+from `synth_sfx.sh`. Mapping of each role to Openverse queries + synonyms +
+real example results: `references/queries.md` §2.
 
-Aturan penggantian:
+Replacement rules:
 
-1. Satu peran = satu file unduhan. `hit` memakai file `thump` yang sama —
-   jangan unduh file kedua untuk `hit`.
-2. `synth_fallback` tetap dipertahankan sebagai fallback (jangan hapus
-   kolomnya) sampai file unduhan terverifikasi; setelah itu entri boleh
-   menunjuk file unduhan sebagai sumber utama.
-3. Validasi pemakaian peran oleh `clipkit.py` (`load_sfx_roles`) tidak
-   berubah — nama peran tetap sama, hanya isi filenya yang kini asli.
-4. Jangan ganti SEMUA peran sekaligus tanpa mendengar tiap file — satu
-   peran per giliran, dengarkan preview-nya, cocokkan dengan momennya.
+1. One role = one downloaded file. `hit` uses the same `thump` file — do not
+   download a second file for `hit`.
+2. `synth_fallback` stays as fallback (do not delete its column) until the
+   downloaded file is verified; after that the entry may point to the
+   downloaded file as the main source.
+3. Role-usage validation by `clipkit.py` (`load_sfx_roles`) is unchanged —
+   role names stay the same, only file contents are now real.
+4. Do not replace ALL roles at once without hearing each file — one role per
+   turn, listen to its preview, match it to its moment.
 
-**SFX untuk video yang diedit AI agent (sfx-sync):** Openverse adalah
-sumber SFX tambahan saat agent mengedit video — agent jago motion
-graphic tapi SFX-nya sering telat/kekencangan/numpuk (Reel @dikawbo,
-Des 2026). Alurnya: cari + unduh via API di skill ini, lalu tempatkan
-**frame-exact** — satu suara tepat di frame kejadian, volume pas —
-lihat `editing-advanced/references/teknik-o.md` § "Penempatan
-frame-exact (sfx-sync)". **Peringatan lisensi untuk proyek monetisasi:**
-aturan §3 WAJIB dipatuhi — lisensi tiap file beda-beda (ada yang wajib
-atribusi, ada yang tidak boleh komersial); cek tiap file sebelum dipakai,
-jangan pakai file NC/ND untuk video yang dimonetisasi.
+**SFX for AI-agent-edited video (sfx-sync):** Openverse is an additional SFX
+source when an agent edits video — agents are great at motion graphics but
+their SFX are often late/too loud/stacked (Reel @dikawbo, Dec 2026). Flow:
+search + download via the API in this skill, then place **frame-exact** —
+one sound exactly at the event frame, right volume — see
+`editing-advanced/references/teknik-o.md` § "Frame-exact placement
+(sfx-sync)". **License warning for monetized projects:** §3 rules MUST be
+obeyed — each file's license differs (some require attribution, some forbid
+commercial use); check every file before use, do not use NC/ND files for
+monetized video.
 
-## 7. Musik latar (bed)
+## 7. Background music (bed)
 
-- Cari lewat `source=jamendo` + `license_type=commercial`, panjang
-  `short`/`medium` (≥ durasi video). Query awal per suasana:
+- Search via `source=jamendo` + `license_type=commercial`, length
+  `short`/`medium` (≥ video duration). Starting queries per mood:
   `references/queries.md` §3.
-- Pilih CC0 bila ada; bila hanya ada BY, tulis atribusi. Jangan pakai
-  trek yang lisensinya tidak jelas walau suaranya paling cocok.
-- Level bed -18 s.d. -24 dB di bawah narasi; ducking via volume envelope
-  (bukan `sidechaincompress`); target loudness akhir -14 LUFS, true peak
-  ≤ -1 dBTP sebagai target kerja [perlu-verifikasi]. Detail pemilihan
-  trek + fallback bila tidak ada yang cocok: `references/music-bed.md`.
-- Jangan taruh musik di atas hook 3 detik pertama bila mengganggu
-  keterbacaan hook.
+- Pick CC0 when available; if only BY exists, write attribution. Do not use
+  tracks with unclear licenses even if they sound best.
+- Bed level -18 to -24 dB below narration; ducking via volume envelope (not
+  `sidechaincompress`); final loudness target -14 LUFS, true peak ≤ -1 dBTP
+  as a working target [needs-verification]. Track selection details +
+  fallback if nothing fits: `references/music-bed.md`.
+- Do not put music over the first 3-second hook if it hurts hook readability.
 
-## 8. Smoke test (wajib jalan sebelum klaim skill ini siap)
+## 8. Smoke test (must run before claiming this skill is ready)
 
-Skrip `scripts/smoke_test.py` (stdlib saja, tanpa API key) mengetes tiga
-hal: (1) query live `q=whoosh&license=cc0&length=shortest&page_size=5` →
-HTTP 200 + `result_count` > 0 + tiap hasil punya `url` dan `license`;
-(2) aturan filter lisensi offline (9 kasus: cc0/by/by-sa/pdm lolos,
-nc/nd ditolak); (3) unduh hasil pertama + verifikasi `file` + `ffprobe`
-(codec audio, durasi > 0). API kadang 504 — skrip retry 3x (jeda 5/10/20
-dtk); bila API tetap down, exit code 2 = network-dependent, laporkan
-status HTTP pastinya, JANGAN klaim lolos.
+The `scripts/smoke_test.py` script (stdlib only, no API key) tests three
+things: (1) live query `q=whoosh&license=cc0&length=shortest&page_size=5` →
+HTTP 200 + `result_count` > 0 + every result has `url` and `license`;
+(2) offline license filter rules (9 cases: cc0/by/by-sa/pdm pass, nc/nd
+rejected); (3) download the first result + verify with `file` + `ffprobe`
+(audio codec, duration > 0). The API sometimes returns 504 — the script
+retries 3x (5/10/20 s gaps); if the API stays down, exit code 2 =
+network-dependent, report the exact HTTP status, do NOT claim a pass.
 
-Perintah berikut [teruji] — exit 0, 4 Des 2026:
+Command below [tested] — exit 0, 4 Dec 2026:
 
 ```bash
-# [teruji] — jalankan dari folder skill; --keep menyimpan file unduhan
+# [tested] — run from the skill folder; --keep keeps downloaded files
 python3 scripts/smoke_test.py --out-dir ./smoke-out --keep
 ```
 
-Bukti jalan [teruji, 4 Des 2026]: HTTP 200, `result_count` 240, 5 hasil,
-pertama "Deep Whoosh #1" (Kinoton, CC0, 3.155 dtk); 9/9 kasus lisensi OK;
-unduh 69.196 byte; `file` = MPEG ADTS layer III 128 kbps 44,1 kHz;
-`ffprobe` = mp3/audio, durasi 3,156 dtk; exit 0.
+Run evidence [tested, 4 Dec 2026]: HTTP 200, `result_count` 240, 5 results,
+first "Deep Whoosh #1" (Kinoton, CC0, 3.155 s); 9/9 license cases OK;
+downloaded 69.196 bytes; `file` = MPEG ADTS layer III 128 kbps 44,1 kHz;
+`ffprobe` = mp3/audio, duration 3,156 s; exit 0.
 
-## 9. Output & kriteria lulus
+## 9. Output & pass criteria
 
-| Output | Kriteria lulus |
+| Output | Pass criteria |
 |---|---|
-| File SFX/musik di folder proyek | `ffprobe` lolos (codec audio, durasi > 0, cocok dengan API ±0,1 dtk) |
-| `CREDITS.md` per proyek | Tiap file: judul, kreator, lisensi, `foreign_landing_url`, tanggal unduh; BY/BY-SA + string `attribution` di deskripsi video |
-| Entri `assets.yaml` (bila masuk kit) | `file_url` = halaman sumber yang dibuka, `sha256` terisi, `status: terverifikasi` |
-| Smoke test | `scripts/smoke_test.py` exit 0 (atau exit 2 dengan status HTTP dilaporkan, bukan diklaim lolos) |
+| SFX/music file in project folder | `ffprobe` passes (audio codec, duration > 0, matches API ±0,1 s) |
+| Per-project `CREDITS.md` | Each file: title, creator, license, `foreign_landing_url`, download date; BY/BY-SA + `attribution` string in video description |
+| `assets.yaml` entry (if in kit) | `file_url` = opened source page, `sha256` filled, `status: terverifikasi` |
+| Smoke test | `scripts/smoke_test.py` exit 0 (or exit 2 with HTTP status reported, not claimed as pass) |
 
-## 10. Referensi
+## 10. References
 
-- Aturan lisensi + matriks + template atribusi: `references/licenses.md`
-- Pemetaan peran SFX → query + query musik + cara simpan: `references/queries.md`
-- Memilih trek bed + level + fallback: `references/music-bed.md`
-- Smoke test (query live + filter lisensi + unduh + ffprobe): `scripts/smoke_test.py`
-- API Openverse: https://api.openverse.org/v1/audio/ — katalog: https://openverse.org
-- Aturan mixing + ducking SFX: skill `editing-advanced` (`sfx/README.md` §3);
-  ducking musik bed: skill `remotion-shorts` §8
+- License rules + matrix + attribution templates: `references/licenses.md`
+- SFX role → query mapping + music queries + how to save: `references/queries.md`
+- Choosing bed tracks + levels + fallback: `references/music-bed.md`
+- Smoke test (live query + license filter + download + ffprobe): `scripts/smoke_test.py`
+- Openverse API: https://api.openverse.org/v1/audio/ — catalog: https://openverse.org
+- SFX mixing + ducking rules: `editing-advanced` skill (`sfx/README.md` §3);
+  music bed ducking: `remotion-shorts` skill §8
 
-## 11. Perangkap
+## 11. Pitfalls
 
-| Gejala | Penyebab | Perbaikan |
+| Symptom | Cause | Fix |
 |---|---|---|
-| Query mengembalikan 0 hasil padahal katalog jutaan file | `category=sound_effect` dipakai [teruji] | Hapus `category`; pakai `source=freesound` + `length=shortest` (§4) |
-| HTTP 400 dari API | `license_type=all-commercial` bukan nilai valid [teruji] | Pakai `all`, `commercial`, atau `non-commercial` |
-| HTTP 429 | Rate limit anonim terlampaui (~20/menit, ~200/hari) | Berhenti, tunggu; jangan loop query. Registrasi gratis (pengguna sendiri) menaikkan limit |
-| HTTP 504 sesekali | API Openverse kadang timeout | Retry 3x dengan jeda (sudah di `smoke_test.py`); bila tetap down, laporkan statusnya |
-| `result_count` selalu 240 | Nilai yang dikembalikan API tampak dibatasi [teruji — beberapa query berbeda sama-sama 240] | Jangan andalkan `result_count` sebagai total katalog; telusuri via `page` |
-| Hasil musik `category=music` berlisensi `by-nc-nd` | Filter kategori tidak menyaring lisensi [teruji] | Selalu saring `license` per hasil (§5.2) — jangan percaya kategori |
-| File unduhan bunyinya "berbeda" dari preview | `url` = preview MP3 128 kbps, bukan master | Untuk kualitas penuh cek `alt_files` / halaman sumber [perlu-verifikasi] |
-| Klaim Content ID muncul | Trek terdaftar di Content ID walau CC-BY | Ajukan sengketa dengan `license_url` + `foreign_landing_url` + tanggal unduh |
+| Query returns 0 results despite a catalog of millions | `category=sound_effect` used [tested] | Remove `category`; use `source=freesound` + `length=shortest` (§4) |
+| HTTP 400 from API | `license_type=all-commercial` is not a valid value [tested] | Use `all`, `commercial`, or `non-commercial` |
+| HTTP 429 | Anonymous rate limit exceeded (~20/minute, ~200/day) | Stop, wait; do not loop queries. Free registration (by the user) raises limits |
+| Occasional HTTP 504 | Openverse API sometimes times out | Retry 3x with gaps (already in `smoke_test.py`); if still down, report its status |
+| `result_count` always 240 | API-returned value appears capped [tested — several different queries all 240] | Do not rely on `result_count` as catalog total; browse via `page` |
+| Music results `category=music` licensed `by-nc-nd` | Category filter does not filter licenses [tested] | Always filter `license` per result (§5.2) — do not trust category |
+| Downloaded file sounds "different" from preview | `url` = MP3 128 kbps preview, not master | For full quality check `alt_files` / source page [needs-verification] |
+| Content ID claim appears | Track registered in Content ID despite CC-BY | Dispute with `license_url` + `foreign_landing_url` + download date |
 
-## 12. Yang tidak boleh dilakukan
+## 12. What must not be done
 
-- Jangan memakai hasil berlisensi NC atau ND di konten monetisasi — walau
-  atribusi ditulis, walau hanya dipakai 1 detik.
-- Jangan memakai file tanpa membuka `foreign_landing_url`-nya dulu.
-- Jangan mendaftarkan audio Openverse ke Content ID atas nama sendiri, dan
-  jangan mengunggah ulang file audio standalone sebagai milik channel.
-- Jangan menyimpan API key / token / kredensial apa pun di skill ini —
-  API dipakai anonim; registrasi (bila mau) dilakukan pengguna sendiri.
-- Jangan mengklaim file "aman" hanya karena ketemu di Openverse — yang
-  menentukan adalah lisensi di halaman sumber + atribusi yang ditulis.
-- Jangan menghapus `synth_fallback` dari `assets.yaml` sebelum file
-  penggantinya terverifikasi (§6).
+- Do not use NC- or ND-licensed results in monetized content — even with
+  attribution, even for only 1 second.
+- Do not use a file without opening its `foreign_landing_url` first.
+- Do not register Openverse audio in Content ID under your own name, and do
+  not re-upload standalone audio files as channel property.
+- Do not store any API key / token / credentials in this skill — the API is
+  used anonymously; registration (if wanted) is done by the user themselves.
+- Do not claim a file is "safe" just because it was found on Openverse —
+  what decides is the source-page license + the attribution written.
+- Do not delete `synth_fallback` from `assets.yaml` before its replacement
+  file is verified (§6).

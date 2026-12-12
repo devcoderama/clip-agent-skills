@@ -1,44 +1,44 @@
-# Format yt-dlp — Referensi Singkat
+# yt-dlp Formats — Quick Reference
 
-> Ringkasan format yang dipakai skill `yt-dlp-download`. Sumber:
-> `fetch_source.sh` + `pipeline-detail.md` §1 di repo
-> (`[dari-repo]`), dan uji `-F` pada fixture A3 4 Des 2026
-> (`[teruji]`).
+> Summary of formats used by the `yt-dlp-download` skill. Sources:
+> `fetch_source.sh` + `pipeline-detail.md` §1 in the repo
+> (`[from-repo]`), and a `-F` test on fixture A3, 4 Dec 2026
+> (`[tested]`).
 
-## Video — paksa H.264 DASH
+## Video — force H.264 DASH
 
-| Selector | Arti |
+| Selector | Meaning |
 |---|---|
-| `bestvideo[height<=1080][vcodec^=avc1]+bestaudio` | Video H.264 terbaik ≤1080p + audio terbaik `[dari-repo]` |
-| `bestvideo[height<=720][vcodec^=avc1]+bestaudio` | Sama, batas 720p (hemat bandwidth) `[perlu-verifikasi]` |
-| `137` | Video saja, avc1 1920x1080 (A3) `[teruji]` |
-| `136` | Video saja, avc1 1280x720 (A3) `[teruji]` |
+| `bestvideo[height<=1080][vcodec^=avc1]+bestaudio` | Best H.264 video ≤1080p + best audio `[from-repo]` |
+| `bestvideo[height<=720][vcodec^=avc1]+bestaudio` | Same, capped at 720p (saves bandwidth) `[needs-verification]` |
+| `137` | Video only, avc1 1920x1080 (A3) `[tested]` |
+| `136` | Video only, avc1 1280x720 (A3) `[tested]` |
 
-Tanpa `[vcodec^=avc1]`, format default bisa resolve ke **SABR
-itag 616** (HLS yang ffmpeg-nya jalan 0,001x) atau ke **AV1**
-(macet) `[dari-repo]`. Itag 616 adalah stream SABR YouTube —
-bukan DASH biasa — dan ffmpeg tidak menanganinya dengan baik.
+Without `[vcodec^=avc1]`, the default format can resolve to **SABR
+itag 616** (HLS where ffmpeg runs at 0.001x) or to **AV1**
+(stalls) `[from-repo]`. Itag 616 is a YouTube SABR stream —
+not plain DASH — and ffmpeg handles it poorly.
 
-## Audio — 249 ringan, 251 lebih bagus
+## Audio — 249 light, 251 better
 
-| Format | Codec | Bitrate | Pakai untuk |
+| Format | Codec | Bitrate | Use for |
 |---|---|---|---|
-| `249` | Opus | ~48–50 kbps | Transkripsi (ringan, cukup) `[teruji]` |
-| `251` | Opus | ~107 kbps | Audio kualitas lebih baik `[teruji]` |
-| `140` | AAC (m4a) | ~129 kbps | Bila butuh AAC, bukan Opus `[teruji]` |
+| `249` | Opus | ~48–50 kbps | Transcription (light, enough) `[tested]` |
+| `251` | Opus | ~107 kbps | Better-quality audio `[tested]` |
+| `140` | AAC (m4a) | ~129 kbps | When AAC is needed, not Opus `[tested]` |
 
-Selector audio di pipeline: `249/bestaudio[ext=opus]/bestaudio`
-`[dari-repo]` — coba 249 dulu, lalu Opus terbaik, lalu audio apa pun.
+Audio selector in the pipeline: `249/bestaudio[ext=opus]/bestaudio`
+`[from-repo]` — try 249 first, then best Opus, then any audio.
 
-**Sufiks bahasa:** format audio bisa punya sufiks bahasa, contoh
-`249-22` / `251-22` `[dari-repo]`. Bila video punya beberapa trek
-audio (dubbing), periksa `yt-dlp -F` dulu dan pilih sufiks yang
-benar — jangan tebak nomornya.
+**Language suffix:** audio formats can carry a language suffix, e.g.
+`249-22` / `251-22` `[from-repo]`. If a video has several audio
+tracks (dubbing), check `yt-dlp -F` first and pick the right
+suffix — never guess the number.
 
-## Cek daftar format dulu
+## Check the format list first
 
-Perintah berikut `[teruji]` (A3, 4 Des 2026 — menampilkan 249,
-251, 140, 136, 137 seperti tabel di atas):
+Command below `[tested]` (A3, 4 Dec 2026 — lists 249,
+251, 140, 136, 137 as in the tables above):
 
 ```bash
 yt-dlp -F --no-download "https://www.youtube.com/watch?v=q3h2CRhie3g"

@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # smoke-test.sh — smoke test skill ffmpeg-cut-export.
 #
-# Menjalankan perintah kunci skill pada fixture nyata (B1/C2) + sumber
-# sintetis lavfi, lalu memverifikasi output dengan ffprobe.
-# Output ditulis ke WORK dir (default: ~/workspace/v3.0.1-work/ffmpeg).
-# Bukan placeholder: tiap tes PASS/FAIL dicetak + diringkas di akhir;
-# exit 0 hanya bila semua tes lolos (SKIP dihitung lolos bila alasannya
-# tercatat — mis. fixture A1 yang rusak).
+# Runs the skill's key commands on real fixtures (B1/C2) + synthetic
+# lavfi sources, then verifies the output with ffprobe.
+# Output goes to the WORK dir (default: ~/workspace/v3.0.1-work/ffmpeg).
+# Not a placeholder: each test prints PASS/FAIL + a summary at the end;
+# exits 0 only if every test passes (SKIP counts as pass when its reason is
+# recorded — e.g. the broken A1 fixture).
 #
-# Pakai:
+# Usage:
 #   bash scripts/smoke-test.sh [WORK_DIR]
 set -u
 WORK="${1:-$HOME/workspace/v3.0.1-work/ffmpeg}"
@@ -26,7 +26,7 @@ ok()   { PASS=$((PASS+1)); say "PASS: $*"; }
 bad()  { FAIL=$((FAIL+1)); say "FAIL: $*"; }
 skip() { SKIP=$((SKIP+1)); say "SKIP: $*"; }
 
-# ffprobe_value <file> <selector> <entry> — cetak satu nilai.
+# ffprobe_value <file> <selector> <entry> — print one value.
 probe() { ffprobe -v error -select_streams "$2" -show_entries "$3" -of csv=p=0 "$1" 2>/dev/null; }
 dur()   { ffprobe -v error -show_entries format=duration -of csv=p=0 "$1" 2>/dev/null; }
 within() { python3 -c "import sys; sys.exit(0 if abs(float(sys.argv[1])-float(sys.argv[2])) <= float(sys.argv[3]) else 1)" "$1" "$2" "$3"; }
@@ -35,23 +35,23 @@ say "== ffmpeg-cut-export smoke test — $(date -u +%Y-%m-%dT%H:%M:%SZ) =="
 say "ffmpeg: $(ffmpeg -version 2>/dev/null | head -1)"
 say "work: $WORK"
 
-# T0 — fixture A1: diketahui rusak (moov atom not found, 4 Des 2026).
+# T0 — A1 fixture: known broken (moov atom not found, 4 Dec 2026).
 if ffprobe -v error -show_entries format=duration -of csv=p=0 "$A1" >/dev/null 2>&1; then
-  ok "T0 fixture A1 terbaca (durasi $(dur "$A1") dtk)"
+  ok "T0 A1 fixture readable (duration $(dur "$A1") s)"
 else
-  skip "T0 fixture A1 tidak terbaca (moov atom not found) — tes berbasis A1 dilewati, B1/C2 dipakai"
+  skip "T0 A1 fixture unreadable (moov atom not found) — A1-based tests skipped, B1/C2 used"
 fi
 
-# T1 — pre-trim: input seeking + re-encode, 5 dtk dari t=2 pada B1 (10,4 dtk, 60fps).
+# T1 — pre-trim: input seeking + re-encode, 5 s from t=2 on B1 (10,4 s, 60fps).
 ffmpeg -y -v error -ss 2 -t 5 -i "$B1" -c:v libx264 -crf 18 -preset fast \
   -c:a aac -b:a 384k -ar 48000 "$WORK/t1-trim.mp4" >>"$LOG" 2>&1
 if [ -s "$WORK/t1-trim.mp4" ] && within "$(dur "$WORK/t1-trim.mp4")" 5 0.15; then
-  ok "T1 pre-trim B1 -> durasi $(dur "$WORK/t1-trim.mp4") dtk (target 5,0)"
+  ok "T1 pre-trim B1 -> duration $(dur "$WORK/t1-trim.mp4") s (target 5,0)"
 else
-  bad "T1 pre-trim B1 (durasi: $(dur "$WORK/t1-trim.mp4" 2>/dev/null || echo '?'))"
+  bad "T1 pre-trim B1 (duration: $(dur "$WORK/t1-trim.mp4" 2>/dev/null || echo '?'))"
 fi
 
-# T2 — vertical-crop: 1080x1920 dari file pre-trim (crop-x default 656).
+# T2 — vertical-crop: 1080x1920 from the pre-trim file (default crop-x 656).
 ffmpeg -y -v error -i "$WORK/t1-trim.mp4" \
   -vf "crop=608:1080:656:0,scale=1080:1920,format=yuv420p" \
   -c:v libx264 -crf 18 -preset fast -c:a aac -b:a 384k -ar 48000 \
@@ -60,12 +60,12 @@ W=$(probe "$WORK/t2-vertical-crop.mp4" v:0 stream=width); H=$(probe "$WORK/t2-ve
 C=$(probe "$WORK/t2-vertical-crop.mp4" v:0 stream=codec_name)
 P=$(probe "$WORK/t2-vertical-crop.mp4" v:0 stream=pix_fmt)
 if [ "$W" = "1080" ] && [ "$H" = "1920" ] && [ "$C" = "h264" ] && [ "$P" = "yuv420p" ]; then
-  ok "T2 vertical-crop -> ${W}x${H} ${C} ${P}, durasi $(dur "$WORK/t2-vertical-crop.mp4") dtk"
+  ok "T2 vertical-crop -> ${W}x${H} ${C} ${P}, duration $(dur "$WORK/t2-vertical-crop.mp4") s"
 else
-  bad "T2 vertical-crop (dapat ${W}x${H} ${C} ${P})"
+  bad "T2 vertical-crop (got ${W}x${H} ${C} ${P})"
 fi
 
-# T3 — v3-split: layout repo (blur-bg + facecam) pada file pre-trim.
+# T3 — v3-split: repo layout (blur-bg + facecam) on the pre-trim file.
 ffmpeg -y -v error -i "$WORK/t1-trim.mp4" -filter_complex \
   "[0:v]split[g][f];[g]split[gb][gf];[gb]scale=1080:1240:force_original_aspect_ratio=increase,crop=1080:1240,gblur=sigma=30[bg];[gf]scale=1080:607[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2[game];[f]crop=858:540:0:540,scale=1080:680[face];[game][face]vstack,format=yuv420p[v]" \
   -map "[v]" -map 0:a -c:v libx264 -crf 18 -preset fast -profile:v high \
@@ -73,21 +73,21 @@ ffmpeg -y -v error -i "$WORK/t1-trim.mp4" -filter_complex \
   "$WORK/t3-v3-split.mp4" >>"$LOG" 2>&1
 W=$(probe "$WORK/t3-v3-split.mp4" v:0 stream=width); H=$(probe "$WORK/t3-v3-split.mp4" v:0 stream=height)
 if [ "$W" = "1080" ] && [ "$H" = "1920" ] && within "$(dur "$WORK/t3-v3-split.mp4")" 5 0.15; then
-  ok "T3 v3-split -> ${W}x${H}, durasi $(dur "$WORK/t3-v3-split.mp4") dtk"
+  ok "T3 v3-split -> ${W}x${H}, duration $(dur "$WORK/t3-v3-split.mp4") s"
 else
-  bad "T3 v3-split (dapat ${W}x${H}, durasi $(dur "$WORK/t3-v3-split.mp4" 2>/dev/null || echo '?'))"
+  bad "T3 v3-split (got ${W}x${H}, duration $(dur "$WORK/t3-v3-split.mp4" 2>/dev/null || echo '?'))"
 fi
 
-# T4 — ekstraksi audio 16 kHz mono (decode, tanpa -c copy) dari C2.
+# T4 — 16 kHz mono audio extraction (decode, no -c copy) from C2.
 ffmpeg -y -v error -ss 5 -t 5 -i "$C2" -ac 1 -ar 16000 "$WORK/t4-audio16k.wav" >>"$LOG" 2>&1
 AR=$(probe "$WORK/t4-audio16k.wav" a:0 stream=sample_rate); CH=$(probe "$WORK/t4-audio16k.wav" a:0 stream=channels)
 if [ "$AR" = "16000" ] && [ "$CH" = "1" ]; then
-  ok "T4 audio 16k mono -> ${AR} Hz, ${CH} kanal, durasi $(dur "$WORK/t4-audio16k.wav") dtk"
+  ok "T4 audio 16k mono -> ${AR} Hz, ${CH} channels, duration $(dur "$WORK/t4-audio16k.wav") s"
 else
-  bad "T4 audio 16k mono (dapat ${AR} Hz, ${CH} kanal)"
+  bad "T4 audio 16k mono (got ${AR} Hz, ${CH} channels)"
 fi
 
-# T5 — loudnorm dua-pass repo (target -14 LUFS, TP -1,5) pada trim 5 dtk C2.
+# T5 — repo two-pass loudnorm (target -14 LUFS, TP -1,5) on a 5 s C2 trim.
 ffmpeg -y -v error -ss 5 -t 5 -i "$C2" -c:v libx264 -crf 18 -preset fast \
   -c:a aac -b:a 384k -ar 48000 "$WORK/t5-trim-c2.mp4" >>"$LOG" 2>&1
 if bash "$LOUDNORM" --input "$WORK/t5-trim-c2.mp4" --output "$WORK/t5-norm.mp4" \
@@ -95,13 +95,13 @@ if bash "$LOUDNORM" --input "$WORK/t5-trim-c2.mp4" --output "$WORK/t5-norm.mp4" 
   V=$(ffmpeg -v info -i "$WORK/t5-norm.mp4" -vn \
     -af "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json" -f null - 2>&1 \
     | python3 -c "import sys,re,json; m=re.search(r'\{.*?\}',sys.stdin.read(),re.S); d=json.loads(m.group(0)); print(d.get('input_i'),d.get('input_tp'))" 2>/dev/null)
-  say "T5 loudnorm terukur ulang: I/TP = $V (target -14 LUFS, batas TP -1,0 dBTP)"
-  ok "T5 loudnorm.sh selesai tanpa error (lihat angka verifikasi di log)"
+  say "T5 loudnorm re-measured: I/TP = $V (target -14 LUFS, TP limit -1,0 dBTP)"
+  ok "T5 loudnorm.sh finished without errors (see verification numbers in the log)"
 else
-  bad "T5 loudnorm.sh exit bukan 0 (lihat $LOG)"
+  bad "T5 loudnorm.sh exit was not 0 (see $LOG)"
 fi
 
-# T6 — concat filter satu pass: 2 segmen lavfi 2 dtk -> 4 dtk, A/V satu encode.
+# T6 — one-pass concat filter: 2 lavfi segments of 2 s -> 4 s, A/V in one encode.
 ffmpeg -y -v error -f lavfi -i "testsrc2=size=640x360:rate=30:duration=2" \
   -f lavfi -i "sine=frequency=440:duration=2" \
   -f lavfi -i "testsrc2=size=640x360:rate=30:duration=2" \
@@ -110,20 +110,20 @@ ffmpeg -y -v error -f lavfi -i "testsrc2=size=640x360:rate=30:duration=2" \
   -map "[v]" -map "[a]" -c:v libx264 -crf 18 -preset fast -pix_fmt yuv420p \
   -c:a aac -b:a 128k "$WORK/t6-concat.mp4" >>"$LOG" 2>&1
 if [ -s "$WORK/t6-concat.mp4" ] && within "$(dur "$WORK/t6-concat.mp4")" 4 0.15; then
-  ok "T6 concat filter -> durasi $(dur "$WORK/t6-concat.mp4") dtk (target 4,0)"
+  ok "T6 concat filter -> duration $(dur "$WORK/t6-concat.mp4") s (target 4,0)"
 else
-  bad "T6 concat filter (durasi: $(dur "$WORK/t6-concat.mp4" 2>/dev/null || echo '?'))"
+  bad "T6 concat filter (duration: $(dur "$WORK/t6-concat.mp4" 2>/dev/null || echo '?'))"
 fi
 
-# T7 — encode bitrate: 60fps -> 12M (aturan render_clip.sh), verifikasi bitrate terukur.
+# T7 — bitrate encode: 60fps -> 12M (render_clip.sh rule), verify measured bitrate.
 ffmpeg -y -v error -i "$WORK/t1-trim.mp4" \
   -vf "crop=608:1080:656:0,scale=1080:1920,format=yuv420p" \
   -c:v libx264 -preset fast -b:v 12M -maxrate 12M -bufsize 24M -profile:v high \
   -pix_fmt yuv420p -c:a aac -b:a 384k -ar 48000 -movflags +faststart \
   "$WORK/t7-bitrate.mp4" >>"$LOG" 2>&1
 BR=$(ffprobe -v error -select_streams v:0 -show_entries stream=bit_rate -of csv=p=0 "$WORK/t7-bitrate.mp4" 2>/dev/null)
-say "T7 bitrate video terukur: $BR bps (target 12M, toleransi encode VBR)"
-if [ -s "$WORK/t7-bitrate.mp4" ]; then ok "T7 encode bitrate selesai (bitrate terukur di atas)"; else bad "T7 encode bitrate gagal"; fi
+say "T7 measured video bitrate: $BR bps (target 12M, VBR encode tolerance)"
+if [ -s "$WORK/t7-bitrate.mp4" ]; then ok "T7 bitrate encode finished (measured bitrate above)"; else bad "T7 bitrate encode failed"; fi
 
-say "== RINGKASAN: $PASS lolos, $FAIL gagal, $SKIP dilewati (log: $LOG) =="
+say "== SUMMARY: $PASS passed, $FAIL failed, $SKIP skipped (log: $LOG) =="
 [ "$FAIL" -eq 0 ]

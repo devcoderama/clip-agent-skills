@@ -1,102 +1,102 @@
-# (n) Sound design — whoosh / riser / hit di tiap perubahan
+# (n) Sound design — whoosh / riser / hit at every change
 
-> Induk: [`../SKILL.md`](../SKILL.md) (prinsip, matriks keputusan, indeks).
-> Label fakta: `[teruji]` = dijalankan/diukur sendiri; `[dari-repo]` = klaim
-> lama, belum diuji ulang; `[perlu-verifikasi]` = belum bisa dipastikan.
+> Parent: [`../SKILL.md`](../SKILL.md) (principles, decision matrix, index).
+> Fact labels: `[tested]` = run/measured ourselves; `[from-repo]` = old claim,
+> not retested; `[needs-verification]` = not yet confirmable.
 
-## Tujuan
+## Purpose
 
-Setiap perubahan visual besar disertai SFX pendek: whoosh (geser),
-riser (naik, sebelum punchline), hit/impact (di titik punchline). Tanpa SFX,
-potongan cepat terasa "kering" dan kasar.
+Every major visual change gets a short SFX: whoosh (slide), riser (rising,
+before the punchline), hit/impact (at the punchline). Without SFX, fast cuts
+feel "dry" and harsh.
 
-## Kapan dipakai
+## When to use
 
-Di tiap transisi, tiap kemunculan teks raksasa, tiap takeover,
-tiap angka besar.
+At every transition, every giant-text appearance, every takeover, every big
+number.
 
-## Kapan TIDAK dipakai
+## When NOT to use
 
-- SFX menutupi narasi atau audio live campaign — SFX SELALU di bawah audio
-  utama (target ~-18 sampai -12 dB di bawah narasi; volume 0.2–0.3 di
-  ffmpeg, 0.25–0.35 di Remotion).
-- SFX di tiap kata (bukan tiap perubahan besar) — itu wilayah teknik (p)
-  yang dibatasi hanya momen kunci; SFX di semua kata = berisik.
+- SFX covering narration or campaign live audio — SFX ALWAYS below the main
+  audio (target ~-18 to -12 dB below narration; volume 0.2–0.3 in
+  ffmpeg, 0.25–0.35 in Remotion).
+- SFX on every word (not every major change) — that is technique (p)
+  territory, limited to key moments only; SFX on all words = noisy.
 
-## Input yang dibutuhkan
+## Required input
 
-- Daftar titik perubahan besar + timestamp-nya (batas scene / kemunculan
-  teks raksasa / takeover).
-- File SFX (Pixabay / Freesound) atau sintesis ffmpeg (teknik (o)).
+- List of major change points + timestamps (scene boundaries / giant-text
+  appearances / takeovers).
+- SFX files (Pixabay / Freesound) or ffmpeg synthesis (technique (o)).
 
-## Langkah
+## Steps
 
-### APA
+### WHAT
 
-Setiap perubahan visual besar disertai SFX pendek: whoosh (geser),
-riser (naik, sebelum punchline), hit/impact (di titik punchline).
+Every major visual change gets a short SFX: whoosh (slide), riser (rising,
+before the punchline), hit/impact (at the punchline).
 
-### CONTOH (dari video referensi)
+### EXAMPLE (from reference videos)
 
-Semua 4 video referensi memakai SFX di titik potong — tanpa SFX,
-potongan cepat terasa "kering" dan kasar.
+All 4 reference videos use SFX at cut points — without SFX, fast cuts feel
+"dry" and harsh.
 
-### Detail lengkap (tabel + mixing)
+### Full detail (table + mixing)
 
-Tabel SFX per transisi + resep `amix`/`adelay`: lihat
-`../../clip-production/transitions.md` § "Suara transisi (SFX)" — itu
-katalog + mixing-nya (satu sumber kebenaran untuk resep mixing; file ini
-tidak menduplikasinya). Aturan yang sama berlaku di sini: SFX hanya di
-titik transisi (0,2 dtk), volume di bawah audio utama. Untuk campaign Whop
-(audio live): SFX boleh, ASALKAN audio live tidak ditutupi.
+SFX-per-transition table + `amix`/`adelay` recipes: see
+`../../clip-production/transitions.md` § "Suara transisi (SFX)" — that is the
+catalog + mixing (single source of truth for mixing recipes; this file does
+not duplicate it). The same rules apply here: SFX only at transition points
+(0,2 sec), volume below the main audio. For Whop campaigns (live audio):
+SFX allowed, AS LONG AS the live audio is not covered.
 
-Perintah sintesis SFX (whoosh/pop/swoosh/thump/riser) + contoh mixing
-post-render lengkap ada di [`teknik-o.md`](teknik-o.md) — pakai file itu
-bila butuh membuat SFX sendiri tanpa file eksternal.
+SFX synthesis commands (whoosh/pop/swoosh/thump/riser) + a full post-render
+mixing example are in [`teknik-o.md`](teknik-o.md) — use that file when you
+need to make your own SFX without external files.
 
 ### Remotion
 
-SFX sebagai `<Audio src={staticFile("whoosh.mp3")}
-startFrom={transitionFrame} volume={0.35} />`. [dari-repo]
+SFX as `<Audio src={staticFile("whoosh.mp3")}
+startFrom={transitionFrame} volume={0.35} />`. [from-repo]
 
-## Biaya / efort
+## Cost / effort
 
-- Rendah bila file SFX sudah ada (satu `<Audio>` / satu `adelay` per titik).
-- Sedang bila SFX harus disintesis (lihat teknik (o) — 5 perintah, sekali
-  jalan, pakai ulang).
+- Low if SFX files already exist (one `<Audio>` / one `adelay` per point).
+- Medium if SFX must be synthesized (see technique (o) — 5 commands, run
+  once, reuse).
 
-## Risiko visual (risiko audio)
+## Visual risks (audio risks)
 
-- SFX lebih keras dari narasi → penonton tidak mendengar kata kunci;
-  turunkan SFX, bukan naikkan narasi.
-- SFX yang sama untuk semua jenis perubahan → penonton merasakan
-  pengulangan; satu jenis SFX per jenis transisi (lihat teknik (o)).
-- SFX telat 0,2 detik dari visual → terasa salah; timing PERSIS di titik
-  perubahan.
+- SFX louder than narration → viewers miss the key word; lower the SFX,
+  do not raise the narration.
+- Same SFX for every kind of change → viewers feel repetition; one SFX type
+  per transition type (see technique (o)).
+- SFX 0,2 seconds late vs the visual → feels wrong; timing EXACTLY at the
+  change point.
 
-## Output & kriteria lulus
+## Output & pass criteria
 
-- Setiap perubahan visual besar punya SFX; narasi tetap jelas di semua
-  titik; `volumedetect` max_volume < 0 dB (tidak ada clipping).
-- SFX tidak menutupi audio live (campaign Whop).
+- Every major visual change has SFX; narration stays clear at every point;
+  `volumedetect` max_volume < 0 dB (no clipping).
+- SFX does not cover live audio (Whop campaigns).
 
-## Perangkap
+## Pitfalls
 
-- Menambahkan SFX tapi lupa mengecek clipping — selalu ukur
-  `volumedetect` pada mix final dengan narasi (bukan pada mix uji hening;
-  lihat catatan teknik (p)).
+- Adding SFX but forgetting to check clipping — always measure
+  `volumedetect` on the final mix with narration (not on a silent test mix;
+  see the technique (p) note).
 
-## Versi yang berjalan
+## Working versions
 
-- ffmpeg 8.1.2 [teruji] — sintesis + mixing SFX diuji lewat teknik (o)
-  (input sintetis, 4 Des 2026; lihat `teknik-o.md`).
-- Remotion 4.0.548 [dari-repo] — contoh `<Audio>` di atas belum di-render
-  ulang di refactor ini [perlu-verifikasi].
+- ffmpeg 8.1.2 [tested] — SFX synthesis + mixing tested via technique (o)
+  (synthetic input, 4 Dec 2026; see `teknik-o.md`).
+- Remotion 4.0.548 [from-repo] — the `<Audio>` example above was not
+  re-rendered in this refactor [needs-verification].
 
-## Referensi
+## References
 
-- Induk: `../SKILL.md` §2 (prinsip 6), §3 (matriks keputusan).
-- Katalog + mixing SFX: `../../clip-production/transitions.md`
+- Parent: `../SKILL.md` §2 (principle 6), §3 (decision matrix).
+- SFX catalog + mixing: `../../clip-production/transitions.md`
   § "Suara transisi (SFX)".
-- Sintesis + mixing lengkap: `teknik-o.md`; SFX momen: `teknik-p.md`.
-- Referensi video: Ref 1–4 (`../SKILL.md` §9).
+- Full synthesis + mixing: `teknik-o.md`; moment SFX: `teknik-p.md`.
+- Reference videos: Ref 1–4 (`../SKILL.md` §9).

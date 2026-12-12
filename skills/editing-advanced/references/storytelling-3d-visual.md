@@ -1,133 +1,128 @@
-# Storytelling 3D — Teknik Visual (7.1–7.4)
+# Storytelling 3D — Visual Techniques (7.1–7.4)
 
-> Dipecah dari `storytelling-3d.md` (12 Des 2026, file induk kepanjangan).
-> Isi tidak diubah; nomor § sama seperti di file induk.
+> Split from `storytelling-3d.md` (12 Dec 2026, parent file too long).
+> Content unchanged; § numbers same as in the parent file.
 
-## 7.1 Animasi 3D low-poly + dunia konsisten
+## 7.1 Low-poly 3D animation + consistent world
 
-**APA:** Semua visual adalah render 3D gaya low-poly/stylized — SATU karakter
-utama, SATU palet warna (tanah oranye/cokelat, hutan hijau, langit biru),
-SATU gaya visual di seluruh video. Terasa seperti satu serial, bukan kumpulan
-klip acak.
+**WHAT:** All visuals are low-poly/stylized 3D renders — ONE main character,
+ONE color palette (orange/brown earth, green forest, blue sky), ONE visual
+style across the whole video. Feels like one series, not a pile of random
+clips.
 
-**KAPAN:** Video storytelling/serial — kalau penonton sudah kenal dunianya,
-mereka kembali untuk episode berikutnya. Dunia yang konsisten = identitas
-channel.
+**WHEN:** Storytelling/series videos — once viewers know the world, they
+return for the next episode. A consistent world = channel identity.
 
-**Kapan TIDAK dipakai:** Video listicle yang tiap faktanya butuh foto
-berbeda — dunia konsisten justru menghambat (tiap fakta boleh beda gambar,
-asal beda beneran).
+**When NOT to use:** Listicle videos where each fact needs a different photo
+— a consistent world actually hinders (each fact may use a different image,
+as long as it is genuinely different).
 
-**CONTOH:** Ref 5 — karakter pria yang sama di semua shot; tanah oranye yang
-sama; hutan hijau yang sama; tentara + anjing dengan gaya yang sama.
+**EXAMPLE:** Ref 5 — the same male character in every shot; the same orange
+earth; the same green forest; soldiers + dog in the same style.
 
-**Adaptasi (Remotion/ffmpeg):** Render 3D low-poly beneran butuh Blender —
-di luar Remotion. Yang BISA di Remotion: (a) pakai SATU set aset visual yang
-konsisten (karakter PNG yang sama, palet warna yang sama, background yang
-sama) di semua scene satu serial; (b) render visual 3D-nya di Blender, lalu
-rakit + beri caption + transisi di Remotion/ffmpeg. Jangan campur gaya
-(foto realistis + ilustrasi + 3D) dalam satu video — pilih satu, konsisten.
-[dari-repo]
+**Adaptation (Remotion/ffmpeg):** Real low-poly 3D rendering needs Blender —
+outside Remotion. What IS possible in Remotion: (a) use ONE consistent set
+of visual assets (same character PNG, same color palette, same background)
+in every scene of a series; (b) render the 3D visuals in Blender, then
+assemble + caption + transition in Remotion/ffmpeg. Do not mix styles
+(realistic photo + illustration + 3D) in one video — pick one, stay
+consistent. [from-repo]
 
-**Biaya/efort:** Tinggi di awal (membangun set aset/dunia sekali), rendah
-per episode sesudahnya. **Risiko visual:** dunia yang setengah konsisten
-(2 gaya tercampur) terlihat seperti kesalahan, bukan gaya.
+**Cost/effort:** High up front (building the asset set/world once), low per
+episode after that. **Visual risk:** a half-consistent world (2 styles mixed)
+looks like a mistake, not a style.
 
-## 7.2 Cross-section / cutaway — potongan melintang
+## 7.2 Cross-section / cutaway
 
-**APA:** Adegan bawah tanah ditampilkan dari SAMPING seperti sarang semut —
-permukaan di atas, lorong + ruangan + jebakan + kolam di bawah, semua
-terlihat SEKALIGUS dalam satu frame.
+**WHAT:** The underground scene is shown from the SIDE like an ant nest —
+surface on top, corridor + rooms + traps + pool below, all visible AT ONCE
+in one frame.
 
-**KAPAN:** Saat harus menjelaskan struktur yang TERSEMBUNYI: bawah tanah,
-dalam tubuh, dalam mesin, dalam bangunan. Satu gambar cross-section lebih
-jelas daripada 10 kalimat.
+**WHEN:** When explaining a HIDDEN structure: underground, inside a body,
+inside a machine, inside a building. One cross-section image is clearer
+than 10 sentences.
 
-**Kapan TIDAK dipakai:** Struktur yang sudah terlihat dari luar — potongan
-melintang justru membingungkan penonton yang tidak membutuhkannya.
+**When NOT to use:** A structure already visible from outside — a cross-section
+only confuses viewers who do not need it.
 
-**CONTOH:** Ref 5 — lorong yang turun lalu naik (air terjebak di bawah,
-ruangan tetap kering); belokan tajam (ledakan tertahan di tikungan); kolam
-air di tengah lorong (gas tidak bisa lewat); lantai amruk + bambu runcing di
-bawahnya; pipa bambu sampai ke permukaan — semua terlihat dalam potongan
-melintang yang sama.
+**EXAMPLE:** Ref 5 — corridor that descends then rises (water trapped below,
+room stays dry); sharp turn (explosion held at the bend); water pool mid-corridor
+(gas cannot pass); collapsing floor + sharpened bamboo beneath it; bamboo pipe
+up to the surface — all visible in the same cross-section.
 
-**Remotion:** bangun cross-section sebagai diagram SVG/CSS berlapis
-(permukaan → tanah → lorong → ruangan), tiap lapisan elemen muncul per beat
-(`isInRange` + fade/spring). Atau pakai foto/diagram potongan siap-pakai
-sebagai `<Img>`. [dari-repo]
+**Remotion:** build the cross-section as a layered SVG/CSS diagram
+(surface → earth → corridor → room), each layer element appearing per beat
+(`isInRange` + fade/spring). Or use a ready-made cross-section photo/diagram
+as `<Img>`. [from-repo]
 
-**ffmpeg:** overlay gambar/diagram cross-section siap-pakai; animasi
-kemunculan elemen = overlay beberapa gambar di rentang waktu berbeda.
+**ffmpeg:** overlay a ready-made cross-section image/diagram; animate element
+appearance = overlay several images in different time ranges.
 
-Status resep: [teruji] — perintah di bawah dijalankan 4 Des 2026 pada input
-sintetis (testsrc 270x480, ffmpeg 8.1.2); overlay `between(t,4,12)` render
-sukses.
+Recipe status: [tested] — command below run 4 Dec 2026 on synthetic input
+(testsrc 270x480, ffmpeg 8.1.2); `between(t,4,12)` overlay rendered
+successfully.
 
 ```bash
 ffmpeg -i base.mp4 -i cross-section.png -filter_complex "[1:v]scale=1080:1920[cs];[0:v][cs]overlay=0:0:enable='between(t,4,12)'[v]" -map "[v]" -c:a copy out.mp4
 ```
 
-**Biaya/efort:** Sedang — diagram berlapis sekali buat, pakai ulang dengan
-elemen yang muncul per beat. **Risiko visual:** diagram terlalu detail →
-penonton tidak sempat membaca; sederhanakan sampai 3–5 elemen per frame.
+**Cost/effort:** Medium — layered diagram built once, reused with elements
+appearing per beat. **Visual risk:** diagram too detailed → viewers cannot
+read it in time; simplify to 3–5 elements per frame.
 
-**Versi yang berjalan:** ffmpeg 8.1.2 [teruji] (pola overlay, input
-sintetis, 4 Des 2026). Remotion 4.0.548 [dari-repo].
+**Working versions:** ffmpeg 8.1.2 [tested] (overlay pattern, synthetic
+input, 4 Dec 2026). Remotion 4.0.548 [from-repo].
 
-## 7.3 Caption di TENGAH frame + komposisi ruang kosong
+## 7.3 Caption in the CENTER of the frame + empty-space composition
 
-**APA:** Karaoke diletakkan di TENGAH vertikal frame, BUKAN di bawah. Visual
-dikomposisi dengan RUANG KOSONG di tengah khusus untuk caption (mis. tanah
-oranye polos di tengah, karakter di atas/bawah).
+**WHAT:** Karaoke sits in the vertical CENTER of the frame, NOT at the bottom.
+Visuals are composed with EMPTY SPACE in the center reserved for captions
+(e.g. plain orange earth in the middle, character above/below).
 
-**KAPAN:** Video storytelling di mana visualnya "dirancang" (3D, ilustrasi,
-diagram) — komposisi bisa diatur. Untuk video foto/talking-head yang
-subjeknya memenuhi frame, tetap pakai caption posisi dinamis + safe zone
+**WHEN:** Storytelling videos whose visuals are "designed" (3D, illustration,
+diagram) — composition can be controlled. For photo/talking-head videos whose
+subject fills the frame, keep dynamic-position captions + safe zone
 (`teknik-l.md`).
 
-**Kapan TIDAK dipakai:** Video yang subjeknya memenuhi frame (talking head,
-listicle foto) — tidak ada ruang kosong di tengah; pakai posisi dinamis.
+**When NOT to use:** Videos whose subject fills the frame (talking head,
+photo listicle) — no empty space in the center; use dynamic positioning.
 
-**CONTOH:** Ref 5 — caption duduk di tanah oranye polos di tengah frame;
-karakter menggali di atas, lorong di bawah; caption tidak menutupi apa pun.
+**EXAMPLE:** Ref 5 — caption sits on plain orange earth in the center of the
+frame; character digs above, corridor below; caption covers nothing.
 
-**Pelajaran:** posisi caption bukan cuma soal "naik/turun" — tapi soal
-KOMPOSISI. Rencanakan zona caption DULU saat mengomposisi scene, baru
-tempatkan subjek di luar zona itu. Di Remotion: tentukan `CAPTION_ZONE`
-(y tengah, mis. 800–1100) sebelum menata elemen visual lain. [dari-repo]
+**Lesson:** caption position is not just about "up/down" — it is about
+COMPOSITION. Plan the caption zone FIRST when composing a scene, then place
+the subject outside that zone. In Remotion: define `CAPTION_ZONE`
+(center y, e.g. 800–1100) before arranging other visual elements. [from-repo]
 
-**Biaya/efort:** Rendah bila direncanakan sejak awal; tinggi bila
-diperbaiki belakangan (harus mengomposisi ulang scene). **Risiko visual:**
-ruang kosong yang terlalu besar → frame terasa kosong; terlalu kecil →
-caption menutupi subjek.
+**Cost/effort:** Low if planned from the start; high if fixed later (scene
+must be recomposed). **Visual risk:** empty space too large → frame feels
+empty; too small → caption covers the subject.
 
-## 7.4 Karaoke GANTI WARNA SAJA — tanpa blink, tanpa pop-in (konfirmasi)
+## 7.4 COLOR-CHANGE-ONLY karaoke — no blink, no pop-in (confirmation)
 
-**APA:** Kata aktif berwarna, kata lain putih, outline hitam, ALL CAPS,
-2–3 kata per baris, rata tengah. TANPA blink, TANPA pop-in scale, TANPA
-animasi apa pun pada kata — hanya warna yang berubah saat kata diucapkan.
+**WHAT:** Active word colored, other words white, black outline, ALL CAPS,
+2–3 words per line, center-aligned. NO blink, NO pop-in scale, NO animation
+of any kind on the word — only the color changes as the word is spoken.
 
-**KAPAN:** Selalu. Ini aturan karaoke yang benar (lihat `teknik-l.md`).
+**WHEN:** Always. This is the correct karaoke rule (see `teknik-l.md`).
 
-**CONTOH:** Ref 5 — kata aktif: cyan "LUBANG", pink "TETAP"/"GAS"/"KECIL",
-merah "DARI"/"CURIGA", hijau "ADA", kuning "DIMASUKI". Kata lain tetap
-putih. Tidak ada kata yang membesar, berkedip, atau bergerak — hanya warna
-yang berubah. Video ini MEMBUKTIKAN aturan tersebut: 51,5 detik penuh,
-karaoke tetap terbaca dengan tenang.
+**EXAMPLE:** Ref 5 — active words: cyan "LUBANG", pink "TETAP"/"GAS"/"KECIL",
+red "DARI"/"CURIGA", green "ADA", yellow "DIMASUKI". Other words stay white.
+No word grows, blinks, or moves — only the color changes. This video PROVES
+the rule: a full 51,5 seconds, karaoke stays calmly readable.
 
-**Remotion:** kata aktif = ganti `color` saja (dan warna boleh bersiklus
-kuning→cyan→pink→lime). JANGAN pakai `transform: scale` / `opacity` pada kata
-aktif. Perubahan warna instan (atau crossfade ≤50ms), bukan kedip.
-[dari-repo]
+**Remotion:** active word = change `color` only (color may cycle
+yellow→cyan→pink→lime). Do NOT use `transform: scale` / `opacity` on the
+active word. Instant color change (or crossfade ≤50ms), not a blink.
+[from-repo]
 
-**ffmpeg:** `subtitles` filter dengan `force_style` — warna kata aktif
-tidak bisa di-ASS per kata tanpa karaoke tag (`{\1c&H00FFFF&}` per kata di
-file .ass). Cara paling mudah: render caption sebagai ASS dengan tag warna
-per kata, tanpa tag animasi (`\t`, `\move`, `\fad` di kata aktif).
-[dari-repo]
+**ffmpeg:** `subtitles` filter with `force_style` — active-word color cannot
+be set per word in ASS without a karaoke tag (`{\1c&H00FFFF&}` per word in
+the .ass file). Easiest way: render captions as ASS with per-word color
+tags, without animation tags (`\t`, `\move`, `\fad` on the active word).
+[from-repo]
 
-**Biaya/efort:** Rendah — hanya ganti warna. **Risiko visual:** karaoke
-berkedip (pop-in scale + ganti warna bersamaan) bikin mata sakit dan
-membingungkan — hapus kedipnya (temuan review lapangan, lihat
-`../SKILL.md` §8.1).
+**Cost/effort:** Low — color change only. **Visual risk:** blinking karaoke
+(pop-in scale + color change together) hurts the eyes and confuses — remove
+the blink (field-review finding, see `../SKILL.md` §8.1).

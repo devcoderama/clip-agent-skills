@@ -1,28 +1,28 @@
 import React from "react";
 import {spring, useCurrentFrame, useVideoConfig} from "remotion";
 
-// (a) Kinetic typography — kata raksasa + font campuran.
-// Kata kunci tampil BESAR (memenuhi lebar frame), masuk dengan spring,
-// tiap kata boleh beda font/warna. Hanya untuk kata kunci (hook, angka,
-// punchline) — bukan untuk kalimat panjang (lihat teknik-a.md).
+// (a) Kinetic typography — giant words + mixed fonts.
+// Keywords shown BIG (filling the frame width), entering with a spring,
+// each word may use a different font/color. Keywords only (hook, numbers,
+// punchline) — not for long sentences (see teknik-a.md).
 //
-// Contoh pakai [teruji — render contoh 4 Des 2026, lihat laporan §5.3]:
+// Example usage [tested — sample render 4 Dec 2026, see report §5.3]:
 //   <KineticType
 //     words={[
 //       {text: "QUALITY", font: "Anton, 'Arial Black', sans-serif", size: 170},
-//       {text: "BUKAN", size: 110},
-//       {text: "KUANTITAS", color: "#FF3B30", size: 150},
+//       {text: "NOT", size: 110},
+//       {text: "QUANTITY", color: "#FF3B30", size: 150},
 //     ]}
 //   />
-// Aturan: maks 2 font per layar; kata kunci saja yang berwarna kontras.
+// Rule: max 2 fonts per screen; only keywords get a contrast color.
 
 export type KineticWord = {
 	text: string;
-	/** Font CSS per kata. Default Montserrat ExtraBold. */
+	/** CSS font per word. Default Montserrat ExtraBold. */
 	font?: string;
-	/** Warna kata. Default putih; warna kontras hanya untuk kata kunci. */
+	/** Word color. Default white; contrast color for keywords only. */
 	color?: string;
-	/** Ukuran font px. Default 140. */
+	/** Font size px. Default 140. */
 	size?: number;
 };
 
@@ -30,9 +30,9 @@ const DEFAULT_FONT = "Montserrat, 'Arial Black', sans-serif";
 
 export const KineticType: React.FC<{
 	words: KineticWord[];
-	/** Jarak vertikal antar kata (px). Default 10. */
+	/** Vertical gap between words (px). Default 10. */
 	gap?: number;
-	/** Posisi atas blok (px, frame 1080x1920). Default 640 (tengah). */
+	/** Block top position (px, 1080x1920 frame). Default 640 (center). */
 	top?: number;
 }> = ({words, gap = 10, top = 640}) => {
 	const frame = useCurrentFrame();
@@ -52,7 +52,7 @@ export const KineticType: React.FC<{
 			}}
 		>
 			{words.map((w, i) => {
-				// Tiap kata masuk berurutan (jeda 4 frame), spring scale 0.6 -> 1.
+				// Each word enters in sequence (4-frame stagger), spring scale 0.6 -> 1.
 				const scale = spring({
 					frame: frame - i * 4,
 					fps,

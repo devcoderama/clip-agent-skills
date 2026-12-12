@@ -1,50 +1,50 @@
-# Resep: Fakta listicle — hook + 3 fakta + CTA
+# Recipe: Fact listicle — hook + 3 facts + CTA
 
-> Induk: [`../SKILL.md`](../SKILL.md). Dipindah + dirapikan dari §3(a) lama.
-> Contoh: Shorts narasi "3 Sifat..." / "3 Hewan..." (fakta unik, gaya Gen Z).
-> Label fakta: `[teruji]` = dijalankan/diukur sendiri; `[dari-repo]` = klaim
-> lama, belum diuji ulang; `[perlu-verifikasi]` = belum bisa dipastikan.
+> Parent: [`../SKILL.md`](../SKILL.md). Moved + tidied from old §3(a).
+> Example: narrated Shorts "3 Sifat..." / "3 Hewan..." (unique facts, Gen Z style).
+> Fact labels: `[tested]` = run/measured ourselves; `[from-repo]` = old
+> claim, not re-tested; `[needs-verification]` = not yet confirmable.
 
-## Kapan pakai
+## When to use
 
-Kumpulan fakta/tips yang TIDAK berhubungan sebab-akibat — tiap fakta
-berdiri sendiri. (Bila faktanya membentuk rantai sebab-akibat, pakai format
-storytelling problem → solusi di `../references/storytelling-3d.md` §8,
-atau hybrid mini problem → solusi per fakta.)
+A set of facts/tips with NO cause-and-effect link — each fact stands
+alone. (If the facts form a cause-and-effect chain, use the storytelling
+problem → solution format in `../references/storytelling-3d.md` §8,
+or a mini problem → solution hybrid per fact.)
 
-## Urutan teknik
+## Technique sequence
 
-| Bagian | Teknik | Catatan |
+| Part | Technique | Notes |
 |---|---|---|
-| Hook (0–5 dtk) | Kinetic typography kata kunci + zoom punch-in + flash di beat | Kata kunci hook HARUS raksasa; flash tepat di kata terakhir hook. |
-| Kartu intro per fakta | Pill caption + kartu 3D miring ringan (atau slide masuk) | 0,7 detik; nama fakta + emoji; font Poppins ExtraBold. |
-| Isi fakta | B-roll cutaway per kata penting + caption posisi dinamis (safe zone!) | Ganti gambar tiap scene (aturan: ganti scene = ganti gambar). |
-| Angka besar | Kinetic typography (Anton) + grow effect (scale masuk) + flash | "70%", "400 TAHUN", "2X" — angka harus jadi momen. SFX yang sesuai momen (teknik (p)): pop / cash register / ding tepat saat angka muncul. |
-| Transisi antar fakta | Whip pan/slide + blur (1 gaya saja, konsisten) | SFX di SETIAP transisi (teknik (o)): whoosh untuk whip, pop untuk punch — volume subtil. |
-| CTA | Mockup UI (tombol komentar) + pill "TULIS DI KOMENTAR!" | Emoji + panah ke bawah (arah tombol komentar asli). |
-| Sepanjang video | Karaoke warna bersiklus (kuning→cyan→pink→lime) + color grading beda per fakta | 3 font: Montserrat ExtraBold (karaoke), Anton (angka), Poppins ExtraBold (kartu + CTA). |
+| Hook (0–5 sec) | Keyword kinetic typography + zoom punch-in + flash on beat | Hook keyword MUST be huge; flash exactly on the hook's last word. |
+| Per-fact intro card | Pill caption + lightly tilted 3D card (or slide in) | 0,7 sec; fact name + emoji; Poppins ExtraBold font. |
+| Fact body | B-roll cutaway per key word + dynamic-position caption (safe zone!) | Change image every scene (rule: new scene = new image). |
+| Big number | Kinetic typography (Anton) + grow effect (scale in) + flash | "70%", "400 TAHUN", "2X" — the number must be a moment. Moment-matched SFX (technique (p)): pop / cash register / ding exactly as the number appears. |
+| Between-fact transition | Whip pan/slide + blur (1 style only, consistent) | SFX on EVERY transition (technique (o)): whoosh for whip, pop for punch — subtle volume. |
+| CTA | UI mockup (comment button) + pill "TULIS DI KOMENTAR!" | Emoji + down arrow (toward the real comment button). |
+| Throughout | Cycling-color karaoke (yellow→cyan→pink→lime) + different color grading per fact | 3 fonts: Montserrat ExtraBold (karaoke), Anton (numbers), Poppins ExtraBold (cards + CTA). |
 
-File teknik: (a) `../references/teknik-a.md`, (b) `../references/teknik-b.md`,
+Technique files: (a) `../references/teknik-a.md`, (b) `../references/teknik-b.md`,
 (c) `../references/teknik-c.md`, (f) `../references/teknik-f.md`,
 (h) `../references/teknik-h.md`, (k) `../references/teknik-k.md`,
 (l) `../references/teknik-l.md`, (m) `../references/teknik-m.md`,
 (o) `../references/teknik-o.md`, (p) `../references/teknik-p.md`.
-Preset caption: `../../clip-production/references/caption-preset.md`.
+Caption preset: `../../clip-production/references/caption-preset.md`.
 
-## Hasil yang diharapkan
+## Expected result
 
-- Hook 0–5 dtk membuat penonton paham topik + taruhan tanpa suara.
-- Tiap fakta terasa berbeda (kartu intro + grading + B-roll sendiri) tapi
-  satu bahasa visual.
-- Angka besar menjadi momen yang diingat (teks raksasa + grow + SFX).
+- Hook 0–5 sec makes viewers grasp topic + stakes without sound.
+- Each fact feels different (intro card + grading + own B-roll) but in
+  one visual language.
+- Big numbers become remembered moments (huge text + grow + SFX).
 
-## Kriteria lulus
+## Pass criteria
 
-- [ ] Rubrik `../SKILL.md` §8.2 total ≥15 dari 25.
-- [ ] Caption di dalam preset (ukur dari frame render; tepi bawah
+- [ ] Rubric `../SKILL.md` §8.2 total ≥15 of 25.
+- [ ] Caption inside preset (measure from rendered frame; bottom edge
   Shorts-only 1500–1600, cross-post ≤1248).
-- [ ] Tiap 4 detik ada perubahan visual; maks 1 transisi per ~5 detik.
-- [ ] SFX di tiap transisi + SFX momen di tiap angka besar; max_volume
+- [ ] A visual change every 4 sec; max 1 transition per ~5 sec.
+- [ ] SFX on every transition + moment SFX on every big number; max_volume
   < 0 dB.
-- [ ] Ganti scene = ganti gambar yang benar-benar berbeda (bukan zoom ulang
-  foto yang sama).
+- [ ] New scene = a truly different image (not a re-zoom of the same
+  photo).

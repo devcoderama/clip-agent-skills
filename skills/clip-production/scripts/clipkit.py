@@ -1,54 +1,54 @@
 #!/usr/bin/env python3
-"""clipkit.py — orkestrator satu perintah pipeline clip-production (v3, G1).
+"""clipkit.py — one-command clip-production pipeline orchestrator (v3, G1).
 
-Satu perintah mengubah satu momen (atau satu batch momen dari
-``moments.json``) menjadi klip vertikal final + paket upload, tanpa
-intervensi manual:
+One command turns one moment (or a batch of moments from
+``moments.json``) into a final vertical clip + upload package, without
+manual intervention:
 
     fetch -> window -> transcribe -> dead-air/filler -> hook reorder
     -> auto-punch -> reframe (parameter) -> caption -> render
-    -> loop (opsional) -> loudnorm -> qa_check -> paket upload
+    -> loop (optional) -> loudnorm -> qa_check -> upload package
 
-Aturan yang diwarisi (jangan dilanggar — lihat SKILL.md §6 / perangkap.md):
-  - ffmpeg TIDAK BISA buka URL Google Video — selalu download dulu (yt-dlp).
-  - Subtitle bergeser bila output-seeking + filter ass: pre-trim sumber ke
-    file bersih dulu, render TANPA seeking, ASS berbasis waktu 0.
-  - Whisper: model "small" = acuan timing ("base" meleset ~4,5 dtk);
-    PyAV rusak — transcribe_words.py memakai numpy via `wave`, bukan path.
-  - Render DETACHED bila lama (nohup); JANGAN `pkill -f <pattern>` bila
-    pattern-nya ada di command line sendiri. Concurrency render = 1
-    (RAM ketat); jangan render + Whisper bersamaan.
-  - Preset caption default = cross-post (disamakan make_ass <-> qa_check);
-    --platform memilih preset otomatis (D6): shorts -> shorts-only,
-    tiktok/reels/auto -> cross-post; --preset eksplisit menang.
+Inherited rules (do not break — see SKILL.md §6 / perangkap.md):
+  - ffmpeg CANNOT open Google Video URLs — always download first (yt-dlp).
+  - Subtitles shift with output-seeking + ass filter: pre-trim the source to
+    a clean file first, render WITHOUT seeking, ASS is 0-based.
+  - Whisper: "small" model = timing reference ("base" off by ~4.5 s);
+    PyAV is broken — transcribe_words.py uses numpy via `wave`, not a path.
+  - Render DETACHED if slow (nohup); NEVER `pkill -f <pattern>` if the
+    pattern is in your own command line. Render concurrency = 1
+    (tight RAM); do not render + run Whisper at the same time.
+  - Default caption preset = cross-post (make_ass <-> qa_check matched);
+    --platform picks the preset automatically (D6): shorts -> shorts-only,
+    tiktok/reels/auto -> cross-post; explicit --preset wins.
 
-Dua hal yang clipkit lakukan SECARA SADAR berbeda dari urutan teks di atas:
-  1. Transkripsi diulang bila timeline berubah. Dead-air dan hook reorder
-     menggeser waktu; kata dari transkripsi pertama jadi tidak sejajar
-     lagi. Bila keduanya tidak mengubah timeline, transkripsi hanya
-     sekali. Punch + caption SELALU memakai kata yang sejajar dengan
-     timeline akhir (transkripsi kedua bila ada).
-  2. Reframe TIDAK me-render. `reframe.py` me-render video vertikal penuh
-     dan `render_clip.sh` juga me-render layout — menjalankan keduanya
-     berarti layout ganda. clipkit hanya menghitung parameter reframe
-     (face-crop / crop-x / top-bot crop dari tracking YuNet via fungsi
-     `reframe.py`) lalu `render_clip.sh` yang menerapkan layout SEKALI.
+Two things clipkit DELIBERATELY does differently from the text order above:
+  1. Transcription repeats if the timeline changes. Dead-air and hook reorder
+     shift time; words from the first transcription no longer align.
+     If neither changes the timeline, transcription runs only
+     once. Punch + caption ALWAYS use words aligned to the
+     final timeline (second transcription if any).
+  2. Reframe does NOT render. `reframe.py` renders a full vertical video
+     and `render_clip.sh` also renders the layout — running both means
+     a double layout. clipkit only computes reframe parameters
+     (face-crop / crop-x / top-bot crop from YuNet tracking via
+     `reframe.py` functions), then `render_clip.sh` applies the layout ONCE.
 
-Resume: `--resume` melewati langkah yang sudah selesai BILA output-nya
-ada + valid (video: ffprobe durasi > 0; JSON: bisa di-parse; ASS:
-mengandung [Script Info]). Status tiap langkah dicatat di
-`<clip-dir>/state.json`. Tanpa `--resume`, semua langkah dijalankan ulang.
+Resume: `--resume` skips finished steps IF their outputs
+exist + are valid (video: ffprobe duration > 0; JSON: parseable; ASS:
+contains [Script Info]). Each step's status is recorded in
+`<clip-dir>/state.json`. Without `--resume`, all steps rerun.
 
-Log: tiap langkah menulis stdout/stderr ke `<clip-dir>/logs/<langkah>.log`
-dan satu baris ringkas ke `<clip-dir>/clipkit.log` + stdout. Aman nohup:
-`nohup ./clipkit.py ... > run.log 2>&1 &` — tidak ada input interaktif.
+Logs: each step writes stdout/stderr to `<clip-dir>/logs/<step>.log`
+and one summary line to `<clip-dir>/clipkit.log` + stdout. nohup-safe:
+`nohup ./clipkit.py ... > run.log 2>&1 &` — no interactive input.
 
-Konfigurasi: `--config config.yaml` (lihat `config.schema.yaml` untuk
-skema + pesan error; `config.example.yaml` untuk contoh nilai). Tanpa
-`--config`, dipakai default bawaan ( = nilai contoh).
+Configuration: `--config config.yaml` (see `config.schema.yaml` for the
+schema + error messages; `config.example.yaml` for example values). Without
+`--config`, built-in defaults are used (= the example values).
 
-Status: [teruji] 2026-12-04 — 1 klip end-to-end (B1, v3-split) + batch
-2 momen (A3) lolos qa_check; lihat tests/test_clipkit.py.
+Status: [teruji] 2026-12-04 — 1 end-to-end clip (B1, v3-split) + batch
+of 2 moments (A3) passed qa_check; see tests/test_clipkit.py.
 """
 
 import argparse
@@ -64,37 +64,37 @@ from datetime import datetime
 from pathlib import Path
 
 VERSION = "3.0.0"
-# Paket user-site (faster-whisper/opencv/pytest) hidup di luar sys.path
-# python3 sistem — clipkit harus bisa mengimpor cv2 sendiri untuk langkah
-# reframe (in-process, bukan subprocess). Subprocess tetap memakai
-# script_env() yang menambahkan path yang sama ke PYTHONPATH.
+# User-site packages (faster-whisper/opencv/pytest) live outside the system
+# python3 sys.path — clipkit must import cv2 itself for the reframe step
+# (in-process, not a subprocess). Subprocesses still use
+# script_env(), which adds the same path to PYTHONPATH.
 _USER_SITE = Path.home() / ".local" / "lib" / "python3.12" / "site-packages"
 if _USER_SITE.is_dir() and str(_USER_SITE) not in sys.path:
     sys.path.insert(0, str(_USER_SITE))
-# Langkah pipeline (nama kanonik; dipakai --skip-steps + state.json).
+# Pipeline steps (canonical names; used by --skip-steps + state.json).
 STEPS = ("fetch", "window", "transcribe", "deadair", "hook", "punch",
          "reframe", "caption", "render", "loop", "loudnorm", "qa",
          "package")
-# Langkah yang boleh dilewati via --skip-steps (inti pipeline tidak boleh).
+# Steps skippable via --skip-steps (core pipeline steps are not).
 SKIPPABLE = ("deadair", "hook", "punch", "reframe", "loop")
 PLATFORMS = ("shorts", "tiktok", "reels", "auto")
 STYLE_NAMES = ("podcast-clean", "gaming-hype", "fakta-listicle",
                "musik-perform", "storytelling")
 LAYOUTS = ("v3-split", "vertical-crop", "split-bagi-dua", "blur-bg", "pip")
-# Normalisasi nilai `layout` dari moments.json (sering disingkat "v3").
+# Normalize `layout` values from moments.json (often shortened to "v3").
 LAYOUT_ALIASES = {"v3": "v3-split", "vertical": "vertical-crop",
                   "split": "split-bagi-dua", "blur": "blur-bg"}
 CONTENT_LAYOUT = {"stream": "v3-split", "podcast": "split-bagi-dua",
                   "production": "vertical-crop", "wide": "blur-bg"}
-# Layout default per content_type preset gaya (find_moments hanya memetakan
-# stream/podcast/production/wide — gaya gaming/fakta/musik/storytelling
-# dipetakan di sini; layout momen/--layout tetap menang atas ini).
+# Default layout per style-preset content_type (find_moments only maps
+# stream/podcast/production/wide — gaming/fakta/musik/storytelling styles
+# are mapped here; moment layout/--layout still wins over this).
 STYLE_LAYOUT = {"podcast": "split-bagi-dua", "gaming": "v3-split",
                 "fakta-listicle": "vertical-crop",
                 "musik-perform": "vertical-crop",
                 "storytelling": "vertical-crop"}
-# Bobot find_moments W1 (disalin dari find_moments.py DEFAULT_WEIGHTS —
-# bila berubah di sana, samakan di sini + config.schema.yaml).
+# find_moments W1 weights (copied from find_moments.py DEFAULT_WEIGHTS —
+# if they change there, match them here + in config.schema.yaml).
 DEFAULT_WEIGHTS = {"heatmap": 0.30, "audio_energy": 0.20,
                    "transcript": 0.20, "laugh_shout_burst": 0.10,
                    "scene_change": 0.10, "comments": 0.10}
@@ -103,7 +103,7 @@ DEFAULT_WINDOW = {"target_seconds": 45.0, "min_seconds": 8.0,
 WHISPER_MODELS = ("tiny", "base", "small", "medium", "large")
 CAPTION_PRESETS = ("shorts-only", "cross-post")
 CAMPAIGNS = ("mumford", "ella", "slash")
-TECHNIQUE_IDS = tuple("abcdefghijklmnop")  # teknik editing-advanced (a)-(p)
+TECHNIQUE_IDS = tuple("abcdefghijklmnop")  # editing-advanced techniques (a)-(p)
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 SCRIPTS = REPO_ROOT / "skills" / "clip-production" / "scripts"
@@ -137,11 +137,11 @@ DEFAULT_CONFIG = {
 }
 
 # ---------------------------------------------------------------------------
-# Util umum
+# General utilities
 # ---------------------------------------------------------------------------
 
 def load_module(name, path):
-    """Muat satu skrip repo sebagai modul (tanpa mengeksekusi main-nya)."""
+    """Load a repo script as a module (without executing its main)."""
     spec = importlib.util.spec_from_file_location(name, str(path))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
@@ -149,7 +149,7 @@ def load_module(name, path):
 
 
 def script_env(extra=None):
-    """Env subprocess: PYTHONPATH + user-site (faster-whisper/opencv)."""
+    """Subprocess env: PYTHONPATH + user-site (faster-whisper/opencv)."""
     env = dict(os.environ)
     parts = [p for p in env.get("PYTHONPATH", "").split(os.pathsep) if p]
     user_site = Path.home() / ".local" / "lib" / "python3.12" / "site-packages"
@@ -187,15 +187,15 @@ def ffprobe_duration(path):
 
 
 def _decoded_audio_duration(path):
-    """Durasi audio TER-DECODE (detik) — dihitung dari jumlah sampel WAV.
+    """DECODED audio duration (seconds) — counted from WAV sample count.
 
-    Durasi stream audio di MP4 menghitung priming/padding AAC (~0,02-0,12
-    dtk) sehingga selisih durasi stream video-vs-audio BUKAN ukuran sync
-    (teruji e2e B1: stream audio 19,800 dtk vs video 19,683 dtk, padahal
-    cross-correlation waveform = lag 0 sampel dan jumlah sampel ter-decode
-    sama persis dengan render pra-loudnorm — sync persis). Bahkan `time=`
-    progres ffmpeg mengikuti timestamp container (19,80), bukan sampel.
-    Satu-satunya ukuran jujur: decode ke WAV lalu hitung frame.
+    MP4 audio-stream duration counts AAC priming/padding (~0.02-0.12
+    s), so video-vs-audio stream-duration difference is NOT a sync measure
+    (tested e2e B1: audio stream 19.800 s vs video 19.683 s, yet the
+    waveform cross-correlation = 0-sample lag and the decoded sample count
+    exactly matched the pre-loudnorm render — exact sync). Even ffmpeg's
+    `time=` progress follows container timestamps (19.80), not samples.
+    The only honest measure: decode to WAV and count frames.
     """
     import tempfile
     import wave
@@ -215,10 +215,10 @@ def _decoded_audio_duration(path):
 
 
 def ffprobe_av_diff(path):
-    """Selisih durasi video (ffprobe) vs audio ter-decode (detik).
+    """Video duration (ffprobe) vs decoded-audio difference (seconds).
 
-    Kembalikan (selisih, durasi_video). None bila audio tidak ada /
-    tidak bisa diukur (maka av_sync_ok=False — bukan diasumsikan OK).
+    Returns (difference, video_duration). None if audio is absent /
+    unmeasurable (then av_sync_ok=False — not assumed OK).
     """
     info = ffprobe_json(path)
     if not info:
@@ -238,7 +238,7 @@ def ffprobe_av_diff(path):
     if not has_audio:
         return None, v
     a = _decoded_audio_duration(path)
-    if a is None:  # fallback: durasi stream (kasar, termasuk padding AAC)
+    if a is None:  # fallback: stream duration (rough, incl. AAC padding)
         for s in info.get("streams", []):
             if s.get("codec_type") == "audio":
                 try:
@@ -301,21 +301,21 @@ def slug(text):
 
 
 def load_yaml_file(path):
-    """Baca YAML; kembalikan dict ({} bila file kosong)."""
+    """Read YAML; return a dict ({} if the file is empty)."""
     try:
         import yaml
     except ImportError as e:
         raise RuntimeError(
-            "config YAML butuh PyYAML (pip install pyyaml) — "
-            f"tidak terpasang: {e}")
+            "YAML config needs PyYAML (pip install pyyaml) — "
+            f"not installed: {e}")
     with open(path, encoding="utf-8") as f:
         data = yaml.safe_load(f)
     if data is None:
         return {}
     if not isinstance(data, dict):
         raise ValueError(
-            f"config {path}: isi harus mapping YAML di level atas, "
-            f"bukan {type(data).__name__}")
+            f"config {path}: content must be a top-level YAML mapping, "
+            f"not {type(data).__name__}")
     return data
 
 
@@ -331,8 +331,8 @@ def deep_merge(base, override):
 
 
 # ---------------------------------------------------------------------------
-# Validasi config (config.schema.yaml) — pesan error menyebut field +
-# nilai salah + yang diharapkan.
+# Config validation (config.schema.yaml) — error messages name field +
+# wrong value + what is expected.
 # ---------------------------------------------------------------------------
 
 def _is_num(v):
@@ -340,31 +340,31 @@ def _is_num(v):
 
 
 def _err(errors, field, value, expected):
-    errors.append(f"{field} = {value!r} (diharapkan: {expected})")
+    errors.append(f"{field} = {value!r} (expected: {expected})")
 
 
 def validate_config(data):
-    """Validasi dict config. Kembalikan (errors, warnings) — list string.
+    """Validate a config dict. Returns (errors, warnings) — string lists.
 
-    errors: config TIDAK BOLEH dipakai (clipkit berhenti, exit 2).
-    warnings: dipakai tapi ada yang janggal (dicetak, lanjut jalan).
-    Bagian accounts/channels/paths/tools/posting/tts (config.example.yaml
-    lama) tidak divalidasi di sini — ditoleransi apa adanya.
+    errors: config must NOT be used (clipkit stops, exit 2).
+    warnings: used, but something is odd (printed, keeps going).
+    The accounts/channels/paths/tools/posting/tts sections (old
+    config.example.yaml) are not validated here — tolerated as-is.
     """
     errors, warnings = [], []
     if not isinstance(data, dict):
-        return [f"config: isi harus mapping YAML, bukan "
+        return [f"config: content must be a YAML mapping, not "
                 f"{type(data).__name__}"], warnings
     known_sections = {"pipeline", "find_moments", "styles", "caption",
                       "encoding", "qa"}
     tolerated = {"accounts", "channels", "paths", "tools", "posting", "tts"}
     for key in data:
         if key not in known_sections and key not in tolerated:
-            warnings.append(f"config: bagian tidak dikenal '{key}' — diabaikan")
+            warnings.append(f"config: unknown section '{key}' — ignored")
     for section in known_sections:
         if section in data and not isinstance(data[section], dict):
             _err(errors, f"config.{section}", data[section],
-                 "mapping (bagian YAML)")
+                 "mapping (YAML section)")
     if errors:
         return errors, warnings
 
@@ -381,30 +381,30 @@ def validate_config(data):
                 or isinstance(p["concurrency"], bool) \
                 or p["concurrency"] != 1:
             _err(errors, "pipeline.concurrency", p["concurrency"],
-                 "1 (render concurrency 1 — RAM ketat, jangan render + "
-                 "Whisper bersamaan)")
+                 "1 (render concurrency 1 — tight RAM, do not render + "
+                 "run Whisper at the same time)")
     if "whisper_model" in p and p["whisper_model"] not in WHISPER_MODELS:
         _err(errors, "pipeline.whisper_model", p["whisper_model"],
-             f"salah satu dari {list(WHISPER_MODELS)}")
+             f"one of {list(WHISPER_MODELS)}")
     if "whisper_language" in p and p["whisper_language"] is not None \
             and not isinstance(p["whisper_language"], str):
         _err(errors, "pipeline.whisper_language", p["whisper_language"],
-             "kode bahasa string (mis. 'en', 'id') atau null (auto-detect)")
+             "language-code string (e.g. 'en', 'id') or null (auto-detect)")
     if "layout_default" in p and p["layout_default"] not in LAYOUTS:
         _err(errors, "pipeline.layout_default", p["layout_default"],
-             f"salah satu dari {list(LAYOUTS)}")
+             f"one of {list(LAYOUTS)}")
     if "preroll_seconds" in p and (not _is_num(p["preroll_seconds"])
                                    or not 0 <= p["preroll_seconds"] <= 10):
         _err(errors, "pipeline.preroll_seconds", p["preroll_seconds"],
-             "angka 0 s.d. 10 (perangkap (a): fetch minta start 10 dtk "
-             "lebih awal)")
+             "number 0 to 10 (trap (a): fetch requests start 10 s "
+             "early)")
     if "encoding" in p and p["encoding"] not in ("crf", "bitrate"):
-        _err(errors, "pipeline.encoding", p["encoding"], "'crf' atau 'bitrate'")
+        _err(errors, "pipeline.encoding", p["encoding"], "'crf' or 'bitrate'")
     if "skip_steps" in p:
         if not isinstance(p["skip_steps"], list) or any(
                 s not in SKIPPABLE for s in p["skip_steps"]):
             _err(errors, "pipeline.skip_steps", p["skip_steps"],
-                 f"list dari {list(SKIPPABLE)}")
+                 f"list from {list(SKIPPABLE)}")
     if "keep_intermediates" in p \
             and not isinstance(p["keep_intermediates"], bool):
         _err(errors, "pipeline.keep_intermediates",
@@ -417,23 +417,23 @@ def validate_config(data):
     if "weights" in fm:
         w = fm["weights"]
         if not isinstance(w, dict):
-            _err(errors, "find_moments.weights", w, "mapping nama-sinyal: bobot")
+            _err(errors, "find_moments.weights", w, "signal-name: weight mapping")
         else:
             for k, v in w.items():
                 if k not in DEFAULT_WEIGHTS:
                     _err(errors, f"find_moments.weights.{k}", k,
-                         f"salah satu dari {sorted(DEFAULT_WEIGHTS)}")
+                         f"one of {sorted(DEFAULT_WEIGHTS)}")
                 elif not _is_num(v) or not 0 <= v <= 1:
                     _err(errors, f"find_moments.weights.{k}", v,
-                         "angka 0 s.d. 1")
+                         "number 0 to 1")
             total = sum(v for v in w.values() if _is_num(v))
             if total <= 0:
-                _err(errors, "find_moments.weights (jumlah)", total,
-                     "jumlah bobot > 0")
+                _err(errors, "find_moments.weights (sum)", total,
+                     "weight sum > 0")
             elif abs(total - 1.0) > 0.01:
                 warnings.append(
-                    f"find_moments.weights: jumlah bobot {total:.3f} bukan "
-                    "1.0 — find_moments.py menormalisasi otomatis")
+                    f"find_moments.weights: weight sum {total:.3f} is not "
+                    "1.0 — find_moments.py normalizes automatically")
     if "window" in fm:
         win = fm["window"]
         if not isinstance(win, dict):
@@ -446,7 +446,7 @@ def validate_config(data):
                       "preroll_seconds"):
                 if k in win and (not _is_num(win[k]) or win[k] < 0):
                     _err(errors, f"find_moments.window.{k}", win[k],
-                         "angka >= 0")
+                         "number >= 0")
             if _is_num(win.get("min_seconds")) \
                     and _is_num(win.get("max_seconds")) \
                     and win["min_seconds"] > win["max_seconds"]:
@@ -460,60 +460,60 @@ def validate_config(data):
                     <= win["max_seconds"]:
                 _err(errors, "find_moments.window.target_seconds",
                      win["target_seconds"],
-                     f"antara min_seconds ({win['min_seconds']}) dan "
+                     f"between min_seconds ({win['min_seconds']}) and "
                      f"max_seconds ({win['max_seconds']})")
             if _is_num(win.get("min_seconds")) and win["min_seconds"] < 8:
                 warnings.append(
                     "find_moments.window.min_seconds "
-                    f"= {win['min_seconds']} < 8 — di bawah minimum campaign "
-                    "Whop (8 dtk); klip bisa ditolak campaign")
+                    f"= {win['min_seconds']} < 8 — below the Whop campaign minimum "
+                    "(8 s); the clip may be rejected by the campaign")
             if _is_num(win.get("max_seconds")) and win["max_seconds"] > 180:
                 _err(errors, "find_moments.window.max_seconds",
-                     win["max_seconds"], "<= 180 (maksimum Shorts 3 menit)")
+                     win["max_seconds"], "<= 180 (Shorts maximum 3 minutes)")
     if "layout_default" in fm and fm["layout_default"] not in LAYOUTS:
         _err(errors, "find_moments.layout_default", fm["layout_default"],
-             f"salah satu dari {list(LAYOUTS)}")
+             f"one of {list(LAYOUTS)}")
     if "content_type" in fm and fm["content_type"] is not None \
             and fm["content_type"] not in CONTENT_LAYOUT:
         _err(errors, "find_moments.content_type", fm["content_type"],
-             f"salah satu dari {sorted(CONTENT_LAYOUT)} atau null")
+             f"one of {sorted(CONTENT_LAYOUT)} or null")
     if "yt_dlp" in fm and fm["yt_dlp"] is not None \
             and not isinstance(fm["yt_dlp"], str):
         _err(errors, "find_moments.yt_dlp", fm["yt_dlp"],
-             "string path/binary yt-dlp atau null")
+             "yt-dlp path/binary string or null")
 
     # --- styles ---
     st = data.get("styles") or {}
     _check_keys(errors, "styles", st, {"default", "dir"})
     if "default" in st and st["default"] not in STYLE_NAMES:
         _err(errors, "styles.default", st["default"],
-             f"salah satu dari {list(STYLE_NAMES)}")
+             f"one of {list(STYLE_NAMES)}")
     if "dir" in st and st["dir"] is not None \
             and not isinstance(st["dir"], str):
-        _err(errors, "styles.dir", st["dir"], "string path atau null")
+        _err(errors, "styles.dir", st["dir"], "path string or null")
 
     # --- caption ---
     cap = data.get("caption") or {}
     _check_keys(errors, "caption", cap, {"preset", "font", "size_px",
                  "max_words_per_chunk", "playres_x", "playres_y",
-                 "presets"})  # presets: detail dua varian (warisan contoh)
+                 "presets"})  # presets: two-variant detail (example legacy)
     if "preset" in cap and cap["preset"] is not None \
             and cap["preset"] not in CAPTION_PRESETS:
         _err(errors, "caption.preset", cap["preset"],
-             f"salah satu dari {list(CAPTION_PRESETS)} atau null")
+             f"one of {list(CAPTION_PRESETS)} or null")
     if "font" in cap and not isinstance(cap["font"], str):
-        _err(errors, "caption.font", cap["font"], "string nama font")
+        _err(errors, "caption.font", cap["font"], "font-name string")
     if "size_px" in cap and (not isinstance(cap["size_px"], int)
                              or isinstance(cap["size_px"], bool)
                              or not 40 <= cap["size_px"] <= 200):
         _err(errors, "caption.size_px", cap["size_px"],
-             "integer 40 s.d. 200 (lihat styles/README.md)")
+             "integer 40 to 200 (see styles/README.md)")
     if "max_words_per_chunk" in cap \
             and (not isinstance(cap["max_words_per_chunk"], int)
                  or isinstance(cap["max_words_per_chunk"], bool)
                  or not 1 <= cap["max_words_per_chunk"] <= 5):
         _err(errors, "caption.max_words_per_chunk",
-             cap["max_words_per_chunk"], "integer 1 s.d. 5")
+             cap["max_words_per_chunk"], "integer 1 to 5")
     for k in ("playres_x", "playres_y"):
         if k in cap and (not isinstance(cap[k], int)
                          or isinstance(cap[k], bool) or cap[k] <= 0):
@@ -524,26 +524,26 @@ def validate_config(data):
     _check_keys(errors, "encoding", enc, {"mode", "crf",
                  "audio_bitrate_kbps", "target_lufs", "true_peak_db"})
     if "mode" in enc and enc["mode"] not in ("crf", "bitrate"):
-        _err(errors, "encoding.mode", enc["mode"], "'crf' atau 'bitrate'")
+        _err(errors, "encoding.mode", enc["mode"], "'crf' or 'bitrate'")
     if "crf" in enc and (not isinstance(enc["crf"], int)
                          or isinstance(enc["crf"], bool)
                          or not 0 <= enc["crf"] <= 51):
-        _err(errors, "encoding.crf", enc["crf"], "integer 0 s.d. 51")
+        _err(errors, "encoding.crf", enc["crf"], "integer 0 to 51")
     if "audio_bitrate_kbps" in enc \
             and (not isinstance(enc["audio_bitrate_kbps"], int)
                  or isinstance(enc["audio_bitrate_kbps"], bool)
                  or not 96 <= enc["audio_bitrate_kbps"] <= 384):
         _err(errors, "encoding.audio_bitrate_kbps",
              enc["audio_bitrate_kbps"],
-             "integer 96 s.d. 384 (target resmi YouTube: 384)")
+             "integer 96 to 384 (official YouTube target: 384)")
     if "target_lufs" in enc and (not _is_num(enc["target_lufs"])
                                  or not -30 <= enc["target_lufs"] <= 0):
         _err(errors, "encoding.target_lufs", enc["target_lufs"],
-             "angka -30 s.d. 0 (target kerja -14 LUFS)")
+             "number -30 to 0 (working target -14 LUFS)")
     if "true_peak_db" in enc and (not _is_num(enc["true_peak_db"])
                                   or not -3 <= enc["true_peak_db"] <= 0):
         _err(errors, "encoding.true_peak_db", enc["true_peak_db"],
-             "angka -3 s.d. 0 (batas pengiriman <= -1 dBTP)")
+             "number -3 to 0 (delivery limit <= -1 dBTP)")
 
     # --- qa ---
     q = data.get("qa") or {}
@@ -551,18 +551,18 @@ def validate_config(data):
                  "loudness_tol", "caption_preset", "fail_on_warn"})
     if "min_duration" in q and (not _is_num(q["min_duration"])
                                 or q["min_duration"] < 1):
-        _err(errors, "qa.min_duration", q["min_duration"], "angka >= 1")
+        _err(errors, "qa.min_duration", q["min_duration"], "number >= 1")
     if "loudness_target" in q and (not _is_num(q["loudness_target"])
                                    or not -30 <= q["loudness_target"] <= 0):
         _err(errors, "qa.loudness_target", q["loudness_target"],
-             "angka -30 s.d. 0")
+             "number -30 to 0")
     if "loudness_tol" in q and (not _is_num(q["loudness_tol"])
                                 or not 0 <= q["loudness_tol"] <= 5):
-        _err(errors, "qa.loudness_tol", q["loudness_tol"], "angka 0 s.d. 5")
+        _err(errors, "qa.loudness_tol", q["loudness_tol"], "number 0 to 5")
     if "caption_preset" in q and q["caption_preset"] is not None \
             and q["caption_preset"] not in CAPTION_PRESETS:
         _err(errors, "qa.caption_preset", q["caption_preset"],
-             f"salah satu dari {list(CAPTION_PRESETS)} atau null")
+             f"one of {list(CAPTION_PRESETS)} or null")
     if "fail_on_warn" in q and not isinstance(q["fail_on_warn"], bool):
         _err(errors, "qa.fail_on_warn", q["fail_on_warn"], "true/false")
     return errors, warnings
@@ -572,22 +572,22 @@ def _check_keys(errors, section, mapping, allowed):
     for k in mapping:
         if k not in allowed:
             errors.append(
-                f"config.{section}.{k} = {mapping[k]!r} (diharapkan: salah "
-                f"satu dari {sorted(allowed)} — field tidak dikenal)")
+                f"config.{section}.{k} = {mapping[k]!r} (expected: one "
+                f"of {sorted(allowed)} — unknown field)")
 
 
 def load_config(path):
-    """Baca config.yaml + gabung di atas DEFAULT_CONFIG.
+    """Read config.yaml + merge over DEFAULT_CONFIG.
 
-    Kembalikan (config, source_label, warnings). Bila path None: cari
-    ./config.yaml lalu <repo>/config.yaml; bila tidak ada, default bawaan.
-    ValueError bila file tidak valid / validasi gagal (pesan sudah jelas).
+    Returns (config, source_label, warnings). If path is None: look for
+    ./config.yaml then <repo>/config.yaml; if none, built-in defaults.
+    ValueError if the file is invalid / validation fails (clear message).
     """
     raw = {}
-    label = "default bawaan (= config.example.yaml)"
+    label = "built-in defaults (= config.example.yaml)"
     if path:
         if not os.path.exists(path):
-            raise ValueError(f"config tidak ditemukan: {path}")
+            raise ValueError(f"config not found: {path}")
         raw = load_yaml_file(path)
         label = str(path)
     else:
@@ -598,26 +598,26 @@ def load_config(path):
                 break
     errors, warnings = validate_config(raw)
     if errors:
-        raise ValueError("config tidak valid:\n  - " + "\n  - ".join(errors))
+        raise ValueError("invalid config:\n  - " + "\n  - ".join(errors))
     return deep_merge(DEFAULT_CONFIG, raw), label, warnings
 
 
 # ---------------------------------------------------------------------------
-# Style preset (editing-advanced/styles/*.yaml)
+# Style presets (editing-advanced/styles/*.yaml)
 # ---------------------------------------------------------------------------
 
-# Alias nama SFX: styles + SKILL.md editing-advanced menyebut `hit` untuk
-# bunyi impak punchline (teknik (n)), tapi file kit-nya bernama `thump`
-# (assets.yaml role `thump`, synth_sfx.sh -> thump.wav). `hit` di sini
-# dipetakan ke `thump`, bukan ditolak — bila editing-advanced menambah
-# role `hit` sendiri ke assets.yaml, alias ini tidak lagi dipakai.
-# Temuan ini dilaporkan ke koordinator (bukan diperbaiki di sini: styles/
-# sfx milik editing-advanced, di luar scope clipkit).
+# SFX name alias: editing-advanced styles + SKILL.md call the punchline
+# impact sound `hit` (technique (n)), but the kit file is named `thump`
+# (assets.yaml role `thump`, synth_sfx.sh -> thump.wav). `hit` here is
+# mapped to `thump`, not rejected — if editing-advanced adds its own
+# `hit` role to assets.yaml, this alias is no longer used.
+# This finding was reported to the coordinator (not fixed here: styles/
+# sfx belong to editing-advanced, outside clipkit's scope).
 SFX_KIT_ALIASES = {"hit": "thump"}
 
 
 def load_sfx_roles():
-    """Nama peran SFX dari sfx/assets.yaml (whoosh/pop/riser/...)."""
+    """SFX role names from sfx/assets.yaml (whoosh/pop/riser/...)."""
     try:
         data = load_yaml_file(SFX_ASSETS)
     except (OSError, ValueError):
@@ -627,57 +627,57 @@ def load_sfx_roles():
 
 
 def validate_style(style):
-    """Validasi dict preset gaya (aturan styles/README.md).
+    """Validate a style-preset dict (styles/README.md rules).
 
-    Kembalikan list error (kosong = valid).
+    Returns an error list (empty = valid).
     """
     errors = []
     name = style.get("name", "?")
     if not isinstance(style.get("version"), int):
         errors.append(f"style {name}: version = {style.get('version')!r} "
-                      "(diharapkan: integer, mulai 1)")
+                      "(expected: integer, starting at 1)")
     if style.get("content_type") not in (
             "podcast", "gaming", "fakta-listicle", "musik-perform",
             "storytelling"):
         errors.append(
             f"style {name}: content_type = {style.get('content_type')!r} "
-            "(diharapkan: podcast/gaming/fakta-listicle/musik-perform/"
+            "(expected: podcast/gaming/fakta-listicle/musik-perform/"
             "storytelling)")
     techs = style.get("techniques")
     if not isinstance(techs, list) or not 2 <= len(techs) <= 3:
         errors.append(f"style {name}: techniques = {len(techs) if isinstance(techs, list) else techs!r} "
-                      "item (diharapkan: list 2-3 teknik)")
+                      "items (expected: list of 2-3 techniques)")
     elif any(not isinstance(t, dict) or t.get("id") not in TECHNIQUE_IDS
              for t in techs):
-        errors.append(f"style {name}: techniques berisi id di luar (a)-(p) "
-                      "(diharapkan: id teknik editing-advanced (a)-(p))")
+        errors.append(f"style {name}: techniques contains an id outside (a)-(p) "
+                      "(expected: editing-advanced technique ids (a)-(p))")
     cap = style.get("caption") or {}
     if cap.get("style") not in ("karaoke", "pill", "dynamic", "minimal"):
         errors.append(f"style {name}: caption.style = {cap.get('style')!r} "
-                      "(diharapkan: karaoke/pill/dynamic/minimal)")
+                      "(expected: karaoke/pill/dynamic/minimal)")
     size = cap.get("size_px")
     if not isinstance(size, int) or isinstance(size, bool) \
             or not 40 <= size <= 200:
         errors.append(f"style {name}: caption.size_px = {size!r} "
-                      "(diharapkan: integer 40 s.d. 200)")
+                      "(expected: integer 40 to 200)")
     if cap.get("preset") not in CAPTION_PRESETS:
         errors.append(f"style {name}: caption.preset = {cap.get('preset')!r} "
-                      f"(diharapkan: salah satu dari {list(CAPTION_PRESETS)})")
+                      f"(expected: one of {list(CAPTION_PRESETS)})")
     mwc = cap.get("max_words_per_chunk")
     if not isinstance(mwc, int) or isinstance(mwc, bool) or mwc > 5 or mwc < 1:
         errors.append(f"style {name}: caption.max_words_per_chunk = {mwc!r} "
-                      "(diharapkan: integer 1 s.d. 5)")
+                      "(expected: integer 1 to 5)")
     pacing = style.get("pacing") or {}
     if _is_num(pacing.get("max_static_shot_sec")) \
             and pacing["max_static_shot_sec"] > 3:
         errors.append(
             f"style {name}: pacing.max_static_shot_sec = "
-            f"{pacing['max_static_shot_sec']!r} (diharapkan: <= 3)")
+            f"{pacing['max_static_shot_sec']!r} (expected: <= 3)")
     if isinstance(pacing.get("max_transitions_per_5s"), int) \
             and pacing["max_transitions_per_5s"] > 1:
         errors.append(
             f"style {name}: pacing.max_transitions_per_5s = "
-            f"{pacing['max_transitions_per_5s']!r} (diharapkan: <= 1)")
+            f"{pacing['max_transitions_per_5s']!r} (expected: <= 1)")
     sfx = style.get("sfx") or {}
     roles = load_sfx_roles()
     if roles:
@@ -686,54 +686,54 @@ def validate_style(style):
         if _kit_name(sfx.get("transition")) not in roles:
             errors.append(
                 f"style {name}: sfx.transition = {sfx.get('transition')!r} "
-                f"(diharapkan: salah satu dari {roles})")
+                f"(expected: one of {roles})")
         for moment, s in (sfx.get("moment_map") or {}).items():
             if _kit_name(s) not in roles:
                 errors.append(
                     f"style {name}: sfx.moment_map.{moment} = {s!r} "
-                    f"(diharapkan: salah satu dari {roles})")
+                    f"(expected: one of {roles})")
     duck = sfx.get("ducking_db")
     if _is_num(duck) and not -24 <= duck <= -6:
         errors.append(f"style {name}: sfx.ducking_db = {duck!r} "
-                      "(diharapkan: angka -24 s.d. -6)")
+                      "(expected: number -24 to -6)")
     mv = sfx.get("max_volume_db")
     if _is_num(mv) and not mv < 0:
         errors.append(f"style {name}: sfx.max_volume_db = {mv!r} "
-                      "(diharapkan: angka < 0)")
+                      "(expected: number < 0)")
     return errors
 
 
 def resolve_style(name, styles_dir=None):
-    """Muat + validasi preset gaya. Kembalikan dict preset.
+    """Load + validate a style preset. Returns the preset dict.
 
-    ValueError bila nama tidak dikenal / file hilang / tidak valid.
+    ValueError if the name is unknown / file missing / invalid.
     """
     if name not in STYLE_NAMES:
         raise ValueError(
-            f"style tidak dikenal: {name!r} (diharapkan: salah satu dari "
+            f"unknown style: {name!r} (expected: one of "
             f"{list(STYLE_NAMES)})")
     d = Path(styles_dir) if styles_dir else STYLES_DIR
     path = d / f"{name}.yaml"
     if not path.exists():
-        raise ValueError(f"file preset style tidak ditemukan: {path}")
+        raise ValueError(f"style preset file not found: {path}")
     style = load_yaml_file(path)
     if style.get("name") != name:
         raise ValueError(
             f"style {name}: field name = {style.get('name')!r} "
-            f"(diharapkan: {name!r} — nama file harus sama dengan nama preset)")
+            f"(expected: {name!r} — file name must match the preset name)")
     errors = validate_style(style)
     if errors:
-        raise ValueError("preset style tidak valid:\n  - "
+        raise ValueError("invalid style preset:\n  - "
                          + "\n  - ".join(errors))
     style["_path"] = str(path)
     return style
 
 
 def resolve_preset(preset, platform="auto"):
-    """Preset caption akhir — impor resolve_preset dari make_ass.py (D6).
+    """Final caption preset — imports resolve_preset from make_ass.py (D6).
 
-    --preset eksplisit menang atas --platform; fallback lokal bila impor
-    gagal (logika sama: shorts -> shorts-only, lainnya -> cross-post).
+    Explicit --preset wins over --platform; local fallback if the import
+    fails (same logic: shorts -> shorts-only, others -> cross-post).
     """
     try:
         make_ass = load_module("make_ass_mod",
@@ -742,34 +742,34 @@ def resolve_preset(preset, platform="auto"):
     except (OSError, ImportError, AttributeError):
         if preset is not None:
             if preset not in CAPTION_PRESETS:
-                raise ValueError(f"preset tidak dikenal: {preset}")
+                raise ValueError(f"unknown preset: {preset}")
             return preset
         mapping = {"shorts": "shorts-only", "tiktok": "cross-post",
                    "reels": "cross-post", "auto": "cross-post"}
         if platform not in mapping:
-            raise ValueError(f"platform tidak dikenal: {platform}")
+            raise ValueError(f"unknown platform: {platform}")
         return mapping[platform]
 
 
 def normalize_layout(value):
-    """Normalisasi layout dari moments.json / CLI ke nama render_clip.sh."""
+    """Normalize a layout from moments.json / CLI to a render_clip.sh name."""
     if value is None:
         return None
     v = str(value).strip()
     v = LAYOUT_ALIASES.get(v, v)
     if v not in LAYOUTS:
         raise ValueError(
-            f"layout tidak dikenal: {value!r} (diharapkan: salah satu dari "
-            f"{list(LAYOUTS)} — alias: {sorted(LAYOUT_ALIASES)})")
+            f"unknown layout: {value!r} (expected: one of "
+            f"{list(LAYOUTS)} — aliases: {sorted(LAYOUT_ALIASES)})")
     return v
 
 
 # ---------------------------------------------------------------------------
-# Logger + state resume
+# Logger + resume state
 # ---------------------------------------------------------------------------
 
 class Logger:
-    """Tulis ke stdout + file log (format satu baris per kejadian)."""
+    """Write to stdout + a log file (one line per event)."""
 
     def __init__(self, log_path=None):
         self.log_path = Path(log_path) if log_path else None
@@ -789,7 +789,7 @@ class Logger:
 
 
 class ClipRunner:
-    """Menjalankan pipeline untuk SATU momen."""
+    """Runs the pipeline for ONE moment."""
 
     def __init__(self, ctx, moment, index):
         self.ctx = ctx
@@ -810,8 +810,8 @@ class ClipRunner:
                                    "hook": moment.get("hook"),
                                    "layout": moment.get("layout")},
                         "steps": {}, "status": "pending"}
-        self.cur = None          # file video "saat ini" di rantai pra-render
-        self.words_path = None   # words.json yang sejajar timeline akhir
+        self.cur = None          # "current" video file in the pre-render chain
+        self.words_path = None   # words.json aligned to the final timeline
         self.words_count = 0
         self.timeline_changed = False
         self.emphasis_times = []
@@ -836,7 +836,7 @@ class ClipRunner:
             pass
 
     def _step_done(self, name, outputs):
-        """Resume: langkah selesai + semua output-nya valid?"""
+        """Resume: step finished + all its outputs valid?"""
         if not self.ctx["resume"]:
             return False
         rec = self.state.get("steps", {}).get(name)
@@ -854,17 +854,17 @@ class ClipRunner:
             "status": status, "seconds": round(seconds, 2),
             "detail": detail}
 
-    # -- eksekusi ------------------------------------------------------
+    # -- execution -----------------------------------------------------
     def run_cmd(self, step, cmd, env_extra=None, timeout=None):
-        """Jalankan perintah; stdout+stderr -> logs/<step>.log. (rc, detik)."""
+        """Run a command; stdout+stderr -> logs/<step>.log. (rc, seconds)."""
         log_path = self.logs_dir / f"{step}.log"
         t0 = time.monotonic()
-        # Skrip .sh dipanggil eksplisit via bash: bit executable (+x) bisa
-        # hilang saat file di-push lewat GitHub API / diunduh sebagai ZIP,
-        # sehingga eksekusi langsung ("./render_clip.sh") gagal dengan
-        # Permission denied (Errno 13) di CI. `bash script.sh` tidak
-        # bergantung pada bit +x dan perilakunya identik (shebang bash).
-        # Berlaku untuk ketiga skrip yang dipanggil clipkit:
+        # .sh scripts are called explicitly via bash: the executable bit (+x)
+        # can be lost when files are pushed via the GitHub API / ZIP-downloaded,
+        # so direct execution ("./render_clip.sh") fails with
+        # Permission denied (Errno 13) in CI. `bash script.sh` does not
+        # depend on the +x bit and behaves identically (bash shebang).
+        # Applies to all three scripts clipkit calls:
         # fetch_source.sh, render_clip.sh, loudnorm.sh.
         cmd = list(cmd)
         if cmd and str(cmd[0]).endswith(".sh"):
@@ -879,18 +879,18 @@ class ClipRunner:
         return proc.returncode, dt, log_path
 
     def _fail(self, step, msg):
-        self.log.log(self.clip_id, step, f"GAGAL: {msg}")
+        self.log.log(self.clip_id, step, f"FAILED: {msg}")
         self.summary["status"] = "failed"
         self.summary["failed_step"] = step
         self.summary["error"] = msg
         return False
 
-    # -- langkah -------------------------------------------------------
+    # -- steps ---------------------------------------------------------
     def step_fetch(self):
         step, ctx = "fetch", self.ctx
         out = self.dir / "source.mp4"
         if self._step_done(step, [("video", out)]):
-            self.log.log(self.clip_id, step, f"resume: lewati ({out.name} sudah ada + valid)")
+            self.log.log(self.clip_id, step, f"resume: skipping ({out.name} already exists + valid)")
             self._mark(step, "skipped", detail="resume")
             self.summary["source_offset"] = self.state["steps"][step].get(
                 "detail", "")
@@ -898,13 +898,13 @@ class ClipRunner:
         if ctx["source"]:
             src = Path(ctx["source"]).expanduser()
             if not src.exists():
-                return self._fail(step, f"file sumber tidak ditemukan: {src}")
+                return self._fail(step, f"source file not found: {src}")
             shutil.copyfile(src, out)
             offset = 0.0
-            self.log.log(self.clip_id, step, f"salin sumber lokal {src} -> {out.name}")
+            self.log.log(self.clip_id, step, f"copying local source {src} -> {out.name}")
         else:
-            # fetch_source.sh: section start-10 dtk (perangkap (a)) — offset
-            # dicatat supaya window tahu posisi awal sebenarnya di file ini.
+            # fetch_source.sh: section start-10 s (trap (a)) — the offset
+            # is recorded so window knows the true start position in this file.
             start, end = float(self.moment["start"]), float(self.moment["end"])
             offset = max(0.0, start - ctx["config"]["pipeline"]["preroll_seconds"])
             env = {}
@@ -917,11 +917,11 @@ class ClipRunner:
                 "--start", str(start), "--end", str(end),
                 "--out", str(out)], env_extra=env)
             if rc != 0 or not valid_video(out):
-                return self._fail(step, "fetch_source.sh gagal "
-                                  f"(rc={rc}); lihat logs/fetch.log")
+                return self._fail(step, "fetch_source.sh failed "
+                                  f"(rc={rc}); see logs/fetch.log")
             self.log.log(self.clip_id, step,
-                         f"unduh {ctx['url']} -> {out.name} "
-                         f"({dt:.1f} dtk; offset sumber {offset} dtk)")
+                         f"downloaded {ctx['url']} -> {out.name} "
+                         f"({dt:.1f} s; source offset {offset} s)")
         self._mark(step, "done", detail=str(offset),
                    outputs=[("video", out)])
         self.summary["source_offset"] = offset
@@ -932,7 +932,7 @@ class ClipRunner:
         step = "window"
         out = self.dir / "window.mp4"
         if self._step_done(step, [("video", out)]):
-            self.log.log(self.clip_id, step, "resume: lewati")
+            self.log.log(self.clip_id, step, "resume: skipping")
             self._mark(step, "skipped", detail="resume")
             self.cur = out
             return True
@@ -941,30 +941,30 @@ class ClipRunner:
         start = float(self.moment["start"]) - offset
         dur = float(self.moment["end"]) - float(self.moment["start"])
         if start < 0 or dur <= 0:
-            return self._fail(step, f"window tidak valid: start={start} "
-                              f"dur={dur} (offset sumber {offset})")
-        # Pre-trim (input seeking, tanpa filter subtitle) -> file bersih;
-        # render nanti TANPA seeking (perangkap (e)).
+            return self._fail(step, f"invalid window: start={start} "
+                              f"dur={dur} (source offset {offset})")
+        # Pre-trim (input seeking, no subtitle filter) -> clean file;
+        # render later WITHOUT seeking (trap (e)).
         rc, dt, _ = self.run_cmd(step, [
             "ffmpeg", "-y", "-v", "error", "-ss", f"{start:.3f}",
             "-t", f"{dur:.3f}", "-i", str(src),
             "-c:v", "libx264", "-preset", "fast", "-pix_fmt", "yuv420p",
             "-c:a", "aac", "-ar", "48000", str(out)])
         if rc != 0 or not valid_video(out):
-            return self._fail(step, f"pre-trim gagal (rc={rc}); lihat logs/window.log")
+            return self._fail(step, f"pre-trim failed (rc={rc}); see logs/window.log")
         got = ffprobe_duration(out)
         self.log.log(self.clip_id, step,
                      f"window {self.moment['start']}-{self.moment['end']} "
-                     f"-> {out.name} ({got:.2f} dtk, {dt:.1f} dtk)")
+                     f"-> {out.name} ({got:.2f} s, {dt:.1f} s)")
         self._mark(step, "done", dt, outputs=[("video", out)])
         self.cur = out
         return True
 
     def _transcribe(self, step_name, input_path, out_name):
-        """Transkripsi via transcribe_words.py. (words_path, n_words|None)."""
+        """Transcribe via transcribe_words.py. (words_path, n_words|None)."""
         out = self.dir / out_name
         if self._step_done(step_name, [("json", out)]):
-            self.log.log(self.clip_id, step_name, "resume: lewati")
+            self.log.log(self.clip_id, step_name, "resume: skipping")
             self._mark(step_name, "skipped", detail="resume")
             return out, self._count_words(out)
         cfg = self.ctx["config"]["pipeline"]
@@ -976,15 +976,15 @@ class ClipRunner:
         rc, dt, _ = self.run_cmd(step_name, cmd)
         if rc != 0 or not valid_json(out):
             self.log.log(self.clip_id, step_name,
-                         f"PERINGATAN: transkripsi gagal (rc={rc}) — lanjut "
-                         "tanpa kata (caption/punch dilewati)")
-            self._mark(step_name, "skipped", dt, "transkripsi gagal")
+                         f"WARNING: transcription failed (rc={rc}) — continuing "
+                         "without words (caption/punch skipped)")
+            self._mark(step_name, "skipped", dt, "transcription failed")
             return None, 0
         n = self._count_words(out)
         self.log.log(self.clip_id, step_name,
-                     f"{n} kata dari {input_path.name} "
-                     f"(model={self.ctx['whisper_model']}, {dt:.1f} dtk)")
-        self._mark(step_name, "done", dt, f"{n} kata",
+                     f"{n} words from {input_path.name} "
+                     f"(model={self.ctx['whisper_model']}, {dt:.1f} s)")
+        self._mark(step_name, "done", dt, f"{n} words",
                    outputs=[("json", out)])
         return out, n
 
@@ -1000,18 +1000,18 @@ class ClipRunner:
     def step_transcribe(self):
         words, n = self._transcribe("transcribe", self.cur, "words.json")
         self.words_path, self.words_count = words, n
-        return True  # tidak pernah fatal: tanpa kata, caption dilewati
+        return True  # never fatal: without words, caption is skipped
 
     def step_deadair(self):
         step = "deadair"
         if step in self.ctx["skip_steps"]:
-            self.log.log(self.clip_id, step, "dilewati (--skip-steps)")
+            self.log.log(self.clip_id, step, "skipped (--skip-steps)")
             self._mark(step, "skipped", detail="--skip-steps")
             return True
         out = self.dir / "deadair.mp4"
         report = self.dir / "deadair_report.json"
         if self._step_done(step, [("video", out), ("json", report)]):
-            self.log.log(self.clip_id, step, "resume: lewati")
+            self.log.log(self.clip_id, step, "resume: skipping")
             self._mark(step, "skipped", detail="resume")
             self.cur = out
             self.timeline_changed = self._deadair_changed(report)
@@ -1025,15 +1025,15 @@ class ClipRunner:
             cmd += ["--words", str(self.words_path)]
         rc, dt, _ = self.run_cmd(step, cmd)
         if rc != 0 or not valid_video(out):
-            return self._fail(step, "remove_deadair.py gagal "
-                              f"(rc={rc}) — A/V sync >1 frame atau error; "
-                              "lihat logs/deadair.log")
+            return self._fail(step, "remove_deadair.py failed "
+                              f"(rc={rc}) — A/V sync >1 frame or error; "
+                              "see logs/deadair.log")
         changed = self._deadair_changed(report)
         self.timeline_changed = self.timeline_changed or changed
         self.log.log(self.clip_id, step,
-                     f"{out.name} ({dt:.1f} dtk; potongan: "
-                     f"{'ada' if changed else 'tidak ada'} — "
-                     f"{'timeline berubah, transkripsi diulang' if changed else 'timeline sama'})")
+                     f"{out.name} ({dt:.1f} s; cuts: "
+                     f"{'yes' if changed else 'none'} — "
+                     f"{'timeline changed, re-transcribing' if changed else 'timeline unchanged'})")
         self._mark(step, "done", dt, f"changed={changed}",
                    outputs=[("video", out), ("json", report)])
         self.cur = out
@@ -1044,19 +1044,19 @@ class ClipRunner:
         try:
             rep = json.loads(Path(report_path).read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
-            return True  # laporan hilang: anggap berubah (aman)
+            return True  # report missing: assume changed (safe)
         return len(rep.get("cuts", [])) > 0
 
     def step_hook(self):
         step = "hook"
         if step in self.ctx["skip_steps"]:
-            self.log.log(self.clip_id, step, "dilewati (--skip-steps)")
+            self.log.log(self.clip_id, step, "skipped (--skip-steps)")
             self._mark(step, "skipped", detail="--skip-steps")
             return True
         out = self.dir / "hook.mp4"
         plan = self.dir / "hook_plan.json"
         if self._step_done(step, [("video", out), ("json", plan)]):
-            self.log.log(self.clip_id, step, "resume: lewati")
+            self.log.log(self.clip_id, step, "resume: skipping")
             self._mark(step, "skipped", detail="resume")
             self.cur = out
             try:
@@ -1077,14 +1077,14 @@ class ClipRunner:
             cmd += ["--words", str(self.words_path)]
         else:
             self.log.log(self.clip_id, step,
-                         "dilewati: tidak ada hook_start/hook_end di momen "
-                         "dan tidak ada kata untuk deteksi otomatis")
-            self._mark(step, "skipped", detail="tidak ada jendela hook")
+                         "skipped: no hook_start/hook_end in the moment "
+                         "and no words for automatic detection")
+            self._mark(step, "skipped", detail="no hook window")
             return True
         rc, dt, _ = self.run_cmd(step, cmd)
         if rc != 0 or not valid_video(out):
-            return self._fail(step, f"hook_reorder.py gagal (rc={rc}); "
-                              "lihat logs/hook.log")
+            return self._fail(step, f"hook_reorder.py failed (rc={rc}); "
+                              "see logs/hook.log")
         reorder = False
         try:
             reorder = bool(json.loads(plan.read_text(encoding="utf-8"))
@@ -1093,8 +1093,8 @@ class ClipRunner:
             reorder = True
         self.timeline_changed = self.timeline_changed or reorder
         self.log.log(self.clip_id, step,
-                     f"reorder={'ya' if reorder else 'tidak'} "
-                     f"({dt:.1f} dtk)")
+                     f"reorder={'yes' if reorder else 'no'} "
+                     f"({dt:.1f} s)")
         self._mark(step, "done", dt, f"reorder={reorder}",
                    outputs=[("video", out), ("json", plan)])
         self.cur = out
@@ -1104,21 +1104,21 @@ class ClipRunner:
         step = "punch"
         if step in self.ctx["skip_steps"] or not self.words_path:
             self.log.log(self.clip_id, step,
-                         "dilewati (--skip-steps atau tanpa kata)")
+                         "skipped (--skip-steps or no words)")
             self._mark(step, "skipped",
                        detail="--skip-steps" if step in self.ctx["skip_steps"]
-                       else "tanpa kata")
+                       else "no words")
             return True
         out = self.dir / "punch.mp4"
         report = self.dir / "punch_report.json"
         if self._step_done(step, [("video", out), ("json", report)]):
-            self.log.log(self.clip_id, step, "resume: lewati")
+            self.log.log(self.clip_id, step, "resume: skipping")
             self._mark(step, "skipped", detail="resume")
             self.cur = out
             self._read_punch_report(report)
             return True
-        # Bila timeline berubah, transkripsi diulang dulu supaya punch
-        # memakai kata yang sejajar timeline akhir.
+        # If the timeline changed, re-transcribe first so punch uses
+        # words aligned to the final timeline.
         if self.timeline_changed:
             words2, n2 = self._transcribe("transcribe-final", self.cur,
                                           "words_final.json")
@@ -1129,16 +1129,16 @@ class ClipRunner:
                "--out", str(out), "--report-out", str(report)]
         rc, dt, _ = self.run_cmd(step, cmd)
         if rc != 0 or not valid_video(out):
-            # Punch = enhancement; gagal bukan fatal — lanjut tanpa punch.
+            # Punch = enhancement; failure is not fatal — continue without it.
             self.log.log(self.clip_id, step,
-                         f"PERINGATAN: auto_punch.py gagal (rc={rc}) — "
-                         "lanjut tanpa punch; lihat logs/punch.log")
-            self._mark(step, "skipped", dt, "auto_punch gagal")
+                         f"WARNING: auto_punch.py failed (rc={rc}) — "
+                         "continuing without punch; see logs/punch.log")
+            self._mark(step, "skipped", dt, "auto_punch failed")
             return True
         self._read_punch_report(report)
         self.log.log(self.clip_id, step,
-                     f"{len(self.emphasis_times)} kata penekanan, "
-                     f"punch diterapkan ({dt:.1f} dtk)")
+                     f"{len(self.emphasis_times)} emphasis words, "
+                     f"punches applied ({dt:.1f} s)")
         self._mark(step, "done", dt, f"{len(self.emphasis_times)} punch",
                    outputs=[("video", out), ("json", report)])
         self.cur = out
@@ -1153,20 +1153,20 @@ class ClipRunner:
         self.emphasis_times = [p for p in rep.get("punches", [])]
 
     def step_reframe(self):
-        """Hitung parameter layout (BUKAN render — lihat docstring modul).
+        """Compute layout parameters (NOT rendering — see module docstring).
 
-        Tracking YuNet via fungsi reframe.py; bila model/wajah tidak ada,
-        fallback ke crop tengah + WARN (klip tetap jalan).
+        YuNet tracking via reframe.py functions; if model/face absent,
+        fall back to a center crop + WARN (clip still proceeds).
         """
         step = "reframe"
         params_path = self.dir / "reframe.json"
         if step in self.ctx["skip_steps"]:
-            self.log.log(self.clip_id, step, "dilewati (--skip-steps)")
+            self.log.log(self.clip_id, step, "skipped (--skip-steps)")
             self._mark(step, "skipped", detail="--skip-steps")
             self.summary["reframe"] = self._default_reframe_params()
             return True
         if self._step_done(step, [("json", params_path)]):
-            self.log.log(self.clip_id, step, "resume: lewati")
+            self.log.log(self.clip_id, step, "resume: skipping")
             self._mark(step, "skipped", detail="resume")
             try:
                 self.summary["reframe"] = json.loads(
@@ -1188,7 +1188,7 @@ class ClipRunner:
         layout = self._resolve_layout()
         return {"layout": layout, "face_crop": None, "crop_x": 656,
                 "top_crop": None, "bot_crop": None,
-                "detail": "default (tanpa tracking)",
+                "detail": "default (no tracking)",
                 "tracked": False}
 
     def _resolve_layout(self):
@@ -1207,34 +1207,34 @@ class ClipRunner:
         layout = self._resolve_layout()
         params = {"layout": layout, "face_crop": None, "crop_x": 656,
                   "top_crop": None, "bot_crop": None,
-                  "detail": "fallback: crop tengah (tanpa tracking)",
+                  "detail": "fallback: center crop (no tracking)",
                   "tracked": False}
         try:
             refr = load_module("reframe_mod", SCRIPTS / "reframe.py")
             info = refr.ffprobe_info(str(self.cur))
             model = refr.find_model()
             if not model:
-                params["detail"] = ("fallback: model YuNet tidak ditemukan "
-                                    "(~/.cache/clip-agent-skills/) — crop tengah")
+                params["detail"] = ("fallback: YuNet model not found "
+                                    "(~/.cache/clip-agent-skills/) — center crop")
                 return params
             track = refr.sample_track(str(self.cur), model, 1.0)
             faces = [p["face"] for p in track if p.get("face")]
             if not faces:
-                params["detail"] = ("fallback: tidak ada wajah terdeteksi "
-                                    "— crop tengah")
+                params["detail"] = ("fallback: no face detected "
+                                    "— center crop")
                 return params
             w, h = info["w"], info["h"]
             if layout in ("v3-split", "pip"):
                 face = refr.pick_facecam(faces, h)
                 params["face_crop"] = refr.face_crop(face, w, h, 858, 540)
-                params["detail"] = (f"facecam terdeteksi "
-                                    f"({len(faces)} sampel berwajah) -> "
+                params["detail"] = (f"facecam detected "
+                                    f"({len(faces)} samples with faces) -> "
                                     f"{params['face_crop']}")
             elif layout == "vertical-crop":
                 med = sorted(faces, key=lambda f: f["x"])[len(faces) // 2]
                 cx = med["x"] + med["w"] / 2
                 params["crop_x"] = int(max(0, min(w - 608, cx - 304)))
-                params["detail"] = (f"subjek terdeteksi (cx {cx:.0f}) -> "
+                params["detail"] = (f"subject detected (cx {cx:.0f}) -> "
                                     f"crop-x {params['crop_x']}")
             elif layout == "split-bagi-dua":
                 all_faces = [f for p in track for f in p.get("all", [])]
@@ -1246,19 +1246,19 @@ class ClipRunner:
                                 key=lambda f: f["score"])
                     params["top_crop"] = refr.face_crop(top_f, w, h, 1080, 960)
                     params["bot_crop"] = refr.face_crop(bot_f, w, h, 1080, 960)
-                    params["detail"] = "2 pembicara terdeteksi (cluster-x)"
+                    params["detail"] = "2 speakers detected (cluster-x)"
                 elif len(clusters) == 1:
                     f1 = max(clusters[0]["faces"],
                              key=lambda f: f["score"])
                     params["top_crop"] = refr.face_crop(f1, w, h, 1080, 960)
-                    params["detail"] = "1 pembicara — panel bawah default"
+                    params["detail"] = "1 speaker — bottom panel default"
             params["tracked"] = True
             (self.dir / "reframe_track.json").write_text(
                 json.dumps({"model": model, "track": track, "info": info},
                            ensure_ascii=False, indent=2, default=str),
                 encoding="utf-8")
-        except Exception as e:  # noqa: BLE001 — tracking tidak boleh fatal
-            params["detail"] = (f"fallback: tracking gagal ({e}) — crop tengah")
+        except Exception as e:  # noqa: BLE001 — tracking must not be fatal
+            params["detail"] = (f"fallback: tracking failed ({e}) — center crop")
         return params
 
     def step_caption(self):
@@ -1266,17 +1266,17 @@ class ClipRunner:
         out = self.dir / "clip.ass"
         if not self.words_path:
             self.log.log(self.clip_id, step,
-                         "dilewati: tanpa kata (tidak ada transkripsi)")
-            self._mark(step, "skipped", detail="tanpa kata")
+                         "skipped: no words (no transcription)")
+            self._mark(step, "skipped", detail="no words")
             self.summary["ass"] = None
             return True
         if self._step_done(step, [("ass", out)]):
-            self.log.log(self.clip_id, step, "resume: lewati")
+            self.log.log(self.clip_id, step, "resume: skipping")
             self._mark(step, "skipped", detail="resume")
             self.summary["ass"] = str(out)
             return True
-        # Bila timeline berubah dan punch tidak jalan (mis. di-skip),
-        # transkripsi final tetap harus dibuat di sini.
+        # If the timeline changed and punch did not run (e.g. skipped),
+        # the final transcription must still be made here.
         if self.timeline_changed and self.words_path.name != "words_final.json" \
                 and "transcribe-final" not in self.summary["steps"]:
             words2, n2 = self._transcribe("transcribe-final", self.cur,
@@ -1293,12 +1293,12 @@ class ClipRunner:
             cmd += ["--preset", self.ctx["preset"]]
         rc, dt, _ = self.run_cmd(step, cmd)
         if rc != 0 or not valid_ass(out):
-            return self._fail(step, f"make_ass.py gagal (rc={rc}); "
-                              "lihat logs/caption.log")
+            return self._fail(step, f"make_ass.py failed (rc={rc}); "
+                              "see logs/caption.log")
         self.log.log(self.clip_id, step,
                      f"{out.name} preset={self.ctx['preset_resolved']} "
                      f"(platform={self.ctx['platform']}, "
-                     f"{self.words_count} kata, {dt:.1f} dtk)")
+                     f"{self.words_count} words, {dt:.1f} s)")
         self._mark(step, "done", dt, f"preset={self.ctx['preset_resolved']}",
                    outputs=[("ass", out)])
         self.summary["ass"] = str(out)
@@ -1308,7 +1308,7 @@ class ClipRunner:
         step = "render"
         out = self.dir / "rendered.mp4"
         if self._step_done(step, [("video", out)]):
-            self.log.log(self.clip_id, step, "resume: lewati")
+            self.log.log(self.clip_id, step, "resume: skipping")
             self._mark(step, "skipped", detail="resume")
             self.cur = out
             return True
@@ -1334,12 +1334,12 @@ class ClipRunner:
         rc, dt, _ = self.run_cmd(step, cmd)
         self.render_seconds = dt
         if rc != 0 or not valid_video(out):
-            return self._fail(step, f"render_clip.sh gagal (rc={rc}); "
-                              "lihat logs/render.log")
+            return self._fail(step, f"render_clip.sh failed (rc={rc}); "
+                              "see logs/render.log")
         self.log.log(self.clip_id, step,
-                     f"{out.name} 1080x1920 ({ffprobe_duration(out):.2f} dtk, "
-                     f"render {dt:.1f} dtk)")
-        self._mark(step, "done", dt, f"render {dt:.1f} dtk",
+                     f"{out.name} 1080x1920 ({ffprobe_duration(out):.2f} s, "
+                     f"render {dt:.1f} s)")
+        self._mark(step, "done", dt, f"render {dt:.1f} s",
                    outputs=[("video", out)])
         self.summary["render_seconds"] = round(dt, 2)
         self.cur = out
@@ -1349,12 +1349,12 @@ class ClipRunner:
         step = "loop"
         mode = self.ctx["loop_mode"]
         if mode == "none":
-            self.log.log(self.clip_id, step, "dilewati (loop tidak diminta)")
+            self.log.log(self.clip_id, step, "skipped (loop not requested)")
             self._mark(step, "skipped", detail="--loop-mode none")
             return True
         out = self.dir / "looped.mp4"
         if self._step_done(step, [("video", out)]):
-            self.log.log(self.clip_id, step, "resume: lewati")
+            self.log.log(self.clip_id, step, "resume: skipping")
             self._mark(step, "skipped", detail="resume")
             self.cur = out
             return True
@@ -1366,9 +1366,9 @@ class ClipRunner:
         rc, dt, _ = self.run_cmd(step, cmd)
         if rc != 0 or not valid_video(out):
             self.log.log(self.clip_id, step,
-                         f"PERINGATAN: loop_ending.py gagal (rc={rc}) — "
-                         "lanjut tanpa loop; lihat logs/loop.log")
-            self._mark(step, "skipped", dt, "loop gagal")
+                         f"WARNING: loop_ending.py failed (rc={rc}) — "
+                         "continuing without loop; see logs/loop.log")
+            self._mark(step, "skipped", dt, "loop failed")
             return True
         self.log.log(self.clip_id, step, f"loop {mode} -> {out.name}")
         self._mark(step, "done", dt, outputs=[("video", out)])
@@ -1379,21 +1379,21 @@ class ClipRunner:
         step = "loudnorm"
         out = self.dir / "final.mp4"
         if self._step_done(step, [("video", out)]):
-            self.log.log(self.clip_id, step, "resume: lewati")
+            self.log.log(self.clip_id, step, "resume: skipping")
             self._mark(step, "skipped", detail="resume")
             self.cur = out
             return True
         enc = self.ctx["config"]["encoding"]
-        # loudnorm.sh menegakkan batas pengiriman (TP <= true_peak_db) pada
-        # output SETELAH encode AAC — dan AAC menaikkan TP ~0,3 dB
-        # (perangkap loudnorm.sh: TP=-1 -> terukur -0,73). Karena itu
-        # terusan --tp ke script = batas - 0,5 dB; true_peak_db di config
-        # tetap berarti BATAS pengiriman (-1,0 dBTP).
-        # RETRY: sebagian audio (mis. konten HF kuat ~12 kHz di fixture A3)
-        # punya overshoot TP jauh di atas 0,3 dB — output TP bisa +1,29
-        # dBTP walau --tp -1,5. Bila verifikasi gagal karena TRUE PEAK
-        # (bukan loudness), ulangi dengan --tp 1 dB lebih rendah, maks
-        # 3 kali (lantai -6 dB); tiap percobaan dicatat di log.
+        # loudnorm.sh enforces the delivery limit (TP <= true_peak_db) on the
+        # output AFTER AAC encoding — and AAC raises TP ~0.3 dB
+        # (loudnorm.sh trap: TP=-1 -> measured -0.73). So the
+        # --tp passed to the script = limit - 0.5 dB; true_peak_db in config
+        # still means the DELIVERY LIMIT (-1.0 dBTP).
+        # RETRY: some audio (e.g. strong HF content ~12 kHz in fixture A3)
+        # has TP overshoot far above 0.3 dB — output TP can be +1.29
+        # dBTP even at --tp -1.5. If verification fails on TRUE PEAK
+        # (not loudness), retry with --tp 1 dB lower, max
+        # 3 times (floor -6 dB); each attempt is logged.
         tp_arg = round(float(enc["true_peak_db"]) - 0.5, 2)
         last_rc, last_dt = 1, 0.0
         for attempt in range(4):
@@ -1409,25 +1409,25 @@ class ClipRunner:
                 log_text = Path(log_path).read_text(encoding="utf-8")
             except OSError:
                 log_text = ""
-            if "true peak terukur" not in log_text or attempt == 3:
+            if "measured true peak" not in log_text or attempt == 3:
                 break
-            # Simpan log percobaan yang gagal (run_cmd menimpa logs/loudnorm.log).
+            # Save the failed attempt's log (run_cmd overwrites logs/loudnorm.log).
             try:
                 shutil.copyfile(log_path, self.logs_dir /
                                 f"loudnorm-attempt{attempt + 1}.log")
             except OSError:
                 pass
             self.log.log(self.clip_id, step,
-                         f"PERINGATAN: verifikasi TP gagal (--tp {tp_arg}) — "
-                         f"coba lagi dengan --tp {tp_arg - 1.0}")
+                         f"WARNING: TP verification failed (--tp {tp_arg}) — "
+                         f"retrying with --tp {tp_arg - 1.0}")
             tp_arg = round(tp_arg - 1.0, 2)
         if last_rc != 0 or not valid_video(out):
-            return self._fail(step, f"loudnorm.sh gagal (rc={last_rc}) "
-                              "setelah retry --tp — lihat logs/loudnorm.log")
+            return self._fail(step, f"loudnorm.sh failed (rc={last_rc}) "
+                              "after --tp retries — see logs/loudnorm.log")
         self.log.log(self.clip_id, step,
-                     f"{out.name} ({last_dt:.1f} dtk; target "
-                     f"{enc['target_lufs']} LUFS, batas TP "
-                     f"{enc['true_peak_db']} dBTP, --tp script {tp_arg} dB)")
+                     f"{out.name} ({last_dt:.1f} s; target "
+                     f"{enc['target_lufs']} LUFS, TP limit "
+                     f"{enc['true_peak_db']} dBTP, script --tp {tp_arg} dB)")
         self._mark(step, "done", dt, outputs=[("video", out)])
         self.cur = out
         self.summary["final"] = str(out)
@@ -1439,7 +1439,7 @@ class ClipRunner:
         qa_dir.mkdir(parents=True, exist_ok=True)
         report = qa_dir / "final_qa_report.json"
         if self._step_done(step, [("json", report)]):
-            self.log.log(self.clip_id, step, "resume: lewati")
+            self.log.log(self.clip_id, step, "resume: skipping")
             self._mark(step, "skipped", detail="resume")
             try:
                 self.summary["qa_verdict"] = json.loads(
@@ -1448,9 +1448,9 @@ class ClipRunner:
                 pass
             return self.summary.get("qa_verdict") in ("PASS",
                                                       "PASS_WITH_WARNINGS")
-        # moments.json per-klip: start=0, end=durasi final — supaya
-        # check_moments membandingkan window yang benar (bukan window
-        # sumber yang sudah dipotong dead-air/hook).
+        # Per-clip moments.json: start=0, end=final duration — so
+        # check_moments compares the right window (not the source window
+        # already cut by dead-air/hook).
         final_dur = ffprobe_duration(self.cur)
         moments_clip = dict(self.moment)
         moments_clip["start"], moments_clip["end"] = 0.0, round(final_dur, 3)
@@ -1490,17 +1490,17 @@ class ClipRunner:
         self.summary["qa_report"] = str(report)
         if verdict == "PASS_WITH_WARNINGS" \
                 and qcfg.get("fail_on_warn"):
-            return self._fail(step, "qa_check PASS_WITH_WARNINGS tapi "
-                              "qa.fail_on_warn=true — anggap gagal; "
-                              f"lihat {report}")
+            return self._fail(step, "qa_check PASS_WITH_WARNINGS but "
+                              "qa.fail_on_warn=true — treating as failed; "
+                              f"see {report}")
         if verdict in ("PASS", "PASS_WITH_WARNINGS"):
             self.log.log(self.clip_id, step,
-                         f"{verdict} ({dt:.1f} dtk; laporan {report.name})")
+                         f"{verdict} ({dt:.1f} s; report {report.name})")
             self._mark(step, "done", dt, verdict,
                        outputs=[("json", report)])
             return True
         return self._fail(step, f"qa_check verdict={verdict} (rc={rc}) — "
-                          f"perbaiki item FAIL di {report} lalu --resume")
+                          f"fix the FAIL items in {report} then --resume")
 
     def step_package(self):
         step = "package"
@@ -1508,7 +1508,7 @@ class ClipRunner:
         meta_path = out_dir / "metadata.json"
         if self._step_done(step, [("json", meta_path),
                                   ("video", out_dir / "video.mp4")]):
-            self.log.log(self.clip_id, step, "resume: lewati")
+            self.log.log(self.clip_id, step, "resume: skipping")
             self._mark(step, "skipped", detail="resume")
             self.summary["package"] = str(out_dir)
             return True
@@ -1516,7 +1516,7 @@ class ClipRunner:
             up = load_module("upload_package_mod",
                              SCRIPTS / "upload_package.py")
         except (OSError, ImportError) as e:
-            return self._fail(step, f"tidak bisa impor upload_package.py: {e}")
+            return self._fail(step, f"cannot import upload_package.py: {e}")
         platforms = ((self.ctx["platform"],)
                      if self.ctx["platform"] != "auto"
                      else ("youtube", "tiktok", "instagram"))
@@ -1530,18 +1530,18 @@ class ClipRunner:
                 hashtags=self.ctx.get("hashtags"),
                 schedule=self.ctx.get("schedule") or "19:00",
                 description=self.ctx.get("description"))
-        except Exception as e:  # noqa: BLE001 — laporkan, jangan traceback mentah
-            return self._fail(step, f"build_package() gagal: {e}")
+        except Exception as e:  # noqa: BLE001 — report, no raw traceback
+            return self._fail(step, f"build_package() failed: {e}")
         self.log.log(self.clip_id, step,
-                     f"paket upload di {out_dir} "
-                     f"(file: {', '.join(result['files'])})")
+                     f"upload package at {out_dir} "
+                     f"(files: {', '.join(result['files'])})")
         self._mark(step, "done", 0.0, str(out_dir),
                    outputs=[("json", meta_path),
                             ("video", out_dir / "video.mp4")])
         self.summary["package"] = str(out_dir)
         return True
 
-    # -- orkestrasi ----------------------------------------------------
+    # -- orchestration -------------------------------------------------
     def run(self):
         t0 = time.monotonic()
         order = [("fetch", self.step_fetch),
@@ -1565,11 +1565,11 @@ class ClipRunner:
                 if not fn():
                     ok = False
                     break
-            except Exception as e:  # noqa: BLE001 — satu klip gagal != crash
+            except Exception as e:  # noqa: BLE001 — one clip failing != crash
                 self._fail(name, f"exception: {e}")
                 ok = False
                 break
-        # A/V sync final (kriteria lulus §5.2): selisih stream video/audio.
+        # Final A/V sync (§5.2 pass criterion): video/audio stream difference.
         final = self.dir / "final.mp4"
         av_diff, vdur = (None, 0.0)
         if valid_video(final):
@@ -1583,9 +1583,9 @@ class ClipRunner:
             self.summary["av_sync_method"] = "decoded"
             self.summary["final_duration_sec"] = round(vdur, 3)
             self.log.log(self.clip_id, "av-sync",
-                         f"selisih durasi ter-decode video/audio {av_diff} dtk "
-                         f"(toleransi 1 frame + 0,02 = {tol:.3f}) — "
-                         f"{'OK' if self.summary['av_sync_ok'] else 'GAGAL'}")
+                         f"decoded video/audio duration difference {av_diff} s "
+                         f"(tolerance 1 frame + 0.02 = {tol:.3f}) — "
+                         f"{'OK' if self.summary['av_sync_ok'] else 'FAILED'}")
         self.summary["status"] = "ok" if ok else "failed"
         self.summary["words_count"] = self.words_count
         self.summary["words_path"] = (str(self.words_path)
@@ -1601,14 +1601,14 @@ class ClipRunner:
                 except OSError:
                     pass
             self.log.log(self.clip_id, "clipkit",
-                         "file antara dihapus (keep_intermediates=false; "
-                         "final.mp4 + logs + qa + paket tetap ada)")
+                         "intermediates deleted (keep_intermediates=false; "
+                         "final.mp4 + logs + qa + package kept)")
         (self.dir / "summary.json").write_text(
             json.dumps(self.summary, ensure_ascii=False, indent=2),
             encoding="utf-8")
         self.log.log(self.clip_id, "clipkit",
-                     f"selesai: status={self.summary['status']} "
-                     f"({self.summary['total_seconds']} dtk)")
+                     f"done: status={self.summary['status']} "
+                     f"({self.summary['total_seconds']} s)")
         return ok
 
 
@@ -1617,40 +1617,40 @@ class ClipRunner:
 # ---------------------------------------------------------------------------
 
 def load_moments(path):
-    """Baca moments.json; validasi minimal. Kembalikan (data, moments)."""
+    """Read moments.json; minimal validation. Returns (data, moments)."""
     if not os.path.exists(path):
-        raise ValueError(f"moments.json tidak ditemukan: {path}")
+        raise ValueError(f"moments.json not found: {path}")
     try:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as e:
-        raise ValueError(f"moments.json tidak valid ({path}): {e}")
+        raise ValueError(f"invalid moments.json ({path}): {e}")
     moments = data.get("moments") if isinstance(data, dict) else None
     if not isinstance(moments, list) or not moments:
         raise ValueError(
-            f"moments.json {path}: butuh list 'moments' tidak kosong "
-            "(skema youtube-clipping: video_id, moments[] dengan "
+            f"moments.json {path}: needs a non-empty 'moments' list "
+            "(youtube-clipping schema: video_id, moments[] with "
             "start/end/score/alasan/hook/layout/risiko_hak_cipta)")
     for i, m in enumerate(moments):
         if not isinstance(m, dict):
-            raise ValueError(f"moments.json: moments[{i}] bukan object")
+            raise ValueError(f"moments.json: moments[{i}] is not an object")
         for k in ("start", "end"):
             if not _is_num(m.get(k)):
                 raise ValueError(
                     f"moments.json: moments[{i}].{k} = {m.get(k)!r} "
-                    f"(diharapkan: angka detik)")
+                    f"(expected: seconds number)")
         if not m["end"] > m["start"]:
             raise ValueError(
-                f"moments.json: moments[{i}] end ({m['end']}) harus > start "
+                f"moments.json: moments[{i}] end ({m['end']}) must be > start "
                 f"({m['start']})")
         if m["end"] - m["start"] < 1:
             raise ValueError(
-                f"moments.json: moments[{i}] durasi "
-                f"{m['end'] - m['start']:.2f} dtk < 1 dtk")
+                f"moments.json: moments[{i}] duration "
+                f"{m['end'] - m['start']:.2f} s < 1 s")
     return data, moments
 
 
 def run_find_moments(ctx):
-    """Hasilkan moments.json via find_moments.py (flag --find-moments)."""
+    """Generate moments.json via find_moments.py (--find-moments flag)."""
     out = Path(ctx["out_dir"]) / "moments.json"
     cmd = [sys.executable, str(FIND_MOMENTS), "--url", ctx["url"],
            "--out", str(out)]
@@ -1664,24 +1664,24 @@ def run_find_moments(ctx):
     print(f"[clipkit] [find-moments] $ {' '.join(cmd)}", flush=True)
     proc = subprocess.run(cmd, env=script_env(), text=True)
     if proc.returncode != 0 or not valid_json(out):
-        raise ValueError("find_moments.py gagal — buat moments.json manual "
-                         "(lihat youtube-clipping) lalu jalankan lagi")
+        raise ValueError("find_moments.py failed — create moments.json manually "
+                         "(see youtube-clipping) then run again")
     return out
 
 
 def build_plan(ctx, moments):
-    """Rencana eksekusi (untuk --dry-run): list dict per klip."""
+    """Execution plan (for --dry-run): list of dicts per clip."""
     plan = []
     for i, m in enumerate(moments):
         clip_id = slug(m.get("id") or f"{ctx['video_id']}-{i:02d}")
         steps = []
         for name in STEPS:
             if name in ctx["skip_steps"]:
-                steps.append(f"{name} (dilewati --skip-steps)")
+                steps.append(f"{name} (skipped --skip-steps)")
             elif name == "loop" and ctx["loop_mode"] == "none":
-                steps.append("loop (dilewati — tidak diminta)")
+                steps.append("loop (skipped — not requested)")
             elif name == "caption" and ctx.get("no_words_note"):
-                steps.append(f"{name} (dilewati bila tanpa kata)")
+                steps.append(f"{name} (skipped if no words)")
             else:
                 steps.append(name)
         plan.append({"clip_id": clip_id, "moment_index": i,
@@ -1696,68 +1696,68 @@ def build_plan(ctx, moments):
 def build_parser():
     ap = argparse.ArgumentParser(
         prog="clipkit.py",
-        description="Orkestrator pipeline clip-production: satu perintah "
-                    "dari URL/moments.json menjadi klip final + paket upload.")
+        description="clip-production pipeline orchestrator: one command "
+                    "from URL/moments.json to final clip + upload package.")
     ap.add_argument("--moments", default=None,
-                    help="moments.json (youtube-clipping). Wajib kecuali "
+                    help="moments.json (youtube-clipping). Required unless "
                          "--find-moments.")
     ap.add_argument("--moment-index", type=int, default=0,
-                    help="indeks momen yang diproses (default 0)")
+                    help="moment index to process (default 0)")
     ap.add_argument("--all", action="store_true",
-                    help="batch: proses SEMUA momen di moments.json "
-                         "(berurutan, concurrency 1)")
+                    help="batch: process ALL moments in moments.json "
+                         "(sequential, concurrency 1)")
     ap.add_argument("--source", default=None,
-                    help="file video lokal (pengganti --url; untuk uji "
-                         "lokal / fixture)")
+                    help="local video file (instead of --url; for local "
+                         "tests / fixtures)")
     ap.add_argument("--url", default=None,
-                    help="URL video/stream YouTube (diunduh fetch_source.sh)")
+                    help="YouTube video/stream URL (downloaded by fetch_source.sh)")
     ap.add_argument("--out-dir", default=None,
-                    help="folder output (default: pipeline.workdir di config)")
+                    help="output folder (default: pipeline.workdir in config)")
     ap.add_argument("--config", default=None,
-                    help="config.yaml (skema: config.schema.yaml)")
+                    help="config.yaml (schema: config.schema.yaml)")
     ap.add_argument("--style", default=None, choices=list(STYLE_NAMES),
-                    help="preset gaya editing-advanced (memilih layout "
-                         "default + preset caption; default dari config)")
+                    help="editing-advanced style preset (picks default layout "
+                         "+ caption preset; default from config)")
     ap.add_argument("--platform", default="auto", choices=list(PLATFORMS),
-                    help="target platform (D6): shorts -> preset "
-                         "shorts-only; tiktok/reels/auto -> cross-post")
+                    help="target platform (D6): shorts -> shorts-only "
+                         "preset; tiktok/reels/auto -> cross-post")
     ap.add_argument("--preset", default=None, choices=list(CAPTION_PRESETS),
-                    help="preset caption eksplisit (menang atas --platform)")
+                    help="explicit caption preset (wins over --platform)")
     ap.add_argument("--layout", default=None,
-                    help="layout paksa (v3-split|vertical-crop|split-bagi-dua|"
-                         "blur-bg|pip; menang atas momen/style/config)")
+                    help="forced layout (v3-split|vertical-crop|split-bagi-dua|"
+                         "blur-bg|pip; wins over moment/style/config)")
     ap.add_argument("--whisper-model", default=None, choices=list(WHISPER_MODELS),
-                    help="model Whisper (default config: small = acuan timing)")
+                    help="Whisper model (config default: small = timing reference)")
     ap.add_argument("--language", default=None,
-                    help="kode bahasa transkripsi (en/id/dll; kosong = auto)")
+                    help="transcription language code (en/id/etc; empty = auto)")
     ap.add_argument("--encoding", default=None, choices=("crf", "bitrate"),
-                    help="encoding render (bitrate = target resmi YouTube)")
+                    help="render encoding (bitrate = official YouTube target)")
     ap.add_argument("--campaign", default=None, choices=list(CAMPAIGNS),
-                    help="campaign Whop untuk cek kepatuhan qa_check")
+                    help="Whop campaign for qa_check compliance checks")
     ap.add_argument("--find-moments", action="store_true",
-                    help="hasilkan moments.json dulu via find_moments.py "
-                         "(butuh --url)")
+                    help="generate moments.json first via find_moments.py "
+                         "(needs --url)")
     ap.add_argument("--skip-steps", default="",
-                    help="langkah opsional yang dilewati, dipisah koma "
+                    help="optional steps to skip, comma-separated "
                          "(deadair,hook,punch,reframe,loop)")
     ap.add_argument("--loop-mode", default="none",
                     choices=("none", "crossfade", "closing-line"),
                     help="loop ending (default none)")
     ap.add_argument("--loop-text", default=None,
-                    help="kalimat penutup (mode closing-line)")
-    ap.add_argument("--title", default=None, help="judul paket upload")
+                    help="closing line (closing-line mode)")
+    ap.add_argument("--title", default=None, help="upload package title")
     ap.add_argument("--description", default=None,
-                    help="deskripsi paket upload")
+                    help="upload package description")
     ap.add_argument("--hashtags", default=None,
-                    help="hashtag paket upload, dipisah koma")
+                    help="upload package hashtags, comma-separated")
     ap.add_argument("--schedule", default=None,
-                    help="jadwal posting WIB (default 19:00)")
+                    help="WIB posting schedule (default 19:00)")
     ap.add_argument("--dry-run", action="store_true",
-                    help="tampilkan rencana tanpa eksekusi")
+                    help="show the plan without executing")
     ap.add_argument("--resume", action="store_true",
-                    help="lewati langkah yang sudah selesai + valid")
+                    help="skip finished + valid steps")
     ap.add_argument("--version", action="store_true",
-                    help="tampilkan versi dan keluar")
+                    help="show version and exit")
     return ap
 
 
@@ -1776,7 +1776,7 @@ def main(argv=None):
         print(f"ERROR: {e}", file=sys.stderr)
         return 2
     for w in config_warnings:
-        print(f"PERINGATAN: {w}", file=sys.stderr)
+        print(f"WARNING: {w}", file=sys.stderr)
     if args.style is None:
         args.style = config["styles"].get("default")
     style = None
@@ -1787,7 +1787,7 @@ def main(argv=None):
         except ValueError as e:
             print(f"ERROR: {e}", file=sys.stderr)
             return 2
-    # Preset caption akhir: style -> config -> platform (D6); --preset menang.
+    # Final caption preset: style -> config -> platform (D6); --preset wins.
     preset_arg = args.preset or config["caption"].get("preset")
     try:
         preset_resolved = resolve_preset(preset_arg, args.platform)
@@ -1800,14 +1800,14 @@ def main(argv=None):
     skip_steps = {s.strip() for s in args.skip_steps.split(",") if s.strip()}
     bad_skip = skip_steps - set(SKIPPABLE)
     if bad_skip:
-        print(f"ERROR: --skip-steps tidak boleh berisi {sorted(bad_skip)} "
-              f"(hanya boleh: {sorted(SKIPPABLE)})", file=sys.stderr)
+        print(f"ERROR: --skip-steps must not contain {sorted(bad_skip)} "
+              f"(only allowed: {sorted(SKIPPABLE)})", file=sys.stderr)
         return 2
     if not args.source and not args.url:
-        print("ERROR: beri --source FILE atau --url URL", file=sys.stderr)
+        print("ERROR: give --source FILE or --url URL", file=sys.stderr)
         return 2
     if args.source and args.url:
-        print("ERROR: --source dan --url tidak boleh dipakai bersamaan",
+        print("ERROR: --source and --url must not be used together",
               file=sys.stderr)
         return 2
 
@@ -1839,7 +1839,7 @@ def main(argv=None):
     moments_path = args.moments
     if args.find_moments:
         if not args.url:
-            print("ERROR: --find-moments butuh --url", file=sys.stderr)
+            print("ERROR: --find-moments needs --url", file=sys.stderr)
             return 2
         try:
             moments_path = str(run_find_moments(ctx))
@@ -1847,7 +1847,7 @@ def main(argv=None):
             print(f"ERROR: {e}", file=sys.stderr)
             return 2
     if not moments_path:
-        print("ERROR: beri --moments FILE atau --find-moments --url URL",
+        print("ERROR: give --moments FILE or --find-moments --url URL",
               file=sys.stderr)
         return 2
     try:
@@ -1861,31 +1861,31 @@ def main(argv=None):
     indices = list(range(len(moments))) if args.all else [args.moment_index]
     for i in indices:
         if not 0 <= i < len(moments):
-            print(f"ERROR: --moment-index {i} di luar 0..{len(moments) - 1}",
+            print(f"ERROR: --moment-index {i} outside 0..{len(moments) - 1}",
                   file=sys.stderr)
             return 2
     selected = [moments[i] for i in indices]
 
-    # --- header rencana ---
+    # --- plan header ---
     print(f"clipkit {VERSION} — config: {config_label}")
     print(f"  style: {args.style or '-'} "
-          f"(preset caption: {preset_resolved}, platform: {args.platform})")
-    print(f"  sumber: {args.source or args.url}")
+          f"(caption preset: {preset_resolved}, platform: {args.platform})")
+    print(f"  source: {args.source or args.url}")
     print(f"  out-dir: {out_dir} | momen: "
-          f"{[i for i in indices]} dari {len(moments)}")
+          f"{[i for i in indices]} of {len(moments)}")
     if args.dry_run:
         plan = build_plan(ctx, selected)
-        print("DRY-RUN — rencana (tidak ada yang dieksekusi):")
+        print("DRY-RUN — plan (nothing executed):")
         for item in plan:
             print(f"  [{item['clip_id']}] window {item['window'][0]}-"
-                  f"{item['window'][1]} dtk ({item['duration']} dtk), "
+                  f"{item['window'][1]} s ({item['duration']} s), "
                   f"layout={item['layout']}")
-            print(f"    langkah: {' -> '.join(item['steps'])}")
-        print("  perintah per langkah dicatat di <clip-dir>/logs/ saat "
-              "jalan nyata; resume memakai <clip-dir>/state.json.")
+            print(f"    steps: {' -> '.join(item['steps'])}")
+        print("  per-step commands are recorded in <clip-dir>/logs/ during "
+              "real runs; resume uses <clip-dir>/state.json.")
         return 0
 
-    # --- batch berurutan (concurrency 1 — RAM ketat) ---
+    # --- sequential batch (concurrency 1 — tight RAM) ---
     results = []
     for moment, idx in zip(selected, indices):
         runner = ClipRunner(ctx, moment, idx)
@@ -1907,19 +1907,19 @@ def main(argv=None):
     (out_dir / "run_summary.json").write_text(
         json.dumps(run_summary, ensure_ascii=False, indent=2),
         encoding="utf-8")
-    print(f"\nclipkit selesai ({run_summary['total_seconds']} dtk):")
+    print(f"\nclipkit done ({run_summary['total_seconds']} s):")
     for r in results:
         print(f"  [{r['clip_id']}] status={r['status']} "
-              f"qa={r['qa_verdict']} render={r['render_seconds']} dtk "
-              f"av_diff={r['av_diff_sec']} dtk "
-              f"(sync={'OK' if r['av_sync_ok'] else 'GAGAL'}) "
+              f"qa={r['qa_verdict']} render={r['render_seconds']} s "
+              f"av_diff={r['av_diff_sec']} s "
+              f"(sync={'OK' if r['av_sync_ok'] else 'FAILED'}) "
               f"-> {r['final'] or '-'}")
-    print(f"  ringkasan: {out_dir / 'run_summary.json'}")
+    print(f"  summary: {out_dir / 'run_summary.json'}")
     failed = [r for r in results if r["status"] != "ok"]
     if failed:
-        print(f"GAGAL: {len(failed)} dari {len(results)} klip — "
-              "lihat <clip-dir>/clipkit.log + summary.json; "
-              "perbaiki lalu jalankan lagi dengan --resume.",
+        print(f"FAILED: {len(failed)} of {len(results)} clips — "
+              "see <clip-dir>/clipkit.log + summary.json; "
+              "fix then rerun with --resume.",
               file=sys.stderr)
         return 1
     return 0

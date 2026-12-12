@@ -1,17 +1,17 @@
 name: storytelling
 version: 1
-description: "Storytelling / proses: visual yang bercerita, teks minimal, caption di ruang kosong, reveal progresif."
+description: "Storytelling / process: visuals tell the story, minimal text, captions in empty space, progressive reveal."
 content_type: storytelling
 techniques:
   - id: l
     name: dynamic-caption
-    when: selalu — caption tengah di ruang kosong yang direncanakan, bukan menutupi subjek
+    when: always — center captions in planned empty space, never covering the subject
   - id: c
     name: b-roll-cutaway
-    when: tiap kata benda/konsep yang bisa divisualkan (satu shot per ide)
+    when: every visualizable noun/concept (one shot per idea)
   - id: k
     name: grow-effect
-    when: reveal progresif / zoom-out di payoff akhir
+    when: progressive reveal / zoom-out at the final payoff
 caption:
   style: minimal
   font: Montserrat ExtraBold
@@ -42,7 +42,7 @@ fonts:
   headline: Montserrat ExtraBold
   body: Montserrat ExtraBold
 notes:
-  - "Teks minimal: 2-3 kata per baris, hanya kata kunci — visual yang membawa cerita (storytelling-3d §7.7)."
-  - "Satu shot per ide; struktur problem -> solusi -> eskalasi (storytelling-3d §7.5)."
-  - "Karaoke = ganti warna SAJA; tanpa blink/pop-in (aturan repo)."
-  - "Pacing lebih lambat dari listicle — tapi shot diam tetap maks 3 dtk (gerakan kamera/zoom dihitung sebagai perubahan visual)."
+  - "Minimal text: 2-3 words per line, keywords only — visuals carry the story (storytelling-3d section 7.7)."
+  - "One shot per idea; problem -> solution -> escalation structure (storytelling-3d section 7.5)."
+  - "Karaoke = color change ONLY; no blink/pop-in (repo rule)."
+  - "Slower pacing than listicle — but static shots still max 3s (camera movement/zoom counts as a visual change)."

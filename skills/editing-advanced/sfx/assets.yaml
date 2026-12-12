@@ -1,10 +1,10 @@
-# assets.yaml — daftar aset SFX berlisensi aman (metadata lisensi per file).
-# Aturan: HANYA Pixabay + Mixkit + Freesound-CC0 (RESEARCH-2026-12 §5.2).
-# Entri di bawah ini adalah PERAN + kata kunci pencarian di library resmi —
-# status [perlu-verifikasi] sampai file spesifik diunduh, lalu isi
-# `file_url` (URL halaman file), `sha256`, dan `downloaded_at`.
-# JANGAN isi file_url dengan tebakan — hanya URL halaman yang benar-benar dibuka.
-# Lisensi diverifikasi per file; bila lisensi file bukan yang tercantum, JANGAN pakai.
+# assets.yaml — license-safe SFX asset list (per-file license metadata).
+# Rule: ONLY Pixabay + Mixkit + Freesound-CC0 (RESEARCH-2026-12 section 5.2).
+# Entries below are ROLES + search keywords for the official libraries —
+# status [perlu-verifikasi] until a specific file is downloaded, then fill
+# `file_url` (the file page URL), `sha256`, and `downloaded_at`.
+# NEVER fill file_url with a guess — only page URLs actually opened.
+# Licenses are verified per file; if a file's license is not the one listed, DO NOT use it.
 version: 1
 last_verified: 2026-12-04
 sources:
@@ -13,23 +13,23 @@ sources:
     license: Pixabay Content License
     commercial: true
     attribution_required: false
-    notes: "Tidak boleh dijual/dibagikan ulang as-is. Simpan License Certificate bila kena klaim Content ID."
+    notes: "Must not be sold/redistributed as-is. Keep the License Certificate in case of a Content ID claim."
   - name: Mixkit
     library_url: https://mixkit.co/free-sound-effects/
     license: Mixkit Free License
     commercial: true
     attribution_required: false
-    notes: "Tidak boleh di-upload ulang standalone atau didaftarkan ke Content ID."
+    notes: "Must not be re-uploaded standalone or registered with Content ID."
   - name: Freesound
     library_url: https://freesound.org/
-    license: CC0 1.0 (hanya file CC0)
+    license: CC0 1.0 (CC0 files only)
     commercial: true
     attribution_required: false
-    notes: "HANYA file CC0. CC BY-NC / Sampling+ DILARANG untuk konten monetisasi. Akun gratis diperlukan untuk unduh."
-# Peran -> kata kunci pencarian. `synth_fallback` = file hasil synth_sfx.sh bila belum ada file unduhan.
+    notes: "CC0 files ONLY. CC BY-NC / Sampling+ are BANNED for monetized content. A free account is required to download."
+# Role -> search keywords. `synth_fallback` = synth_sfx.sh output file while no download exists yet.
 assets:
   - role: whoosh
-    use: transisi whip pan / slide
+    use: whip pan / slide transitions
     search_terms: ["whoosh", "swoosh transition"]
     preferred_source: Mixkit
     synth_fallback: whoosh.wav
@@ -38,7 +38,7 @@ assets:
     sha256: null
     downloaded_at: null
   - role: swoosh
-    use: transisi lembut (blur crossfade)
+    use: soft transitions (blur crossfade)
     search_terms: ["swoosh", "soft whoosh"]
     preferred_source: Pixabay
     synth_fallback: swoosh.wav
@@ -47,7 +47,7 @@ assets:
     sha256: null
     downloaded_at: null
   - role: pop
-    use: punch / angka besar muncul
+    use: punch / big number appears
     search_terms: ["pop", "click pop"]
     preferred_source: Mixkit
     synth_fallback: pop.wav
@@ -56,7 +56,7 @@ assets:
     sha256: null
     downloaded_at: null
   - role: thump
-    use: dip / fade ke hitam; impak punchline
+    use: dip / fade to black; punchline impact
     search_terms: ["thump", "deep impact", "boom"]
     preferred_source: Pixabay
     synth_fallback: thump.wav
@@ -65,9 +65,9 @@ assets:
     sha256: null
     downloaded_at: null
   - role: hit
-    use: impak punchline (teknik (n)) — nama peran yang dipakai preset
-      style + SKILL.md; bunyinya SAMA dengan `thump` (satu file kit
-      `thump.wav`, bukan file baru — jangan sintesis hit.wav terpisah)
+    use: punchline impact (technique (n)) — the role name used by style
+      presets + SKILL.md; the sound is the SAME as `thump` (one kit file
+      `thump.wav`, not a new file — do not synthesize a separate hit.wav)
     search_terms: ["hit", "impact hit", "punch impact"]
     preferred_source: Pixabay
     synth_fallback: thump.wav
@@ -76,7 +76,7 @@ assets:
     sha256: null
     downloaded_at: null
   - role: riser
-    use: 0,6 dtk sebelum punchline
+    use: 0.6s before the punchline
     search_terms: ["riser", "build up", "tension riser"]
     preferred_source: Pixabay
     synth_fallback: riser.wav
@@ -85,7 +85,7 @@ assets:
     sha256: null
     downloaded_at: null
   - role: ding
-    use: fakta baru / notifikasi muncul
+    use: new fact / notification appears
     search_terms: ["ding", "notification bell", "chime"]
     preferred_source: Mixkit
     synth_fallback: ding.wav
@@ -94,17 +94,17 @@ assets:
     sha256: null
     downloaded_at: null
   - role: error-sting
-    use: momen seram / ejekan / glitch (matched SFX, teknik (p))
+    use: scary moment / mockery / glitch (matched SFX, technique (p))
     search_terms: ["error", "horror sting", "glitch"]
     preferred_source: Freesound
-    license_note: "Freesound: pastikan file-nya CC0 (bukan CC BY-NC)."
+    license_note: "Freesound: make sure the file is CC0 (not CC BY-NC)."
     synth_fallback: error-sting.wav
     status: perlu-verifikasi
     file_url: null
     sha256: null
     downloaded_at: null
   - role: cash-register
-    use: angka uang / harga muncul (matched SFX)
+    use: money figure / price appears (matched SFX)
     search_terms: ["cash register", "money"]
     preferred_source: Pixabay
     synth_fallback: null

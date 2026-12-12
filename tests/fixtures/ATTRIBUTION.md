@@ -1,13 +1,13 @@
-# Attribution — fixture uji clip-agent-skills v3
+# Attribution — clip-agent-skills v3 test fixtures
 
-Teks atribusi untuk tiap fixture berlisensi Creative Commons. Bila memakai
-fixture ini dalam klip uji / laporan / video turunan, cantumkan atribusi
-yang sesuai di bawah ini (nama + tautan lisensi + tautan sumber).
+Attribution text for each Creative Commons-licensed fixture. When using
+these fixtures in test clips / reports / derivative videos, include the
+matching attribution below (name + license link + source link).
 
-Semua fixture CC di bawah ini dirilis SEBELUM 1 Agustus 2025, jadi versi
-lisensinya **CC BY 3.0** (YouTube beralih CC BY 3.0 → 4.0 pada 1 Agu 2025,
-tidak retroaktif). Bukti lisensi per file: halaman Wikimedia Commons yang
-ditautkan di `manifest.yaml` (`license_proof_url`).
+All CC fixtures below were released BEFORE 1 August 2025, so their license
+version is **CC BY 3.0** (YouTube switched CC BY 3.0 → 4.0 on 1 Aug 2025,
+not retroactively). License proof per file: the Wikimedia Commons pages
+linked in `manifest.yaml` (`license_proof_url`).
 
 ## (a) Podcast / talking-head
 
@@ -26,7 +26,7 @@ ditautkan di `manifest.yaml` (`license_proof_url`).
 > Source: https://www.youtube.com/watch?v=q3h2CRhie3g
 > (via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:Interview_with_biologist_Dr_Robyn_Grant_-_Five_things_you_never_knew_about_whiskers_%E2%80%93_The_Royal_Society.webm)
 
-## (c) Musik / live performance
+## (c) Music / live performance
 
 ### C1 — Daryl Braithwaite "Love Songs" live at MEMO Music Hall
 
@@ -43,14 +43,14 @@ ditautkan di `manifest.yaml` (`license_proof_url`).
 > Source: https://www.youtube.com/watch?v=Wh1HyKEpljQ
 > (via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:Burn_-_The_Grand_Concerto_for_24_Bassoons.webm)
 
-## (b) Stream / gameplay + facecam — BUKAN CC, TIDAK ADA ATRIBUSI PUBLIK
+## (b) Stream / gameplay + facecam — NOT CC, NO PUBLIC ATTRIBUTION
 
-B1 (IShowSpeed GTA 6) dan B2 (Windah CoD) adalah materi stream komersial
-yang dipakai HANYA sebagai input uji lokal (`local_only: true` di
-`manifest.yaml`). Keduanya **tidak berlisensi bebas, tidak boleh
-di-commit, tidak boleh didistribusikan, dan klip hasilnya tidak boleh
-dipublikasikan atau disubmit ke campaign apa pun**. Pengecualian: pemilik
-repo memberi izin eksplisit (revisi D10, 4 Des 2026 01:31) agar klip
-validasi Fase 3 dari materi (b) diunggah sebagai video PRIVATE ke channel
-ClipRush Clips untuk ditonton pemilik — upload itu saja yang diizinkan,
-bukan publikasi.
+B1 (IShowSpeed GTA 6) and B2 (Windah CoD) are commercial stream material
+used ONLY as local test input (`local_only: true` in
+`manifest.yaml`). Neither is **freely licensed, may be
+committed, may be distributed, nor may resulting clips be
+published or submitted to any campaign**. Exception: the repo owner
+gave explicit permission (revision D10, 4 Dec 2026 01:31) for Phase 3
+validation clips from (b) material to be uploaded as PRIVATE videos to the
+ClipRush Clips channel for the owner to watch — only that upload is allowed,
+not publication.

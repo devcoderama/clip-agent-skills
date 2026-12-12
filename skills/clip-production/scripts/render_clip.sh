@@ -1,28 +1,28 @@
 #!/usr/bin/env bash
-# render_clip.sh — render klip vertikal 1080x1920 dari file pre-trim.
+# render_clip.sh — render a 1080x1920 vertical clip from a pre-trimmed file.
 #
-# Pipeline: input (SUDAH di-pre-trim, tanpa seeking) -> layout -> caption ASS
+# Pipeline: input (ALREADY pre-trimmed, no seeking) -> layout -> ASS caption
 #   -> H.264 High yuv420p + AAC + faststart.
-# WAJIB: render dari file bersih TANPA seeking (lihat SKILL.md Langkah 5 —
-#   output seeking menggeser subtitle). Jalankan detached bila render lama:
+# REQUIRED: render from a clean file WITHOUT seeking (see SKILL.md Step 5 —
+#   output seeking shifts subtitles). Run detached if rendering is slow:
 #   nohup ./render_clip.sh ... > render.log 2>&1 &
 #
-# Layout (lihat layouts.md — template + hasil yang diharapkan):
+# Layouts (see layouts.md — templates + expected results):
 #   v3-split | vertical-crop | split-bagi-dua | blur-bg | pip
-# Preset caption: shorts-only | cross-post (lihat references/caption-preset.md).
-# Encoding (lihat references/encoding.md — preset profesional v3):
-#   --encoding crf (default: CRF 18, preset fast) | bitrate (target
-#   resmi YouTube: 8 Mbps @<=30fps / 12 Mbps @>30fps, AAC 384k).
-#   --hwaccel auto (default): pakai h264_nvenc/vaapi/qsv bila ADA,
-#   jatuh kembali ke libx264 bila tidak (VM ini CPU-only).
+# Caption presets: shorts-only | cross-post (see references/caption-preset.md).
+# Encoding (see references/encoding.md — professional v3 preset):
+#   --encoding crf (default: CRF 18, preset fast) | bitrate (official
+#   YouTube target: 8 Mbps @<=30fps / 12 Mbps @>30fps, AAC 384k).
+#   --hwaccel auto (default): use h264_nvenc/vaapi/qsv if PRESENT,
+#   fall back to libx264 if not (this VM is CPU-only).
 #
-# Status: [teruji] 4 Des 2026 pada input sintetis 1920x1080 5 dtk
-#   (semua layout -> 1080x1920, durasi 5,015 dtk).
-#   Encoding bitrate [teruji] 4 Des 2026: input 30 fps -> -b:v 8M,
-#   terukur ~7,9 Mbps; 60 fps -> 12M; colorspace bt709 tercatat di
-#   stream; moov sebelum mdat (faststart) terverifikasi.
+# Status: [teruji] 4 Dec 2026 on synthetic 1920x1080 5 s input
+#   (all layouts -> 1080x1920, duration 5.015 s).
+#   Bitrate encoding [teruji] 4 Dec 2026: 30 fps input -> -b:v 8M,
+#   measured ~7.9 Mbps; 60 fps -> 12M; bt709 colorspace recorded in the
+#   stream; moov before mdat (faststart) verified.
 #
-# Pakai:
+# Usage:
 #   ./render_clip.sh --input clip_trim.mp4 --layout v3-split \
 #       --face-crop 858:540:0:540 --ass clip.ass --output clip_final.mp4
 #   ./render_clip.sh --input clip_trim.mp4 --layout vertical-crop \
@@ -46,15 +46,15 @@ while [ $# -gt 0 ]; do
     --encoding) ENCODING="$2"; shift 2 ;;
     --crf) CRF="$2"; shift 2 ;;
     --hwaccel) HWACCEL="$2"; shift 2 ;;
-    *) echo "Argumen tidak dikenal: $1" >&2; exit 2 ;;
+    *) echo "Unknown argument: $1" >&2; exit 2 ;;
   esac
 done
 [ -n "$INPUT" ] && [ -n "$LAYOUT" ] && [ -n "$OUT" ] || {
-  echo "Pakai: $0 --input IN --layout LAYOUT --output OUT [--ass FILE] [--encoding crf|bitrate] [--hwaccel auto|none]" >&2
+  echo "Usage: $0 --input IN --layout LAYOUT --output OUT [--ass FILE] [--encoding crf|bitrate] [--hwaccel auto|none]" >&2
   exit 2; }
 case "$ENCODING" in
   crf|bitrate) ;;
-  *) echo "Encoding tidak dikenal: $ENCODING (crf|bitrate)" >&2; exit 2 ;;
+  *) echo "Unknown encoding: $ENCODING (crf|bitrate)" >&2; exit 2 ;;
 esac
 
 case "$LAYOUT" in
@@ -63,57 +63,57 @@ case "$LAYOUT" in
   vertical-crop)
     VF="[0:v]crop=608:1080:${CROP_X}:0,scale=1080:1920,format=yuv420p" ;;
   split-bagi-dua)
-    # [draft — perlu uji klip podcast nyata] — lihat layouts.md §3.
+    # [draft — needs a real podcast clip test] — see layouts.md §3.
     VF="[0:v]split[a][b];[a]crop=${TOP_CROP},scale=1080:960[top];[b]crop=${BOT_CROP},scale=1080:960[bot];[top][bot]vstack,drawbox=x=0:y=958:w=1080:h=4:color=black@0.5:t=fill,format=yuv420p" ;;
   blur-bg)
     VF="[0:v]split[bg][fg];[bg]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,gblur=sigma=40[bg2];[fg]scale=1080:607[fg2];[bg2][fg2]overlay=(W-w)/2:(H-h)/2,format=yuv420p" ;;
   pip)
     VF="[0:v]split[g][f];[g]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920[game];[f]crop=${FACE_CROP},scale=480:270[face];[game][face]overlay=W-w-40:H-h-40,format=yuv420p" ;;
-  *) echo "Layout tidak dikenal: $LAYOUT (v3-split|vertical-crop|split-bagi-dua|blur-bg|pip)" >&2; exit 2 ;;
+  *) echo "Unknown layout: $LAYOUT (v3-split|vertical-crop|split-bagi-dua|blur-bg|pip)" >&2; exit 2 ;;
 esac
 
-# Caption ASS (bila ada): filter ass SETELAH layout, TANPA seeking.
-# Output filtergraph harus berakhir dengan label [v] untuk -map "[v]".
+# ASS caption (if present): ass filter AFTER layout, WITHOUT seeking.
+# The output filtergraph must end with the [v] label for -map "[v]".
 if [ -n "$ASS" ]; then
-  # Escape karakter khusus path ASS untuk filtergraph.
+  # Escape special characters in the ASS path for the filtergraph.
   ASS_ESC=$(printf '%s' "$ASS" | sed "s/:/\\\\:/g; s/'/\\\\'/g")
   VF="${VF},ass=${ASS_ESC}[v]"
 else
   VF="${VF}[v]"
 fi
 
-echo "Render: layout=$LAYOUT ass=${ASS:-tidak ada} encoding=$ENCODING -> $OUT"
+echo "Render: layout=$LAYOUT ass=${ASS:-none} encoding=$ENCODING -> $OUT"
 
-# --- Encoder video: hwaccel bila ADA, fallback libx264 (tidak gagal) ---
+# --- Video encoder: hwaccel if PRESENT, else libx264 (never fails) ---
 VENC="libx264"; VENC_OPTS=(-preset fast)
 if [ "$HWACCEL" = "auto" ]; then
   for CAND in h264_nvenc h264_vaapi h264_qsv; do
     if ffmpeg -hide_banner -encoders 2>/dev/null | grep -q " $CAND "; then
       VENC="$CAND"; VENC_OPTS=()
-      echo "HWAccel: memakai $CAND"
+      echo "HWAccel: using $CAND"
       break
     fi
   done
-  [ "$VENC" = "libx264" ] && echo "HWAccel: tidak ada encoder HW — fallback libx264" >&2
+  [ "$VENC" = "libx264" ] && echo "HWAccel: no HW encoder — falling back to libx264" >&2
 fi
 
-# --- Rate control: crf (default) atau bitrate resmi YouTube ---
-# bitrate: 8 Mbps bila fps sumber <=30, 12 Mbps bila >30 (RESEARCH §1.7 #4).
+# --- Rate control: crf (default) or official YouTube bitrate ---
+# bitrate: 8 Mbps if source fps <=30, 12 Mbps if >30 (RESEARCH §1.7 #4).
 if [ "$ENCODING" = "bitrate" ]; then
   FPS=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate \
     -of csv=p=0 "$INPUT" | awk -F/ '{printf "%d", ($1/$2)+0.5}')
   if [ "${FPS:-30}" -gt 30 ]; then BR="12M"; else BR="8M"; fi
   BR_N=${BR%M}
   VENC_OPTS+=(-b:v "$BR" -maxrate "$BR" -bufsize "$((BR_N * 2))M")
-  echo "Bitrate: fps=$FPS -> -b:v $BR (target resmi YouTube)"
+  echo "Bitrate: fps=$FPS -> -b:v $BR (official YouTube target)"
 else
   VENC_OPTS+=(-crf "$CRF")
 fi
 
-# --- Colorspace bt709: flag CLI -color_primaries/-color_trc DIABAIKAN
-# ffmpeg 8.1.2 (teruji: stream tetap unknown) — untuk libx264 pakai
-# -x264-params (teruji: ketiganya bt709). -colorspace tetap dipakai
-# (berfungsi) + flag CLI dipertahankan untuk encoder HW.
+# --- bt709 colorspace: CLI flags -color_primaries/-color_trc are IGNORED by
+# ffmpeg 8.1.2 (tested: stream stays unknown) — for libx264 use
+# -x264-params (tested: all three bt709). -colorspace is still used
+# (it works) + CLI flags kept for HW encoders.
 if [ "$VENC" = "libx264" ]; then
   VENC_OPTS+=(-x264-params "colorprim=bt709:transfer=bt709:colormatrix=bt709")
 fi

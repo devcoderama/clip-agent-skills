@@ -1,7 +1,7 @@
-# Aturan Campaign konten.com — Milkow, Campaign Lain, Template (§6–§8)
+# konten.com Campaign Rules — Milkow, Other Campaigns, Template (§6–§8)
 
-> Dipecah dari `campaign-rules.md` (12 Des 2026, file induk kepanjangan).
-> Isi tidak diubah; nomor § sama seperti di file induk.
+> Split from `campaign-rules.md` (12 Dec 2026, parent file too long).
+> Content unchanged; § numbers same as in the parent file.
 
 ## 6. Milkow Berhadiah
 
@@ -9,7 +9,7 @@
 campaign: Milkow Berhadiah
 status: aktif
 last_verified: 2026-12-09
-expires: [perlu-verifikasi]
+expires: [needs-verification]
 rate_gross_per_1k: Rp6.000
 rate_net_per_1k: Rp4.800
 min_views: 1000
@@ -17,96 +17,95 @@ max_views_per_video: 2000000
 brief_dibaca_penuh: 2026-12-09
 ```
 
-Brand: MILKOW. Kategori CLIPPING, MAKANAN & MINUMAN. Platform: TikTok,
-Instagram, YouTube, Facebook. Budget tersisa 75% (saat dibaca 9 Des
-2026); tanggal berakhir + jumlah slot TIDAK DITAMPILKAN. **KOREKSI rate:
-Rp6.000/1K — catatan rotasi lama Rp4.000 SALAH** (terverifikasi live
-9 Des 07:44). Detail: `references/milkow-brief.md`.
+Brand: MILKOW. Category CLIPPING, MAKANAN & MINUMAN. Platforms: TikTok,
+Instagram, YouTube, Facebook. Remaining budget 75% (when read 9 Dec
+2026); end date + slot count NOT DISPLAYED. **Rate CORRECTION:
+Rp6.000/1K — old rotation note Rp4.000 is WRONG** (verified live
+9 Dec 07:44). Details: `references/milkow-brief.md`.
 
-### 6.1 Wajib
+### 6.1 Mandatory
 
-- **Narasi wajib (jangan dipotong/diubah/diganti):** "Highlight pemenang
-  emas atau motor dari materi tersebut" — tunjukkan momen menang +
-  reaksi pemenang, jelaskan cara penukarannya.
-- **Hashtag wajib: `#milkow`.**
-- Durasi **15–120 detik**; hook wajib di 5 detik pertama, relevan, tanpa
-  clickbait; caption relevan, tidak menyesatkan.
+- **Mandatory narration (don't cut/change/replace):** "Highlight pemenang emas atau motor dari materi tersebut" — show the winning moment +
+  winner's reaction, explain how to redeem it.
+- **Mandatory hashtag: `#milkow`.**
+- Duration **15–120 seconds**; mandatory hook in the first 5 seconds,
+  relevant, no clickbait; relevant caption, not misleading.
 
-### 6.2 Materi
+### 6.2 Material
 
-- HANYA footage asli dari Google Drive materi campaign:
+- ONLY original footage from the campaign material Google Drive:
   https://drive.google.com/drive/folders/1mtawBUColvTKC3tCekv7tcnuDvkaotI6
-- 11 link TikTok di brief = referensi saja, JANGAN pakai footage-nya.
+- The 11 TikTok links in the brief = reference only, DON'T use their footage.
 
-### 6.3 Dilarang
+### 6.3 Prohibited
 
-- Reupload materi mentah tanpa editing kreatif; footage AI; materi dari
-  sumber lain (YouTube/TikTok/Instagram/platform lain); elemen tidak
-  relevan; SARA/pornografi/kekerasan; watermark aplikasi lain; reupload
-  video campaign lain tanpa editing.
+- Reuploading raw material without creative editing; AI footage; material
+  from other sources (YouTube/TikTok/Instagram/other platforms); irrelevant
+  elements; SARA/pornography/violence; other apps' watermarks; reuploading
+  another campaign's video without editing.
 
-### 6.4 Status klip
+### 6.4 Clip status
 
-- Belum ada klip — produksi pertama dijadwalkan 9 Des 2026 (KlipIndo).
+- No clips yet — first production scheduled 9 Dec 2026 (KlipIndo).
 
-## 7. Campaign lain (brief BELUM dibaca)
+## 7. Other campaigns (brief NOT yet read)
 
-Campaign #4, #6–#9 di §1 tarif + min views-nya terverifikasi dari daftar
-campaign live 6 Des 2026 `[teruji]`, tapi **brief lengkapnya BELUM dibaca**.
-Sebelum produksi campaign mana pun di bawah ini, **baca brief lengkapnya
-dulu** dan tambahkan blok campaign-nya di file ini (ikuti format §5/§6).
+Campaigns #4, #6–#9 in §1: rates + min views verified from the live
+campaign list 6 Dec 2026 `[tested]`, but **their full briefs have NOT been read**.
+Before producing any campaign below, **read its full brief
+first** and add its campaign block in this file (follow the §5/§6 format).
 
 ```yaml
 campaign: Karomah Insani
 status: aktif
 last_verified: 2026-12-06
-expires: [perlu-verifikasi]
+expires: [needs-verification]
 rate_gross_per_1k: Rp3.500
 rate_net_per_1k: Rp2.800
 min_views: 1000
-brief: [perlu-verifikasi]
+brief: [needs-verification]
 ```
 
 ```yaml
 campaign: David Wijaya x FYP Media
 status: aktif
 last_verified: 2026-12-06
-expires: [perlu-verifikasi]
+expires: [needs-verification]
 rate_gross_per_1k: Rp2.700
 rate_net_per_1k: Rp2.160
 min_views: 10000
-brief: [perlu-verifikasi]
+brief: [needs-verification]
 ```
 
 ```yaml
 campaign: Cenli Yani x Samuel Christ
 status: aktif
 last_verified: 2026-12-06
-expires: [perlu-verifikasi]
+expires: [needs-verification]
 rate_gross_per_1k: Rp2.000
 rate_net_per_1k: Rp1.600
 min_views: 10000
-brief: [perlu-verifikasi]
+brief: [needs-verification]
 ```
 
 ```yaml
 campaign: Cenli Yani x Atta Halilintar
 status: aktif
 last_verified: 2026-12-06
-expires: [perlu-verifikasi]
+expires: [needs-verification]
 rate_gross_per_1k: Rp2.000
 rate_net_per_1k: Rp1.600
 min_views: 10000
-brief: [perlu-verifikasi]
+brief: [needs-verification]
 ```
 
-## 8. Template campaign baru
+## 8. New campaign template
 
 ```yaml
 campaign: <nama campaign>
 status: aktif
 last_verified: YYYY-MM-DD
-expires: YYYY-MM-DD / tanpa tanggal berakhir / [perlu-verifikasi]
+expires: YYYY-MM-DD / tanpa tanggal berakhir / [needs-verification]
 rate_gross_per_1k: RpX.XXX
 rate_net_per_1k: RpX.XXX
 min_views: NNNN
@@ -114,5 +113,5 @@ max_views_per_video: NNNNNN
 brief_dibaca_penuh: YYYY-MM-DD
 ```
 
-**TAMBAHKAN blok campaign baru di sini SETELAH membaca brief lengkap.**
-Template ini TIDAK dianggap campaign — jangan isi dengan data khayalan.
+**ADD a new campaign block here AFTER reading the full brief.**
+This template does NOT count as a campaign — don't fill it with made-up data.

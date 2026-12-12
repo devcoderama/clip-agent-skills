@@ -1,177 +1,175 @@
-# Impor Data — Format Ekspor per Platform
+# Data Import — Export Formats per Platform
 
-> Prosedur impor metrics-log dari file ekspor lokal. Skrip:
-> [`scripts/import_metrics.py`](../scripts/import_metrics.py) (stdlib saja).
+> Procedure for importing metrics-log from local export files. Script:
+> [`scripts/import_metrics.py`](../scripts/import_metrics.py) (stdlib only).
 >
-> **Aturan keras:** impor HANYA dari file ekspor lokal yang pemilik akun
-> sendiri unduh. Skrip TIDAK memanggil API dan TIDAK PERNAH membaca /
-> menyimpan kredensial (API key / token / OAuth). Bila suatu saat
-> diperlukan akses API langsung (YouTube Analytics API), kredensial
-> dipegang pemilik akun dan TIDAK PERNAH masuk repo — lihat §5.
+> **Hard rule:** import ONLY from local export files the account owner
+> downloaded themselves. The script does NOT call any API and NEVER reads /
+> stores credentials (API key / token / OAuth). If direct API access is ever
+> needed (YouTube Analytics API), credentials stay with the account owner
+> and NEVER enter the repo — see §5.
 >
 > `last_verified: 2026-12-04`.
 
-## 0. Prinsip
+## 0. Principles
 
-1. **Satu baris = satu klip di satu platform.** Klip yang sama tayang di
-   Shorts dan Reels = dua baris (platform berbeda).
-2. **Satu snapshot umur metrik per impor.** Angka di file ekspor adalah
-   snapshot pada umur tertentu — catat di `--age` (`24h` / `48h` / `7d`,
-   default `48h`). Kolom `metric_age` + `notes` mencatatnya. Jangan
-   campur umur metrik dalam satu perbandingan.
-3. **Kolom yang tidak ada di ekspor dibiarkan KOSONG** (hook, layout,
-   preset, varian hook, jumlah cut, skor QA, campaign). Isi manual dari
-   catatan produksi — jangan isi 0, jangan tebak.
-4. **Format ekspor BERUBAH tanpa pemberitahuan.** Importer memakai alias
-   kolom + deteksi otomatis dan GAGAL dengan pesan jelas bila header tidak
-   dikenali. Bila itu terjadi: buka file ekspor, baca header sebenarnya,
-   perbaiki alias di `import_metrics.py`, uji lagi — jangan tebak pemetaan.
+1. **One row = one clip on one platform.** The same clip airing on Shorts and
+   Reels = two rows (different platforms).
+2. **One metric-age snapshot per import.** Export numbers are a snapshot at a
+   given age — record it in `--age` (`24h` / `48h` / `7d`, default `48h`).
+   The `metric_age` + `notes` columns record it. Do not mix metric ages in
+   one comparison.
+3. **Columns absent from the export stay EMPTY** (hook, layout, preset, hook
+   variant, cut count, QA score, campaign). Fill manually from production
+   notes — do not fill 0, do not guess.
+4. **Export formats CHANGE without notice.** The importer uses column aliases
+   + auto-detection and FAILS with a clear message if headers are not
+   recognized. If that happens: open the export file, read the actual
+   headers, fix the aliases in `import_metrics.py`, re-test — do not guess
+   the mapping.
 
 ## 1. YouTube Studio — `youtube-studio`
 
-**Jalur unduh:** YouTube Studio → Analytics → Advanced Mode → pilih
-rentang tanggal + metrik → tombol unduh → CSV (atau Google Sheets).
-Unduhan berupa ZIP berisi `Chart data.csv`, `Table data.csv`, `Totals.csv`
-— yang diimpor adalah **`Table data.csv`**.
+**Download path:** YouTube Studio → Analytics → Advanced Mode → pick date
+range + metrics → download button → CSV (or Google Sheets). The download is
+a ZIP containing `Chart data.csv`, `Table data.csv`, `Totals.csv` — import
+**`Table data.csv`**.
 
-**Kolom yang dipakai importer** (kolom lain di file diabaikan):
+**Columns the importer uses** (other columns in the file are ignored):
 
-| Kolom ekspor | -> metrics-log | Catatan |
+| Export column | -> metrics-log | Notes |
 |---|---|---|
-| `Content` | `clip_id` | ID video YouTube |
+| `Content` | `clip_id` | YouTube video ID |
 | `Video title` | `title` | |
-| `Video publish time` | `posted_at` | Tanggal saja; jam posting TIDAK ada di ekspor — isi manual `post_time_wib` |
-| `Duration` | `duration_s` | Detik |
+| `Video publish time` | `posted_at` | Date only; post time is NOT in the export — fill `post_time_wib` manually |
+| `Duration` | `duration_s` | Seconds |
 | `Views` | `views` | |
-| `Average view duration` | `avg_watch_s` | Ditulis sebagai jam `M:SS` / `H:MM:SS` di ekspor — importer mengurai ke detik |
-| `Average percentage viewed (%)` | `retention_pct` | Rata-rata % durasi yang ditonton |
+| `Average view duration` | `avg_watch_s` | Written as clock `M:SS` / `H:MM:SS` in the export — importer parses to seconds |
+| `Average percentage viewed (%)` | `retention_pct` | Average % of duration watched |
 | `Shares` | `shares` | |
-| `Subscribers` | `follower_gain` | Subscriber neto (naik − hilang) pada rentang tanggal ekspor |
+| `Subscribers` | `follower_gain` | Net subscribers (gained − lost) over the export date range |
 
-**Yang TIDAK tersedia di ekspor ini:** `completion_pct` (persen yang
-menonton sampai habis — TIDAK sama dengan rata-rata % ditonton; jangan
-dihitung dari `avg_watch_s / duration_s`), `saves`, `hook`, `layout`,
-`preset`, `varian`, `cut`, `skor QA`. Dikosongkan.
+**NOT available in this export:** `completion_pct` (% who watch to the end —
+NOT the same as average % viewed; do not compute it from
+`avg_watch_s / duration_s`), `saves`, `hook`, `layout`, `preset`, `varian`,
+`cut`, `skor QA`. Left empty.
 
-**Perangkap yang ditangani importer:** baris pertama `Total` dilewati;
-ekspor dibatasi **500 video** per laporan (tanpa peringatan dari YouTube
-— bila kanal punya >500 video, ekspor per rentang tanggal); metrik baru
-final setelah **48–72 jam** (data 2–3 hari terakhir belum final).
+**Traps the importer handles:** first `Total` row skipped; export capped at
+**500 videos** per report (no warning from YouTube — if the channel has
+>500 videos, export per date range); metrics only final after **48–72 hours**
+(last 2–3 days of data not yet final).
 
-**Status verifikasi:** kolom di atas didukung 3 sumber publik independen
-(freecodecamp, thinkermetrics, exploremydata — semuanya mendeskripsikan
-kolom `Table data.csv` yang sama). BUKAN dari ekspor akun sendiri, jadi
-**cek header file nyata pertama kali** sebelum percaya penuh pada pemetaan
-ini. Bila ada kolom yang tidak cocok, importer gagal dengan daftar header
-yang ditemukan.
+**Verification status:** columns above are backed by 3 independent public
+sources (freecodecamp, thinkermetrics, exploremydata — all describing the
+same `Table data.csv` columns). NOT from an own-account export, so **check
+the first real file's headers** before fully trusting this mapping. If a
+column mismatches, the importer fails listing the headers it found.
 
 ## 2. YouTube Analytics API — `youtube-analytics-api`
 
-**Jalur:** pemilik akun menjalankan query Analytics API-nya sendiri
-(dimensi `video`; metrik `views`, `averageViewDuration`,
-`averagePercentageViewed`, `shares`, `subscribersGained`) lalu menyimpan
-hasilnya sebagai CSV. **Skrip repo TIDAK memanggil API** — ia hanya
-membaca file CSV lokal itu.
+**Path:** the account owner runs their own Analytics API query (dimension
+`video`; metrics `views`, `averageViewDuration`, `averagePercentageViewed`,
+`shares`, `subscribersGained`) and saves the result as CSV. **The repo
+script does NOT call the API** — it only reads that local CSV file.
 
-**Kolom yang dipakai:** `video` / `videoId` -> `clip_id`; `views`;
-`averageViewDuration` (detik) -> `avg_watch_s`; `averagePercentageViewed`
+**Columns used:** `video` / `videoId` -> `clip_id`; `views`;
+`averageViewDuration` (seconds) -> `avg_watch_s`; `averagePercentageViewed`
 -> `retention_pct`; `shares`; `subscribersGained` -> `follower_gain`;
-`Video title` / `Video publish time` / `Duration` bila ada di file.
+`Video title` / `Video publish time` / `Duration` if present in the file.
 
-**Status verifikasi:** nama dimensi/metrik adalah nama RESMI YouTube
-Analytics API (dokumentasi Google for Developers). `completion_pct`
-tetap tidak tersedia lewat metrik ini — dikosongkan.
+**Verification status:** dimension/metric names are the OFFICIAL YouTube
+Analytics API names (Google for Developers documentation). `completion_pct`
+is still unavailable via these metrics — left empty.
 
 ## 3. TikTok Studio — `tiktok-studio`
 
-**Jalur unduh:** TikTok.com (desktop) → ikon profil → TikTok Studio →
-Analytics → atur rentang tanggal → **Export Data** → CSV. Hanya tersedia
-di desktop; aplikasi HP tidak memberi CSV. Jendela data bergulir
-**60 hari** — ekspor yang terlewat tidak bisa diambil kembali.
+**Download path:** TikTok.com (desktop) → profile icon → TikTok Studio →
+Analytics → set date range → **Export Data** → CSV. Desktop only; the phone
+app gives no CSV. Rolling **60-day** data window — a missed export cannot
+be retrieved later.
 
-**Kolom yang dipakai importer** (alias ditoleransi karena nama header
-bervariasi per wilayah):
+**Columns the importer uses** (aliases tolerated because header names vary
+by region):
 
-| Kolom ekspor (alias) | -> metrics-log |
+| Export column (aliases) | -> metrics-log |
 |---|---|
 | `Video title` / `Video name` / `Video caption` | `title` |
 | `Video post time` / `Posted date` / `Date` | `posted_at` + `post_time_wib` |
 | `Video duration` / `Duration` | `duration_s` |
 | `Views` / `Video views` | `views` |
-| `Average watch duration` / `Average time watched` | `avg_watch_s` (detik) |
+| `Average watch duration` / `Average time watched` | `avg_watch_s` (seconds) |
 | `Watched full video rate` | `completion_pct` |
 | `Shares` | `shares` |
 | `Favorites` / `Saves` | `saves` |
 | `New followers` | `follower_gain` |
-| `Video ID` | `clip_id` (bila tidak ada, importer membuat `TI-<n>` sementara + peringatan — isi ID asli manual) |
+| `Video ID` | `clip_id` (if absent, importer creates a temporary `TI-<n>` + warning — fill the real ID manually) |
 
-**Yang TIDAK tersedia:** `retention_pct` (TikTok tidak memberi retensi %
-di ekspor; yang ada hanya rata-rata durasi + watched-full rate).
-**Kurva retensi per-detik TIDAK ADA di ekspor TikTok** — lihat
+**NOT available:** `retention_pct` (TikTok gives no retention % in the
+export; only average duration + watched-full rate). **Per-second retention
+curve is NOT in the TikTok export** — see
 [retention-curve.md](retention-curve.md).
 
-**Status verifikasi:** jalur + isi file didukung 3 sumber publik
-independen; **nama header pasti `[perlu-verifikasi]`** (sumber mencatat
-`Video title` vs `Video name` antar ekspor dan antar wilayah). Bila
-header file nyata berbeda, importer melaporkan kolom tak dikenal — tambah
-aliasnya, jangan tebak.
+**Verification status:** path + file contents backed by 3 independent public
+sources; **exact header names `[needs-verification]`** (sources note
+`Video title` vs `Video name` across exports and regions). If a real file's
+headers differ, the importer reports unknown columns — add the alias, do
+not guess.
 
 ## 4. Instagram / Meta Business Suite — `instagram-business-suite`
 
-**Jalur unduh:** business.facebook.com (desktop) → pilih akun Instagram →
-Insights → Content → filter Instagram → atur rentang tanggal → Export →
-CSV. File konten = satu baris per Reel/post.
+**Download path:** business.facebook.com (desktop) → pick the Instagram
+account → Insights → Content → filter Instagram → set date range → Export →
+CSV. Content file = one row per Reel/post.
 
-**Kolom yang dipakai importer:**
+**Columns the importer uses:**
 
-| Kolom ekspor (alias) | -> metrics-log |
+| Export column (aliases) | -> metrics-log |
 |---|---|
-| `Description` | `title` (caption Reel) |
+| `Description` | `title` (Reel caption) |
 | `Publication time` / `Publish time` | `posted_at` + `post_time_wib` |
 | `Duration` | `duration_s` |
 | `Views` | `views` |
 | `Shares` | `shares` |
 | `Saves` | `saves` |
 | `Followers gained` | `follower_gain` |
-| `Post ID` / `Permalink` | `clip_id` (bila tidak ada, `IG-<n>` sementara) |
+| `Post ID` / `Permalink` | `clip_id` (if absent, temporary `IG-<n>`) |
 
-`Reach` (bila ada di file) dicatat di `notes` sebagai `reach:<n>` — bukan
-kolom metrics-log.
+`Reach` (if present in the file) is recorded in `notes` as `reach:<n>` — not
+a metrics-log column.
 
-**Yang TIDAK tersedia:** `avg_watch_s`, `retention_pct`, `completion_pct`
-(tidak ada di ekspor konten Business Suite; rata-rata durasi tonton Reels
-hanya lewat Instagram Graph API — jalurnya `[perlu-verifikasi]`, belum
-diuji di repo ini). Dikosongkan.
+**NOT available:** `avg_watch_s`, `retention_pct`, `completion_pct` (not in
+the Business Suite content export; average Reels watch duration only via
+the Instagram Graph API — that path is `[needs-verification]`, not yet
+tested in this repo). Left empty.
 
-**Perangkap yang ditangani importer:** encoding file bisa **UTF-16**
-(dicoba otomatis setelah utf-8-sig); tanggal/waktu memakai beberapa
-format (dicoba berurutan, lihat `parse_datetime`).
+**Traps the importer handles:** file encoding can be **UTF-16** (tried
+automatically after utf-8-sig); dates/times use several formats (tried in
+order, see `parse_datetime`).
 
-**Status verifikasi:** jalur + kolom didukung 2 sumber publik independen
-(instapipe, gainsty). **Nama header pasti `[perlu-verifikasi]`** — cek
-file nyata pertama kali.
+**Verification status:** path + columns backed by 2 independent public
+sources (instapipe, gainsty). **Exact header names `[needs-verification]`**
+— check the first real file.
 
-## 5. Yang TIDAK dilakukan importer (sengaja)
+## 5. What the importer does NOT do (deliberately)
 
-- **Tidak ada pemanggilan API.** YouTube Analytics API / TikTok Display
-  API / Instagram Graph API butuh kredensial pemilik (OAuth). Bila suatu
-  saat dibutuhkan, yang dibangun adalah skrip terpisah yang membaca token
-  dari environment pemilik (BUKAN dari repo, BUKAN dari chat) — di luar
-  cakupan upgrade ini (keputusan D5 di UPGRADE-PLAN.md: mulai dari ekspor
-  CSV manual).
-- **Tidak ada pengiriman data ke mana pun.** Semua pemrosesan lokal.
-- **Tidak ada penebakan metrik.** Kolom yang tidak ada = kosong.
+- **No API calls.** YouTube Analytics API / TikTok Display API / Instagram
+  Graph API need owner credentials (OAuth). If ever needed, build a separate
+  script reading the token from the owner's environment (NOT from the repo,
+  NOT from chat) — outside this upgrade's scope (decision D5 in
+  UPGRADE-PLAN.md: start from manual CSV exports).
+- **No data sent anywhere.** All processing is local.
+- **No metric guessing.** Absent column = empty.
 
-## 6. Perintah
+## 6. Commands
 
 ```bash
-# Deteksi format otomatis, cetak hasil ke stdout (cek dulu sebelum menulis)
+# Auto-detect format, print result to stdout (check before writing)
 python3 scripts/import_metrics.py ekspor.csv --age 48h
 
-# Tulis ke file baru / tambahkan ke metrics-log (duplikat clip_id+platform dilewati)
+# Write to a new file / append to metrics-log (duplicate clip_id+platform skipped)
 python3 scripts/import_metrics.py ekspor.csv --format youtube-studio --age 7d --out metrics-baru.csv
 python3 scripts/import_metrics.py ekspor.csv --format tiktok-studio --age 48h --append templates/metrics-log.csv
 
-# Contoh file (SINTETIS, angka fiktif) untuk latihan — lihat templates/examples/README.md
+# Example file (SYNTHETIC, fictional numbers) for practice — see templates/examples/README.md
 python3 scripts/import_metrics.py templates/examples/youtube-studio-table-data-contoh.csv --format youtube-studio --age 48h
 ```

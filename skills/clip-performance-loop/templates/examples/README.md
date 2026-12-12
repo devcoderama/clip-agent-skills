@@ -1,27 +1,27 @@
-# Contoh File Ekspor — SINTETIS (CONTOH)
+# Export File Examples — SYNTHETIC (EXAMPLES)
 
-Semua file CSV di folder ini adalah **CONTOH SINTETIS** — angka fiktif,
-judul generik, ID video fiktif (`dQw4w9WgXcQ` di sini BUKAN video nyata).
-Fungsinya: (1) menunjukkan bentuk file ekspor yang diterima
-`scripts/import_metrics.py` / `scripts/retention_curve.py` tanpa
-membuka dashboard akun siapa pun; (2) dipakai sebagai fixture di
+All CSV files in this folder are **SYNTHETIC EXAMPLES** — fictitious numbers,
+generic titles, fictitious video IDs (`dQw4w9WgXcQ` here is NOT a real video).
+Their purpose: (1) show the export file shapes accepted by
+`scripts/import_metrics.py` / `scripts/retention_curve.py` without
+opening anyone's account dashboard; (2) serve as fixtures in
 `tests/test_analyze_metrics.py`.
 
-JANGAN pakai file-file ini sebagai data performa nyata. Untuk data nyata,
-unduh ekspor dari akun sendiri (prosedur di
-`../references/import-formats.md`) lalu jalankan importer pada file itu.
+Do NOT use these files as real performance data. For real data,
+download an export from your own account (procedure in
+`../references/import-formats.md`), then run the importer on that file.
 
-## Isi folder
+## Folder contents
 
-| File | Format importer | Keterangan |
+| File | Importer format | Notes |
 |---|---|---|
-| `youtube-studio-table-data-contoh.csv` | `youtube-studio` | Table data.csv Advanced Mode; baris `Total` ikut disertakan untuk menguji bahwa importer melewatinya. `Average view duration` ditulis sebagai jam `0:28` (format asli ekspor). |
-| `youtube-analytics-retention-contoh.csv` | kurva API (`retention_curve.py`) | `elapsedVideoTimeRatio` + `audienceWatchRatio` + `relativeRetentionPerformance`; pakai `--duration 45`. |
-| `retention-seconds-contoh.csv` | kurva per-detik (`retention_curve.py`) | `second` + `retention_pct`; ada drop 8 poin di detik 14 dan penurunan hook di detik 0–2. |
-| `tiktok-studio-content-contoh.csv` | `tiktok-studio` | File konten TikTok Studio; header di sini memakai varian `Video title` (varian `Video name` juga diterima — lihat alias di `import_metrics.py`). |
-| `instagram-business-suite-contoh.csv` | `instagram-business-suite` | File konten Meta Business Suite; `Post ID` fiktif. |
+| `youtube-studio-table-data-contoh.csv` | `youtube-studio` | Table data.csv Advanced Mode; the `Total` row is included to test that the importer skips it. `Average view duration` is written as a time `0:28` (the original export format). |
+| `youtube-analytics-retention-contoh.csv` | API curve (`retention_curve.py`) | `elapsedVideoTimeRatio` + `audienceWatchRatio` + `relativeRetentionPerformance`; use `--duration 45`. |
+| `retention-seconds-contoh.csv` | per-second curve (`retention_curve.py`) | `second` + `retention_pct`; there is an 8-point drop at second 14 and a hook decline at seconds 0–2. |
+| `tiktok-studio-content-contoh.csv` | `tiktok-studio` | TikTok Studio content file; the header here uses the `Video title` variant (the `Video name` variant is also accepted — see the aliases in `import_metrics.py`). |
+| `instagram-business-suite-contoh.csv` | `instagram-business-suite` | Meta Business Suite content file; fictitious `Post ID`. |
 
-## Perintah uji cepat
+## Quick test commands
 
 ```bash
 python3 scripts/import_metrics.py templates/examples/youtube-studio-table-data-contoh.csv --format youtube-studio --age 48h

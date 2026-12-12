@@ -1,47 +1,47 @@
 #!/usr/bin/env python3
-"""Impor ekspor analytics platform ke metrics-log.csv — clip-performance-loop.
+"""Import platform analytics exports into metrics-log.csv — clip-performance-loop.
 
-Membaca file ekspor CSV LOKAL (YouTube Studio, YouTube Analytics API,
-TikTok Studio, Meta Business Suite) lalu menormalisasi barisnya ke format
-`templates/metrics-log.csv`. Stdlib saja (csv, argparse, re, datetime).
+Reads a LOCAL export CSV file (YouTube Studio, YouTube Analytics API,
+TikTok Studio, Meta Business Suite) and normalizes its rows to the
+`templates/metrics-log.csv` format. Stdlib only (csv, argparse, re, datetime).
 
-KEAMANAN / KEJUJURAN:
-  - Skrip ini TIDAK memanggil API apa pun dan TIDAK PERNAH membaca/menyimpan
-    kredensial (API key/token). Impor HANYA dari file ekspor lokal yang
-    pemilik akun sendiri unduh dari dashboard platformnya.
-  - Format ekspor platform BERUBAH tanpa pemberitahuan (terbukti TikTok:
-    `Video title` vs `Video name` antar ekspor). Skrip memakai alias kolom
-    + deteksi format otomatis, dan GAGAL dengan pesan jelas bila header
-    tidak dikenali — jangan tebak pemetaan, perbaiki aliasnya dulu.
-  - Kolom yang TIDAK ADA di ekspor (hook, layout, preset, varian, cut,
-    skor QA, campaign) dibiarkan KOSONG — isi manual dari catatan produksi.
-    Jangan isi 0 dan jangan tebak.
-  - Angka dari ekspor adalah SATU snapshot umur metrik (`--age` 24h/48h/7d,
-    default 48h) — dicatat di kolom `metric_age` + `notes`. Jangan campur
-    umur metrik dalam satu perbandingan (SKILL.md §4.1).
+SAFETY / HONESTY:
+  - This script calls NO API and NEVER reads/stores credentials
+    (API key/token). Import ONLY from a local export file the account
+    owner downloaded from their own platform dashboard.
+  - Platform export formats CHANGE without notice (proven on TikTok:
+    `Video title` vs `Video name` between exports). The script uses column
+    aliases + automatic format detection, and FAILS with a clear message
+    if headers are unrecognized — do not guess mappings, fix aliases first.
+  - Columns NOT in the export (hook, layout, preset, variant, cut,
+    QA score, campaign) are left EMPTY — fill manually from production
+    notes. Do not fill 0 and do not guess.
+  - Export numbers are ONE metric-age snapshot (`--age` 24h/48h/7d,
+    default 48h) — recorded in `metric_age` + `notes`. Do not mix metric
+    ages in one comparison (SKILL.md §4.1).
 
-Status verifikasi format (4 Des 2026, lihat references/import-formats.md):
-  - youtube-studio: kolom didukung 3 sumber publik independen (bukan dari
-    ekspor akun sendiri) — cek header file nyata pertama kali sebelum
-    percaya penuh pada pemetaan ini.
-  - youtube-analytics-api: nama dimensi/metrik resmi API
+Format verification status (4 Dec 2026, see references/import-formats.md):
+  - youtube-studio: columns backed by 3 independent public sources (not
+    from own-account exports) — check the first real file's headers
+    before fully trusting this mapping.
+  - youtube-analytics-api: official API dimension/metric names
     (elapsedVideoTimeRatio / audienceWatchRatio / averageViewDuration /
-    averagePercentageViewed) — file CSV-nya dibuat pengguna dari hasil
-    query API-nya sendiri; skrip tidak memanggil API.
-  - tiktok-studio: jalur ekspor terverifikasi dari 3 sumber publik; NAMA
-    HEADER pasti [perlu-verifikasi] (bervariasi per wilayah) — alias
-    ditoleransi, kolom tak dikenal dilaporkan.
-  - instagram-business-suite: jalur + kolom didukung 2 sumber publik;
-    encoding file bisa UTF-16 — skrip mencoba utf-8-sig lalu utf-16.
-    Nama header pasti [perlu-verifikasi].
+    averagePercentageViewed) — the CSV is made by the user from their own
+    API query results; the script does not call the API.
+  - tiktok-studio: export path verified from 3 public sources; exact
+    HEADER NAMES [perlu-verifikasi] (vary by region) — aliases tolerated,
+    unknown columns reported.
+  - instagram-business-suite: path + columns backed by 2 public sources;
+    file encoding may be UTF-16 — script tries utf-8-sig then utf-16.
+    Exact header names [perlu-verifikasi].
 
-Penggunaan:
+Usage:
     python3 scripts/import_metrics.py ekspor.csv --format auto --age 48h
-    python3 scripts/import_metrics.py ekspor.csv --format youtube-studio \\
+    python3 scripts/import_metrics.py ekspor.csv --format youtube-studio \
         --age 7d --out metrics-log.csv
-    python3 scripts/import_metrics.py ekspor.csv --format tiktok-studio \\
+    python3 scripts/import_metrics.py ekspor.csv --format tiktok-studio \
         --append templates/metrics-log.csv
-    # --out / --append tidak dipakai -> CSV ternormalisasi dicetak ke stdout.
+    # no --out / --append -> normalized CSV printed to stdout.
 """
 
 import argparse
@@ -50,8 +50,8 @@ import re
 import sys
 from datetime import datetime
 
-# Header metrics-log.csv — HARUS SAMA dengan templates/metrics-log.csv dan
-# dengan METRICS_COLUMNS di analyze_metrics.py (diuji di
+# metrics-log.csv header — MUST MATCH templates/metrics-log.csv and
+# METRICS_COLUMNS in analyze_metrics.py (tested in
 # tests/test_analyze_metrics.py::test_metrics_header_consistent).
 METRICS_COLUMNS = [
     "clip_id", "title", "platform", "posted_at", "post_time_wib", "hook",
@@ -66,7 +66,7 @@ AGE_CHOICES = ("24h", "48h", "7d")
 PLATFORM_CHOICES = ("shorts", "tiktok", "reels")
 
 # ---------------------------------------------------------------------------
-# Parser nilai (angka / durasi / tanggal) — toleran terhadap variasi ekspor.
+# Value parsers (number / duration / date) — tolerant of export variation.
 # ---------------------------------------------------------------------------
 
 _NUM_RE = re.compile(r"^[+-]?[\d.,\s]+%?$")
@@ -81,11 +81,11 @@ _DATE_FORMATS = (
 
 
 def parse_number(value):
-    """Angka dari sel ekspor -> float atau None.
+    """Number from an export cell -> float or None.
 
-    Menangani: ribuan `12,500`, desimal koma `12,5`, persen `63%`,
-    spasi. Aturan: pola ribuan `1,234,567` -> koma dihapus; satu koma
-    diikuti 1-2 digit -> desimal koma; selain itu koma dihapus.
+    Handles: thousands `12,500`, decimal comma `12,5`, percent `63%`,
+    spaces. Rule: thousands pattern `1,234,567` -> commas removed; one
+    comma followed by 1-2 digits -> decimal comma; otherwise commas removed.
     """
     if value is None:
         return None
@@ -109,8 +109,8 @@ def parse_number(value):
 
 
 def parse_duration(value):
-    """Durasi -> detik (float) atau None. Terima angka detik atau jam M:SS
-    / H:MM:SS (format `Average view duration` YouTube Studio)."""
+    """Duration -> seconds (float) or None. Accepts seconds number or clock M:SS
+    / H:MM:SS (YouTube Studio `Average view duration` format)."""
     if value is None:
         return None
     text = str(value).strip()
@@ -124,10 +124,10 @@ def parse_duration(value):
 
 
 def parse_datetime(value):
-    """Tanggal/waktu ekspor -> (YYYY-MM-DD, HH:MM atau '') atau (None, '').
+    """Export date/time -> (YYYY-MM-DD, HH:MM or '') or (None, '').
 
-    Format yang dicoba tercantum di _DATE_FORMATS. Bila gagal, kembalikan
-    (None, '') dan pemanggil mencatat baris sebagai dilewati.
+    Formats tried are listed in _DATE_FORMATS. On failure return
+    (None, '') and the caller records the row as skipped.
     """
     if value is None:
         return None, ""
@@ -141,7 +141,7 @@ def parse_datetime(value):
             return dt.strftime("%Y-%m-%d"), time_part
         except ValueError:
             continue
-    # ISO dengan 'T' (2026-12-01T19:00:00) — coba dariisoformat.
+    # ISO with 'T' (2026-12-01T19:00:00) — try fromisoformat.
     try:
         dt = datetime.fromisoformat(text.replace("Z", "+00:00"))
         return dt.strftime("%Y-%m-%d"), dt.strftime("%H:%M")
@@ -150,7 +150,7 @@ def parse_datetime(value):
 
 
 # ---------------------------------------------------------------------------
-# Adapter per platform: (kolom metrics-log, [alias header ekspor], transform)
+# Per-platform adapters: (metrics-log column, [export header aliases], transform)
 # transform: "number" | "duration" | "datetime" | "text" | "id-or-generated"
 # ---------------------------------------------------------------------------
 
@@ -158,9 +158,9 @@ def _t(value):
     return (value or "").strip()
 
 
-# Kolom YouTube Studio Advanced Mode -> Table data.csv. Kolom didukung
-# 3 sumber publik independen (lihat references/import-formats.md §1);
-# nama persisnya tetap dicek pada ekspor nyata pertama.
+# YouTube Studio Advanced Mode columns -> Table data.csv. Columns backed by
+# 3 independent public sources (see references/import-formats.md §1);
+# exact names still to check on the first real export.
 YOUTUBE_STUDIO = [
     ("title", ["Video title"], "text"),
     ("posted_at", ["Video publish time"], "datetime"),
@@ -174,9 +174,9 @@ YOUTUBE_STUDIO = [
     ("clip_id", ["Content"], "text"),
 ]
 
-# Hasil query YouTube Analytics API yang disimpan pengguna sebagai CSV.
-# Nama kolom = nama dimensi/metrik resmi API (views, averageViewDuration,
-# averagePercentageViewed). Skrip TIDAK memanggil API.
+# YouTube Analytics API query results saved by the user as CSV.
+# Column names = official API dimension/metric names (views, averageViewDuration,
+# averagePercentageViewed). The script does NOT call the API.
 YOUTUBE_ANALYTICS_API = [
     ("title", ["Video title", "videoTitle", "title"], "text"),
     ("posted_at", ["Video publish time", "publishTime"], "datetime"),
@@ -191,10 +191,10 @@ YOUTUBE_ANALYTICS_API = [
     ("clip_id", ["video", "videoId", "Content"], "text"),
 ]
 
-# TikTok Studio (desktop) -> Analytics -> Export Data -> CSV konten.
-# Nama header BERVARIASI per wilayah dan berubah tanpa pemberitahuan
-# [perlu-verifikasi] — alias di bawah ditoleransi; kolom tak dikenal
-# dilaporkan di stderr, bukan ditebak.
+# TikTok Studio (desktop) -> Analytics -> Export Data -> content CSV.
+# Header names VARY by region and change without notice
+# [perlu-verifikasi] — aliases below tolerated; unknown columns
+# reported on stderr, not guessed.
 TIKTOK_STUDIO = [
     ("title", ["Video title", "Video name", "Video caption", "Caption"],
      "text"),
@@ -213,7 +213,7 @@ TIKTOK_STUDIO = [
 ]
 
 # Meta Business Suite -> Insights -> Content -> Export CSV.
-# Nama header [perlu-verifikasi]; encoding bisa UTF-16 (dicoba otomatis).
+# Header names [perlu-verifikasi]; encoding may be UTF-16 (tried automatically).
 INSTAGRAM_BUSINESS_SUITE = [
     ("title", ["Description", "Caption"], "text"),
     ("posted_at", ["Publication time", "Publish time", "Posted"], "datetime"),
@@ -233,7 +233,7 @@ FORMATS = {
     "instagram-business-suite": (INSTAGRAM_BUSINESS_SUITE, "reels"),
 }
 
-# Generic: CSV yang sudah berformat metrics-log (subset kolom boleh).
+# Generic: CSV already in metrics-log format (column subset allowed).
 GENERIC_FORMAT = "generic"
 
 
@@ -242,8 +242,8 @@ def _norm_header(name):
 
 
 def detect_format(fieldnames):
-    """Deteksi format dari header (auto). Urutan penting: penanda YouTube
-    Studio dicek dulu karena TikTok juga memakai `Video title`."""
+    """Detect format from headers (auto). Order matters: YouTube Studio
+    markers checked first because TikTok also uses `Video title`."""
     have = {_norm_header(h) for h in fieldnames if h}
     if "clip_id" in have and "retention_pct" in have:
         return GENERIC_FORMAT
@@ -264,9 +264,9 @@ def detect_format(fieldnames):
 
 
 def read_export_csv(path):
-    """Baca CSV ekspor; coba utf-8-sig, utf-16, lalu utf-8.
+    """Read export CSV; try utf-8-sig, utf-16, then utf-8.
 
-    Kembalikan (fieldnames, rows). Gagal bila file tidak ada / bukan CSV.
+    Return (fieldnames, rows). Fails if file missing / not CSV.
     """
     last_exc = None
     for encoding in ("utf-8-sig", "utf-16", "utf-8"):
@@ -274,19 +274,19 @@ def read_export_csv(path):
             with open(path, newline="", encoding=encoding) as f:
                 reader = csv.DictReader(f)
                 if reader.fieldnames is None:
-                    raise ValueError("file kosong / tanpa header")
+                    raise ValueError("empty file / no header")
                 rows = list(reader)
             return reader.fieldnames, rows
         except (UnicodeDecodeError, UnicodeError) as exc:
             last_exc = exc
             continue
-    raise ValueError(f"tidak bisa membaca {path} (encoding?): {last_exc}")
+    raise ValueError(f"cannot read {path} (encoding?): {last_exc}")
 
 
 def normalize_row(raw, adapter, platform, age, row_no, warnings):
-    """Satu baris ekspor -> baris metrics-log (dict) atau None (dilewati).
+    """One export row -> metrics-log row (dict) or None (skipped).
 
-    `raw` memakai kunci header ASLI; pencocokan alias tidak sensitif huruf.
+    `raw` uses ORIGINAL header keys; alias matching is case-insensitive.
     """
     by_norm = {_norm_header(k): v for k, v in raw.items() if k}
     out = {c: "" for c in METRICS_COLUMNS}
@@ -310,41 +310,41 @@ def normalize_row(raw, adapter, platform, age, row_no, warnings):
         elif kind == "number":
             num = parse_number(value)
             if num is None:
-                warnings.append(f"baris {row_no}: kolom {target} "
-                                f"bukan angka ({value!r}) — dikosongkan")
+                warnings.append(f"row {row_no}: column {target} "
+                                f"not a number ({value!r}) — left empty")
             else:
                 out[target] = _fmt_num(num)
         elif kind == "duration":
             num = parse_duration(value)
             if num is None:
-                warnings.append(f"baris {row_no}: durasi {target} tidak "
-                                f"terbaca ({value!r}) — dikosongkan")
+                warnings.append(f"row {row_no}: duration {target} not "
+                                f"readable ({value!r}) — left empty")
             else:
                 out[target] = _fmt_num(num)
         elif kind == "datetime":
             posted_date, posted_time = parse_datetime(value)
             if posted_date is None:
-                warnings.append(f"baris {row_no}: tanggal tidak terbaca "
-                                f"({value!r}) — baris dilewati")
+                warnings.append(f"row {row_no}: date not readable "
+                                f"({value!r}) — row skipped")
                 return None
     out["posted_at"] = posted_date or ""
     out["post_time_wib"] = posted_time
 
-    # Baris "Total" YouTube Studio (Content kosong / judul "Total") dilewati.
+    # YouTube Studio "Total" row (empty Content / title "Total") skipped.
     if not out["title"] and not out["clip_id"]:
         return None
     if _t(out["title"]).lower() == "total":
         return None
     if not out["clip_id"]:
         out["clip_id"] = f"{platform[:2].upper()}-{row_no:03d}"
-        warnings.append(f"baris {row_no}: tanpa ID di ekspor — clip_id "
-                        f"sementara {out['clip_id']} (isi ID asli manual)")
+        warnings.append(f"row {row_no}: no ID in export — temporary "
+                        f"clip_id {out['clip_id']} (fill in real ID manually)")
     if not out["posted_at"]:
-        warnings.append(f"baris {row_no}: tanpa tanggal posting — baris "
-                        "dilewati (posted_at wajib)")
+        warnings.append(f"row {row_no}: no posting date — row "
+                        "skipped (posted_at required)")
         return None
-    # Catat umur snapshot di notes agar tidak tercampur dengan umur lain.
-    note = f"impor {platform} {age}"
+    # Record snapshot age in notes so ages do not get mixed.
+    note = f"import {platform} {age}"
     out["notes"] = f"{out['notes']}; {note}" if out["notes"] else note
     return out
 
@@ -356,14 +356,14 @@ def _fmt_num(num):
 
 
 def normalize_generic(rows, platform, age, warnings):
-    """CSV yang sudah berformat metrics-log: validasi + isi metric_age
-    bila kosong. Baris tanpa clip_id/posted_at dilewati."""
+    """CSV already in metrics-log format: validate + fill metric_age
+    if empty. Rows without clip_id/posted_at skipped."""
     out_rows = []
     for i, raw in enumerate(rows, start=2):
         clip_id = _t(raw.get("clip_id"))
         posted = _t(raw.get("posted_at"))
         if not clip_id or not posted:
-            warnings.append(f"baris {i}: tanpa clip_id/posted_at — dilewati")
+            warnings.append(f"row {i}: no clip_id/posted_at — skipped")
             continue
         out = {c: _t(raw.get(c)) for c in METRICS_COLUMNS}
         if platform:
@@ -377,9 +377,9 @@ def normalize_generic(rows, platform, age, warnings):
 
 
 def write_csv(path, rows, append=False):
-    """Tulis (atau tambahkan) baris ke CSV metrics-log. Mode append:
-    lewati duplikat (clip_id + platform sudah ada), buat header bila
-    file belum ada. Kembalikan (ditulis, dilewati-duplikat)."""
+    """Write (or append) rows to metrics-log CSV. Append mode:
+    skip duplicates (clip_id + platform already present), create header if
+    file does not exist. Return (written, duplicates-skipped)."""
     existing = set()
     if append:
         try:
@@ -413,22 +413,22 @@ def write_csv(path, rows, append=False):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        description="Impor ekspor analytics platform ke metrics-log.csv "
-                    "(hanya file lokal; tanpa API, tanpa kredensial).")
-    parser.add_argument("csv_path", help="path file CSV ekspor platform")
+        description="Import platform analytics exports into metrics-log.csv "
+                    "(local files only; no API, no credentials).")
+    parser.add_argument("csv_path", help="path to platform export CSV file")
     parser.add_argument("--format", default="auto",
                         choices=["auto"] + sorted(FORMATS) + [GENERIC_FORMAT],
-                        help="format ekspor (default: deteksi otomatis)")
+                        help="export format (default: auto-detect)")
     parser.add_argument("--platform", choices=PLATFORM_CHOICES,
-                        help="timpa platform hasil impor")
+                        help="override imported platform")
     parser.add_argument("--age", default="48h", choices=AGE_CHOICES,
-                        help="umur snapshot metrik di file ini (default 48h)")
+                        help="metric snapshot age in this file (default 48h)")
     parser.add_argument("--out",
-                        help="tulis CSV ternormalisasi ke file ini "
-                             "(tanpa --out/--append: cetak ke stdout)")
+                        help="write normalized CSV to this file "
+                             "(without --out/--append: print to stdout)")
     parser.add_argument("--append",
-                        help="tambahkan baris ke metrics-log.csv ini "
-                             "(duplikat clip_id+platform dilewati)")
+                        help="append rows to this metrics-log.csv "
+                             "(duplicate clip_id+platform skipped)")
     args = parser.parse_args(argv)
 
     try:
@@ -441,14 +441,14 @@ def main(argv=None):
     if fmt == "auto":
         fmt = detect_format(fieldnames)
         if fmt is None:
-            print("ERROR: format tidak dikenali dari header. Header yang "
-                  f"ditemukan: {', '.join(fieldnames)}", file=sys.stderr)
-            print("Coba --format {youtube-studio,youtube-analytics-api,"
+            print("ERROR: format not recognized from headers. Headers "
+                  f"found: {', '.join(fieldnames)}", file=sys.stderr)
+            print("Try --format {youtube-studio,youtube-analytics-api,"
                   "tiktok-studio,instagram-business-suite,generic} "
-                  "atau periksa references/import-formats.md.",
+                  "or check references/import-formats.md.",
                   file=sys.stderr)
             return 1
-        print(f"Format terdeteksi: {fmt}", file=sys.stderr)
+        print(f"Detected format: {fmt}", file=sys.stderr)
 
     warnings = []
     if fmt == GENERIC_FORMAT:
@@ -465,21 +465,21 @@ def main(argv=None):
                 normalized.append(row)
 
     for w in warnings:
-        print(f"PERINGATAN: {w}", file=sys.stderr)
-    print(f"Baris ekspor: {len(rows)} | ternormalisasi: {len(normalized)} "
-          f"| dilewati: {len(rows) - len(normalized)}", file=sys.stderr)
+        print(f"WARNING: {w}", file=sys.stderr)
+    print(f"Export rows: {len(rows)} | normalized: {len(normalized)} "
+          f"| skipped: {len(rows) - len(normalized)}", file=sys.stderr)
     if not normalized:
-        print("ERROR: tidak ada baris yang bisa diimpor — periksa format "
-              "dan header file.", file=sys.stderr)
+        print("ERROR: no rows can be imported — check the file "
+              "format and headers.", file=sys.stderr)
         return 1
 
     if args.append:
         written, skipped = write_csv(args.append, normalized, append=True)
-        print(f"Ditambahkan ke {args.append}: {written} baris "
-              f"(duplikat dilewati: {skipped})")
+        print(f"Added to {args.append}: {written} rows "
+              f"(duplicates skipped: {skipped})")
     elif args.out:
         written, _ = write_csv(args.out, normalized, append=False)
-        print(f"Ditulis ke {args.out}: {written} baris")
+        print(f"Written to {args.out}: {written} rows")
     else:
         writer = csv.DictWriter(sys.stdout, fieldnames=METRICS_COLUMNS)
         writer.writeheader()

@@ -54,7 +54,7 @@ pub fn fmt_bytes(n: u64) -> String {
     }
 }
 
-/// Ambil nilai flag `--nama nilai` dari args; hapus dari vec bila ada.
+/// Take a `--name value` flag value from args; remove from the vec if present.
 pub fn take_flag(args: &mut Vec<String>, name: &str) -> Option<String> {
     let pos = args.iter().position(|a| a == name)?;
     if pos + 1 < args.len() {

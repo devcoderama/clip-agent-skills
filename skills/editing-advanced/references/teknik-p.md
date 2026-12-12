@@ -1,193 +1,193 @@
-# (p) SFX yang sesuai konten (matched SFX) — bunyi yang maknanya cocok dengan momen
+# (p) Content-matched SFX (matched SFX) — sounds whose meaning fits the moment
 
-> Induk: [`../SKILL.md`](../SKILL.md) (prinsip, matriks keputusan, indeks).
+> Parent: [`../SKILL.md`](../SKILL.md) (principles, decision matrix, index).
 >
-> **Beda dari teknik (o):** (o) = bunyi PINDAH scene, (p) = bunyi ISI momen.
-> Keduanya boleh ada di video yang sama — SFX transisi di batas scene,
-> SFX momen di dalam scene.
+> **Different from technique (o):** (o) = scene-CHANGE sound, (p) = moment-CONTENT sound.
+> Both may exist in the same video — transition SFX at scene boundaries,
+> moment SFX inside scenes.
 >
-> Label fakta: `[teruji]` = dijalankan/diukur sendiri; `[dari-repo]` = klaim
-> lama, belum diuji ulang; `[perlu-verifikasi]` = belum bisa dipastikan.
+> Fact labels: `[tested]` = run/measured ourselves; `[from-repo]` = old
+> claim, not re-tested; `[needs-verification]` = not yet confirmable.
 
-## Tujuan
+## Goal
 
-SFX yang dipilih karena MAKNANYA cocok dengan teks/animasi yang
-sedang tampil di layar — bukan sekadar bunyi transisi. SFX memperkuat
-emosi/makna momen itu.
+SFX chosen because their MEANING fits the text/animation currently
+on screen — not just transition sounds. SFX reinforce the
+emotion/meaning of that moment.
 
-## Kapan dipakai
+## When to use
 
-Di momen kunci saja — kemunculan elemen besar, punchline,
-perubahan emosi. JANGAN di setiap kata (nanti jadi berisik dan SFX
-kehilangan makna).
+At key moments only — a large element appearing, a punchline, an
+emotion change. Do NOT use on every word (it gets noisy and SFX
+lose meaning).
 
-## Kapan TIDAK dipakai
+## When NOT to use
 
-- Di setiap kata — hanya momen kunci (kemunculan elemen besar, punchline,
-  perubahan emosi). Kalau semua berbunyi, tidak ada yang menonjol.
-- SFX yang emosinya salah (mis. whoosh untuk momen sedih, ding untuk momen
-  seram) — SFX yang salah LEBIH BURUK daripada tidak ada SFX.
-- Dua SFX ditumpuk di satu momen (error + pop bersamaan = berisik) — satu
-  momen = satu SFX.
-- SFX yang tidak nempel ke frame kejadian (telat / terlalu awal) —
-  penempatan frame-exact wajib: cek frame persis momennya, satu suara
-  per event — lihat `teknik-o.md` § "Penempatan frame-exact (sfx-sync)".
+- On every word — key moments only (large element appearing, punchline,
+  emotion change). If everything sounds, nothing stands out.
+- SFX with the wrong emotion (e.g. whoosh for a sad moment, ding for a
+  scary moment) — wrong SFX are WORSE than no SFX.
+- Two SFX stacked on one moment (error + pop together = noisy) — one
+  moment = one SFX.
+- SFX not locked to the event frame (late / too early) —
+  frame-exact placement is required: check the moment's exact frame, one sound
+  per event — see `teknik-o.md` § "Penempatan frame-exact (sfx-sync)".
 
-## Input yang dibutuhkan
+## Required input
 
-- Daftar momen kunci + emosi tiap momen + timestamp kemunculan elemen
-  (dari konstanta timing komponen, BUKAN dari batas scene).
-- File SFX (Freesound / Pixabay) atau sintesis ffmpeg di bawah.
+- List of key moments + each moment's emotion + element-appearance timestamps
+  (from component timing constants, NOT from scene boundaries).
+- SFX files (Freesound / Pixabay) or the ffmpeg synthesis below.
 
-## Langkah
+## Steps
 
-### APA
+### WHAT
 
-SFX yang dipilih karena MAKNANYA cocok dengan teks/animasi yang
-sedang tampil di layar — bukan sekadar bunyi transisi. SFX memperkuat
-emosi/makna momen itu. Contoh nyata (review reviewer, video Gen Z v3):
-saat tengkorak raksasa muncul dengan efek glitch di scene "EMOJI KETAWA
-GEN Z", kasih sound kayak **sound error** (bunyi error komputer / sting
-horor) — bunyi yang "salah" untuk momen yang "salah". Reviewer: "tambahin
+SFX chosen because their MEANING fits the text/animation currently
+on screen — not just transition sounds. SFX reinforce the
+emotion/meaning of that moment. Real example (reviewer review, Gen Z v3 video):
+when a giant skull appears with a glitch effect in the "EMOJI KETAWA
+GEN Z" scene, add something like an **error sound** (computer error sound / horror
+sting) — a "wrong" sound for a "wrong" moment. Reviewer: "tambahin
 sound efek kayak sound error kalo ada teks atau animasi kayak gitu dengan
-sound yang sesuai pasti mantap" — dan skor naik 78 → jalan ke 80 (lihat
-`../SKILL.md` §8.1). Ini BUKAN SFX transisi — transisi adalah bunyi pindah
-scene (teknik (o)); ini adalah bunyi ISI momen.
+sound yang sesuai pasti mantap" — and the score rose 78 → toward 80 (see
+`../SKILL.md` §8.1). This is NOT transition SFX — transitions are scene-change
+sounds (technique (o)); this is moment-CONTENT sound.
 
-### Tabel pemetaan momen → SFX (contoh nyata dari video Gen Z + umum)
+### Moment → SFX mapping table (real examples from the Gen Z video + general)
 
-| Momen di layar | SFX | Durasi | Catatan |
+| On-screen moment | SFX | Duration | Notes |
 |---|---|---|---|
-| Tengkorak / glitch / momen seram | Error sting (dua nada) / sting horor pendek | ~0,3 dtk | Contoh Gen Z F2: tengkorak muncul → error sound. |
-| "BOOMER!" (ejekan) | Error buzz / record scratch / "bruh" (komedi) | ~0,3 dtk | Nada "salah" = ejekan terasa. |
-| Angka besar muncul ("70%") | Pop / cash register / ding | ~0,15 dtk | Angka harus "berbunyi" saat muncul. |
-| "2X" / kecepatan | Fast-forward whoosh / chipmunk | ~0,5 dtk | Bunyi ngebut = rasa ngebut. |
-| Notifikasi HP / telepon | Notification ding / ringtone pendek | ~0,3 dtk | Bunyi yang penonton kenal dari HP sendiri. |
-| +999 / like | Heart pop / sparkle | ~0,2 dtk | Ringan, manis — jangan thump berat. |
-| Teks kunci muncul (pill) | Pop lembut / typewriter tick | ~0,1 dtk | Satu tick per pill, bukan per kata. |
-| Momen "salah" / plot twist | Record scratch / trombone sedih (womp) | ~0,25–0,6 dtk | Scratch = "tunggu dulu"; womp = "gagal". |
+| Skull / glitch / scary moment | Error sting (two tones) / short horror sting | ~0,3 sec | Gen Z F2 example: skull appears → error sound. |
+| "BOOMER!" (mockery) | Error buzz / record scratch / "bruh" (comedy) | ~0,3 sec | "Wrong" tone = the mockery lands. |
+| Big number appears ("70%") | Pop / cash register / ding | ~0,15 sec | The number must "sound" as it appears. |
+| "2X" / speed | Fast-forward whoosh / chipmunk | ~0,5 sec | Speeding sound = speeding feel. |
+| Phone / telephone notification | Notification ding / short ringtone | ~0,3 sec | A sound viewers know from their own phone. |
+| +999 / like | Heart pop / sparkle | ~0,2 sec | Light, sweet — no heavy thump. |
+| Key text appears (pill) | Soft pop / typewriter tick | ~0,1 sec | One tick per pill, not per word. |
+| "Wrong" moment / plot twist | Record scratch / sad trombone (womp) | ~0,25–0,6 sec | Scratch = "wait"; womp = "fail". |
 
-### Volume — sama subtilnya dengan SFX transisi
+### Volume — as subtle as transition SFX
 
-~-18 sampai -12 dB di bawah narasi. SFX momen memperkuat, BUKAN menutupi
-narasi.
+~-18 to -12 dB below narration. Moment SFX reinforce, do NOT cover
+narration.
 
-### Sumber SFX
+### SFX sources
 
-1. **Freesound** (freesound.org) — cari "error", "horror sting",
-   "record scratch", "cash register", "notification". Pakai link file
-   langsung.
-2. **Pixabay sound effects** (pixabay.com/sound-effects) — gratis, tanpa
-   login. Catatan: Pixabay pernah DIBLOKIR Cloudflare 403 dari VM (saat
-   mengerjakan Gen Z v3) — kalau 403, pakai Freesound atau sintesis.
-3. **Fallback: sintesis dengan ffmpeg** — perintah di bawah sudah DIUJI
-   sampai me-render. Kualitasnya cukup untuk momen singkat; kalau mau
-   bunyi yang lebih kaya (mis. error Windows asli), pakai file SFX asli.
+1. **Freesound** (freesound.org) — search "error", "horror sting",
+   "record scratch", "cash register", "notification". Use direct file
+   links.
+2. **Pixabay sound effects** (pixabay.com/sound-effects) — free, no
+   login. Note: Pixabay was once BLOCKED by Cloudflare 403 from the VM (while
+   working on Gen Z v3) — if 403, use Freesound or synthesis.
+3. **Fallback: ffmpeg synthesis** — commands below were TESTED
+   through to rendering. Quality is enough for short moments; for a
+   richer sound (e.g. a real Windows error), use a real SFX file.
 
-Status resep sintesis: [teruji] — ketiga perintah di bawah dijalankan
-4 Des 2026 (ffmpeg 8.1.2, input `lavfi`); semua me-render WAV dengan benar.
+Synthesis recipe status: [tested] — the three commands below run
+4 Dec 2026 (ffmpeg 8.1.2, `lavfi` input); all rendered WAV correctly.
 
 ```bash
-# error sound — dua nada sine berurutan: 660 Hz (0,15 dtk) lalu 520 Hz (0,15 dtk), total 0,3 dtk
+# error sound — two sequential sine tones: 660 Hz (0,15 sec) then 520 Hz (0,15 sec), total 0,3 sec
 ffmpeg -y -f lavfi -i "sine=frequency=660:duration=0.15" -f lavfi -i "sine=frequency=520:duration=0.15" -filter_complex "[0:a]volume=0.5[a1];[1:a]adelay=150|150,volume=0.5[a2];[a1][a2]amix=inputs=2:normalize=0,afade=t=out:st=0.2:d=0.1" error.wav
-# pop — burst sine 700 Hz + fade keluar cepat (0,12 dtk) — sama seperti teknik (o)
+# pop — 700 Hz sine burst + fast fade-out (0,12 sec) — same as technique (o)
 ffmpeg -y -f lavfi -i "sine=frequency=700:duration=0.12" -af "afade=t=out:st=0.04:d=0.08,volume=0.5" pop.wav
-# record scratch — noise burst pendek 0,25 dtk, bandpass tinggi + fade cepat
+# record scratch — short 0,25 sec noise burst, high bandpass + fast fade
 ffmpeg -y -f lavfi -i "anoisesrc=color=white:duration=0.25" -af "bandpass=f=2500:width_type=h:width=800,afade=t=in:st=0:d=0.02,afade=t=out:st=0.15:d=0.1,volume=0.5" scratch.wav
 ```
 
-### Mencampur — sama seperti teknik (o), bedanya timestamp
+### Mixing — same as technique (o), different timestamps
 
-SFX dicampur post-render dengan `adelay` + `amix` + `loudnorm`. Bedanya:
-timestamp SFX momen didapat dari **konstanta timing komponen (saat elemen
-muncul)**, BUKAN dari batas scene. Contoh: error sound di t=2,0 dtk
-(tengkorak muncul), scratch di t=3,5 dtk.
+SFX are mixed post-render with `adelay` + `amix` + `loudnorm`. The difference:
+moment SFX timestamps come from **component timing constants (when the element
+appears)**, NOT from scene boundaries. Example: error sound at t=2,0 sec
+(skull appears), scratch at t=3,5 sec.
 
-Status resep mixing: [teruji] — pola di bawah dijalankan 4 Des 2026
-(ffmpeg 8.1.2) pada klip sintetis 3 detik dengan SFX di t=1,0 / 2,0 dtk;
-render sukses, `volumedetect` max_volume -9,6 dB (tidak ada clipping).
-Timestamp 2,0 / 3,5 dtk pada contoh di bawah adalah CONTOH (sesuaikan
-dengan kemunculan elemen di videomu).
+Mixing recipe status: [tested] — pattern below run 4 Dec 2026
+(ffmpeg 8.1.2) on a synthetic 3-sec clip with SFX at t=1,0 / 2,0 sec;
+render succeeded, `volumedetect` max_volume -9,6 dB (no clipping).
+The 2,0 / 3,5 sec timestamps in the example below are EXAMPLES (adjust
+to element appearances in your video).
 
 ```bash
 ffmpeg -y -i video-narasi.mp4 -i error.wav -i scratch.wav -filter_complex "[1:a]adelay=2000|2000,volume=0.25[e1];[2:a]adelay=3500|3500,volume=0.25[s1];[0:a][e1][s1]amix=inputs=3:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11[a]" -map 0:v -map "[a]" -c:v copy -c:a aac out.mp4
 ```
 
-- **Verifikasi** [dari-repo]: `silencedetect` pada mix uji (base hening)
-  membuktikan penempatan TEPAT — bunyi hanya di 2,00–2,30 dtk (error,
-  0,3 dtk) dan 3,50–3,75 dtk (scratch, 0,25 dtk), hening di antaranya.
-  Dengan narasi hadir, `volumedetect` max_volume -9,2 dB = tidak ada
-  clipping. Angka-angka itu dari pengujian repo lama, belum diulang di
-  refactor ini. Cek yang sama di video sendiri: max_volume harus < 0 dB,
-  narasi tetap jelas.
-- **Catatan jujur:** pada mix uji ber-base hening, `loudnorm` menaikkan
-  max_volume sampai -0,0 dB (artefak normalisasi atas file yang hampir
-  hening) — ukur clipping SELALU pada mix final dengan narasi, bukan
-  pada mix uji hening.
+- **Verification** [from-repo]: `silencedetect` on a test mix (silent base)
+  proves EXACT placement — sound only at 2,00–2,30 sec (error,
+  0,3 sec) and 3,50–3,75 sec (scratch, 0,25 sec), silence between.
+  With narration present, `volumedetect` max_volume -9,2 dB = no
+  clipping. Those numbers are from old repo testing, not repeated in
+  this refactor. Run the same check on your own video: max_volume must be < 0 dB,
+  narration stays clear.
+- **Honest note:** on a silent-base test mix, `loudnorm` raises
+  max_volume to -0,0 dB (normalization artifact on a near-silent
+  file) — ALWAYS measure clipping on the final mix with narration, not
+  on a silent test mix.
 
-### Aturan
+### Rules
 
-- Satu momen = satu SFX. Jangan ditumpuk (error + pop bersamaan = berisik).
-- Timing PERSIS saat visual muncul (frame yang sama) — SFX yang telat
-  0,2 detik terasa salah.
-- SFX harus cocok EMOSI momennya. SFX yang salah (mis. whoosh untuk momen
-  sedih, ding untuk momen seram) LEBIH BURUK daripada tidak ada SFX.
-- Jangan pakai SFX di SETIAP kata — hanya di momen kunci (kemunculan
-  elemen besar, punchline, perubahan emosi). Kalau semua berbunyi, tidak
-  ada yang menonjol.
-- Bedakan dari SFX transisi (o): (o) = bunyi PINDAH scene, (p) = bunyi ISI
-  momen. Keduanya boleh ada di video yang sama — SFX transisi di batas
-  scene, SFX momen di dalam scene.
-- Untuk campaign Whop (audio live): SFX momen boleh, ASALKAN audio live
-  tidak ditutupi (sama seperti teknik (n) + (o)).
+- One moment = one SFX. Do not stack (error + pop together = noisy).
+- Timing EXACTLY as the visual appears (same frame) — SFX late by
+  0,2 sec feel wrong.
+- SFX must match the moment's EMOTION. Wrong SFX (e.g. whoosh for a
+  sad moment, ding for a scary moment) are WORSE than no SFX.
+- Do not use SFX on EVERY word — key moments only (large element appearing,
+  punchline, emotion change). If everything sounds, nothing
+  stands out.
+- Distinguish from transition SFX (o): (o) = scene-CHANGE sound, (p) = moment-
+  CONTENT sound. Both may exist in the same video — transition SFX at scene
+  boundaries, moment SFX inside scenes.
+- For Whop campaigns (live audio): moment SFX allowed, PROVIDED live audio
+  is not covered (same as techniques (n) + (o)).
 
 ### Remotion
 
-BISA pakai `<Audio>` seperti teknik (n) — tapi LEBIH BAIK
-campur di ffmpeg setelah render (lihat di atas). Timestamp momen sudah
-pasti dari konstanta timing komponen, jadi mixing ffmpeg-nya langsung.
-[dari-repo]
+CAN use `<Audio>` like technique (n) — but BETTER to
+mix in ffmpeg after render (see above). Moment timestamps are already
+certain from component timing constants, so ffmpeg mixing is direct.
+[from-repo]
 
-## Biaya / efort
+## Cost / effort
 
-- Rendah — sintesis 3 SFX sekali jalan, mixing post-render hitungan detik;
-  tidak perlu re-render video.
+- Low — synthesize 3 SFX in one pass, post-render mixing in seconds;
+  no need to re-render the video.
 
-## Risiko visual (risiko audio)
+## Visual risks (audio risks)
 
-- SFX momen yang emosinya salah merusak momen lebih parah daripada
-  ketiadaan SFX — uji dengan menonton tanpa melihat tabel (apakah bunyinya
-  "terasa benar"?).
-- SFX sintesis (error dua nada sine) terdengar sederhana dibanding error
-  Windows asli — untuk momen kunci video final, pakai file SFX asli bila ada.
-- `loudnorm` pada mix uji hening menaikkan max_volume ke ~0 dB (artefak) —
-  jangan panik; ukur pada mix final dengan narasi.
+- Moment SFX with the wrong emotion damage the moment worse than
+  no SFX — test by watching without looking at the table (does the sound
+  "feel right"?).
+- Synthesized SFX (two-tone sine error) sound simple vs a real Windows
+  error — for a final video's key moment, use a real SFX file if available.
+- `loudnorm` on a silent test mix raises max_volume to ~0 dB (artifact) —
+  don't panic; measure on the final mix with narration.
 
-## Output & kriteria lulus
+## Output & pass criteria
 
-- Satu SFX per momen kunci, timing PERSIS di frame kemunculan elemen,
-  emosi cocok, volume subtil, max_volume < 0 dB pada mix final.
-- Tidak ada SFX di tiap kata; penonton bisa menyebutkan bunyi tiap momen
-  kunci setelah menonton sekali.
+- One SFX per key moment, timing EXACTLY on the element-appearance frame,
+  emotion matched, subtle volume, max_volume < 0 dB on the final mix.
+- No SFX on every word; viewers can name each key moment's sound
+  after watching once.
 
-## Perangkap
+## Pitfalls
 
-- Mencampur SFX momen dengan timestamp batas scene (itu wilayah teknik
-  (o)) — timestamp momen = saat elemen muncul di dalam scene.
+- Mixing moment SFX with scene-boundary timestamps (that's technique
+  (o) territory) — moment timestamp = when the element appears inside the scene.
 
-## Versi yang berjalan
+## Working versions
 
-- ffmpeg 8.1.2 [teruji] — sintesis 3 SFX + pola mixing (input sintetis,
-  4 Des 2026; max_volume -9,6 dB pada mix uji). Nilai `silencedetect` /
-  `volumedetect` lama (-9,2 dB) [dari-repo].
-- Remotion 4.0.548 [dari-repo] — contoh `<Audio>` di atas belum di-render
-  ulang di refactor ini [perlu-verifikasi].
+- ffmpeg 8.1.2 [tested] — synthesis of 3 SFX + mixing pattern (synthetic input,
+  4 Dec 2026; max_volume -9,6 dB on test mix). Old `silencedetect` /
+  `volumedetect` values (-9,2 dB) [from-repo].
+- Remotion 4.0.548 [from-repo] — the `<Audio>` example above was not re-rendered
+  in this refactor [needs-verification].
 
-## Referensi
+## References
 
-- Induk: `../SKILL.md` §2 (prinsip 6), §3 (matriks keputusan), §8.1 (anekdot).
-- SFX transisi (beda dari momen): `teknik-o.md`; sound design umum:
+- Parent: `../SKILL.md` §2 (principle 6), §3 (decision matrix), §8.1 (anecdote).
+- Transition SFX (different from moment): `teknik-o.md`; general sound design:
   `teknik-n.md`.
-- Katalog + ducking + clipping:
+- Catalog + ducking + clipping:
   `../../clip-production/transitions.md` § "Suara transisi (SFX)".
-- Referensi video: Ref 1–4 (`../SKILL.md` §9).
+- Reference videos: Ref 1–4 (`../SKILL.md` §9).

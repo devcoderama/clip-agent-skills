@@ -1,40 +1,40 @@
 #!/usr/bin/env python3
-"""smooth_track.py — speaker tracking HALUS + multi-speaker untuk podcast.
+"""smooth_track.py — SMOOTH speaker tracking + multi-speaker for podcasts.
 
-Perbaikan atas reframe.py render_vertical_crop_tracked() yang loncat-loncat:
-  Masalah lama: sampel 1 fps -> segmen 2,5 dtk -> tiap segmen SATU crop-x
-  tetap (median) -> crop-x BERUBAH MENDADAK tiap 2,5 dtk (hard cut).
-  EMA hanya menghaluskan NILAI antar segmen, bukan transisinya.
-  Masalah multi-speaker: pick_main_face nempel di satu orang / lompat.
+Improvement over reframe.py render_vertical_crop_tracked(), which jumps around:
+  Old problem: 1 fps samples -> 2,5 s segments -> ONE fixed crop-x
+  per segment (median) -> crop-x CHANGES ABRUPTLY every 2,5 s (hard cut).
+  EMA only smooths VALUES between segments, not the transitions.
+  Multi-speaker problem: pick_main_face sticks to one person / jumps.
 
-Pendekatan baru (skrip ini):
-  1. Sampel wajah SEMUA pembicara (YuNet) pada sample_fps (default 2 fps).
-  2. Klaster wajah per posisi-x (kiri/kanan) -> tiap klaster = 1 pembicara.
-  3. Aktivitas mulut per pembicara: optical flow (Farneback) di daerah
-     mulut; aktivitas = deviasi flow lokal dari gerakan kepala global
-     (median flow). Pembicara yang bicara -> mulut bergerak -> aktivitas
-     tinggi; yang mendengarkan -> diam -> aktivitas rendah.
-  4. Pembicara aktif dengan histeresis: pindah hanya bila pembicara lain
-     lebih aktif (margin) secara konsisten selama `switch_confirm` dtk.
-  5. Crop-x KONTINU per frame: target = cx pembicara aktif (interpolasi
-     antar sampel) -> EMA per frame (alpha kecil, time constant ~0,5 dtk)
-     -> pan saat ganti pembicara jadi gerakan pelan (~1-1,5 dtk), bukan
-     potongan. Tanpa segmen, tanpa hard cut.
-  6. Render dengan OpenCV per frame: crop 608x1080 di crop-x yang sudah
-     dihaluskan, resize 1080x1920. Output video bisu (audio digabung
-     belakangan oleh ffmpeg saat burn caption, mengikuti resep A1 tracked).
+New approach (this script):
+  1. Sample ALL speakers' faces (YuNet) at sample_fps (default 2 fps).
+  2. Cluster faces by x-position (left/right) -> each cluster = 1 speaker.
+  3. Mouth activity per speaker: optical flow (Farneback) in the mouth
+     region; activity = local flow deviation from global head motion
+     (median flow). Speaking speaker -> mouth moves -> high activity;
+     listening speaker -> still -> low activity.
+  4. Active speaker with hysteresis: switch only if the other speaker is
+     consistently more active (margin) for `switch_confirm` s.
+  5. CONTINUOUS per-frame crop-x: target = active speaker cx (interpolated
+     between samples) -> per-frame EMA (small alpha, ~0,5 s time constant)
+     -> speaker-change pans become slow motion (~1-1,5 s), not cuts.
+     No segments, no hard cuts.
+  6. Render per frame with OpenCV: 608x1080 crop at the smoothed crop-x,
+     resize 1080x1920. Output is silent video (audio merged later by
+     ffmpeg during caption burn-in, following the A1 tracked recipe).
 
-Pakai:
+Usage:
   PYTHONPATH=$HOME/.local/lib/python3.12/site-packages python3 smooth_track.py \\
       --input window.mp4 --out tracked_smooth.mp4 \\
       --track-out track_smooth.json --report-out smoothness.json
 
-Status: [baru] 4 Des 2026 — dibangun untuk tes podcast 2 orang (BXhDWwFWKT0
-  diblokir YouTube; validasi awal di A1 Ton 1 orang + Mumford multi-wajah).
-  v2 (4 Des 2026, 13:1x WIB): + BATAS KECEPATAN PAN (--pan-cap-px, ~15
-  px/frame) + ZOOM PULSE per ekspresi (--zoom-max 1,06, EMA alpha 0,05,
-  dari aktivitas mulut pembicara aktif) + inisialisasi crop = target
-  frame pertama (perbaiki transient start v1).
+Status: [new] 4 Dec 2026 — built for a 2-person podcast test (BXhDWwFWKT0
+  blocked by YouTube; initial validation on 1-person A1 Ton + multi-face Mumford).
+  v2 (4 Dec 2026, 13:1x WIB): + PAN SPEED CAP (--pan-cap-px, ~15
+  px/frame) + per-expression ZOOM PULSE (--zoom-max 1,06, EMA alpha 0,05,
+  from active-speaker mouth activity) + crop initialization = first-frame
+  target (fixes the v1 start transient).
 """
 import argparse
 import json
@@ -48,13 +48,13 @@ OUT_W, OUT_H = 1080, 1920
 
 
 def load_reframe():
-    """Muat fungsi reframe.py repo sebagai modul (detect_faces, cluster).
+    """Load repo reframe.py functions as a module (detect_faces, cluster).
 
-    Perubahan dari versi teruji (salinan kerja): reframe.py dicari
-    RELATIF terhadap repo dulu (skills/multi-speaker-tracker/scripts/
-    -> ../../clip-production/scripts/reframe.py), baru fallback ke
-    path workspace lama. Tanpa ini, script hanya jalan di mesin
-    tempat repo di-clone ke ~/workspace/clip-agent-skills.
+    Change from the tested version (working copy): reframe.py is searched
+    RELATIVE to the repo first (skills/multi-speaker-tracker/scripts/
+    -> ../../clip-production/scripts/reframe.py), then falls back to the
+    old workspace path. Without this, the script only runs on machines
+    where the repo is cloned to ~/workspace/clip-agent-skills.
     """
     import importlib.util
     here = os.path.dirname(os.path.abspath(__file__))
@@ -91,10 +91,10 @@ def ffprobe_info(path):
 
 
 def mouth_region(face):
-    """Kotak daerah mulut dari bounding box wajah (bagian bawah wajah).
+    """Mouth-region box from the face bounding box (lower face).
 
-    Mulut kira-kira di y + 0,62*h s.d. y + 0,92*h, x + 0,22*w s.d. x + 0,78*w.
-    Kembalikan (x0, y0, x1, y1) dalam koordinat piksel frame.
+    Mouth is roughly at y + 0,62*h to y + 0,92*h, x + 0,22*w to x + 0,78*w.
+    Returns (x0, y0, x1, y1) in frame pixel coordinates.
     """
     x, y, w, h = face["x"], face["y"], face["w"], face["h"]
     return (int(x + 0.22 * w), int(y + 0.62 * h),
@@ -102,26 +102,26 @@ def mouth_region(face):
 
 
 def mouth_activity(cv2, gray_prev, gray_cur, face_prev, face_cur):
-    """Aktivitas mulut: deviasi flow lokal dari gerakan kepala global.
+    """Mouth activity: local flow deviation from global head motion.
 
-    Hitung Farneback flow di daerah mulut (kotak dari face_cur, dipotong
-    ke ukuran yang sama di kedua frame dengan menggeser mengikuti
-    perpindahan kotak wajah). Aktivitas = rata-rata |flow - median_flow|
-    (besarnya deviasi dari gerakan seragam kepala). 0 bila hanya kepala
-    bergerak seragam; besar bila mulut/rahang bergerak sendiri.
-    Kembalikan float >= 0.
+    Computes Farneback flow in the mouth region (box from face_cur, cut to
+    the same size in both frames by shifting with the face-box movement).
+    Activity = mean |flow - median_flow| (magnitude of deviation from
+    uniform head motion). 0 if only the head moves uniformly; large if the
+    mouth/jaw moves on its own.
+    Returns float >= 0.
     """
     import numpy as np
     if gray_prev is None or gray_cur is None:
         return 0.0
     x0, y0, x1, y1 = mouth_region(face_cur)
-    # Geser kotak ke frame prev mengikuti perpindahan wajah (agar patch
-    # sejajar; sisa deviasi = gerakan mulut, bukan gerakan kepala).
+    # Shift the box to the prev frame following face movement (so patches
+    # align; residual deviation = mouth motion, not head motion).
     dx = int(round(face_cur["x"] - face_prev["x"]))
     dy = int(round(face_cur["y"] - face_prev["y"]))
     px0, py0, px1, py1 = x0 - dx, y0 - dy, x1 - dx, y1 - dy
     H, W = gray_cur.shape[:2]
-    # Jepit ke dalam frame; bila kotak keluar frame, aktivitas 0.
+    # Clamp inside the frame; if the box leaves the frame, activity is 0.
     if (x0 < 0 or y0 < 0 or x1 > W or y1 > H or
             px0 < 0 or py0 < 0 or px1 > W or py1 > H or
             x1 - x0 < 8 or y1 - y0 < 8):
@@ -132,7 +132,7 @@ def mouth_activity(cv2, gray_prev, gray_cur, face_prev, face_cur):
         return 0.0
     flow = cv2.calcOpticalFlowFarneback(
         patch_prev, patch_cur, None, 0.5, 3, 15, 3, 5, 1.2, 0)
-    # Median flow = gerakan global (kepala); deviasi = gerakan lokal.
+    # Median flow = global motion (head); deviation = local motion.
     med = np.median(flow.reshape(-1, 2), axis=0)
     dev = flow - med
     mag = np.sqrt((dev ** 2).sum(axis=2))
@@ -140,17 +140,17 @@ def mouth_activity(cv2, gray_prev, gray_cur, face_prev, face_cur):
 
 
 def sample_speakers(video_path, model_path, sample_fps=2.0):
-    """Sampel SEMUA wajah + frame gray per sampel.
+    """Sample ALL faces + a gray frame per sample.
 
-    Kembalikan list sampel: {"t", "faces": [face...], "gray": frame_gray}.
-    Frame gray disimpan hanya untuk sampel (bukan semua frame) supaya
-    hemat memori; optical flow dihitung antar sampel berurutan.
+    Returns a sample list: {"t", "faces": [face...], "gray": frame_gray}.
+    Gray frames are kept only for samples (not all frames) to save
+    memory; optical flow is computed between consecutive samples.
     """
     import cv2
     reframe = load_reframe()
     cap = cv2.VideoCapture(video_path)
     if not cap.isOpened():
-        raise RuntimeError(f"tidak bisa membuka video: {video_path}")
+        raise RuntimeError(f"cannot open video: {video_path}")
     fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
     step = max(1, int(round(fps / sample_fps)))
     samples, idx = [], 0
@@ -169,12 +169,12 @@ def sample_speakers(video_path, model_path, sample_fps=2.0):
 
 
 def build_speaker_tracks(samples, x_gap=300):
-    """Klaster wajah jadi pembicara; tiap pembicara = track [(t, face|None)].
+    """Cluster faces into speakers; each speaker = track [(t, face|None)].
 
-    Klaster memakai logika reframe.cluster_speakers (per posisi-x).
-    Untuk tiap sampel, tiap klaster diisi wajah yang pusat-x-nya paling
-    dekat dengan cx klaster (bila ada dalam x_gap); bila tidak ada, None.
-    Kembalikan (clusters, tracks) — clusters = [{"cx", "id"}], tracks =
+    Clustering uses reframe.cluster_speakers logic (by x-position).
+    For each sample, each cluster gets the face whose x-center is closest
+    to the cluster cx (if within x_gap); otherwise None.
+    Returns (clusters, tracks) — clusters = [{"cx", "id"}], tracks =
     {id: [(t, face|None)]}.
     """
     import numpy as np
@@ -183,8 +183,8 @@ def build_speaker_tracks(samples, x_gap=300):
     if not all_faces:
         return [], {}
     clusters = reframe.cluster_speakers(all_faces, x_gap=x_gap)
-    # Batasi ke 2 pembicara terbesar (bila lebih, gabung yang kecil ke
-    # yang terdekat — podcast 2 orang; klaster kecil biasanya false positive).
+    # Limit to the 2 largest speakers (if more, small ones merge into the
+    # nearest — 2-person podcast; small clusters are usually false positives).
     clusters = sorted(clusters, key=lambda c: len(c["faces"]), reverse=True)[:2]
     clusters = sorted(clusters, key=lambda c: c["cx"])
     for i, c in enumerate(clusters):
@@ -203,14 +203,14 @@ def build_speaker_tracks(samples, x_gap=300):
 
 
 def compute_activities(cv2, samples, clusters, tracks):
-    """Aktivitas mulut per pembicara per sampel.
+    """Mouth activity per speaker per sample.
 
-    Kembalikan {id: [aktivitas per sampel]}. Aktivitas dihitung dari flow
-    antar sampel berurutan (frame gray disimpan di samples).
+    Returns {id: [activity per sample]}. Activity is computed from flow
+    between consecutive samples (gray frames stored in samples).
     """
     import numpy as np
     acts = {c["id"]: [] for c in clusters}
-    # Peta waktu -> gray frame.
+    # Time -> gray frame map.
     gray_by_t = {s["t"]: s["gray"] for s in samples}
     for cid, tr in tracks.items():
         prev_face, prev_gray, prev_t = None, None, None
@@ -223,13 +223,13 @@ def compute_activities(cv2, samples, clusters, tracks):
                 acts[cid].append(a)
             if face is not None:
                 prev_face, prev_gray, prev_t = face, gray, t
-            # Bila wajah hilang sesaat, prev tetap yang terakhir berwajah
-            # (tidak di-reset) supaya flow tetap terhitung saat muncul lagi.
+            # If the face briefly disappears, prev stays the last faced sample
+            # (not reset) so flow still computes when it reappears.
     return acts
 
 
 def smooth_series(values, window=3):
-    """Rata-rata bergerak (window ganjil) untuk menghaluskan aktivitas."""
+    """Moving average (odd window) to smooth activity."""
     import numpy as np
     v = np.asarray(values, dtype=float)
     if len(v) < window:
@@ -242,11 +242,11 @@ def smooth_series(values, window=3):
 
 def active_speaker_series(clusters, acts_smooth, sample_times,
                           switch_confirm_s=0.8, margin=1.3):
-    """Pembicara aktif per sampel dengan histeresis.
+    """Active speaker per sample with hysteresis.
 
-    Pindah hanya bila pembicara lain lebih aktif (x margin) secara
-    konsisten selama switch_confirm_s. Kembalikan (active_ids,
-    switches) — switches = [(t, dari_id, ke_id)].
+    Switches only if the other speaker is more active (x margin)
+    consistently for switch_confirm_s. Returns (active_ids, switches)
+    — switches = [(t, from_id, to_id)].
     """
     import numpy as np
     ids = [c["id"] for c in clusters]
@@ -256,15 +256,15 @@ def active_speaker_series(clusters, acts_smooth, sample_times,
         return [], []
     a0 = np.asarray(acts_smooth[ids[0]], dtype=float)
     a1 = np.asarray(acts_smooth[ids[1]], dtype=float)
-    # Sampel per detik (untuk hitung berapa sampel = switch_confirm_s).
+    # Samples per second (to compute how many samples = switch_confirm_s).
     dt = (sample_times[1] - sample_times[0]) if len(sample_times) > 1 else 0.5
     need = max(1, int(round(switch_confirm_s / max(dt, 1e-6))))
-    # Pembicara awal = yang aktivitas total-nya lebih besar.
+    # Initial speaker = the one with greater total activity.
     active = ids[0] if a0.sum() >= a1.sum() else ids[1]
     out, switches = [], []
     pending, pending_target = 0, None
     for i in range(len(sample_times)):
-        # Siapa yang lebih aktif saat ini (dengan margin)?
+        # Who is more active right now (with margin)?
         if active == ids[0]:
             other_better = a1[i] > margin * max(a0[i], 1e-6) and a1[i] > 0.05
             target = ids[1]
@@ -287,9 +287,9 @@ def active_speaker_series(clusters, acts_smooth, sample_times,
 
 
 def speaker_cx_at(tracks, cid, t):
-    """Cx wajah pembicara cid pada waktu t (interpolasi linear antar sampel).
+    """Face cx of speaker cid at time t (linear interpolation between samples).
 
-    Bila tidak ada wajah di sekitar t, kembalikan None.
+    Returns None if there is no face near t.
     """
     import numpy as np
     tr = tracks[cid]
@@ -298,7 +298,7 @@ def speaker_cx_at(tracks, cid, t):
                     for p in tr], dtype=float)
     if np.all(np.isnan(cxs)):
         return None
-    # Isi NaN (wajah hilang) dengan interpolasi / bawa nilai terdekat.
+    # Fill NaN (face missing) by interpolation / nearest-value carry.
     good = ~np.isnan(cxs)
     if good.sum() == 0:
         return None
@@ -314,51 +314,51 @@ def build_crop_trajectory(info, tracks, active_ids, sample_times,
                          ema_alpha=0.08, crop_w=None, pan_cap_px=0.0,
                          acts_smooth=None, zoom_max=1.0,
                          zoom_ema_alpha=0.05, zoom_ref=2.5):
-    """Crop-x per frame (kontinu, mulus) + zoom pulse per ekspresi (v2).
+    """Per-frame crop-x (continuous, smooth) + per-expression zoom pulse (v2).
 
-    Target per frame = cx pembicara aktif (interpolasi) -> EMA per frame
-    (alpha kecil) -> BATAS KECEPATAN PAN (v2): |delta crop-center| dijepit
-    ke pan_cap_px/frame (0 = tanpa batas) -> jepit ke [0, frame_w - crop_w].
-    Kembalikan (crop_x_per_frame, target_per_frame, zoom_per_frame, meta)
-    — meta berisi statistik. Lebar crop mengikuti aspek output (1080:1920)
-    dari tinggi sumber: crop_w = frame_h * 1080/1920 (608 di 1080p,
-    405 di 720p).
+    Per-frame target = active speaker cx (interpolated) -> per-frame EMA
+    (small alpha) -> PAN SPEED CAP (v2): |crop-center delta| clamped to
+    pan_cap_px/frame (0 = unlimited) -> clamp to [0, frame_w - crop_w].
+    Returns (crop_x_per_frame, target_per_frame, zoom_per_frame, meta)
+    — meta holds statistics. Crop width follows the output aspect (1080:1920)
+    from source height: crop_w = frame_h * 1080/1920 (608 at 1080p,
+    405 at 720p).
 
-    Zoom pulse (v2): zoom = 1 + (zoom_max - 1) * min(aktivitas_mulut
-    pembicara aktif / zoom_ref, 1), dihaluskan EMA (zoom_ema_alpha).
-    Bicara animasi/ketawa -> zoom in (crop mengecil); tenang -> kembali
-    1,00. Dijepit ke maks 1,08 agar subtil. Zoom mengubah lebar crop
-    efektif (crop_w / zoom) saat render.
+    Zoom pulse (v2): zoom = 1 + (zoom_max - 1) * min(active-speaker
+    mouth activity / zoom_ref, 1), EMA-smoothed (zoom_ema_alpha).
+    Animated speech/laughter -> zoom in (crop shrinks); calm -> back to
+    1,00. Clamped to max 1,08 to stay subtle. Zoom changes the effective
+    crop width (crop_w / zoom) at render time.
     """
     import numpy as np
     fps, dur, fw, fh = info["fps"], info["duration"], info["w"], info["h"]
     if crop_w is None:
         crop_w = int(round(fh * OUT_W / OUT_H))
     n = int(math.ceil(dur * fps))
-    # Target cx per frame (interpolasi pembicara aktif antar sampel).
+    # Per-frame target cx (active speaker interpolated between samples).
     target = np.zeros(n, dtype=float)
     active_per_frame = np.zeros(n, dtype=int)
     for i in range(n):
         t = i / fps
-        # Pembicara aktif pada t (bawa nilai sampel terdekat ke belakang).
+        # Active speaker at t (carry the nearest earlier sample value).
         j = int(np.searchsorted(sample_times, t, side="right")) - 1
         j = max(0, min(len(active_ids) - 1, j))
         cid = active_ids[j]
         active_per_frame[i] = cid
         cx = speaker_cx_at(tracks, cid, t)
         if cx is None:
-            # Tidak ada wajah: pakai tengah frame.
+            # No face: use frame center.
             cx = fw / 2
         target[i] = cx
-    # EMA per frame (kausal, tanpa antisipasi). Inisialisasi = target
-    # frame pertama (bukan tengah frame) supaya tidak ada transient
-    # start — crop langsung berpusat pada pembicara aktif pertama.
+    # Per-frame EMA (causal, no anticipation). Initialization = first-frame
+    # target (not frame center) so there is no start transient —
+    # the crop starts centered on the first active speaker.
     smooth = np.zeros(n, dtype=float)
     cur = target[0]
     for i in range(n):
         cur = ema_alpha * target[i] + (1 - ema_alpha) * cur
         smooth[i] = cur
-    # BATAS KECEPATAN PAN (v2): jepit perubahan pusat crop per frame.
+    # PAN SPEED CAP (v2): clamp crop-center change per frame.
     if pan_cap_px and pan_cap_px > 0:
         capped = np.zeros(n, dtype=float)
         capped[0] = smooth[0]
@@ -370,12 +370,12 @@ def build_crop_trajectory(info, tracks, active_ids, sample_times,
                 d = -pan_cap_px
             capped[i] = capped[i - 1] + d
         smooth = capped
-    # Zoom pulse (v2) dari aktivitas mulut pembicara aktif (interpolasi
-    # aktivitas halus antar sampel, lalu EMA).
+    # Zoom pulse (v2) from active-speaker mouth activity (interpolate
+    # smoothed activity between samples, then EMA).
     zoom = np.ones(n, dtype=float)
     if zoom_max and zoom_max > 1.0 and acts_smooth:
         ids = list(acts_smooth.keys())
-        # Aktivitas halus per pembicara sebagai array per sampel.
+        # Smoothed activity per speaker as a per-sample array.
         act_arr = {}
         for cid in ids:
             act_arr[cid] = np.asarray(acts_smooth[cid], dtype=float)
@@ -392,10 +392,10 @@ def build_crop_trajectory(info, tracks, active_ids, sample_times,
             zt = 1.0 + (zoom_max - 1.0) * norm
             zcur = zoom_ema_alpha * zt + (1 - zoom_ema_alpha) * zcur
             zoom[i] = min(zcur, 1.08)
-    # Crop-x dari pusat (dijepit). Lebar crop efektif = crop_w / zoom.
+    # Crop-x from center (clamped). Effective crop width = crop_w / zoom.
     eff_w = crop_w / zoom
     crop_x = np.clip(smooth - eff_w / 2, 0, fw - eff_w)
-    # Statistik kehalusan.
+    # Smoothness statistics.
     d = np.abs(np.diff(crop_x))
     meta = {
         "n_frames": n, "fps": fps, "duration": dur,
@@ -413,14 +413,14 @@ def build_crop_trajectory(info, tracks, active_ids, sample_times,
 
 def render_smooth(input_path, crop_x, info, out_path, crop_w=None,
                   zoom=None):
-    """Render vertical-crop per frame dengan OpenCV (video bisu).
+    """Render the vertical crop per frame with OpenCV (silent video).
 
-    crop_w/crop_h mengikuti tinggi sumber (aspek output 1080:1920):
+    crop_w/crop_h follow source height (output aspect 1080:1920):
     crop_h = frame_h, crop_w = frame_h * 1080/1920.
-    Zoom (v2): bila zoom_per_frame diberikan, lebar/tinggi crop efektif
-    = crop_w/zoom dan crop_h/zoom, berpusat pada pusat crop (crop_x +
-    crop_w/2) — zoom in = crop mengecil. Crop dijepit ke dalam frame;
-    secara vertikal dipusatkan bila ada sisa (zoom > 1).
+    Zoom (v2): if zoom_per_frame is given, effective crop width/height are
+    crop_w/zoom and crop_h/zoom, centered on the crop center (crop_x +
+    crop_w/2) — zoom in = crop shrinks. Crop is clamped inside the frame;
+    vertically centered if there is leftover space (zoom > 1).
     """
     import cv2
     fh = info["h"]
@@ -429,13 +429,13 @@ def render_smooth(input_path, crop_x, info, out_path, crop_w=None,
     crop_h = fh
     cap = cv2.VideoCapture(input_path)
     if not cap.isOpened():
-        raise RuntimeError(f"tidak bisa membuka video: {input_path}")
+        raise RuntimeError(f"cannot open video: {input_path}")
     fps = info["fps"]
     fourcc = cv2.VideoWriter_fourcc(*"mp4v")
     vw = cv2.VideoWriter(out_path, fourcc, fps, (OUT_W, OUT_H))
     if not vw.isOpened():
         cap.release()
-        raise RuntimeError(f"tidak bisa membuka writer: {out_path}")
+        raise RuntimeError(f"cannot open writer: {out_path}")
     n = len(crop_x)
     i = 0
     while i < n:
@@ -446,7 +446,7 @@ def render_smooth(input_path, crop_x, info, out_path, crop_w=None,
         z = max(1.0, z)
         cw = crop_w / z
         ch = crop_h / z
-        # Pusat crop (dari crop_x kiri + setengah lebar dasar).
+        # Crop center (from left crop_x + half the base width).
         cx = crop_x[i] + crop_w / 2
         x = int(round(cx - cw / 2))
         y = int(round((fh - ch) / 2))
@@ -468,92 +468,92 @@ def main() -> int:
     ap.add_argument("--model", default=None)
     ap.add_argument("--sample-fps", type=float, default=2.0)
     ap.add_argument("--ema-alpha", type=float, default=0.08,
-                    help="Alpha EMA per frame (0,08 ~ time constant 0,5 dtk "
-                         "di 25 fps; kecil = lebih halus/pelan)")
+                    help="Per-frame EMA alpha (0,08 ~ 0,5 s time constant "
+                         "at 25 fps; smaller = smoother/slower)")
     ap.add_argument("--switch-confirm", type=float, default=0.8,
-                    help="Detik pembicara baru harus konsisten lebih aktif "
-                         "sebelum pindah")
+                    help="Seconds a new speaker must stay consistently more active "
+                         "before switching")
     ap.add_argument("--switch-margin", type=float, default=1.3,
-                    help="Rasio aktivitas pembicara lain vs aktif untuk pindah")
+                    help="Other-vs-active speaker activity ratio required to switch")
     ap.add_argument("--x-gap", type=float, default=300.0,
-                    help="Jarak x minimum antar klaster pembicara")
+                    help="Minimum x distance between speaker clusters")
     ap.add_argument("--pan-cap-px", type=float, default=0.0,
-                    help="v2: batas kecepatan pan crop-center px/frame "
-                         "(0 = tanpa batas; ~15 = pan ~394 px jadi ~26 frame)")
+                    help="v2: crop-center pan speed cap in px/frame "
+                         "(0 = unlimited; ~15 = ~394 px pan takes ~26 frames)")
     ap.add_argument("--zoom-max", type=float, default=1.0,
-                    help="v2: zoom maksimum pulse per ekspresi (1,0 = tanpa "
-                         "zoom; 1,06 = zoom in maks 6%%)")
+                    help="v2: max per-expression zoom pulse (1,0 = no "
+                         "zoom; 1,06 = max 6%% zoom in)")
     ap.add_argument("--zoom-ema-alpha", type=float, default=0.05,
-                    help="v2: alpha EMA zoom (kecil = perubahan zoom halus)")
+                    help="v2: zoom EMA alpha (smaller = smoother zoom changes)")
     ap.add_argument("--zoom-ref", type=float, default=2.5,
-                    help="v2: aktivitas mulut yang memetakan ke zoom penuh")
-    ap.add_argument("--out", required=True, help="Video vertikal bisu out")
-    ap.add_argument("--track-out", default=None, help="JSON track + aktivitas")
-    ap.add_argument("--report-out", default=None, help="JSON laporan kehalusan")
+                    help="v2: mouth activity that maps to full zoom")
+    ap.add_argument("--out", required=True, help="Silent vertical output video")
+    ap.add_argument("--track-out", default=None, help="Track + activity JSON")
+    ap.add_argument("--report-out", default=None, help="Smoothness report JSON")
     args = ap.parse_args()
 
     import cv2
     reframe = load_reframe()
     model = reframe.find_model(args.model)
     if not model:
-        print("GAGAL: model YuNet tidak ditemukan.", file=sys.stderr)
+        print("FAILED: YuNet model not found.", file=sys.stderr)
         return 2
     info = ffprobe_info(args.input)
     print(f"input: {info['w']}x{info['h']} {info['fps']:.2f}fps "
-          f"{info['duration']:.2f} dtk", file=sys.stderr)
+          f"{info['duration']:.2f} s", file=sys.stderr)
 
-    # 1. Sampel wajah + frame.
+    # 1. Sample faces + frames.
     samples, _ = sample_speakers(args.input, model, args.sample_fps)
     n_face = sum(1 for s in samples if s["faces"])
-    print(f"sampel: {len(samples)} (1/{args.sample_fps} dtk), "
-          f"{n_face} berwajah", file=sys.stderr)
+    print(f"samples: {len(samples)} (1/{args.sample_fps} s), "
+          f"{n_face} with faces", file=sys.stderr)
     if not samples or n_face == 0:
-        print("GAGAL: tidak ada wajah terdeteksi.", file=sys.stderr)
+        print("FAILED: no faces detected.", file=sys.stderr)
         return 2
 
-    # 2. Klaster pembicara + track per pembicara.
+    # 2. Speaker clusters + per-speaker tracks.
     clusters, tracks = build_speaker_tracks(samples, x_gap=args.x_gap)
-    print(f"pembicara terdeteksi: {len(clusters)} "
+    print(f"speakers detected: {len(clusters)} "
           f"(cx: {[round(c['cx']) for c in clusters]})", file=sys.stderr)
     for c in clusters:
         got = sum(1 for _, f in tracks[c["id"]] if f)
-        print(f"  pembicara {c['id']}: cx~{c['cx']:.0f}, "
-              f"{got}/{len(tracks[c['id']])} sampel berwajah", file=sys.stderr)
+        print(f"  speaker {c['id']}: cx~{c['cx']:.0f}, "
+              f"{got}/{len(tracks[c['id']])} samples with faces", file=sys.stderr)
 
-    # 3. Aktivitas mulut + pembicara aktif.
+    # 3. Mouth activity + active speaker.
     sample_times = [s["t"] for s in samples]
     acts = compute_activities(cv2, samples, clusters, tracks)
     acts_s = {cid: smooth_series(v, window=3) for cid, v in acts.items()}
     for cid in acts:
         import numpy as np
-        print(f"  aktivitas pembicara {cid}: mean "
+        print(f"  speaker {cid} activity: mean "
               f"{np.mean(acts[cid]):.3f}, max {np.max(acts[cid]):.3f}",
               file=sys.stderr)
     active_ids, switches = active_speaker_series(
         clusters, acts_s, sample_times,
         switch_confirm_s=args.switch_confirm, margin=args.switch_margin)
-    print(f"pembicara aktif: {len(switches)} kali pindah: "
+    print(f"active speaker: {len(switches)} switches: "
           f"{[(round(t, 1), a, b) for t, a, b in switches]}", file=sys.stderr)
 
-    # 4. Trajektori crop-x per frame (mulus) + zoom pulse (v2).
+    # 4. Per-frame crop-x trajectory (smooth) + zoom pulse (v2).
     crop_x, target, zoom, meta = build_crop_trajectory(
         info, tracks, active_ids, sample_times,
         ema_alpha=args.ema_alpha, pan_cap_px=args.pan_cap_px,
         acts_smooth=acts_s, zoom_max=args.zoom_max,
         zoom_ema_alpha=args.zoom_ema_alpha, zoom_ref=args.zoom_ref)
-    print(f"kehalusan: max step {meta['max_step_px_per_frame']:.1f} px/frame, "
+    print(f"smoothness: max step {meta['max_step_px_per_frame']:.1f} px/frame, "
           f"mean {meta['mean_step_px_per_frame']:.2f} px/frame, "
-          f"frame >10px: {meta['frames_step_gt_10px']}, "
-          f"frame >20px: {meta['frames_step_gt_20px']}", file=sys.stderr)
+          f"frames >10px: {meta['frames_step_gt_10px']}, "
+          f"frames >20px: {meta['frames_step_gt_20px']}", file=sys.stderr)
     if args.zoom_max > 1.0:
         print(f"zoom: min {meta['zoom_min']:.3f}, max {meta['zoom_max_used']:.3f}, "
               f"mean {meta['zoom_mean']:.3f}", file=sys.stderr)
 
     # 5. Render.
     n_written = render_smooth(args.input, crop_x, info, args.out, zoom=zoom)
-    print(f"render: {n_written} frame -> {args.out}", file=sys.stderr)
+    print(f"render: {n_written} frames -> {args.out}", file=sys.stderr)
 
-    # 6. Simpan track + laporan.
+    # 6. Save track + report.
     if args.track_out:
         out = {"input": args.input, "info": info,
                "sample_fps": args.sample_fps,
@@ -590,7 +590,7 @@ def main() -> int:
         rep["zoom_mean"] = meta["zoom_mean"]
         with open(args.report_out, "w", encoding="utf-8") as f:
             json.dump(rep, f, ensure_ascii=False, indent=2)
-        print(f"laporan: {args.report_out}", file=sys.stderr)
+        print(f"report: {args.report_out}", file=sys.stderr)
     print("OK", file=sys.stderr)
     return 0
 

@@ -1,10 +1,10 @@
-"""Test find_moments.py — riset momen multi-sinyal (youtube-clipping §5.1).
+"""Tests for find_moments.py — multi-signal moment research (youtube-clipping §5.1).
 
-Aturan: tanpa jaringan dan tanpa unduh model di test default.
-Yang diuji: fungsi murni dengan data sintetis + CLI end-to-end sintetis
-(SRT + WAV buatan, ffmpeg lokal). Test video nyata lokal + heatmap live
-ada di bagian akhir — di-SKIP kecuali diminta eksplisit (lihat marker di
-bawah), supaya `./run_tests.sh` tetap cepat.
+Rule: no network and no model downloads in default tests.
+Tested: pure functions with synthetic data + synthetic end-to-end CLI
+(SRT + generated WAV, local ffmpeg). Real local video + live heatmap
+tests are at the end — SKIPPED unless explicitly requested (see marker
+below), so `./run_tests.sh` stays fast.
 """
 
 import json
@@ -27,7 +27,7 @@ def fm():
 
 
 # ---------------------------------------------------------------------------
-# Data sintetis bersama
+# Shared synthetic data
 # ---------------------------------------------------------------------------
 
 SRT_TEXT = """1
@@ -54,7 +54,7 @@ Ternyata dia menang satu juta dolar!
 
 
 def make_words(fm, sentences):
-    """[(start, text)] -> kata-kata {word, start, end} (ala Whisper)."""
+    """[(start, text)] -> words {word, start, end} (Whisper-style)."""
     words = []
     for start, text in sentences:
         toks = text.split()
@@ -67,7 +67,7 @@ def make_words(fm, sentences):
 
 
 def synth_ctx(fm, duration=300.0):
-    """Konteks sintetis: 5 puncak heatmap + kata emosi tersebar."""
+    """Synthetic context: 5 heatmap peaks + scattered emotion words."""
     sentences = [
         (10.0, "Halo semua, selamat datang di stream ini."),
         (25.0, "Kita main santai dulu sambil menunggu yang lain."),
@@ -127,8 +127,8 @@ def test_load_config_custom_weights_normalized(fm, tmp_path):
         "  window: {target_seconds: 30}\n"
         "  layout_default: split-bagi-dua\n", encoding="utf-8")
     cfg = fm.load_config(str(cfg_p))
-    # Total bobot mentah 13 -> heatmap 6/13 (bobot default sinyal lain
-    # TIDAK ikut karena keenam bobot ditulis eksplisit di config).
+    # Raw weight total 13 -> heatmap 6/13 (other signals' default weights
+    # do NOT carry over because all six weights are explicit in config).
     assert cfg["weights"]["heatmap"] == pytest.approx(6 / 13)
     assert abs(sum(cfg["weights"].values()) - 1.0) < 1e-9
     assert cfg["window"]["target_seconds"] == 30.0
@@ -141,12 +141,12 @@ def test_load_config_missing_file_uses_defaults(fm, tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# Transkrip: SRT + kalimat
+# Transcript: SRT + sentences
 # ---------------------------------------------------------------------------
 
 def test_parse_srt_and_words_spacing(fm, tmp_path):
-    """Regresi: kata SRT HARUS berspasi akhir (format Whisper) — tanpa itu
-    'Oh my god' jadi 'Ohmygod' dan leksikon emosi gagal cocok."""
+    """Regression: SRT words MUST have trailing space (Whisper format) — without
+    it 'Oh my god' becomes 'Ohmygod' and the emotion lexicon fails."""
     p = tmp_path / "clip.srt"
     p.write_text(SRT_TEXT, encoding="utf-8")
     words, segs = fm.load_transcript(str(p))
@@ -154,17 +154,17 @@ def test_parse_srt_and_words_spacing(fm, tmp_path):
     assert words[0]["word"] == "He "
     assert "".join(w["word"] for w in words[:4]) == "He died! He died! "
     toks = fm._tokens("".join(w["word"] for w in words))
-    assert "died" in toks and "god" not in toks  # 'god' tidak ada di SRT ini
+    assert "died" in toks and "god" not in toks  # 'god' not in this SRT
     p2 = tmp_path / "id.srt"
     p2.write_text(ID_SRT_TEXT, encoding="utf-8")
     words2, _ = fm.load_transcript(str(p2))
     toks2 = fm._tokens("".join(w["word"] for w in words2))
-    assert "gila" in toks2 and "ternyata" in toks2  # slang ID dikenali
+    assert "gila" in toks2 and "ternyata" in toks2  # ID slang recognized
 
 
 def test_build_sentences_merges_short_fragment(fm):
-    """Regresi clip3: 'First' (1 kata, jeda SRT) bukan kalimat sendiri —
-    digabung ke 'First ones to discover the planet.'"""
+    """clip3 regression: 'First' (1 word, SRT gap) is not its own sentence —
+    merged into 'First ones to discover the planet.'"""
     words = make_words(fm, [(29.7, "First"),
                             (35.3, "ones to discover the planet.")])
     sents = fm.build_sentences(words)
@@ -179,7 +179,7 @@ def test_sentence_hook_score_question_beats_plain(fm):
 
 
 # ---------------------------------------------------------------------------
-# Sinyal audio
+# Audio signals
 # ---------------------------------------------------------------------------
 
 def test_energy_peaks_finds_spike(fm):
@@ -193,13 +193,13 @@ def test_energy_peaks_finds_spike(fm):
 
 def test_pause_then_burst(fm):
     series = [(float(t), 0.5) for t in range(20)]
-    series[10] = (10.0, 0.05)  # hening
-    series[11] = (11.0, 1.2)  # ledakan >= 2x median (2 x 0,5 = 1,0)
+    series[10] = (10.0, 0.05)  # quiet
+    series[11] = (11.0, 1.2)  # burst >= 2x median (2 x 0,5 = 1,0)
     assert 11.0 in fm.pause_then_burst(series)
 
 
 def test_audio_energy_series_synthetic_wav(fm, tmp_path):
-    """WAV 16 kHz mono: jendela keras di tengah harus terbaca lebih tinggi."""
+    """16 kHz mono WAV: loud window in the middle must read higher."""
     p = tmp_path / "nada.wav"
     sr = 16000
     quiet = (np.sin(np.linspace(0, 40 * np.pi, sr)) * 1000).astype(np.int16)
@@ -216,7 +216,7 @@ def test_audio_energy_series_synthetic_wav(fm, tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# Skoring sinyal + rubrik transkrip
+# Signal scoring + transcript rubric
 # ---------------------------------------------------------------------------
 
 def test_signal_scores_heatmap_peak_highest(fm):
@@ -225,7 +225,7 @@ def test_signal_scores_heatmap_peak_highest(fm):
     cold = fm.signal_scores((250.0, 260.0), ctx)
     assert hot["heatmap"] == 1.0
     assert hot["heatmap"] > cold["heatmap"]
-    assert hot["transcript"] > cold["transcript"]  # kata emosi di 90
+    assert hot["transcript"] > cold["transcript"]  # emotion words at 90
 
 
 def test_weighted_signal(fm):
@@ -254,7 +254,7 @@ def test_rubric_standalone_penalty_pronoun_start(fm):
     sig = {"heatmap": 0.0, "audio_energy": 0.0, "transcript": 0.0,
            "laugh_shout_burst": 0.0, "scene_change": 0.0, "comments": 0.0}
     dims, _r, _n = fm.score_transcript_window(words, 0.0, 10.0, sig)
-    assert dims["standalone"] < dims["konteks"]  # 'Dia...' di awal = butuh konteks
+    assert dims["standalone"] < dims["konteks"]  # 'Dia...' at start = needs context
 
 
 def test_rubric_no_transcript_is_neutral_and_flagged(fm):
@@ -268,7 +268,7 @@ def test_rubric_no_transcript_is_neutral_and_flagged(fm):
 
 def test_detect_risks(fm):
     level, flags, _ = fm.detect_risks("reaksi murni kreator tanpa musik", {})
-    assert level == "rendah" and flags == []  # negasi bukan penanda risiko
+    assert level == "rendah" and flags == []  # negation is not a risk marker
     level2, flags2, _ = fm.detect_risks("lagu ini dinyanyikan live", {})
     assert level2 in ("sedang", "tinggi") and flags2
     level3, _, _ = fm.detect_risks("lagu lagu musik soundtrack konser", {})
@@ -291,7 +291,7 @@ def test_criteria_sum_and_copyright_mapping(fm):
 
 
 # ---------------------------------------------------------------------------
-# Titik potong cerdas + kandidat
+# Smart cut points + candidates
 # ---------------------------------------------------------------------------
 
 def test_smart_cut_starts_at_sentence(fm):
@@ -300,9 +300,9 @@ def test_smart_cut_starts_at_sentence(fm):
                             (20.0, "Akhirnya semua selesai dan kita menang!")])
     cfg = dict(fm.DEFAULT_WINDOW)
     start, end, first, _cold = fm.smart_cut(words, 12.0, cfg, duration=60.0)
-    assert start == pytest.approx(8.5)  # awal kalimat hook - pre-roll 1,5
+    assert start == pytest.approx(8.5)  # hook sentence start - pre-roll 1,5
     assert first.startswith("Kenapa")
-    assert end > 20.0  # payoff tidak terpotong
+    assert end > 20.0  # payoff not cut
     assert end - start <= cfg["max_seconds"]
 
 
@@ -329,7 +329,7 @@ def test_build_candidates_sorted_valid(fm):
     assert 5 <= len(moments) <= 8
     scores = [m["score"] for m in moments]
     assert scores == sorted(scores, reverse=True)
-    assert moments[0]["start"] <= 95.0 and moments[0]["end"] >= 85.0  # puncak 1.0
+    assert moments[0]["start"] <= 95.0 and moments[0]["end"] >= 85.0  # 1.0 peak
     data = {"video_id": "uji123", "video_title": "Uji",
             "generated_at": "2026-12-04", "moments": moments}
     assert fm.validate_moments(data) == []
@@ -349,7 +349,7 @@ def test_validate_moments_catches_problems(fm):
 
 
 # ---------------------------------------------------------------------------
-# CLI end-to-end sintetis (tanpa jaringan / model)
+# Synthetic end-to-end CLI (no network / model)
 # ---------------------------------------------------------------------------
 
 def _write_wav(path, seconds=12, loud_at=None):
@@ -384,7 +384,7 @@ def test_cli_synthetic_srt_wav(fm, tmp_path):
                                  "--out", str(out)])
     assert result.returncode == 0, result.stderr
     data = json.loads(out.read_text(encoding="utf-8"))
-    assert data["moments"], "harus ada kandidat"
+    assert data["moments"], "must have candidates"
     assert fm.validate_moments(data) == []
     top = data["moments"][0]
     assert top["score"] > 30
@@ -408,7 +408,7 @@ def test_cli_config_weights_reflected(tmp_path):
     assert result.returncode == 0, result.stderr
     data = json.loads(out.read_text(encoding="utf-8"))
     assert data["find_moments"]["weights"]["heatmap"] == pytest.approx(1.0)
-    assert all(m["signal_score"] == 0.0 for m in data["moments"])  # tanpa heatmap
+    assert all(m["signal_score"] == 0.0 for m in data["moments"])  # no heatmap
 
 
 def test_cli_comments_boost_signal(tmp_path):
@@ -426,7 +426,7 @@ def test_cli_comments_boost_signal(tmp_path):
                                  "--out", str(out)])
     assert result.returncode == 0, result.stderr
     data = json.loads(out.read_text(encoding="utf-8"))
-    assert data["moments"][0]["signals"]["comments"] > 0  # duplikat dihitung 1x
+    assert data["moments"][0]["signals"]["comments"] > 0  # duplicate counted 1x
 
 
 def test_cli_missing_input_fails():
@@ -435,26 +435,26 @@ def test_cli_missing_input_fails():
 
 
 # ---------------------------------------------------------------------------
-# Video nyata — hanya bila diminta eksplisit (lambat: scenedetect 1080p60)
+# Real video — only if explicitly requested (slow: scenedetect 1080p60)
 # ---------------------------------------------------------------------------
 
 REAL = pytest.mark.skipif(
     os.environ.get("CLIP_REAL_VIDEO") != "1",
-    reason="video nyata lokal — jalankan dengan CLIP_REAL_VIDEO=1")
+    reason="real local video — run with CLIP_REAL_VIDEO=1")
 
 
 @REAL
 @pytest.mark.parametrize("clip", ["clip2", "clip3", "clip4"])
 def test_real_local_clip(clip, tmp_path):
-    """Klip lokal (b) 46-49 dtk + SRT: skrip jalan, kandidat valid.
+    """Local clips (b) 46-49 dtk + SRT: script runs, candidates valid.
 
-    Reviewer: agen (bukan Rams) — lihat laporan §5.1 untuk penilaian
-    'layak klip' tiap kandidat teratas.
+    Reviewer: agent (not Rams) — see report §5.1 for the
+    'clip-worthy' assessment of each top candidate.
     """
     src = MEDIA / f"{clip}-source.mp4"
     srt = MEDIA / f"{clip}-subs.srt"
     if not src.exists() or not srt.exists():
-        pytest.skip(f"file lokal tidak ada: {src}")
+        pytest.skip(f"local file missing: {src}")
     out = tmp_path / "moments.json"
     result = run_script(SCRIPT, ["--input", str(src), "--transcript",
                                  str(srt), "--layout", "v3-split",
@@ -468,13 +468,13 @@ def test_real_local_clip(clip, tmp_path):
 
 @REAL
 def test_real_speed_clip_audio_whisper_tiny(tmp_path):
-    """Audio 43,5 dtk 'He died!' + --transcribe tiny (jalur numpy).
+    """43,5 dtk 'He died!' audio + --transcribe tiny (numpy path).
 
-    Membuktikan jalur faster-whisper tanpa path file di audio nyata.
+    Proves the faster-whisper no-file-path route on real audio.
     """
     wav = MEDIA / "clip-audio.wav"
     if not wav.exists():
-        pytest.skip(f"file lokal tidak ada: {wav}")
+        pytest.skip(f"local file missing: {wav}")
     out = tmp_path / "moments.json"
     result = run_script(SCRIPT, ["--input", str(wav), "--transcribe",
                                  "--model", "tiny", "--language", "en",
@@ -488,8 +488,8 @@ def test_real_speed_clip_audio_whisper_tiny(tmp_path):
 
 @pytest.mark.network
 def test_real_heatmap_speed_full_video(tmp_path):
-    """Heatmap live video Speed GTA 6 (ID tercatat di lampiran):
-    puncak 1,0 (11759-11935) harus jadi kandidat #1, 8 kandidat."""
+    """Live heatmap of Speed GTA 6 video (ID recorded in appendix):
+    1,0 peak (11759-11935) must be candidate #1, 8 candidates."""
     out = tmp_path / "moments.json"
     result = run_script(
         SCRIPT, ["--url", "https://www.youtube.com/watch?v=91c96JtcIFg",

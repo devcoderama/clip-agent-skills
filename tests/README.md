@@ -1,69 +1,68 @@
 # Test clip-agent-skills
 
-Kerangka pytest (D9, UPGRADE-PLAN G13). Test cepat + hemat RAM: tanpa
-jaringan, tanpa unduh model, tanpa render video. Render/Whisper/fixture
-video nyata adalah kerja Fase 3, bukan di sini.
+Pytest framework (D9, UPGRADE-PLAN G13). Fast, RAM-light tests: no
+network, no model downloads, no video rendering. Rendering/Whisper/real
+video fixtures are Phase 3 work, not here.
 
-## Menjalankan test
+## Running tests
 
-Di VM lokal, pytest + opencv + faster-whisper hidup di user-site dan
-python3 sistem TIDAK memasukkannya ke sys.path — **wajib** set PYTHONPATH
-dulu (atau pakai skrip pembungkus):
+On the local VM, pytest + opencv + faster-whisper live in user-site and
+system python3 does NOT include it in sys.path — you **must** set PYTHONPATH
+first (or use the wrapper script):
 
 ```bash
-./run_tests.sh              # semua test kecuali marker network
+./run_tests.sh              # all tests except the network marker
 ./run_tests.sh -v           # verbose
-./run_tests.sh -m network   # hanya test jaringan (cek tautan live)
+./run_tests.sh -m network   # network tests only (live link checks)
 ./run_tests.sh -k frontmatter
 ```
 
-Setara manual (contoh pemakaian lokal — sesuaikan `$HOME` bila perlu):
+Manual equivalent (local-use example — adjust `$HOME` if needed):
 
 ```bash
 export PYTHONPATH="$HOME/.local/lib/python3.12/site-packages:$PYTHONPATH"
 python3 -m pytest
 ```
 
-Di GitHub Actions langkah ini tidak diperlukan: CI melakukan
-`pip install pytest pyyaml opencv-python-headless` ke site-packages biasa.
+On GitHub Actions this step is unnecessary: CI runs
+`pip install pytest pyyaml opencv-python-headless` into regular site-packages.
 
-## Konvensi marker
+## Marker conventions
 
-| Marker | Arti | Jalan di default? |
+| Marker | Meaning | Runs by default? |
 |---|---|---|
-| (tanpa marker) | Cepat, tanpa jaringan | Ya |
-| `network` | Butuh internet (cek tautan live; nanti: unduh model/fixture) | Tidak — jalankan `pytest -m network` |
+| (no marker) | Fast, no network | Yes |
+| `network` | Needs internet (live link checks; later: model/fixture downloads) | No — run `pytest -m network` |
 
-`pytest.ini` men-set `addopts = -m "not network"` sehingga `pytest`
-polos selalu mengecualikan test jaringan; flag `-m` di baris perintah
-menimpa setelan ini.
+`pytest.ini` sets `addopts = -m "not network"`, so plain `pytest`
+always excludes network tests; a command-line `-m` flag overrides this.
 
-## Isi tests/
+## Contents of tests/
 
-| File | Yang diuji |
+| File | What it tests |
 |---|---|
-| `conftest.py` | `REPO_ROOT`, `load_script()` (impor skrip repo sebagai modul), `run_script()` (subprocess + env PYTHONPATH yang benar), `write_json()` |
-| `test_lint.py` | `scripts/lint_skills.py` 0 gagal; peringatan baru di luar baseline (2 peringatan: clip-production 300 baris, clip-performance-loop 294 baris) menggagalkan test |
-| `test_frontmatter.py` | 8 SKILL.md: YAML strict + field wajib (`name`, `description`, `version`, `last_verified`) + deskripsi mengandung `: ` harus dikutip (regression test bug 4 Des 2026) |
-| `test_scripts_smoke.py` | Smoke ringan tiap skrip Python: `--help`, impor, fungsi murni + data sintetis. Skrip yang butuh model/fixture berat di-SKIP dengan alasan jelas |
-| `test_links.py` | Unit test `scripts/check_links.py` (tanpa jaringan) + cek tautan live (`network`) |
+| `conftest.py` | `REPO_ROOT`, `load_script()` (import a repo script as a module), `run_script()` (subprocess + correct PYTHONPATH env), `write_json()` |
+| `test_lint.py` | `scripts/lint_skills.py` 0 failures; new warnings beyond the baseline (2 warnings: clip-production 300 lines, clip-performance-loop 294 lines) fail the test |
+| `test_frontmatter.py` | 8 SKILL.md: strict YAML + required fields (`name`, `description`, `version`, `last_verified`) + descriptions containing `: ` must be quoted (regression test for the 4 Dec 2026 bug) |
+| `test_scripts_smoke.py` | Light smoke test of each Python script: `--help`, imports, pure functions + synthetic data. Scripts needing heavy models/fixtures are SKIPPED with a clear reason |
+| `test_links.py` | Unit tests for `scripts/check_links.py` (no network) + live link checks (`network`) |
 
-## Cara menambah test
+## Adding a test
 
-1. Taruh di `tests/test_*.py`; fungsi `test_*`, tanpa jaringan kecuali
-   diberi `@pytest.mark.network`.
-2. Butuh skrip repo? Pakai `load_script("skills/.../scripts/nama.py")`
-   untuk fungsi murni, atau `run_script(...)` untuk CLI (subprocess).
-3. Butuh file sementara? Pakai fixture bawaan `tmp_path` — jangan tulis
-   ke dalam repo.
-4. Butuh data sintetis (CSV/JSON/ASS/WAV)? Buat di `tmp_path` dalam test
-   (lihat contoh di `test_scripts_smoke.py`); jangan commit fixture besar.
-5. Butuh video nyata? Lihat `tests/fixtures/README.md` — video TIDAK
-   di-commit; pakai manifest + checksum (Fase 2/3).
+1. Put it in `tests/test_*.py`; `test_*` functions, no network unless
+   marked `@pytest.mark.network`.
+2. Need a repo script? Use `load_script("skills/.../scripts/nama.py")`
+   for pure functions, or `run_script(...)` for the CLI (subprocess).
+3. Need a temporary file? Use the built-in `tmp_path` fixture — do not write
+   into the repo.
+4. Need synthetic data (CSV/JSON/ASS/WAV)? Create it in `tmp_path` inside the test
+   (see examples in `test_scripts_smoke.py`); do not commit large fixtures.
+5. Need real video? See `tests/fixtures/README.md` — video is NOT
+   committed; use manifest + checksum (Phase 2/3).
 
-## Aturan keras
+## Hard rules
 
-- Kebijakan campaign & platform menang atas taktik growth
+- Campaign & platform policy beat growth tactics
   (`references/policies.md`).
-- Jangan tulis data pribadi (email, nama akun, path pribadi) di file repo.
-- Test gagal = laporkan langkah + state-nya; jangan retry buta.
+- Do not write personal data (email, account names, personal paths) in repo files.
+- Failing test = report the steps + state; do not retry blindly.

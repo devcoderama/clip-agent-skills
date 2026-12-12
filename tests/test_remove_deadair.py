@@ -1,9 +1,9 @@
-"""Test remove_deadair.py — potong jeda + filler, A/V sync <=1 frame.
+"""Test remove_deadair.py — cut pauses + fillers, A/V sync <=1 frame.
 
-Aturan: tanpa jaringan, tanpa unduh model. Audio uji: sine 440 Hz
-dengan jendela hening (volume envelope) — silencedetect harus
-menemukannya, lalu potongan harus mempersingkat durasi tanpa
-menggeser audio vs video.
+Rules: no network, no model downloads. Test audio: 440 Hz sine
+with silent windows (volume envelope) — silencedetect must
+find them, then the cut must shorten the duration without
+shifting audio vs video.
 """
 
 import json
@@ -37,7 +37,7 @@ def _av_durs(path):
 
 
 def make_gap_video(path, dur=10.0, gaps=((3.0, 5.0),), fps=30):
-    """testsrc + sine; `gaps` = jendela hening (volume=0)."""
+    """testsrc + sine; `gaps` = silent windows (volume=0)."""
     cond = "+".join(f"between(t,{s},{e})" for s, e in gaps)
     expr = f"if({cond},0,1)" if gaps else "1"
     _ff(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i",
@@ -50,7 +50,7 @@ def make_gap_video(path, dur=10.0, gaps=((3.0, 5.0),), fps=30):
 
 
 # ---------------------------------------------------------------------------
-# Fungsi murni
+# Pure functions
 # ---------------------------------------------------------------------------
 
 def test_detect_silences_finds_gap(tmp_path):
@@ -78,21 +78,21 @@ def test_plan_cuts_keeps_dramatic_pause():
     cuts, kept = mod.plan_cuts(10.0, [(3.0, 5.0)], [], [])
     assert cuts == [(3.0, 5.0)]
     assert kept == [(0.0, 3.0), (5.0, 10.0)]
-    # Jeda dramatis di --keep -> tidak dipotong.
+    # Dramatic pause in --keep -> not cut.
     cuts, kept = mod.plan_cuts(10.0, [(3.0, 5.0)], [], [(3.0, 5.0)])
     assert cuts == [] and kept == [(0.0, 10.0)]
-    # Filler di dalam keep juga dipertahankan.
+    # Fillers inside keep are also kept.
     cuts, kept = mod.plan_cuts(10.0, [], [(4.0, 4.5)], [(3.0, 5.0)])
     assert cuts == []
 
 
 def test_plan_cuts_drops_micro_segments():
     mod = load_script(SCRIPT)
-    # Cut 0,05-9,95 menyisakan kept 0,05 + 0,05 dtk (keduanya <0,15)
-    # -> cut dibatalkan, klip utuh.
+    # Cut 0.05-9.95 leaves kept 0.05 + 0.05 s (both <0.15)
+    # -> cut cancelled, clip whole.
     cuts, kept = mod.plan_cuts(10.0, [(0.05, 9.95)], [], [])
     assert cuts == [] and kept == [(0.0, 10.0)]
-    # Cut normal tetap jalan bila kept di kedua sisi cukup panjang.
+    # A normal cut still runs if kept on both sides is long enough.
     cuts, kept = mod.plan_cuts(10.0, [(4.0, 5.0)], [], [])
     assert cuts == [(4.0, 5.0)] and kept == [(0.0, 4.0), (5.0, 10.0)]
 
@@ -105,8 +105,8 @@ def test_build_filter_single_and_chain():
     filt, v, a, per_join = mod.build_filter([(0.0, 3.0), (5.0, 10.0)],
                                             fps=30.0)
     assert "xfade=transition=fade:duration=0.020" in filt
-    assert "acrossfade=d=0.053" in filt  # 0,02 + 1 frame @30fps
-    assert "offset=2.947" in filt  # 3,0 - 0,02 - 1/30 (margin 1 frame)
+    assert "acrossfade=d=0.053" in filt  # 0.02 + 1 frame @30fps
+    assert "offset=2.947" in filt  # 3.0 - 0.02 - 1/30 (1-frame margin)
     assert per_join == pytest.approx(0.02 + 1 / 30.0)
 
 
@@ -117,7 +117,7 @@ def test_remove_deadair_help():
 
 
 # ---------------------------------------------------------------------------
-# Render sintetis: durasi + A/V sync
+# Synthetic render: duration + A/V sync
 # ---------------------------------------------------------------------------
 
 def test_remove_deadair_synthetic(tmp_path):
@@ -131,7 +131,7 @@ def test_remove_deadair_synthetic(tmp_path):
     assert len(data["cuts"]) == 1
     assert data["cuts"][0][0] == pytest.approx(3.0, abs=0.15)
     assert data["cuts"][0][1] == pytest.approx(5.0, abs=0.15)
-    # Harapan: 10 - 2,0 (cut) - 0,053 (xfade 0,02 + 1 frame @30fps).
+    # Expected: 10 - 2.0 (cut) - 0.053 (xfade 0.02 + 1 frame @30fps).
     assert data["duration_out"] == pytest.approx(
         data["duration_expected"], abs=0.1)
     assert data["duration_expected"] == pytest.approx(7.947, abs=0.05)
@@ -142,10 +142,10 @@ def test_remove_deadair_synthetic(tmp_path):
 
 
 def test_remove_deadair_60fps_short_first_segment(tmp_path):
-    """Regresi bug B1 4 Des 2026: segmen pertama pendek (0,918 dtk)
-    @60fps + rantai xfade tanpa margin 1 frame -> video 7,03 dtk vs
-    audio 10,09 dtk (xfade membuang input pertama). Dengan margin,
-    A/V sync harus <=1 frame."""
+    """B1 bug regression 4 Dec 2026: short first segment (0.918 s)
+    @60fps + xfade chain without a 1-frame margin -> video 7.03 s vs
+    audio 10.09 s (xfade dropped the first input). With the margin,
+    A/V sync must be <=1 frame."""
     src = make_gap_video(tmp_path / "gap60.mp4", fps=60,
                          gaps=((0.918, 2.184), (4.377, 4.981)))
     out = tmp_path / "tight60.mp4"

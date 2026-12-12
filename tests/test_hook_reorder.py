@@ -1,8 +1,8 @@
-"""Test hook_reorder.py + kontrak preset default make_ass.py (D6).
+"""Test hook_reorder.py + make_ass.py default-preset contract (D6).
 
-Aturan: tanpa jaringan, tanpa unduh model. Render uji memakai video
-sintetis pendek (color/testsrc + sine). Uji klip nyata (B1 Speed GTA 6)
-di-SKIP bila file lokal tidak ada — bukan dipalsukan.
+Rules: no network, no model downloads. Render tests use short
+synthetic video (color/testsrc + sine). Real-clip test (B1 Speed GTA 6)
+is SKIPPED if the local file is absent — not faked.
 """
 
 import json
@@ -64,7 +64,7 @@ def _frame_rgb(path, t):
 
 def make_color_video(path, segments=((0, 4, "red"), (4, 8, "green"),
                                      (8, 12, "blue"))):
-    """Video 12 dtk: tiap segmen warna solid + sine 440 Hz (audio)."""
+    """12 s video: each segment a solid color + 440 Hz sine (audio)."""
     import os
     import tempfile
     parts = []
@@ -88,7 +88,7 @@ def make_color_video(path, segments=((0, 4, "red"), (4, 8, "green"),
 
 
 # ---------------------------------------------------------------------------
-# Fungsi murni
+# Pure functions
 # ---------------------------------------------------------------------------
 
 def test_auto_hook_window_picks_densest():
@@ -105,11 +105,11 @@ def test_auto_hook_window_picks_densest():
 def test_decide_reorder_rules():
     mod = load_script(HOOK)
     need, _ = mod.decide_reorder(MOMENT, 8.0, 11.0)
-    assert need is True  # hook di tengah -> reorder
+    assert need is True  # hook in the middle -> reorder
     need, _ = mod.decide_reorder(MOMENT, 1.0, 4.0)
-    assert need is False  # hook sudah di 0-3 dtk
+    assert need is False  # hook already at 0-3 s
     need, _ = mod.decide_reorder({"score": 9, "hook_score": 5}, 8.0, 11.0)
-    assert need is False  # skor hook < skor pembuka -> jangan reorder
+    assert need is False  # hook score < opening score -> no reorder
     need, _ = mod.decide_reorder({"score": 5, "hook_score": 9}, 8.0, 11.0)
     assert need is True
 
@@ -129,7 +129,7 @@ def test_hook_reorder_help():
 
 
 # ---------------------------------------------------------------------------
-# Render sintetis: urutan segmen + durasi + A/V sync
+# Synthetic render: segment order + duration + A/V sync
 # ---------------------------------------------------------------------------
 
 def test_hook_reorder_synthetic(tmp_path):
@@ -147,18 +147,18 @@ def test_hook_reorder_synthetic(tmp_path):
     assert abs(durs["video"] - durs["audio"]) <= 1 / 30.0 + 0.01
     data = json.loads(plan.read_text(encoding="utf-8"))
     assert data["reorder"] is True
-    # Durasi sumber dari ffprobe = 12,023 (bukan 12,0 persis — priming
-    # AAC); bandingkan segmen dengan toleransi.
+    # Source duration from ffprobe = 12.023 (not exactly 12.0 — AAC
+    # priming); compare segments with tolerance.
     got = data["segments"]
     assert len(got) == 3
     for (gs, ge), (es, ee) in zip(got, [(8.0, 11.0), (0.0, 8.0), (11.0, 12.0)]):
         assert gs == pytest.approx(es, abs=0.05)
         assert ge == pytest.approx(ee, abs=0.05)
-    # Frame t=1 harus BIRU (segmen hook 8-11 dtk kini di depan).
+    # Frame t=1 must be BLUE (hook segment 8-11 s now at the front).
     frame = _frame_rgb(out, 1.0)
     mean = frame.mean(axis=(0, 1))
     assert mean[2] > mean[0] and mean[2] > mean[1], f"mean RGB {mean}"
-    # Frame t=5 harus MERAH (segmen awal 0-4 dtk kini di posisi 3-7).
+    # Frame t=5 must be RED (opening segment 0-4 s now at position 3-7).
     frame = _frame_rgb(out, 5.0)
     mean = frame.mean(axis=(0, 1))
     assert mean[0] > mean[1] and mean[0] > mean[2], f"mean RGB {mean}"
@@ -189,8 +189,8 @@ def test_hook_reorder_ass_out(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# Kontrak preset default make_ass.py (D6) — dicatat di sini karena
-# test_scripts_smoke.py di luar scope agen §5.2 ini.
+# make_ass.py default-preset contract (D6) — recorded here because
+# test_scripts_smoke.py is outside this §5.2 agent's scope.
 # ---------------------------------------------------------------------------
 
 def test_make_ass_default_is_cross_post():
@@ -200,18 +200,18 @@ def test_make_ass_default_is_cross_post():
     assert mod.resolve_preset(None, "shorts") == "shorts-only"
     assert mod.resolve_preset(None, "tiktok") == "cross-post"
     assert mod.resolve_preset(None, "reels") == "cross-post"
-    # --preset eksplisit menang atas --platform.
+    # Explicit --preset wins over --platform.
     assert mod.resolve_preset("shorts-only", "tiktok") == "shorts-only"
     assert mod.resolve_preset("cross-post", "shorts") == "cross-post"
     with pytest.raises(ValueError):
-        mod.resolve_preset(None, "tidak-ada")
+        mod.resolve_preset(None, "nonexistent")
 
 
 def test_hook_style_inside_safe_zone():
-    """Style Hook harus di dalam safe zone atas (y>=288 cross-post).
+    """Hook style must be inside the top safe zone (y>=288 cross-post).
 
-    Regresi: MarginV=200 lama menaruh teks di y213-283 (diukur di klip
-    nyata B1) — di atas safe zone. MarginV=300 -> y~313-383.
+    Regression: old MarginV=200 put text at y213-283 (measured on the
+    real B1 clip) — above the safe zone. MarginV=300 -> y~313-383.
     """
     mod = load_script(MAKE_ASS)
     ass = mod.build_ass(MOMENT, WORDS, "cross-post", hook_text="HOOK UJI")
@@ -219,8 +219,8 @@ def test_hook_style_inside_safe_zone():
                  if ln.startswith("Style: Hook")][0]
     fields = hook_line.split(",")
     marginv = int(fields[-2])  # Style: ...,Alignment,MarginL,MarginR,MarginV,Encoding
-    assert marginv >= 288, f"MarginV Hook {marginv} < 288 (safe zone atas)"
-    assert ",8," in hook_line  # Alignment 8 = atas-tengah
+    assert marginv >= 288, f"Hook MarginV {marginv} < 288 (top safe zone)"
+    assert ",8," in hook_line  # Alignment 8 = top-center
 
 
 def test_make_ass_cli_default_and_platform(tmp_path):
@@ -242,11 +242,11 @@ def test_make_ass_cli_default_and_platform(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# Klip nyata B1 (lokal saja, tidak di-commit) — hook reorder + posisi
-# teks hook. Di-SKIP bila file tidak ada.
+# Real B1 clip (local only, not committed) — hook reorder + hook-text
+# position. SKIPPED if the file is absent.
 # ---------------------------------------------------------------------------
 
-@pytest.mark.skipif(not B1.exists(), reason="B1 lokal tidak ada di VM ini")
+@pytest.mark.skipif(not B1.exists(), reason="local B1 not present on this VM")
 def test_hook_reorder_real_b1(tmp_path):
     src = tmp_path / "b1_12s.mp4"
     _ff(["ffmpeg", "-y", "-v", "error", "-ss", "0", "-t", "12", "-i",

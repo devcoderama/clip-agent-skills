@@ -14,12 +14,12 @@ import {
 } from "./data/formats";
 import words from "./data/words.json";
 
-// Komposisi utama: 1080x1920, 30fps.
-// Durasi total = hook 90f + 3 fakta x (intro 21f + isi 120f) + CTA 60f = 573f (~19,1 dtk).
-// Sesuaikan dengan durasi audio TTS sebenarnya (ffprobe) bila naskah diganti.
-// Komposisi §5.6 (durasi = struktur di file komposisinya):
-// QuoteShort 300f (10 dtk) | RankingShort 60 + 3x120 + 60 = 480f (16 dtk) |
-// StoryShort 3x150 + 60 = 510f (17 dtk) | ReactionOverlay 300f (10 dtk).
+// Main composition: 1080x1920, 30fps.
+// Total duration = hook 90f + 3 facts x (intro 21f + body 120f) + CTA 60f = 573f (~19.1s).
+// Match the actual TTS audio duration (ffprobe) if the script changes.
+// Section 5.6 compositions (duration = structure in each composition file):
+// QuoteShort 300f (10s) | RankingShort 60 + 3x120 + 60 = 480f (16s) |
+// StoryShort 3x150 + 60 = 510f (17s) | ReactionOverlay 300f (10s).
 export const RemotionRoot: React.FC = () => {
 	return (
 		<>

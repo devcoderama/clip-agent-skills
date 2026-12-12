@@ -1,156 +1,155 @@
-# clipkit — Orkestrator Satu Perintah
+# clipkit — One-Command Orchestrator
 
-> `scripts/clipkit.py` (v3.0.0, G1) merangkai seluruh pipeline
-> clip-production menjadi satu perintah: dari URL/`moments.json` menjadi
-> klip final + paket upload, tanpa intervensi manual. `last_verified:
-> 2026-12-04` (1 klip end-to-end B1 + batch 2 momen A3 — lihat
+> `scripts/clipkit.py` (v3.0.0, G1) chains the whole clip-production
+> pipeline into one command: from URL/`moments.json` to final clip +
+> upload package, no manual intervention. `last_verified:
+> 2026-12-04` (1 end-to-end clip B1 + 2-moment batch A3 — see
 > `tests/test_clipkit.py`).
 >
-> Aturan tertinggi: kebijakan campaign dan platform menang atas taktik
-> growth (lihat `../../references/policies.md`). Tidak ada teknik di sini
-> yang menjamin FYP/viral.
+> Top rule: campaign and platform policies beat growth tactics
+> (see `../../references/policies.md`). No technique here guarantees FYP/viral.
 
-## 1. Perintah
+## 1. Commands
 
 ```bash
-# Satu klip dari URL + moments.json (mode normal)
+# One clip from URL + moments.json (normal mode)
 ./skills/clip-production/scripts/clipkit.py \
   --moments moments.json --url https://www.youtube.com/watch?v=XXXX \
   --out-dir work/klip-01 --style gaming-hype --platform auto
 
-# Satu klip dari file lokal (uji / fixture — tanpa download)
+# One clip from a local file (test / fixture — no download)
 ./skills/clip-production/scripts/clipkit.py \
   --moments moments.json --source tests/fixtures/downloads/a3-robyn-grant-whiskers.webm \
   --out-dir work/a3-00 --style podcast-clean
 
-# Batch: semua momen di moments.json, berurutan (concurrency 1)
+# Batch: all moments in moments.json, sequentially (concurrency 1)
 ./skills/clip-production/scripts/clipkit.py \
   --moments moments.json --url https://www.youtube.com/watch?v=XXXX \
   --out-dir work/batch-01 --all --style gaming-hype
 
-# moments.json dibuat dulu otomatis dari URL (find_moments.py)
+# moments.json auto-created first from URL (find_moments.py)
 ./skills/clip-production/scripts/clipkit.py \
   --find-moments --url https://www.youtube.com/watch?v=XXXX \
   --out-dir work/auto-01 --all
 
-# Jalan detached (render lama) — tidak ada input interaktif
+# Run detached (long render) — no interactive input
 nohup ./skills/clip-production/scripts/clipkit.py \
   --moments moments.json --url https://www.youtube.com/watch?v=XXXX \
   --out-dir work/klip-01 --all > work/klip-01/run.log 2>&1 &
 ```
 
-Satu perintah = satu proses; jangan jalankan dua clipkit bersamaan
-(RAM ketat — render + Whisper bersamaan bisa OOM; `pipeline.concurrency`
-HARUS 1).
+One command = one process; never run two clipkits at once
+(tight RAM — render + Whisper together can OOM; `pipeline.concurrency`
+MUST be 1).
 
-## 2. Langkah yang dijalankan (per klip)
+## 2. Steps run (per clip)
 
 ```text
 fetch -> window -> transcribe -> deadair -> hook -> punch
--> reframe -> caption -> render -> loop (opsional) -> loudnorm
+-> reframe -> caption -> render -> loop (optional) -> loudnorm
 -> qa -> package
 ```
 
-| Langkah | Yang dilakukan (script yang dipakai — tidak diduplikasi) | Output |
+| Step | What it does (script used — not duplicated) | Output |
 |---|---|---|
-| fetch | `fetch_source.sh` (URL) atau salin file (`--source`) | `source.mp4` |
-| window | Pre-trim ke file bersih (input seeking, tanpa filter subtitle — perangkap (e)) | `window.mp4` |
-| transcribe | `transcribe_words.py` (model `small` = acuan timing; PyAV rusak — jalur numpy via `wave`) | `words.json` |
-| deadair | `remove_deadair.py` (potong jeda diam + filler, crossfade ≥10 ms; A/V sync ≤1 frame) | `deadair.mp4` + `deadair_report.json` |
-| hook | `hook_reorder.py` (pindah hook ke 0–3 dtk bila mulai >3 dtk) | `hook.mp4` + `hook_plan.json` |
-| punch | `auto_punch.py` (zoom punch-in pada kata penekanan) | `punch.mp4` + `punch_report.json` |
-| reframe | Hitung parameter layout dari tracking YuNet (`reframe.py`: `sample_track`, `face_crop`, `cluster_speakers`) — **TIDAK me-render** | `reframe.json` (+ `reframe_track.json`) |
-| caption | `make_ass.py` (ASS karaoke, preset dari `--platform`/D6) | `clip.ass` |
-| render | `render_clip.sh` (layout + ASS + encoding, 1080x1920, TANPA seeking) | `rendered.mp4` |
-| loop | `loop_ending.py` (hanya bila `--loop-mode` diisi) | `looped.mp4` |
-| loudnorm | `loudnorm.sh` (dua-pass ke -14 LUFS, TP ≤ -1 dBTP; clipkit meneruskan `--tp` = batas − 0,5 dB karena encode AAC menaikkan TP ~0,3 dB — lihat `loudnorm.sh`) | `final.mp4` |
-| qa | `qa_check.py` (verdict PASS/PASS_WITH_WARNINGS = lolos) | `qa/final_qa_report.{json,md,txt}` + contact sheet |
-| package | `build_package()` dari `upload_package.py` (diimpor, bukan subprocess) | `upload_package/<clip-id>/` |
+| fetch | `fetch_source.sh` (URL) or copy file (`--source`) | `source.mp4` |
+| window | Pre-trim to a clean file (input seeking, no subtitle filter — trap (e)) | `window.mp4` |
+| transcribe | `transcribe_words.py` (`small` model = timing reference; PyAV broken — numpy path via `wave`) | `words.json` |
+| deadair | `remove_deadair.py` (cut silent pauses + filler, crossfade ≥10 ms; A/V sync ≤1 frame) | `deadair.mp4` + `deadair_report.json` |
+| hook | `hook_reorder.py` (move hook to 0–3 sec if it starts >3 sec) | `hook.mp4` + `hook_plan.json` |
+| punch | `auto_punch.py` (zoom punch-in on emphasis words) | `punch.mp4` + `punch_report.json` |
+| reframe | Compute layout parameters from YuNet tracking (`reframe.py`: `sample_track`, `face_crop`, `cluster_speakers`) — does **NOT render** | `reframe.json` (+ `reframe_track.json`) |
+| caption | `make_ass.py` (karaoke ASS, preset from `--platform`/D6) | `clip.ass` |
+| render | `render_clip.sh` (layout + ASS + encoding, 1080x1920, NO seeking) | `rendered.mp4` |
+| loop | `loop_ending.py` (only if `--loop-mode` is set) | `looped.mp4` |
+| loudnorm | `loudnorm.sh` (two-pass to -14 LUFS, TP ≤ -1 dBTP; clipkit passes `--tp` = limit − 0,5 dB because AAC encoding raises TP ~0,3 dB — see `loudnorm.sh`) | `final.mp4` |
+| qa | `qa_check.py` (verdict PASS/PASS_WITH_WARNINGS = pass) | `qa/final_qa_report.{json,md,txt}` + contact sheet |
+| package | `build_package()` from `upload_package.py` (imported, not subprocess) | `upload_package/<clip-id>/` |
 
-**Dua keputusan desain (baca sebelum mengubah urutan):**
+**Two design decisions (read before changing the order):**
 
-1. **Transkripsi diulang bila timeline berubah.** Dead-air dan hook
-   reorder menggeser waktu; kata dari transkripsi pertama jadi tidak
-   sejajar. Bila keduanya tidak mengubah timeline, transkripsi hanya
-   sekali (`words.json`). Bila berubah, clipkit mentranskripsi ulang
-   (`words_final.json`) dan punch + caption memakai kata yang sejajar
-   timeline akhir. Tanpa kata (mis. musik tanpa vokal), caption dan
-   punch dilewati — klip tetap jalan, QA tanpa `--ass`.
-2. **Reframe tidak me-render.** `reframe.py` dan `render_clip.sh`
-   sama-sama me-render video vertikal penuh; menjalankan keduanya berarti
-   layout ganda. clipkit hanya menghitung parameter (face-crop / crop-x /
-   top-bot crop) dan `render_clip.sh` yang menerapkan layout SEKALI.
-   Bila model YuNet tidak ada atau tidak ada wajah terdeteksi, dipakai
-   crop tengah + WARN (klip tetap jalan, bukan gagal).
+1. **Transcription repeats if the timeline changes.** Dead-air and hook
+   reorder shift timing; words from the first transcription no longer
+   align. If neither changes the timeline, transcription runs only
+   once (`words.json`). If it changes, clipkit re-transcribes
+   (`words_final.json`) and punch + caption use words aligned to the
+   final timeline. With no words (e.g. instrumental music), caption and
+   punch are skipped — the clip still runs, QA without `--ass`.
+2. **Reframe does not render.** `reframe.py` and `render_clip.sh`
+   both render a full vertical video; running both means a
+   double layout. clipkit only computes parameters (face-crop / crop-x /
+   top-bot crop) and `render_clip.sh` applies the layout ONCE.
+   If the YuNet model is missing or no face is detected, a center
+   crop + WARN is used (clip still runs, not a failure).
 
-## 3. Batch, resume, dry-run, log
+## 3. Batch, resume, dry-run, logs
 
 ```bash
-# Batch 2 momen saja (indeks 0 dan 2) — jalankan dua kali, atau --all
+# Batch of just 2 moments (indexes 0 and 2) — run twice, or --all
 ./clipkit.py --moments moments.json --source src.mp4 --moment-index 0 --out-dir work/x
 ./clipkit.py --moments moments.json --source src.mp4 --moment-index 2 --out-dir work/x
 
-# Resume: lewati langkah yang sudah selesai + output-nya valid
+# Resume: skip finished steps with valid output
 ./clipkit.py --moments moments.json --source src.mp4 --out-dir work/x --resume
-# (tanpa --resume, semua langkah dijalankan ulang)
+# (without --resume, all steps re-run)
 
-# Dry-run: tampilkan rencana tanpa eksekusi
+# Dry-run: show the plan without executing
 ./clipkit.py --moments moments.json --source src.mp4 --out-dir work/x --dry-run
 ```
 
-- **Resume** memakai `<clip-dir>/state.json` + validasi output (video:
-  ffprobe durasi > 0; JSON: bisa di-parse; ASS: mengandung
-  `[Script Info]`). Langkah yang gagal TIDAK ditandai selesai — perbaiki
-  penyebabnya, lalu `--resume`.
-- **Struktur output per klip** (`<out-dir>/<clip-id>/`):
+- **Resume** uses `<clip-dir>/state.json` + output validation (video:
+  ffprobe duration > 0; JSON: parseable; ASS: contains
+  `[Script Info]`). A failed step is NOT marked done — fix the
+  cause, then `--resume`.
+- **Per-clip output structure** (`<out-dir>/<clip-id>/`):
   `source.mp4`, `window.mp4`, `words.json`, `deadair.mp4`,
   `hook.mp4`, `punch.mp4`, `clip.ass`, `rendered.mp4`, `final.mp4`,
   `qa/`, `upload_package/<clip-id>/`, `clipkit.log`, `logs/<langkah>.log`,
   `state.json`, `summary.json`, `moments_clip.json`.
-- **Log:** tiap langkah menulis stdout/stderr ke `logs/<langkah>.log`;
-  ringkasan tiap langkah ke `clipkit.log` + stdout. Ringkasan seluruh
-  run: `<out-dir>/run_summary.json` (status, verdict QA, waktu render,
-  selisih A/V per klip).
-- **Waktu render tercatat** di `summary.json` (`render_seconds`) dan
-  `run_summary.json` — kriteria lulus §5.2.
-- **A/V sync diukur dari konten ter-decode, bukan durasi stream.**
-  Durasi stream audio MP4 menghitung priming/padding AAC (~0,02–0,12
-  dtk) — selisih durasi stream bisa 0,12 dtk padahal waveform sejajar
-  persis (cross-correlation lag 0, teruji e2e B1). clipkit menghitung
-  durasi audio dari jumlah sampel WAV hasil decode; `av_sync_ok` =
-  selisih ≤ 1 frame + 0,02 dtk.
+- **Logs:** each step writes stdout/stderr to `logs/<langkah>.log`;
+  per-step summaries to `clipkit.log` + stdout. Whole-run summary:
+  `<out-dir>/run_summary.json` (status, QA verdict, render time,
+  A/V difference per clip).
+- **Render time recorded** in `summary.json` (`render_seconds`) and
+  `run_summary.json` — pass criterion §5.2.
+- **A/V sync is measured from decoded content, not stream duration.**
+  MP4 audio stream duration counts AAC priming/padding (~0,02–0,12
+  sec) — stream-duration difference can be 0,12 sec while waveforms align
+  exactly (cross-correlation lag 0, tested e2e B1). clipkit computes
+  audio duration from the decoded WAV sample count; `av_sync_ok` =
+  difference ≤ 1 frame + 0,02 sec.
 
 ## 4. Style, platform, preset
 
 ```bash
---style podcast-clean    # preset gaya editing-advanced (5 nama, lihat styles/README.md)
---platform shorts        # shorts -> preset shorts-only; tiktok/reels/auto -> cross-post (D6)
---preset cross-post      # eksplisit, menang atas --platform dan --style
---layout vertical-crop   # paksa layout (menang atas momen/style/config)
---encoding bitrate       # target resmi YouTube (8 Mbps <=30fps / 12 Mbps >30fps)
---whisper-model tiny     # hanya untuk uji cepat (timing kurang akurat)
---campaign mumford       # cek kepatuhan campaign di QA
---loop-mode crossfade    # loop ending (none = tidak dipakai)
---skip-steps punch,loop  # lewati langkah opsional (hanya: deadair,hook,punch,reframe,loop)
+--style podcast-clean    # editing-advanced style preset (5 names, see styles/README.md)
+--platform shorts        # shorts -> shorts-only preset; tiktok/reels/auto -> cross-post (D6)
+--preset cross-post      # explicit, beats --platform and --style
+--layout vertical-crop   # force layout (beats moment/style/config)
+--encoding bitrate       # official YouTube target (8 Mbps <=30fps / 12 Mbps >30fps)
+--whisper-model tiny     # quick tests only (less accurate timing)
+--campaign mumford       # campaign compliance check in QA
+--loop-mode crossfade    # loop ending (none = unused)
+--skip-steps punch,loop  # skip optional steps (only: deadair,hook,punch,reframe,loop)
 ```
 
-`--style` memilih: layout default dari `content_type` preset
+`--style` selects: default layout from the preset's `content_type`
 (podcast → `split-bagi-dua`, gaming → `v3-split`, fakta/musik/storytelling
-→ `vertical-crop`) dan preset caption dari `caption.preset` preset
-(kecuali `--preset`/`caption.preset` di config diisi — keduanya menang
-atas style). Teknik + pacing + SFX preset dicatat di `summary.json`
-(bukan diterapkan sebagai filter — lihat §6 batasan).
+→ `vertical-crop`) and caption preset from the preset's `caption.preset`
+(unless `--preset`/`caption.preset` in config is set — both beat
+style). Preset techniques + pacing + SFX are recorded in `summary.json`
+(not applied as filters — see §6 limits).
 
-## 5. Konfigurasi
+## 5. Configuration
 
 ```bash
-cp config.example.yaml config.yaml   # jangan commit bila berisi data asli
+cp config.example.yaml config.yaml   # do not commit if it holds real data
 ./clipkit.py --moments m.json --url URL --config config.yaml --out-dir work/x
 ```
 
-Skema + arti tiap field: `config.schema.yaml`. Bila config tidak valid,
-clipkit berhenti (exit 2) dengan pesan yang menyebut field + nilai salah
-+ yang diharapkan, contoh:
+Schema + meaning of each field: `config.schema.yaml`. If the config is invalid,
+clipkit stops (exit 2) with a message naming the field + wrong value
++ expected value, e.g.:
 
 ```text
 ERROR: config tidak valid:
@@ -160,73 +159,73 @@ ERROR: config tidak valid:
   - encoding.crf = 99 (diharapkan: integer 0 s.d. 51)
 ```
 
-Bobot `find_moments` W1 (belum dikalibrasi): heatmap 0.30, audio_energy
+`find_moments` weights W1 (uncalibrated): heatmap 0.30, audio_energy
 0.20, transcript 0.20, laugh_shout_burst 0.10, scene_change 0.10,
-comments 0.10. Bila jumlah bobot bukan 1.0, `find_moments.py`
-menormalisasi otomatis (clipkit memberi peringatan, bukan error).
+comments 0.10. If weights do not sum to 1.0, `find_moments.py`
+normalizes automatically (clipkit warns, not an error).
 
-## 6. Batasan yang diketahui (jujur)
+## 6. Known limits (honest)
 
-- **Lebar chunk caption tidak dibatasi (cacat make_ass, bukan clipkit).**
-  `make_ass.py` memotong chunk per jumlah kata (maks 4 kata / 42 karakter),
-  bukan per lebar piksel — chunk lebar (mis. "study the evolution of",
-  terukur x128–951) menabrak kolom tombol TikTok (x940) sehingga
-  `qa_check` `ui_overlay` FAIL, walau tepi bawah caption lolos. Perbaikan
-  (chunking berbasis lebar) milik `make_ass.py` — dilaporkan ke
-  koordinator, tidak dikerjakan di sini. Window batch dipilih yang
-  terukur lolos (lihat `tests/test_clipkit.py`).
-- **Ukuran/font caption preset gaya belum diterapkan penuh.**
-  `make_ass.py` v3 me-render FontSize=88 Montserrat ExtraBold tetap;
-  `caption.size_px`/`font` dari preset gaya hanya divalidasi + dicatat,
-  belum mengubah ASS. Yang diterapkan dari style: layout default +
-  preset caption. (Perlu `make_ass.py` mendukung `--font-size` —
-  di luar scope clipkit.)
-- **Ukur piksel `qa_check` bisa false-FAIL `ui_overlay` di latar terang
-  bertekstur (cacat qa_check, bukan clipkit).** `measure_caption_pixels`
-  mencari glyph di pita ±60 px sekitar caption dan mengambil `x_range`
-  dari SEMUA piksel terang-dekat-gelap di pita itu — bulu/pasir terang di
-  pita ikut terhitung, walau teks asli berhenti di x~780 (terbukti
-  frame window A3 220–230: `x_range` sampai x1026, teks sampai x~780).
-  Perbaikan (batasi `x_range` ke baris glyph yang terdeteksi) milik
-  `qa_check.py` — dilaporkan ke koordinator.
-- **SFX preset gaya belum di-mix.** `sfx.transition`/`moment_map`/
-  `ducking_db` dari preset hanya divalidasi (ada di SFX kit atau alias
-  `hit`→`thump` — lihat catatan di `clipkit.py`); clipkit tidak
-  menambahkan SFX ke audio. Audio live tidak diganti musik (aturan
-  campaign).
-- **Teknik visual preset (kinetic/pill/grow/dll.) belum diterapkan
-  sebagai filter.** Yang diterapkan: layout + punch (auto_punch) +
-  caption. Teknik lanjutan tetap manual via editing-advanced.
-- **`split-bagi-dua` masih `[draft]`** sampai uji klip podcast nyata
-  disetujui reviewer (lihat SKILL.md Langkah 4).
-- **QA `moments_clip.json`:** clipkit menulis moments per-klip
-  (start=0, end=durasi final) untuk `qa_check.py`, karena window sumber
-  sudah berubah oleh dead-air/hook. `check_moments` dengan moments asli
-  hanya memberi WARN bila window di luar durasi — bukan FAIL.
-- **Tanpa GPU/hwaccel di VM ini** — semua render CPU-only (`libx264`).
+- **Caption chunk width is unbounded (make_ass defect, not clipkit).**
+  `make_ass.py` chunks by word count (max 4 words / 42 characters),
+  not pixel width — a wide chunk (e.g. "study the evolution of",
+  measured x128–951) hits the TikTok button column (x940) so
+  `qa_check` `ui_overlay` FAILs, even though the caption bottom edge passes. The fix
+  (width-based chunking) belongs to `make_ass.py` — reported to the
+  coordinator, not done here. Batch windows were chosen from measured
+  passes (see `tests/test_clipkit.py`).
+- **Style-preset caption size/font not fully applied.**
+  `make_ass.py` v3 renders fixed FontSize=88 Montserrat ExtraBold;
+  style-preset `caption.size_px`/`font` are only validated + recorded,
+  not yet changing the ASS. Applied from style: default layout +
+  caption preset. (Needs `make_ass.py` to support `--font-size` —
+  out of clipkit scope.)
+- **`qa_check` pixel measurement can false-FAIL `ui_overlay` on bright
+  textured backgrounds (qa_check defect, not clipkit).** `measure_caption_pixels`
+  searches for glyphs in a ±60 px band around the caption and takes `x_range`
+  from ALL bright-near-dark pixels in that band — bright fur/sand in the
+  band counts too, even though real text stops at x~780 (proven on
+  A3 window frames 220–230: `x_range` to x1026, text to x~780).
+  The fix (limit `x_range` to detected glyph rows) belongs to
+  `qa_check.py` — reported to the coordinator.
+- **Style-preset SFX not mixed yet.** Preset `sfx.transition`/`moment_map`/
+  `ducking_db` are only validated (present in the SFX kit or the `hit`→`thump`
+  alias — see the note in `clipkit.py`); clipkit does not
+  add SFX to audio. Live audio is not replaced with music (campaign
+  rule).
+- **Preset visual techniques (kinetic/pill/grow/etc.) not applied
+  as filters yet.** Applied: layout + punch (auto_punch) +
+  caption. Advanced techniques stay manual via editing-advanced.
+- **`split-bagi-dua` is still `[draft]`** until a real podcast-clip test is
+  approved by a reviewer (see SKILL.md Step 4).
+- **QA `moments_clip.json`:** clipkit writes per-clip moments
+  (start=0, end=final duration) for `qa_check.py`, because the source window
+  already changed via dead-air/hook. `check_moments` with the original moments
+  only WARNs if the window is outside the duration — not a FAIL.
+- **No GPU/hwaccel on this VM** — all renders CPU-only (`libx264`).
 
 ## 7. Troubleshooting
 
-| Gejala | Penyebab → perbaikan |
+| Symptom | Cause → fix |
 |---|---|
-| `config tidak valid: ...` | Baca pesan error — field + nilai + yang diharapkan sudah disebut; perbaiki `config.yaml` (bandingkan `config.example.yaml`). |
-| `fetch_source.sh gagal` | YouTube bot-check flaky — fetch punya fallback 3 percobaan; bila semua gagal, unduh manual lalu pakai `--source FILE`. Jangan pakai `--concurrent-fragments` (me-reset `.part`). |
-| `transkripsi gagal` (log `transcribe`) | faster-whisper butuh `PYTHONPATH=$HOME/.local/lib/python3.12/site-packages`; model `small` sudah di cache (`~/.cache/huggingface`). Klip tetap jalan tanpa kata (caption dilewati). |
-| `remove_deadair gagal` / A/V sync >1 frame | Lihat `logs/deadair.log` + `deadair_report.json` (`av_diff_sec`); jangan edit manual file antara lalu `--resume` tanpa menghapus `state.json` langkah itu. |
-| `qa_check verdict=FAIL` | Baca `qa/final_qa_report.md` — tiap FAIL punya "Perbaiki:"; perbaiki penyebabnya (crop/window/loudness), lalu `--resume` (render ulang otomatis bila langkah render ditandai ulang — hapus `rendered.mp4` + entri `render` di `state.json` bila perlu render ulang). |
-| `loudnorm.sh gagal` / `true peak terukur ... melebihi batas` | Audio sumber sudah panas (TP tinggi) — AAC menaikkan TP ~0,3 dB setelah loudnorm. clipkit v3.0.0 sudah meneruskan `--tp` = batas − 0,5 dB; bila masih gagal, turunkan `encoding.true_peak_db` di config (mis. -1.5) lalu `--resume`. |
-| `reframe: tracking gagal (No module named 'cv2')` | clipkit dijalankan tanpa user-site di `sys.path` (proses lama sebelum perbaikan v3.0.0) — perbarui clipkit; fallback crop tengah tetap dipakai, bukan error fatal. |
-| `reframe: fallback crop tengah` | Model YuNet tidak ada (`~/.cache/clip-agent-skills/face_detection_yunet_2023mar.onnx`, lisensi MIT) atau tidak ada wajah — unduh model atau beri layout yang tidak butuh wajah (`blur-bg`). Bukan error fatal. |
-| `style ... sfx ... tidak dikenal` | Nama SFX di preset tidak ada di `sfx/assets.yaml` (kecuali alias `hit`→`thump`). Perbaiki preset gaya, bukan clipkit. |
-| Render lambat / OOM | `free -m` sebelum render; jangan jalankan dua clipkit / render + Whisper bersamaan; potong window lebih pendek untuk uji (`--moment-index` + window pendek di `moments.json`). |
-| `layout tidak dikenal: 'v3'` | Nilai layout moments.json disingkat — clipkit menormalisasi `v3`→`v3-split`, `vertical`→`vertical-crop`, `split`→`split-bagi-dua`, `blur`→`blur-bg`. Nilai lain harus nama penuh. |
+| `config tidak valid: ...` | Read the error — field + value + expected are already named; fix `config.yaml` (compare `config.example.yaml`). |
+| `fetch_source.sh gagal` | Flaky YouTube bot-check — fetch has a 3-attempt fallback; if all fail, download manually then use `--source FILE`. Do not use `--concurrent-fragments` (resets `.part`). |
+| `transkripsi gagal` (`transcribe` log) | faster-whisper needs `PYTHONPATH=$HOME/.local/lib/python3.12/site-packages`; the `small` model is cached (`~/.cache/huggingface`). Clip still runs without words (caption skipped). |
+| `remove_deadair gagal` / A/V sync >1 frame | See `logs/deadair.log` + `deadair_report.json` (`av_diff_sec`); do not hand-edit intermediate files then `--resume` without deleting that step's `state.json` entry. |
+| `qa_check verdict=FAIL` | Read `qa/final_qa_report.md` — each FAIL has a "Perbaiki:"; fix the cause (crop/window/loudness), then `--resume` (auto re-render if the render step is re-marked — delete `rendered.mp4` + the `render` entry in `state.json` if a re-render is needed). |
+| `loudnorm.sh gagal` / `true peak terukur ... melebihi batas` | Source audio already hot (high TP) — AAC raises TP ~0,3 dB after loudnorm. clipkit v3.0.0 already passes `--tp` = limit − 0,5 dB; if it still fails, lower `encoding.true_peak_db` in config (e.g. -1.5) then `--resume`. |
+| `reframe: tracking gagal (No module named 'cv2')` | clipkit run without user-site on `sys.path` (old process from before the v3.0.0 fix) — update clipkit; center-crop fallback still applies, not a fatal error. |
+| `reframe: fallback crop tengah` | YuNet model missing (`~/.cache/clip-agent-skills/face_detection_yunet_2023mar.onnx`, MIT license) or no face — download the model or give a layout needing no face (`blur-bg`). Not a fatal error. |
+| `style ... sfx ... tidak dikenal` | Preset SFX name not in `sfx/assets.yaml` (except the `hit`→`thump` alias). Fix the style preset, not clipkit. |
+| Slow render / OOM | `free -m` before rendering; never run two clipkits / render + Whisper together; cut a shorter window for tests (`--moment-index` + short window in `moments.json`). |
+| `layout tidak dikenal: 'v3'` | Abbreviated moments.json layout value — clipkit normalizes `v3`→`v3-split`, `vertical`→`vertical-crop`, `split`→`split-bagi-dua`, `blur`→`blur-bg`. Other values must be full names. |
 
-## 8. Referensi
+## 8. References
 
-- `../SKILL.md` — pipeline + perangkap (a)–(j).
-- `pipeline-detail.md` — detail download/transkripsi/seeking/render.
+- `../SKILL.md` — pipeline + traps (a)–(j).
+- `pipeline-detail.md` — download/transcription/seeking/render detail.
 - `hook-pacing-reframe.md` — hook reorder, dead air, auto-punch, reframe.
-- `encoding.md` — preset encoding profesional.
-- `upload-package.md` — skema paket upload.
-- `../../config.schema.yaml` — skema `config.yaml`.
-- `../../../tests/test_clipkit.py` — uji unit + end-to-end.
+- `encoding.md` — professional encoding presets.
+- `upload-package.md` — upload package schema.
+- `../../config.schema.yaml` — `config.yaml` schema.
+- `../../../tests/test_clipkit.py` — unit + end-to-end tests.

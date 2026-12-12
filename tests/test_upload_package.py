@@ -1,8 +1,8 @@
 """Test upload_package.py + loop_ending.py.
 
-Aturan: tanpa jaringan, tanpa unduh model. Paket diuji di video
-sintetis; loop ending diuji durasi + jarak piksel frame akhir vs
-awal (MAD) + tidak ada frame hitam di sambungan.
+Rules: no network, no model downloads. The package is tested on
+synthetic video; loop ending tested for duration + last-vs-first
+frame pixel distance (MAD) + no black frame at the join.
 """
 
 import io
@@ -53,7 +53,7 @@ def make_video(path, dur=12.0, size="640x360"):
 
 
 # ---------------------------------------------------------------------------
-# upload_package.py — fungsi murni
+# upload_package.py — pure functions
 # ---------------------------------------------------------------------------
 
 def test_build_metadata_schema():
@@ -99,7 +99,7 @@ def test_upload_package_help():
 
 
 # ---------------------------------------------------------------------------
-# upload_package.py — paket lengkap di video sintetis
+# upload_package.py — complete package on synthetic video
 # ---------------------------------------------------------------------------
 
 def test_build_package_synthetic(tmp_path):
@@ -115,7 +115,7 @@ def test_build_package_synthetic(tmp_path):
     assert (out_dir / "video.mp4").exists()
     assert (out_dir / "cover.jpg").exists()
     cover = np.asarray(Image.open(out_dir / "cover.jpg").convert("L"))
-    assert float(cover.std()) > 10  # cover bukan frame datar
+    assert float(cover.std()) > 10  # cover is not a flat frame
     meta = json.loads((out_dir / "metadata.json").read_text(encoding="utf-8"))
     assert meta["clip_id"] == "klip-01"
     assert meta["platforms"]["youtube"]["hashtags"] == ["#a", "#b"]
@@ -138,7 +138,7 @@ def test_upload_package_cli(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# loop_ending.py — durasi + artefak
+# loop_ending.py — duration + artifacts
 # ---------------------------------------------------------------------------
 
 def test_loop_ending_help():
@@ -161,10 +161,10 @@ def test_loop_crossfade_keeps_duration_and_closes_gap(tmp_path):
         last = _frame_gray(path, _dur(path) - 0.1)
         return float(np.mean(np.abs(first - last)))
 
-    # Jarak frame akhir vs awal mengecil setelah loop (akhir = campuran
-    # akhir+awal); tanpa loop, testsrc 0 vs 10 dtk jauh berbeda.
+    # Last-vs-first frame distance shrinks after the loop (end = end+start
+    # blend); without the loop, testsrc 0 vs 10 s differ greatly.
     assert mad_first_last(looped) < mad_first_last(src)
-    # Tidak ada frame hitam di sambungan (luma sambungan normal).
+    # No black frame at the join (normal join luma).
     mid = _frame_gray(looped, 9.6)
     assert float(mid.mean()) > 20
 
@@ -177,10 +177,10 @@ def test_loop_closing_line_adds_card(tmp_path):
                                "--out", str(out)])
     assert result.returncode == 0, result.stderr
     assert _dur(out) == pytest.approx(11.5, abs=0.15)
-    # Frame di kartu penutup: latar hitam (luma rendah) + teks putih.
+    # Closing-card frame: black background (low luma) + white text.
     card = _frame_gray(out, 11.0)
     assert float(card.mean()) < 60
-    assert float(card.max()) > 200  # ada teks putih
+    assert float(card.max()) > 200  # white text present
 
 
 def test_loop_too_short_fails(tmp_path):

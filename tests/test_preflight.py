@@ -1,14 +1,14 @@
-"""Unit test preflight.py + campaign_calc.py (ROI) — skill whop-clip-ship §5.8.
+"""Unit tests for preflight.py + campaign_calc.py (ROI) — whop-clip-ship skill §5.8.
 
-Mencakup regression bug watermark per-campaign (UPGRADE-PLAN §1.1.1 /
-D11: Ella mengizinkan watermark "clip-ship", Mumford tetap "none"),
-preflight lengkap v2.1.0 (probe file nyata via ffprobe, akun terhubung,
-duplikasi submit via tracker, batas harian), skor ROI tiga skenario,
-dan isi nyata submission-tracker.csv.
+Covers the per-campaign watermark regression bug (UPGRADE-PLAN §1.1.1 /
+D11: Ella allows "clip-ship" watermark, Mumford stays "none"),
+full v2.1.0 preflight (real-file ffprobe probe, connected accounts,
+duplicate submission via tracker, daily limit), three-scenario ROI
+score, and the real contents of submission-tracker.csv.
 
-Aturan: tanpa jaringan, tanpa unduh model. File video uji dibuat lokal
-dengan ffmpeg (testsrc + sine) bila tersedia — bila ffmpeg/ffprobe
-tidak ada, test probe di-SKIP dengan alasan jelas.
+Rule: no network, no model downloads. Test video files are made locally
+with ffmpeg (testsrc + sine) when available — if ffmpeg/ffprobe are
+missing, probe tests SKIP with a clear reason.
 """
 
 import csv
@@ -38,11 +38,11 @@ FFMPEG = shutil.which("ffmpeg")
 FFPROBE = shutil.which("ffprobe")
 needs_ffmpeg = pytest.mark.skipif(
     not FFMPEG or not FFPROBE,
-    reason="butuh ffmpeg + ffprobe untuk membuat/memeriksa file video uji")
+    reason="needs ffmpeg + ffprobe to make/check test video files")
 
 
 def ella_clip(**over):
-    """Klip Ella yang valid — watermark clip-ship (diizinkan), 1 platform."""
+    """Valid Ella clip — clip-ship watermark (allowed), 1 platform."""
     clip = {
         "campaign": "ella",
         "footage_from_official_folder": True,
@@ -66,7 +66,7 @@ def ella_clip(**over):
 
 
 def mumford_clip(**over):
-    """Klip Mumford yang valid — watermark none, lintas platform boleh."""
+    """Valid Mumford clip — none watermark, cross-platform allowed."""
     clip = {
         "campaign": "mumford",
         "footage_from_official_folder": True,
@@ -107,14 +107,14 @@ def _write_tracker(tmp_path, rows, name="tracker.csv"):
 
 def _make_clip(tmp_path, name, duration=20, width=540, height=960,
                audio=True):
-    """Buat file mp4 sintetis (testsrc + sine) untuk uji probe ffprobe.
+    """Make a synthetic mp4 file (testsrc + sine) for ffprobe probe tests.
 
-    Durasi default 20 dtk: di dalam rentang tabel posting Ella
-    (15 dtk–2 mnt) DAN di atas minimum umum 8 dtk, supaya klip uji
-    lolos cek durasi dan hanya aspek probe yang diuji. Resolusi 540x960
-    (bukan 1080x1920) supaya encode tetap cepat saat full suite jalan
-    berbarengan dengan agen lain — cek vertikal/audio/durasi tidak
-    bergantung pada resolusi penuh.
+    Default duration 20 dtk: inside Ella's posting-table range
+    (15 dtk–2 min) AND above the general 8 dtk minimum, so the test clip
+    passes duration checks and only probe aspects are tested. 540x960
+    resolution (not 1080x1920) so encoding stays fast when the full suite
+    runs alongside other agents — vertical/audio/duration checks do not
+    depend on full resolution.
     """
     out = tmp_path / name
     cmd = [FFMPEG, "-y", "-f", "lavfi",
@@ -128,23 +128,23 @@ def _make_clip(tmp_path, name, duration=20, width=540, height=960,
     cmd += [str(out)]
     proc = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
     if proc.returncode != 0:
-        pytest.skip(f"ffmpeg gagal membuat fixture {name}: "
+        pytest.skip(f"ffmpeg failed to make fixture {name}: "
                     f"{proc.stderr[-200:]}")
     return out
 
 
 # ---------------------------------------------------------------------------
-# Regression watermark per-campaign (bug UPGRADE-PLAN §1.1.1 / D11)
+# Per-campaign watermark regression (bug UPGRADE-PLAN §1.1.1 / D11)
 # ---------------------------------------------------------------------------
 
 def test_ella_clipship_watermark_allowed():
-    """Ella MENGIZINKAN watermark The Clip Ship — harus LOLOS."""
+    """Ella ALLOWS The Clip Ship watermark — must LOLOS."""
     result = PREFLIGHT.run_preflight(ella_clip())
     assert result["passed"] is True, result["failed_items"]
 
 
 def test_mumford_clipship_watermark_rejected():
-    """Mumford TIDAK mengizinkan watermark apa pun — clip-ship harus FAIL."""
+    """Mumford allows NO watermark at all — clip-ship must FAIL."""
     result = PREFLIGHT.run_preflight(mumford_clip(watermark="clip-ship"))
     assert result["passed"] is False
     assert "watermark diizinkan campaign" in result["failed_items"]
@@ -162,25 +162,25 @@ def test_mumford_none_watermark_passes():
 
 
 def test_mumford_hook_word_count_no_longer_gated():
-    """KOREKSI 9 Des 2026: brief live TIDAK mensyaratkan jumlah kata
-    hook — hook 2 kata harus LOLOS M2 (dulu FAIL)."""
+    """CORRECTION 9 Dec 2026: live brief does NOT require a hook word
+    count — a 2-word hook must LOLOS M2 (previously FAIL)."""
     result = PREFLIGHT.run_preflight(mumford_clip(hook_word_count=2))
     assert result["passed"] is True, result["failed_items"]
 
 
 # ---------------------------------------------------------------------------
-# Jendela submit 15 jam (aturan universal 15 jam, v2.3.0)
+# 15-hour submit window (universal 15-hour rule, v2.3.0)
 # ---------------------------------------------------------------------------
 
 def test_submit_window_missing_data_warns_not_fails():
-    """Tanpa views_now / hours_since_post -> WARN, preflight tetap LOLOS."""
+    """Without views_now / hours_since_post -> WARN, preflight still LOLOS."""
     result = PREFLIGHT.run_preflight(mumford_clip())
     assert result["passed"] is True, result["failed_items"]
     assert "jendela submit 15 jam" in result["warnings"]
 
 
 def test_submit_window_below_threshold_before_15h_fails():
-    """Di bawah 1.500 views sebelum 15 jam -> FAIL (jangan submit dulu)."""
+    """Below 1.500 views before 15 hours -> FAIL (do not submit yet)."""
     result = PREFLIGHT.run_preflight(
         mumford_clip(views_now=100, hours_since_post=5))
     assert result["passed"] is False
@@ -188,8 +188,8 @@ def test_submit_window_below_threshold_before_15h_fails():
 
 
 def test_submit_window_below_threshold_after_15h_fails():
-    """15 jam lewat tanpa nyentuh 1.500 views -> FAIL (jangan submit
-    otomatis — laporkan ke pemilik repo)."""
+    """15 hours passed without reaching 1.500 views -> FAIL (do not submit
+    automatically — report to repo owner)."""
     result = PREFLIGHT.run_preflight(
         mumford_clip(views_now=16, hours_since_post=20))
     assert result["passed"] is False
@@ -197,7 +197,7 @@ def test_submit_window_below_threshold_after_15h_fails():
 
 
 def test_submit_window_reached_passes():
-    """1.783 views dalam 12 jam -> PASS (boleh submit)."""
+    """1.783 views within 12 hours -> PASS (may submit)."""
     result = PREFLIGHT.run_preflight(
         mumford_clip(views_now=1783, hours_since_post=12))
     assert result["passed"] is True, result["failed_items"]
@@ -210,7 +210,7 @@ def test_allowed_watermarks_table():
 
 
 # ---------------------------------------------------------------------------
-# Akun terhubung (Whop DAN Content Rewards — daftar terpisah)
+# Connected accounts (Whop AND Content Rewards — separate lists)
 # ---------------------------------------------------------------------------
 
 def test_accounts_both_connected_pass():
@@ -223,7 +223,7 @@ def test_accounts_missing_is_warning_not_failure():
     clip = ella_clip()
     del clip["accounts_connected"]
     result = PREFLIGHT.run_preflight(clip)
-    assert result["passed"] is True  # WARN saja — periksa manual
+    assert result["passed"] is True  # WARN only — check manually
     assert "akun terhubung (Whop + Content Rewards)" in result["warnings"]
 
 
@@ -241,7 +241,7 @@ def test_accounts_list_form_passes():
 
 
 # ---------------------------------------------------------------------------
-# Duplikasi submit (baca tracker)
+# Duplicate submission (read tracker)
 # ---------------------------------------------------------------------------
 
 def test_duplicate_submission_id_fails(tmp_path):
@@ -280,7 +280,7 @@ def test_tracker_missing_is_warning(tmp_path):
 
 
 def test_duplicate_against_real_tracker():
-    """Submission nyata 3 Des 2026 tidak boleh di-submit ulang."""
+    """Real 3 Dec 2026 submissions must not be resubmitted."""
     for uid in sorted(REAL_SUBMISSION_IDS):
         clip = ella_clip(submission_id=uid)
         result = PREFLIGHT.run_preflight(clip)
@@ -289,7 +289,7 @@ def test_duplicate_against_real_tracker():
 
 
 # ---------------------------------------------------------------------------
-# Batas posting harian
+# Daily posting limit
 # ---------------------------------------------------------------------------
 
 def test_daily_limit_pass_below_max():
@@ -303,7 +303,7 @@ def test_daily_limit_fail_at_max():
 
 
 # ---------------------------------------------------------------------------
-# Probe file nyata (ffprobe) — durasi / audio / vertikal
+# Real-file probe (ffprobe) — duration / audio / vertical
 # ---------------------------------------------------------------------------
 
 @needs_ffmpeg
@@ -363,7 +363,7 @@ def test_probe_no_file_is_warning(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# Preflight lengkap end-to-end (CLI)
+# Full preflight end-to-end (CLI)
 # ---------------------------------------------------------------------------
 
 def test_preflight_cli_tracker_flag(tmp_path):
@@ -383,14 +383,14 @@ def test_preflight_cli_tracker_flag(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# ROI campaign_calc.py — rentang 3 skenario, fee 10%, $/jam
+# campaign_calc.py ROI — 3-scenario range, 10% fee, $/hour
 # ---------------------------------------------------------------------------
 
 def test_roi_range_three_scenarios():
     roi = CALC.roi_range(3.0, 4.5, 400.0, 1000, 5000, 20000, 1.0)
     pes = roi["scenarios"]["pesimis"]
     assert pes["views"] == 1000
-    assert pes["payout_gross_usd"] == 0.0  # di bawah ambang 1.500 views
+    assert pes["payout_gross_usd"] == 0.0  # below 1.500-view threshold
     assert pes["payout_net_usd"] == 0.0
     assert pes["net_usd_per_hour"] == 0.0
     rea = roi["scenarios"]["realistis"]
@@ -431,12 +431,12 @@ def test_assess_includes_roi_and_net_rate():
     assert result["roi"]["scenarios"]["pesimis"]["payout_gross_usd"] == 0.0
     text = CALC.render(result)
     assert "pesimis" in text and "realistis" in text and "optimis" in text
-    assert "$13.50 bersih" in text
-    assert "BUKAN prediksi" in text
+    assert "$13.50 net" in text
+    assert "NOT a prediction" in text
 
 
 # ---------------------------------------------------------------------------
-# submission-tracker.csv — kolom baru + baris nyata 3 Des 2026
+# submission-tracker.csv — new columns + real 3 Dec 2026 rows
 # ---------------------------------------------------------------------------
 
 def test_tracker_csv_has_new_columns_and_real_rows():
@@ -448,8 +448,8 @@ def test_tracker_csv_has_new_columns_and_real_rows():
                 "clip_title"} <= set(reader.fieldnames or [])
         rows = list(reader)
     by_id = {r["submission_id"]: r for r in rows}
-    # Penolakan 6 Des 2026 (email resmi Content Rewards): dua submission
-    # Clip 1 DITOLAK — statusnya bukan lagi MENUNGGU REVIEW.
+    # 6 Dec 2026 rejections (official Content Rewards email): two Clip 1
+    # submissions DITOLAK — their status is no longer MENUNGGU REVIEW.
     REJECTED = {
         "36265daf-243e-4a48-ba25-510431af3877":
             "on-screen text doesn't fit the requirement",
@@ -457,7 +457,7 @@ def test_tracker_csv_has_new_columns_and_real_rows():
             "no on-screen text lyrics doesn't count as on-screen text",
     }
     for uid in REAL_SUBMISSION_IDS:
-        assert uid in by_id, f"submission {uid} hilang dari tracker"
+        assert uid in by_id, f"submission {uid} missing from tracker"
         row = by_id[uid]
         assert row["submitted_at"] == "2026-12-03"
         if uid in REJECTED:
@@ -468,7 +468,7 @@ def test_tracker_csv_has_new_columns_and_real_rows():
         else:
             assert row["status"] == "MENUNGGU REVIEW"
             assert row["review_status"] == "menunggu review 24–48 jam"
-            assert row["payout_actual_usd"] in ("", "0", "0.00")  # belum ada
+            assert row["payout_actual_usd"] in ("", "0", "0.00")  # none yet
             assert row["rejection_reason"] == ""
     mumford = [r for r in rows
                if r["campaign"] == "mumford-sons-chris-stapleton"]

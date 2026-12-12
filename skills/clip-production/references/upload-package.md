@@ -1,14 +1,14 @@
-# Paket Upload — Skema `upload_package/`
+# Upload Package — `upload_package/` Schema
 
-> Spesifikasi output `scripts/upload_package.py`. Judul/caption/
-> hashtag/cover/jam posting adalah **eksperimen terukur** — lihat
-> `fyp-strategy`. Jangan klaim "pasti FYP/viral".
+> Output spec for `scripts/upload_package.py`. Title/caption/
+> hashtags/cover/posting time are **measured experiments** — see
+> `fyp-strategy`. Never claim "guaranteed FYP/viral".
 >
-> Label fakta: `[teruji]` = dijalankan/diukur sendiri;
-> `[dari-repo]` = klaim lama, belum diuji ulang;
-> `[perlu-verifikasi]` = belum bisa dipastikan.
+> Fact labels: `[tested]` = run/measured firsthand;
+> `[from-repo]` = old claim, not retested;
+> `[needs-verification]` = not yet confirmable.
 
-## 1. Struktur paket `[teruji]`
+## 1. Package structure `[tested]`
 
 ```
 upload_package/<clip_id>/
@@ -19,29 +19,29 @@ upload_package/<clip_id>/
   loop.mp4         # OPSIONAL — varian loop ending (bila diminta)
 ```
 
-`upload_package.py` bisa diimpor `clipkit.py` (Wave C) sebagai modul:
-`build_package(...)` mengembalikan dict ringkasan; CLI kecil di
-`__main__` untuk pemakaian manual. Jangan menulis data pribadi
-(email, nama akun, path pribadi) ke `metadata.json`.
+`upload_package.py` can be imported by `clipkit.py` (Wave C) as a module:
+`build_package(...)` returns a summary dict; a small CLI in
+`__main__` for manual use. Do not write personal data
+(email, account name, personal path) into `metadata.json`.
 
-## 2. Cover — frame terbaik, bukan frame datar `[teruji]`
+## 2. Cover — best frame, not a flat frame `[tested]`
 
-Aturan pemilihan otomatis (`pick_cover_frame`):
+Automatic selection rules (`pick_cover_frame`):
 
-1. Kandidat: frame pada detik kata penekanan (dari `auto_punch.py`
-   / `words.json`) + tengah klip + 25%/75% durasi.
-2. Tolak frame datar/hitam: mean luma <20 atau standar deviasi luma
-   <10 (frame hitam/kosong).
-3. Skor tiap kandidat: ketajaman (varians Laplacian) + bonus wajah
-   terdeteksi (YuNet, bila model tersedia) — pilih skor tertinggi.
-4. Output `cover.jpg` 1080x1920 (frame klip vertikal apa adanya;
-   jangan crop ulang).
+1. Candidates: frames at emphasis-word seconds (from `auto_punch.py`
+   / `words.json`) + clip middle + 25%/75% of duration.
+2. Reject flat/black frames: mean luma <20 or luma standard deviation
+   <10 (black/empty frame).
+3. Score each candidate: sharpness (Laplacian variance) + detected-face
+   bonus (YuNet, if the model is available) — pick the highest score.
+4. Output `cover.jpg` 1080x1920 (vertical clip frame as-is;
+   do not re-crop).
 
-Cover TIDAK BOLEH menyesatkan: frame harus benar-benar ada di klip
-dan mewakili isinya (larangan judul/cover menyesatkan — lihat
+The cover MUST NOT mislead: the frame must actually be in the clip
+and represent its content (misleading title/cover ban — see
 `../../references/policies.md` §5).
 
-## 3. `metadata.json` — skema per platform `[teruji]`
+## 3. `metadata.json` — per-platform schema `[tested]`
 
 ```json
 {
@@ -72,25 +72,25 @@ dan mewakili isinya (larangan judul/cover menyesatkan — lihat
 }
 ```
 
-- Judul YouTube ≤100 karakter; caption TikTok/IG mengikuti batas
-  platform (lihat `../../references/platform-specs.md`).
-- Hashtag: dari campaign (Whop — lihat `whop-clip-ship`) atau dari
-  `moments.json`; jangan tambah hashtag yang tidak relevan dengan isi.
-- `share_to_facebook: false` untuk Reels (aturan repo
-  `[dari-repo]` — matikan "Share to Facebook" per Reel).
-- Jadwal default operasional: **2x/hari (07:00 + 19:00 WIB) per
-  channel** `[dari-repo]`; jam lain adalah variabel eksperimen.
+- YouTube title ≤100 characters; TikTok/IG captions follow platform
+  limits (see `../../references/platform-specs.md`).
+- Hashtags: from the campaign (Whop — see `whop-clip-ship`) or from
+  `moments.json`; do not add hashtags irrelevant to the content.
+- `share_to_facebook: false` for Reels (repo rule
+  `[from-repo]` — turn off "Share to Facebook" per Reel).
+- Default operational schedule: **2x/day (07:00 + 19:00 WIB) per
+  channel** `[from-repo]`; other times are experiment variables.
 
-## 4. Checklist sebelum posting `[teruji]`
+## 4. Pre-posting checklist `[tested]`
 
-`checklist.md` yang dihasilkan WAJIB berisi (dicentang manual):
+The generated `checklist.md` MUST contain (checked manually):
 
-- [ ] `qa_check.py` PASS + contact sheet diperiksa.
-- [ ] Hook terlihat di detik 0–3; teks hook terbaca tanpa suara.
-- [ ] Caption tidak menutup wajah/mulut; tidak ketutup UI platform.
-- [ ] Judul/caption/hashtag sesuai isi (tidak menyesatkan).
-- [ ] YouTube Studio: channel target benar (nama + ID dicek).
-- [ ] Instagram: "Share to Facebook" MATI per Reel.
-- [ ] Jadwal posting tercatat (07:00 / 19:00 WIB atau eksperimen).
-- [ ] Setelah terbit: verifikasi di halaman publik (video muter
-      normal, judul + deskripsi + hashtag tampil).
+- [ ] `qa_check.py` PASS + contact sheet inspected.
+- [ ] Hook visible at seconds 0–3; hook text readable without sound.
+- [ ] Caption does not cover face/mouth; not covered by platform UI.
+- [ ] Title/caption/hashtags match the content (not misleading).
+- [ ] YouTube Studio: correct target channel (name + ID checked).
+- [ ] Instagram: "Share to Facebook" OFF per Reel.
+- [ ] Posting schedule recorded (07:00 / 19:00 WIB or experiment).
+- [ ] After publishing: verify on the public page (video plays
+      normally, title + description + hashtags shown).

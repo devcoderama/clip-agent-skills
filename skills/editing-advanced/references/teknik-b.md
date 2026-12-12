@@ -1,97 +1,96 @@
-# (b) Pill caption — caption kecil dalam pill
+# (b) Pill caption — small caption in a pill
 
-> Induk: [`../SKILL.md`](../SKILL.md) (prinsip, matriks keputusan, indeks).
-> Label fakta: `[teruji]` = dijalankan/diukur sendiri; `[dari-repo]` = klaim
-> lama, belum diuji ulang; `[perlu-verifikasi]` = belum bisa dipastikan.
+> Parent: [`../SKILL.md`](../SKILL.md) (principles, decision matrix, index).
+> Fact labels: `[tested]` = run/measured first-hand; `[from-repo]` = old
+> claim, not re-tested; `[needs-verification]` = not yet confirmable.
 
-## Tujuan
+## Purpose
 
-Frasa pendek (2–4 kata) di dalam pill (kotak membulat) — background gelap,
-teks putih. Lebih "nempel" daripada caption biasa dan terbaca dalam 0,5 detik.
+A short phrase (2–4 words) inside a pill (rounded box) — dark background,
+white text. "Sticks" more than a plain caption and reads in 0,5 seconds.
 
-## Kapan dipakai
+## When to use
 
-Frasa yang harus diingat (kutipan, istilah, punchline pendek), atau saat
-caption karaoke penuh terlalu ramai di layar.
+A phrase that must be remembered (quote, term, short punchline), or when a
+full karaoke caption is too busy on screen.
 
-## Kapan TIDAK dipakai
+## When NOT to use
 
-- Untuk kalimat panjang (>4 kata) — pill jadi terlalu lebar dan menutupi
-  layar.
-- Bersamaan dengan kinetic typography kata raksasa di layar yang sama —
-  dua elemen teks besar berebut perhatian.
-- Di video storytelling visual-kaya — pill menutupi visual (lihat
+- For long sentences (>4 words) — the pill gets too wide and covers the
+  screen.
+- Together with giant-word kinetic typography on the same screen — two large
+  text elements fight for attention.
+- In visually rich storytelling videos — the pill covers the visual (see
   `storytelling-3d.md` §7.7).
 
-## Input yang dibutuhkan
+## Required inputs
 
-- Frasa pendek (2–4 kata).
-- Font Montserrat ExtraBold; background pill `rgba(0,0,0,0.85)`.
+- Short phrase (2–4 words).
+- Montserrat ExtraBold font; pill background `rgba(0,0,0,0.85)`.
 
-## Langkah
+## Steps
 
-### APA
+### WHAT
 
-Frasa pendek (2–4 kata) di dalam pill (kotak membulat) — background
-gelap, teks putih. Lebih "nempel" daripada caption biasa dan terbaca dalam
-0,5 detik.
+A short phrase (2–4 words) inside a pill (rounded box) — dark background,
+white text. "Sticks" more than a plain caption and reads in 0,5 seconds.
 
-### CONTOH (dari video referensi)
+### EXAMPLE (from reference video)
 
-Ref 2 (marksoy): pill hitam teks putih berisi "A BITCH TO"
-muncul di atas speaker.
+Ref 2 (marksoy): black pill, white text reading "A BITCH TO"
+appears above the speaker.
 
 ### Remotion
 
 Div `background: rgba(0,0,0,0.85)`, `borderRadius: 999`,
-`padding: 12px 28px`, font Montserrat ExtraBold 44px, pop-in dengan `spring`.
-[dari-repo]
+`padding: 12px 28px`, Montserrat ExtraBold 44px, pop-in with `spring`.
+[from-repo]
 
 ### ffmpeg
 
-`drawtext` dengan `box=1:boxcolor=black@0.85:boxborderw=24`
-(pill kasar — sudutnya kotak, bukan membulat; pill benar-benar membulat
-hanya bisa di Remotion via `borderRadius`, atau overlay PNG pill siap-pakai).
+`drawtext` with `box=1:boxcolor=black@0.85:boxborderw=24`
+(rough pill — square corners, not rounded; a truly rounded pill is only
+possible in Remotion via `borderRadius`, or with a ready-made pill PNG overlay).
 
-Status resep: [teruji] — perintah di bawah dijalankan 4 Des 2026 pada input
-sintetis (testsrc 270x480 + sine, ffmpeg 8.1.2) dengan font DejaVu sebagai
-pengganti Montserrat; render sukses.
+Recipe status: [tested] — command below run 4 Dec 2026 on synthetic input
+(testsrc 270x480 + sine, ffmpeg 8.1.2) with DejaVu font substituting for
+Montserrat; render succeeded.
 
 ```bash
 ffmpeg -i in.mp4 -vf "drawtext=text='A BITCH TO':fontfile=/path/Montserrat-ExtraBold.ttf:fontsize=48:fontcolor=white:box=1:boxcolor=black@0.85:boxborderw=24:x=(w-text_w)/2:y=h*0.62" -c:a copy out.mp4
 ```
 
-## Biaya / efort
+## Cost / effort
 
-- Remotion: rendah — satu div, 5 menit.
-- ffmpeg: rendah — satu `drawtext`; tapi pill membulat TIDAK bisa (sudut
-  kotak) — bila butuh membulat, buat PNG pill siap-pakai atau pakai Remotion.
+- Remotion: low — one div, 5 minutes.
+- ffmpeg: low — one `drawtext`; but a rounded pill is NOT possible (square
+  corners) — if rounded is needed, make a ready-made pill PNG or use Remotion.
 
-## Risiko visual
+## Visual risks
 
-- Pill ffmpeg bersudut kotak → terasa kaku dibanding pill Remotion; jangan
-  klaim "pill membulat" bila dibuat di ffmpeg.
-- Pill terlalu besar / terlalu lama di layar (>2 detik) → menutupi aksi.
-- `boxborderw` terlalu kecil → teks menempel ke tepi pill, susah dibaca.
+- Square-cornered ffmpeg pill → feels stiff vs a Remotion pill; do not claim
+  "rounded pill" if made in ffmpeg.
+- Pill too big / on screen too long (>2 seconds) → covers the action.
+- `boxborderw` too small → text hugs the pill edge, hard to read.
 
-## Output & kriteria lulus
+## Output & pass criteria
 
-- Frasa terbaca dalam 0,5 detik; pill hilang setelah 1–2 detik.
-- Pill tidak menutupi wajah atau teks penting lain di layar.
+- Phrase readable in 0,5 seconds; pill disappears after 1–2 seconds.
+- Pill does not cover faces or other important on-screen text.
 
-## Perangkap
+## Traps
 
-- Pill dipakai untuk setiap kalimat — pill kehilangan fungsi penanda dan
-  layar jadi penuh kotak hitam.
+- Pill used for every sentence — the pill loses its marker function and the
+  screen fills with black boxes.
 
-## Versi yang berjalan
+## Working versions
 
-- ffmpeg 8.1.2 [teruji] — perintah di atas (input sintetis, 4 Des 2026).
-- Remotion 4.0.548 [teruji] — komponen `PillCaption.tsx` ter-render contoh 4 Des 2026 (demo 540p, frame diperiksa).
+- ffmpeg 8.1.2 [tested] — command above (synthetic input, 4 Dec 2026).
+- Remotion 4.0.548 [tested] — `PillCaption.tsx` component rendered an example 4 Dec 2026 (540p demo, frames checked).
 
-## Referensi
+## References
 
-- Induk: `../SKILL.md` §2 (prinsip), §3 (matriks keputusan).
-- Resep pemakaian: `../recipes/fakta-listicle.md` (kartu intro per fakta),
+- Parent: `../SKILL.md` §2 (principles), §3 (decision matrix).
+- Usage recipes: `../recipes/fakta-listicle.md` (intro card per fact),
   `../recipes/podcast-talking-head.md`, `storytelling-3d.md` §8 (CTA).
-- Referensi video: Ref 2 (`../SKILL.md` §9).
+- Reference video: Ref 2 (`../SKILL.md` §9).

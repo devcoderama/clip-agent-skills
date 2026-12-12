@@ -1,132 +1,132 @@
-# (a) Kinetic typography — kata raksasa + font campuran
+# (a) Kinetic typography — huge words + mixed fonts
 
-> Induk: [`../SKILL.md`](../SKILL.md) (prinsip, matriks keputusan, indeks).
-> Label fakta: `[teruji]` = dijalankan/diukur sendiri; `[dari-repo]` = klaim
-> lama, belum diuji ulang; `[perlu-verifikasi]` = belum bisa dipastikan.
+> Parent: [`../SKILL.md`](../SKILL.md) (principles, decision matrix, index).
+> Fact labels: `[tested]` = run/measured ourselves; `[from-repo]` = old
+> claim, not re-tested; `[needs-verification]` = not yet confirmable.
 
-## Tujuan
+## Goal
 
-Kata/kalimat kunci ditampilkan BESAR (sering memenuhi lebar frame), bergerak
-masuk dengan spring/zoom, dan kata yang berbeda memakai font yang berbeda —
-supaya punchline, angka, atau pernyataan kunci mustahil dilewatkan penonton
-yang menonton tanpa suara.
+Key words/phrases shown LARGE (often filling the frame width), moving
+in with spring/zoom, with different words in different fonts — so the
+punchline, number, or key statement is impossible to miss for viewers
+watching without sound.
 
-## Kapan dipakai
+## When to use
 
-Punchline, angka/statistik, pernyataan yang harus diingat penonton. Paling
-kuat di hook (3 detik pertama) dan di tiap pergantian fakta.
+Punchlines, numbers/statistics, statements viewers must remember. Strongest
+in the hook (first 3 sec) and at each fact change.
 
-## Kapan TIDAK dipakai
+## When NOT to use
 
-- Di video storytelling visual-kaya (3D/ilustrasi detail) — teks raksasa
-  menutupi visual yang membawa cerita; pakai teks minimal saja (lihat
+- In visually rich storytelling video (3D/detailed illustration) — huge text
+  covers the visuals carrying the story; use minimal text only (see
   `storytelling-3d.md` §7.7).
-- Di tengah perform musik / campaign Whop bila teks raksasa menutupi wajah
-  performer atau on-screen text wajib.
-- Untuk setiap kata (bukan hanya kata kunci) — kata raksasa kehilangan
-  makna bila muncul terus-menerus.
+- Mid music performance / Whop campaign if huge text covers the performer's
+  face or mandatory on-screen text.
+- For every word (not just keywords) — huge words lose
+  meaning if they appear constantly.
 
-## Input yang dibutuhkan
+## Required input
 
-- Kata kunci per segmen (1–3 kata, bukan kalimat panjang).
-- Font: Anton (kata raksasa), font script (Caveat / Dancing Script — tambahkan
-  ke `public/`), Montserrat ExtraBold (karaoke). Warna kontras untuk kata
-  kunci, mis. `#FF3B30`.
+- Keywords per segment (1–3 words, not long sentences).
+- Fonts: Anton (huge words), script font (Caveat / Dancing Script — add
+  to `public/`), Montserrat ExtraBold (karaoke). Contrast color for
+  keywords, e.g. `#FF3B30`.
 
-## Langkah
+## Steps
 
-### APA
+### WHAT
 
-Kata/kalimat kunci ditampilkan BESAR (sering memenuhi lebar frame),
-bergerak masuk dengan spring/zoom, dan kata yang berbeda memakai font yang
-berbeda. Kata kunci diberi warna kontras.
+Key words/phrases shown LARGE (often filling the frame width),
+moving in with spring/zoom, with different words in different fonts.
+Keywords get a contrast color.
 
-### CONTOH (dari video referensi)
+### EXAMPLES (from reference videos)
 
-Ref 2 (marksoy): kata bertumpuk raksasa "QUALITY / QUANTITY"
-(dengan underline); kata "INCORPORATE" besar di atas speaker yang di-blur.
-Ref 3 (marksoy): font CAMPURAN — "stays" sans bold, "consistent" script
-miring; kata kunci "their" berwarna merah.
+Ref 2 (marksoy): huge stacked words "QUALITY / QUANTITY"
+(with underline); large word "INCORPORATE" over the blurred speaker.
+Ref 3 (marksoy): MIXED fonts — "stays" bold sans, "consistent" slanted
+script; keyword "their" in red.
 
-### Varian: highlight blok warna solid `[perlu-verifikasi]`
+### Variant: solid color-block highlight `[needs-verification]`
 
-Kata kunci diberi **highlight blok warna solid** (kotak warna penuh di
-belakang kata, mis. oranye) di atas teks besar kapital tebal — varian
-dari pewarnaan kata kunci biasa. Dipakai untuk SATU kata kunci per
-layar, terutama di hook (pola 11A di `fyp-strategy` hook-library:
+Keyword gets a **solid color-block highlight** (full-color box behind
+the word, e.g. orange) over large bold capital text — a variant
+of plain keyword coloring. Use for ONE keyword per
+screen, especially in the hook (pattern 11A in `fyp-strategy` hook-library:
 "CLAUDE UDAH JAGO / BIKIN MOTION GRAPHIC" — "MOTION GRAPHIC"
-di-highlight blok oranye; contoh dari Reel @dikawbo, Des 2026).
-Jangan highlight seluruh kalimat — blok kehilangan fungsi penanda bila
-dipakai di mana-mana.
+highlighted with an orange block; example from Reel @dikawbo, Dec 2026).
+Don't highlight the whole sentence — the block loses its marker function if
+used everywhere.
 
-### Sinkron per frasa, bukan karaoke kata-per-kata
+### Sync per phrase, not word-by-word karaoke
 
-Teks kinetik muncul **per frasa**, sinkron dengan kata kunci yang
-diucapkan — BUKAN karaoke kata-per-kata (satu kata menyala bergantian).
-Karaoke kata-per-kata adalah pekerjaan subtitle (`whisper-subtitles` /
-`clip-production`); kinetic typography adalah penanda makna: hanya
-frasa/kata kunci yang muncul besar, sisanya tidak ditampilkan sebagai
-teks sama sekali.
+Kinetic text appears **per phrase**, synced to the spoken keyword
+— NOT word-by-word karaoke (one word lighting up in turn).
+Word-by-word karaoke is the subtitle job (`whisper-subtitles` /
+`clip-production`); kinetic typography is a meaning marker: only
+key phrases/words appear large, the rest is not shown as
+text at all.
 
 ### Remotion
 
-Kata masuk dengan `spring` (scale 0.6→1, opacity 0→1); tiap kata boleh beda
-`fontFamily`/`color` — mis. Anton 160px untuk kata raksasa, font script
-(Caveat / Dancing Script, tambahkan ke `public/`) untuk kata miring,
-`color: "#FF3B30"` hanya untuk kata kunci. [dari-repo]
+Words enter with `spring` (scale 0.6→1, opacity 0→1); each word may differ in
+`fontFamily`/`color` — e.g. Anton 160px for huge words, script font
+(Caveat / Dancing Script, add to `public/`) for slanted words,
+`color: "#FF3B30"` for keywords only. [from-repo]
 
 ### ffmpeg
 
-`drawtext` per kata (ganti `fontfile` + `fontsize` + `fontcolor` per kata;
-`borderw` + `bordercolor=black` untuk outline). Font script = pilih file
-font italic-nya langsung (drawtext tidak punya opsi italic).
+`drawtext` per word (change `fontfile` + `fontsize` + `fontcolor` per word;
+`borderw` + `bordercolor=black` for outline). Script font = pick its italic
+font file directly (drawtext has no italic option).
 
-Status resep: [teruji] — perintah di bawah dijalankan 4 Des 2026 pada input
-sintetis (testsrc 270x480 + sine, ffmpeg 8.1.2) dengan font DejaVu sebagai
-pengganti Anton; render sukses, filter `drawtext` valid. Ganti `fontfile`
-dengan file font kamu sendiri.
+Recipe status: [tested] — command below run 4 Dec 2026 on synthetic
+input (testsrc 270x480 + sine, ffmpeg 8.1.2) with DejaVu font as an
+Anton stand-in; render succeeded, `drawtext` filter valid. Replace `fontfile`
+with your own font file.
 
 ```bash
 ffmpeg -i in.mp4 -vf "drawtext=text='QUALITY':fontfile=/path/Anton-Regular.ttf:fontsize=180:fontcolor=white:borderw=6:bordercolor=black:x=(w-text_w)/2:y=(h-text_h)/2-100,drawtext=text='QUANTITY':fontfile=/path/Anton-Regular.ttf:fontsize=180:fontcolor=white:borderw=6:bordercolor=black:x=(w-text_w)/2:y=(h-text_h)/2+100" -c:a copy out.mp4
 ```
 
-## Biaya / efort
+## Cost / effort
 
-- Remotion: rendah — div + `spring`, 10–15 menit per kata kunci bila
-  konstanta timing sudah ada.
-- ffmpeg: sedang — satu `drawtext` per kata; posisi `y` harus dihitung manual
-  per kata (mudah salah tumpuk bila kata panjang).
+- Remotion: low — div + `spring`, 10–15 min per keyword if
+  timing constants already exist.
+- ffmpeg: medium — one `drawtext` per word; `y` position must be computed manually
+  per word (easy to mis-stack with long words).
 
-## Risiko visual
+## Visual risks
 
-- Kata terlalu besar → terpotong di tepi frame (cek `x=(w-text_w)/2` dan
-  panjang kata; kata >2 baris pecah jadi 2 baris).
-- Font campuran yang terlalu banyak (3+ font dalam satu layar) → terlihat
-  norak; batas 2 font per layar.
-- Kata raksasa menutupi wajah/subjek — turunkan ukuran atau pindahkan ke
-  zona kosong frame.
+- Word too large → clipped at frame edge (check `x=(w-text_w)/2` and
+  word length; words >2 lines split into 2 lines).
+- Too many mixed fonts (3+ fonts on one screen) → looks
+  tacky; limit 2 fonts per screen.
+- Huge word covers face/subject — shrink it or move it to an
+  empty zone of the frame.
 
-## Output & kriteria lulus
+## Output & pass criteria
 
-- Kata kunci terbaca penuh dalam 0,5 detik pertama kemunculannya (cek frame
-  render).
-- Kata kunci tidak terpotong, tidak menutupi wajah, dan hanya muncul di
-  momen kunci (hook, pergantian fakta, angka).
+- Keyword fully readable within 0,5 sec of appearing (check rendered
+  frame).
+- Keyword not clipped, doesn't cover the face, and appears only at
+  key moments (hook, fact change, number).
 
-## Perangkap
+## Pitfalls
 
-- Memakai kinetic typography untuk kalimat panjang (bukan kata kunci) —
-  penonton tidak sempat membaca.
-- Warna kontras dipakai untuk semua kata — warna kunci kehilangan fungsi
-  penanda.
+- Using kinetic typography for long sentences (not keywords) —
+  viewers have no time to read.
+- Contrast color used for every word — the key color loses its
+  marker function.
 
-## Versi yang berjalan
+## Working versions
 
-- ffmpeg 8.1.2 [teruji] — perintah di atas (input sintetis, 4 Des 2026).
-- Remotion 4.0.548 [teruji] — komponen `KineticType.tsx` ter-render contoh 4 Des 2026 (demo 540p, frame diperiksa).
+- ffmpeg 8.1.2 [tested] — command above (synthetic input, 4 Dec 2026).
+- Remotion 4.0.548 [tested] — `KineticType.tsx` component sample-rendered 4 Dec 2026 (540p demo, frames checked).
 
-## Referensi
+## References
 
-- Induk: `../SKILL.md` §2 (prinsip), §3 (matriks keputusan).
-- Resep pemakaian: `../recipes/fakta-listicle.md`, `../recipes/podcast-talking-head.md`.
-- Referensi video: Ref 2, Ref 3 (`../SKILL.md` §9).
+- Parent: `../SKILL.md` §2 (principles), §3 (decision matrix).
+- Usage recipes: `../recipes/fakta-listicle.md`, `../recipes/podcast-talking-head.md`.
+- Reference videos: Ref 2, Ref 3 (`../SKILL.md` §9).

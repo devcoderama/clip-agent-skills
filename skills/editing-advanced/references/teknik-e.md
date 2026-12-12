@@ -1,100 +1,100 @@
-# (e) Blur-untuk-fokus
+# (e) Blur-for-focus
 
-> Induk: [`../SKILL.md`](../SKILL.md) (prinsip, matriks keputusan, indeks).
-> Label fakta: `[teruji]` = dijalankan/diukur sendiri; `[dari-repo]` = klaim
-> lama, belum diuji ulang; `[perlu-verifikasi]` = belum bisa dipastikan.
+> Parent: [`../SKILL.md`](../SKILL.md) (principles, decision matrix, index).
+> Fact labels: `[tested]` = run/measured ourselves; `[from-repo]` = old claim,
+> not re-tested; `[needs-verification]` = not yet confirmable.
 
-## Tujuan
+## Purpose
 
-Background/subjek di-blur sementara satu elemen (kata, wajah, objek)
-tetap tajam di depan. Otak penonton langsung tahu ke mana harus melihat.
+The background/subject is blurred while one element (word, face, object)
+stays sharp in front. The viewer's brain instantly knows where to look.
 
-## Kapan dipakai
+## When to use
 
-Saat kata kunci muncul (kinetic typography di atas subjek yang
-di-blur), atau saat ingin menyembunyikan detail background yang mengganggu.
+When a keyword appears (kinetic typography over a blurred subject),
+or when you want to hide distracting background detail.
 
-## Kapan TIDAK dipakai
+## When NOT to use
 
-- Blur di seluruh klip (bukan hanya momen kata kunci) — video terlihat
-  rusak / gagal fokus.
-- Blur menutupi aksi yang justru harus terlihat (gerakan tangan, objek yang
-  dibahas narasi).
-- Di campaign Whop bila blur menutupi on-screen text wajib.
+- Blur across the whole clip (not just the keyword moment) — the video looks
+  broken / out of focus.
+- Blur covering the very action that must be seen (hand movement, the object
+  the narration discusses).
+- In Whop campaigns if the blur covers mandatory on-screen text.
 
-## Input yang dibutuhkan
+## Required input
 
-- Kata kunci + timestamp kemunculannya.
-- Nilai blur (sigma) — mulai dari 8, sesuaikan dari frame render.
+- Keyword + its appearance timestamp.
+- Blur value (sigma) — start at 8, adjust from a rendered frame.
 
-## Langkah
+## Steps
 
-### APA
+### WHAT
 
-Background/subjek di-blur sementara satu elemen (kata, wajah, objek)
-tetap tajam di depan. Otak penonton langsung tahu ke mana harus melihat.
+The background/subject is blurred while one element (word, face, object)
+stays sharp in front. The viewer's brain instantly knows where to look.
 
-### CONTOH (dari video referensi)
+### EXAMPLE (from reference video)
 
-Ref 2 (marksoy): speaker di-blur, kata "INCORPORATE" tajam besar
-di depannya.
+Ref 2 (marksoy): speaker blurred, the word "INCORPORATE" large and sharp
+in front of him.
 
 ### Remotion
 
-`filter: blur(Xpx)` pada layer background, X di-`interpolate`
-0→8 saat kata kunci muncul; kata kunci di div terpisah (tidak ikut blur).
-[dari-repo]
+`filter: blur(Xpx)` on the background layer, X `interpolate`d
+0→8 as the keyword appears; keyword in a separate div (not blurred).
+[from-repo]
 
 ### ffmpeg
 
-`gblur` pada video, lalu `drawtext` kata kunci tajam di atasnya.
-Blur hanya sebagian frame: split + crop + `gblur` + overlay kembali.
+`gblur` on the video, then sharp keyword `drawtext` on top.
+Blur only part of the frame: split + crop + `gblur` + overlay back.
 
-Status resep: [teruji] — perintah di bawah dijalankan 4 Des 2026 pada input
-sintetis (testsrc 270x480 + sine, ffmpeg 8.1.2) dengan font DejaVu sebagai
-pengganti Anton; render sukses, video ter-blur dan teks tajam di atasnya.
+Recipe status: [tested] — the command below was run 4 Dec 2026 on synthetic
+input (testsrc 270x480 + sine, ffmpeg 8.1.2) with the DejaVu font as an
+Anton substitute; render succeeded, video blurred with sharp text on top.
 
 ```bash
 ffmpeg -i in.mp4 -filter_complex "[0:v]gblur=sigma=8[blurred];[blurred]drawtext=text='INCORPORATE':fontfile=/path/Anton-Regular.ttf:fontsize=140:fontcolor=white:borderw=5:bordercolor=black:x=(w-text_w)/2:y=(h-text_h)/2[v]" -map "[v]" -c:a copy out.mp4
 ```
 
-## Resep kombinasi
+## Combination recipes
 
-- Blur + kinetic typography (teknik (a)): kata raksasa di atas subjek yang
-  di-blur — kombinasi standar untuk pernyataan kunci di podcast
+- Blur + kinetic typography (technique (a)): giant word over a blurred
+  subject — the standard combination for a key statement in a podcast
   (`../recipes/podcast-talking-head.md`).
 
-## Biaya / efort
+## Cost / effort
 
-- Rendah — satu filter `gblur` / satu properti CSS.
+- Low — one `gblur` filter / one CSS property.
 
-## Risiko visual
+## Visual risks
 
-- Sigma terlalu besar (>12) → subjek tidak bisa dikenali lagi, penonton
-  mengira video rusak.
-- Blur tanpa kata kunci di depannya → tidak ada "fokus" yang dituju; blur
-  jadi sekadar video buram.
-- Blur sebagian frame di ffmpeg (split+crop+overlay) rawan garis sambungan
-  terlihat — uji di frame render.
+- Sigma too large (>12) → subject no longer recognizable, viewers
+  think the video is broken.
+- Blur with no keyword in front → there is no "focus" to aim at; the blur
+  is just a blurry video.
+- Partial-frame blur in ffmpeg (split+crop+overlay) risks a visible seam
+  line — test on a rendered frame.
 
-## Output & kriteria lulus
+## Output & pass criteria
 
-- Kata kunci tajam dan terbaca; background cukup blur untuk tidak
-  mengalihkan perhatian tapi masih dikenali.
-- Blur hanya di momen kata kunci (0,5–2 detik), bukan sepanjang klip.
+- Keyword sharp and readable; background blurred enough not to distract
+  but still recognizable.
+- Blur only at the keyword moment (0,5–2 seconds), not throughout the clip.
 
-## Perangkap
+## Traps
 
-- Lupa mengembalikan blur ke 0 setelah kata kunci hilang — blur "bocor" ke
-  segmen berikutnya.
+- Forgetting to return blur to 0 after the keyword disappears — blur "leaks" into
+  the next segment.
 
-## Versi yang berjalan
+## Working versions
 
-- ffmpeg 8.1.2 [teruji] — perintah di atas (input sintetis, 4 Des 2026).
-- Remotion 4.0.548 [teruji] — komponen `BlurFocus.tsx` ter-render contoh 4 Des 2026 (demo 540p, frame diperiksa; kata panjang butuh keywordSize kecil).
+- ffmpeg 8.1.2 [tested] — the command above (synthetic input, 4 Dec 2026).
+- Remotion 4.0.548 [tested] — `BlurFocus.tsx` component rendered as an example 4 Dec 2026 (540p demo, frames checked; long words need a small keywordSize).
 
-## Referensi
+## References
 
-- Induk: `../SKILL.md` §2 (prinsip), §3 (matriks keputusan).
-- Resep pemakaian: `../recipes/podcast-talking-head.md`.
-- Referensi video: Ref 2 (`../SKILL.md` §9).
+- Parent: `../SKILL.md` §2 (principles), §3 (decision matrix).
+- Usage recipe: `../recipes/podcast-talking-head.md`.
+- Reference video: Ref 2 (`../SKILL.md` §9).

@@ -1,44 +1,44 @@
-# Resep: Klip podcast / talking-head — split bagi dua + B-roll + kinetic typography
+# Recipe: Podcast / talking-head clip — split-half + B-roll + kinetic typography
 
-> Induk: [`../SKILL.md`](../SKILL.md). Dipindah + dirapikan dari §3(b) lama.
-> Contoh: klip wawancara/podcast yang dipotong jadi Shorts.
-> Label fakta: `[teruji]` = dijalankan/diukur sendiri; `[dari-repo]` = klaim
-> lama, belum diuji ulang; `[perlu-verifikasi]` = belum bisa dipastikan.
+> Parent: [`../SKILL.md`](../SKILL.md). Moved + tidied from old §3(b).
+> Example: interview/podcast clip cut into a Short.
+> Fact labels: `[tested]` = run/measured ourselves; `[from-repo]` = old
+> claim, not re-tested; `[needs-verification]` = not yet confirmable.
 
-## Kapan pakai
+## When to use
 
-Konten bicara (wawancara, podcast, talking head) yang dipotong jadi Shorts.
-Audio bicara adalah isinya; visual bertugas menegaskan kata-kata, bukan
-menggantikan pembicara.
+Spoken content (interview, podcast, talking head) cut into a Short.
+Speech audio is the content; visuals reinforce the words, not
+replace the speaker.
 
-## Urutan teknik
+## Technique sequence
 
-| Bagian | Teknik | Catatan |
+| Part | Technique | Notes |
 |---|---|---|
-| Layout dasar | Split bagi dua (pembicara tampil penuh) | Lihat `../../clip-production/layouts.md` §3 — JANGAN pakai split gameplay/facecam untuk konten bicara. |
-| Kata penting | B-roll cutaway (Ref 1) — peta, foto, grafik, orang | B-roll menggantikan talking head selagi audio jalan terus. |
-| Pernyataan kunci | Kinetic typography (Ref 2) + blur-untuk-fokus | Kata raksasa di atas pembicara yang di-blur. |
-| Frasa pendek | Pill caption (Ref 2) | 2–4 kata, hitam-putih, 1 detik. |
-| Perbandingan | Split-screen / BEFORE-AFTER + label BESAR | Label "BEFORE"/"AFTER" sans bold putih. |
-| Background | Grid / putih bersih + rounded corner + soft shadow (Ref 4) | Jangan background ramai — fokus ke pembicara + teks. |
+| Base layout | Split-half (speaker shown in full) | See `../../clip-production/layouts.md` §3 — do NOT use gameplay/facecam split for spoken content. |
+| Key word | B-roll cutaway (Ref 1) — map, photo, chart, person | B-roll replaces the talking head while audio keeps playing. |
+| Key statement | Kinetic typography (Ref 2) + blur-for-focus | Huge word over the blurred speaker. |
+| Short phrase | Pill caption (Ref 2) | 2–4 words, black-and-white, 1 sec. |
+| Comparison | Split-screen / BEFORE-AFTER + LARGE label | "BEFORE"/"AFTER" label, white bold sans. |
+| Background | Grid / clean white + rounded corner + soft shadow (Ref 4) | No busy background — focus on speaker + text. |
 
-File teknik: (a) `../references/teknik-a.md`, (b) `../references/teknik-b.md`,
+Technique files: (a) `../references/teknik-a.md`, (b) `../references/teknik-b.md`,
 (c) `../references/teknik-c.md`, (e) `../references/teknik-e.md`,
 (f) `../references/teknik-f.md`, (i) `../references/teknik-i.md`.
-Preset caption: `../../clip-production/references/caption-preset.md`.
+Caption preset: `../../clip-production/references/caption-preset.md`.
 
-## Hasil yang diharapkan
+## Expected result
 
-- Pembicara tetap jadi fokus; B-roll dan teks raksasa hanya menegaskan
-  kata-kata kunci, bukan menggantikan pembicara.
-- Pernyataan kunci terasa "menempel" (kata raksasa + blur + pill).
+- Speaker stays the focus; B-roll and huge text only reinforce
+  key words, not replace the speaker.
+- Key statements feel like they "stick" (huge word + blur + pill).
 
-## Kriteria lulus
+## Pass criteria
 
-- [ ] Rubrik `../SKILL.md` §8.2 total ≥15 dari 25.
-- [ ] Caption di dalam preset (ukur dari frame render).
-- [ ] B-roll muncul tepat saat narasi menyebut konsepnya (sinkron A/V);
-  audio bicara tidak pernah terpotong di tengah kata.
-- [ ] Background tidak ramai; wajah pembicara tidak pernah ketutup teks
-  atau overlay.
-- [ ] Maks 1–2 overlay grafik per scene.
+- [ ] Rubric `../SKILL.md` §8.2 total ≥15 of 25.
+- [ ] Caption inside preset (measure from rendered frame).
+- [ ] B-roll appears exactly when narration names its concept (A/V sync);
+  speech audio is never cut mid-word.
+- [ ] Background not busy; speaker's face never covered by text
+  or overlays.
+- [ ] Max 1–2 graphic overlays per scene.

@@ -1,10 +1,11 @@
-"""Helper umum test clip-agent-skills.
+"""Shared test helpers for clip-agent-skills.
 
-- REPO_ROOT: root repo (induk folder tests/).
-- PYTHONPATH lokal: paket user-site ($HOME/.local/lib/python3.12/site-packages)
-  berisi pytest/opencv/faster-whisper di VM ini — python3 sistem TIDAK
-  memasukkannya ke sys.path, jadi subprocess yang menjalankan skrip repo
-  harus membawa env ini (lihat run_script).
+- REPO_ROOT: repo root (parent of the tests/ folder).
+- Local PYTHONPATH: the user-site package dir
+  ($HOME/.local/lib/python3.12/site-packages) holds
+  pytest/opencv/faster-whisper on this VM — system python3 does NOT
+  put it on sys.path, so subprocesses running repo scripts must carry
+  this env (see run_script).
 """
 
 import importlib.util
@@ -19,7 +20,7 @@ USER_SITE = Path.home() / ".local" / "lib" / "python3.12" / "site-packages"
 
 
 def script_env(extra=None):
-    """Env untuk subprocess skrip repo: PYTHONPATH + user-site bila ada."""
+    """Env for repo-script subprocesses: PYTHONPATH + user-site if present."""
     env = dict(os.environ)
     parts = [p for p in env.get("PYTHONPATH", "").split(os.pathsep) if p]
     if USER_SITE.is_dir() and str(USER_SITE) not in parts:
@@ -31,8 +32,8 @@ def script_env(extra=None):
 
 
 def load_script(rel_path):
-    """Muat satu skrip repo (bukan paket) sebagai modul, untuk uji fungsi
-    murni tanpa subprocess. Contoh: load_script("skills/clip-production/scripts/make_ass.py")
+    """Load one repo script (not a package) as a module, to test pure
+    functions without a subprocess. Example: load_script("skills/clip-production/scripts/make_ass.py")
     """
     path = REPO_ROOT / rel_path
     name = path.stem + "_mod"
@@ -43,9 +44,9 @@ def load_script(rel_path):
 
 
 def run_script(rel_path, args, cwd=None, timeout=60):
-    """Jalankan skrip repo sebagai subprocess (seperti pemakaian nyata).
+    """Run a repo script as a subprocess (like real usage).
 
-    Kembalikan CompletedProcess. env sudah membawa PYTHONPATH + user-site.
+    Returns CompletedProcess. env already carries PYTHONPATH + user-site.
     """
     import subprocess
 
@@ -57,7 +58,7 @@ def run_script(rel_path, args, cwd=None, timeout=60):
 
 
 def write_json(tmp_path, name, data):
-    """Tulis dict sebagai JSON di tmp_path, kembalikan Path-nya."""
+    """Write a dict as JSON in tmp_path, return its Path."""
     import json
 
     path = Path(tmp_path) / name

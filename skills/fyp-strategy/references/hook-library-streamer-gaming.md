@@ -1,181 +1,181 @@
 # Hook Library — Streamer, Challenge, Gaming (§1–§3)
 
-> Dipecah dari `hook-library.md` (12 Des 2026, file induk kepanjangan).
-> Isi tidak diubah; nomor § sama seperti di file induk.
+> Split from `hook-library.md` (12 Dec 2026, parent file too long).
+> Content unchanged; § numbers same as in the parent file.
 
-## 1. Streamer viral (reaksi / kejutan)
+## 1. Viral streamer (reaction / surprise)
 
-### 1A. Reaksi mentah dulu, konteks belakangan
+### 1A. Raw reaction first, context later
 
-- **SEBELUM:** "Hari ini streamer itu main game baru dan ada momen lucu."
-- **SESUDAH (teks hook):** "[TERIAKAN] DIA BARU SAJA MELAKUKAN ITU?!" —
-  frame: wajah streamer kaget di detik 0, konteks (game apa, kenapa kaget)
-  baru dijelaskan di detik 3–5.
-- **Mengapa bekerja:** emosi puncak adalah sinyal paling cepat dibaca
-  penonton — wajah kaget + suara keras menghentikan scroll sebelum otak
-  sempat bertanya "ini video apa" `[dari-repo]` (prinsip cold open).
-- **Kapan TIDAK dipakai:** bila reaksi tanpa konteks membingungkan sampai
-  penonton tidak tahu apa yang terjadi setelah 5 detik; bila reaksi itu
-  direkayasa/dibuat-buat (melanggar kejujuran isi); bila campaign
-  mewajibkan teks/judul tertentu di awal (brief campaign menang).
-- **Cara ukur:** retention 3 detik; bila rendah, masalahnya biasanya
-  konteks datang terlalu lambat — geser penjelasan ke detik 2–3, jangan
-  ganti reaksinya.
+- **BEFORE:** "Hari ini streamer itu main game baru dan ada momen lucu."
+- **AFTER (hook text):** "[TERIAKAN] DIA BARU SAJA MELAKUKAN ITU?!" —
+  frame: streamer's shocked face at second 0, context (what game, why shocked)
+  explained only at seconds 3–5.
+- **Why it works:** peak emotion is the fastest signal viewers read
+  — a shocked face + loud voice stops the scroll before the brain can
+  ask "ini video apa" `[from-repo]` (cold-open principle).
+- **When NOT to use:** if the context-free reaction confuses viewers so they
+  still do not know what happened after 5 seconds; if the reaction is
+  staged/faked (violates content honesty); if the campaign mandates
+  specific text/title at the start (campaign brief wins).
+- **How to measure:** 3-second retention; if low, the problem is usually
+  context arriving too late — move the explanation to seconds 2–3, do not
+  change the reaction.
 
-### 1B. Klaim mustahil + bukti langsung
+### 1B. Impossible claim + instant proof
 
-- **SEBELUM:** "Streamer ini mencoba trik yang sulit di game itu."
-- **SESUDAH:** "Dia bilang ini mustahil. Sepuluh detik kemudian…" —
-  frame: detik 0 menunjukkan hasil triknya (berhasil), lalu klip mundur
-  ke prosesnya.
-- **Mengapa bekerja:** kontradiksi (mustahil → terjadi) menciptakan open
-  loop: penonton tinggal untuk melihat BAGAIMANA itu terjadi
-  `[dari-repo]` (prinsip open loop → payoff).
-- **Kapan TIDAK dipakai:** bila "mustahil" itu bohong (trik itu sebenarnya
-  mudah / sudah sering dilakukan) — itu klaim palsu; bila hasil triknya
-  tidak terlihat jelas di detik 0 (penonton tidak percaya janjinya).
-- **Cara ukur:** retention 3 detik + completion % — pola ini hidup dari
-  payoff; bila completion rendah, payoff datang terlalu lambat atau
-  prosesnya membosankan (potong dead air di tengah).
+- **BEFORE:** "Streamer ini mencoba trik yang sulit di game itu."
+- **AFTER:** "Dia bilang ini mustahil. Sepuluh detik kemudian…" —
+  frame: second 0 shows the trick's result (success), then the clip rewinds
+  to the process.
+- **Why it works:** the contradiction (impossible → it happened) creates an open
+  loop: viewers stay to see HOW it happened
+  `[from-repo]` (open loop → payoff principle).
+- **When NOT to use:** if "mustahil" is a lie (the trick is actually
+  easy / done often) — that is a false claim; if the trick's result is
+  not clearly visible at second 0 (viewers do not believe the promise).
+- **How to measure:** 3-second retention + completion % — this pattern lives on
+  payoff; if completion is low, the payoff arrives too late or
+  the process is boring (cut mid-clip dead air).
 
-### 1C. Pertanyaan yang hanya bisa dijawab klip ini
+### 1C. A question only this clip can answer
 
-- **SEBELUM:** "Apa yang terjadi kalau streamer ini bertemu pemain pro?"
-- **SESUDAH:** "Apa jadinya kalau pemula ini melawan pemain pro?" —
-  frame: kedua pemain berdampingan, taruhan/konsekuensi tertulis 5 kata.
-- **Mengapa bekerja:** pertanyaan spesifik + taruhan yang jelas memberi
-  alasan menonton sampai akhir; penonton yang tidak peduli jawabannya
-  tersaring di detik 0 (itu bagus — penonton yang tinggal adalah penonton
-  yang tepat) `[perlu-verifikasi]`.
-- **Kapan TIDAK dipakai:** bila pertanyaan terlalu umum ("apa yang
-  terjadi hari ini?"); bila jawabannya sudah ditebak semua orang di detik
-  pertama; bila pertanyaan menjanjikan jawaban yang tidak ada di klip.
-- **Cara ukur:** retention 3 detik + komentar: komentar yang menjawab
-  pertanyaan = sinyal hook bekerja; komentar "nggak jelas" = hook gagal.
+- **BEFORE:** "Apa yang terjadi kalau streamer ini bertemu pemain pro?"
+- **AFTER:** "Apa jadinya kalau pemula ini melawan pemain pro?" —
+  frame: both players side by side, stakes/consequence written in 5 words.
+- **Why it works:** a specific question + clear stakes gives a
+  reason to watch to the end; viewers who do not care about the answer
+  filter out at second 0 (that is good — those who stay are the right
+  viewers) `[needs-verification]`.
+- **When NOT to use:** if the question is too generic ("apa yang
+  terjadi hari ini?"); if everyone guesses the answer in the first
+  second; if the question promises an answer not in the clip.
+- **How to measure:** 3-second retention + comments: comments answering the
+  question = the hook works; "nggak jelas" comments = the hook failed.
 
-### 1D. Chat meledak — reaksi penonton jadi hook
+### 1D. Chat explodes — audience reaction as the hook
 
-- **SEBELUM:** "Penonton di chat ramai sekali saat momen ini."
-- **SESUDAH:** "Chat sampai nggak bisa dibaca — ini yang bikin heboh." —
-  frame: detik 0 = chat yang meluncur cepat / emoji membanjir, lalu potong
-  ke momen yang memicunya.
-- **Mengapa bekerja:** bukti sosial instan — kalau ratusan orang bereaksi
-  bersamaan, penonton baru mengira ada sesuatu yang layak ditonton
-  `[perlu-verifikasi]`.
-- **Kapan TIDAK dipakai:** bila chat tidak terbaca di frame vertikal
-  (teks kecil, menumpuk dengan caption); bila momennya sendiri datar dan
-  chat hanya ramai karena hadiah/giveaway (bukan karena isi); bila chat
-  berisi ujaran yang melanggar kebijakan (jangan tampilkan).
-- **Cara ukur:** retention 3 detik + shares — bila penonton keluar setelah
-  chat reda, momen pemicunya kurang kuat; ganti momen, bukan chat-nya.
+- **BEFORE:** "Penonton di chat ramai sekali saat momen ini."
+- **AFTER:** "Chat sampai nggak bisa dibaca — ini yang bikin heboh." —
+  frame: second 0 = fast-scrolling chat / flooding emoji, then cut
+  to the moment that triggered it.
+- **Why it works:** instant social proof — if hundreds of people react
+  at once, new viewers assume something is worth watching
+  `[needs-verification]`.
+- **When NOT to use:** if chat is unreadable in the vertical frame
+  (small text, stacked with captions); if the moment itself is flat and
+  chat is only busy because of a prize/giveaway (not the content); if chat
+  contains policy-violating speech (do not show it).
+- **How to measure:** 3-second retention + shares — if viewers leave after
+  chat calms down, the trigger moment is too weak; change the moment, not the chat.
 
-## 2. Challenge (tantangan / taruhan)
+## 2. Challenge (stakes)
 
-### 2A. Taruhan di detik 0
+### 2A. Stakes at second 0
 
-- **SEBELUM:** "Dia mencoba tantangan bertahan 100 hari."
-- **SESUDAH:** "Gagal sekali = kehilangan semuanya. Hari pertama…" —
-  frame: hadiah/konsekuensi terlihat (angka, hadiah, atau apa yang
-  dipertaruhkan) sebelum proses dimulai.
-- **Mengapa bekerja:** taruhan mengubah tontonan pasif menjadi "apakah dia
-  berhasil?" — penonton bertahan untuk hasil, bukan untuk proses
-  `[dari-repo]` (prinsip taruhan jelas, dari rumus naskah remotion-shorts).
-- **Kapan TIDAK dipakai:** bila taruhannya tidak nyata / dibuat-buat
-  (klaim palsu — dilarang, lihat `../../references/policies.md` §5); bila
-  tantangan tidak punya momen gagal yang jelas (tidak ada ketegangan).
-- **Cara ukur:** completion % — pola taruhan diukur dari berapa banyak
-  yang bertahan sampai hasil diumumkan; bila completion rendah, hasil
-  diumumkan terlalu lambat.
+- **BEFORE:** "Dia mencoba tantangan bertahan 100 hari."
+- **AFTER:** "Gagal sekali = kehilangan semuanya. Hari pertama…" —
+  frame: prize/consequence visible (number, prize, or what is
+  at stake) before the process starts.
+- **Why it works:** stakes turn passive watching into "apakah dia
+  berhasil?" — viewers stay for the result, not the process
+  `[from-repo]` (clear-stakes principle, from the remotion-shorts script formula).
+- **When NOT to use:** if the stakes are not real / made up
+  (false claim — forbidden, see `../../references/policies.md` §5); if the
+  challenge has no clear failure moment (no tension).
+- **How to measure:** completion % — the stakes pattern is measured by how many
+  stay until the result is announced; if completion is low, the result
+  is announced too late.
 
-### 2B. Hitung mundur / progres terlihat
+### 2B. Countdown / visible progress
 
-- **SEBELUM:** "Dia membangun sesuatu selama 30 hari."
-- **SESUDAH:** "Hari 1 dari 30 — dan ini sudah salah." —
-  frame: progres (hari ke-x / persen selesai) tertulis besar di layar.
-- **Mengapa bekerja:** angka progres memberi penonton peta: mereka tahu
-  seberapa jauh cerita berjalan dan kapan payoff datang; kegagalan dini
-  ("sudah salah") menambah ketegangan `[perlu-verifikasi]`.
-- **Kapan TIDAK dipakai:** bila progres tidak terlihat di video (angka
-  tidak cocok dengan yang ditampilkan); bila klip hanya 1 momen, bukan
-  rangkaian hari (pakai pola 2A saja).
-- **Cara ukur:** avg watch time — penonton yang melihat progres cenderung
-  menonton lebih lama; bandingkan klip dengan vs tanpa indikator progres.
+- **BEFORE:** "Dia membangun sesuatu selama 30 hari."
+- **AFTER:** "Hari 1 dari 30 — dan ini sudah salah." —
+  frame: progress (day x / percent done) written large on screen.
+- **Why it works:** progress numbers give viewers a map: they know how
+  far the story has gone and when payoff comes; early failure
+  ("sudah salah") adds tension `[needs-verification]`.
+- **When NOT to use:** if progress is not visible in the video (numbers
+  do not match what is shown); if the clip is 1 moment, not a
+  multi-day series (use pattern 2A only).
+- **How to measure:** avg watch time — viewers who see progress tend to
+  watch longer; compare clips with vs without a progress indicator.
 
-### 2C. Tantangan harian — gagal di hari pertama
+### 2C. Daily challenge — fails on day one
 
-- **SEBELUM:** "Saya coba olahraga tiap hari selama 30 hari."
-- **SESUDAH:** "Saya coba 30 hari tanpa gula. Hari pertama sudah gagal." —
-  frame: detik 0 = momen gagalnya (bukan niatnya), lalu mundur ke awal
-  tantangan.
-- **Mengapa bekerja:** kegagalan di awal membalik ekspektasi video
-  "sukses" — penonton tinggal untuk tahu apakah dia bangkit atau menyerah
-  `[perlu-verifikasi]`.
-- **Kapan TIDAK dipakai:** bila "gagal"-nya direkayasa demi konten; bila
-  tantangan tidak dilanjutkan (seri mati di episode 1 — lihat
-  `references/series-playbook.md`: jangan buka seri yang tidak selesai).
-- **Cara ukur:** konversi episode 1 → 2 (lihat series-playbook §3) +
-  completion %; bila penonton tidak lanjut ke episode 2, cliffhanger-nya
-  terlalu umum ("apa yang terjadi selanjutnya?").
+- **BEFORE:** "Saya coba olahraga tiap hari selama 30 hari."
+- **AFTER:** "Saya coba 30 hari tanpa gula. Hari pertama sudah gagal." —
+  frame: second 0 = the failure moment (not the intention), then rewind to the
+  challenge start.
+- **Why it works:** early failure flips the "success" video
+  expectation — viewers stay to see whether he recovers or gives up
+  `[needs-verification]`.
+- **When NOT to use:** if the "gagal" is staged for content; if the
+  challenge is not continued (series dies at episode 1 — see
+  `references/series-playbook.md`: do not open a series you will not finish).
+- **How to measure:** episode 1 → 2 conversion (see series-playbook §3) +
+  completion %; if viewers do not continue to episode 2, the cliffhanger is
+  too generic ("apa yang terjadi selanjutnya?").
 
-## 3. Gaming Indonesia (gaya streamer lokal)
+## 3. Indonesian gaming (local streamer style)
 
-### 3A. Momen gagal yang lucu
+### 3A. Funny failure moment
 
-- **SEBELUM:** "Dia main game horor dan ketakutan."
-- **SESUDAH:** "Dia sok berani… 3 detik kemudian teriak." —
-  frame: detik 0 = wajah percaya diri, detik 1–3 = momen gagal/ketakutannya.
-- **Mengapa bekerja:** kontras (sok berani → gagal) adalah punchline yang
-  tidak butuh konteks panjang; penonton Indonesia mengenali gaya
-  bercanda seperti ini dari streamer lokal `[dari-repo]` (pola klip
-  gaming Indonesia di repo).
-- **Kapan TIDAK dipakai:** bila "gagal"-nya dibuat-buat / akting yang
-  terlihat palsu; bila momennya menyinggung orang lain (ejekan ke pemain
-  lain, bukan ke diri sendiri); bila bahasa di klip kasar berlebihan
-  sampai melanggar kebijakan platform.
-- **Cara ukur:** retention 3 detik + shares — klip lucu yang bekerja
-  dibagikan; bila shares rendah tapi retention tinggi, lucunya hanya
-  untuk yang sudah kenal streamernya (kurang berdiri sendiri).
+- **BEFORE:** "Dia main game horor dan ketakutan."
+- **AFTER:** "Dia sok berani… 3 detik kemudian teriak." —
+  frame: second 0 = confident face, seconds 1–3 = the failure/fear moment.
+- **Why it works:** the contrast (acting brave → failing) is a punchline that
+  needs no long context; Indonesian viewers recognize this joking
+  style from local streamers `[from-repo]` (Indonesian gaming clip pattern
+  in the repo).
+- **When NOT to use:** if the "gagal" is staged / visibly fake acting; if
+  the moment mocks someone else (ridicule aimed at other players,
+  not oneself); if the clip's language is excessively coarse
+  to the point of violating platform policy.
+- **How to measure:** 3-second retention + shares — a working funny clip
+  gets shared; if shares are low but retention high, the humor only works
+  for those who already know the streamer (not standalone enough).
 
-### 3B. Plot twist gameplay
+### 3B. Gameplay plot twist
 
-- **SEBELUM:** "Dia hampir menang di pertandingan ini."
-- **SESUDAH:** "Dia pikir sudah menang. Musuhnya belum menyerang." —
-  frame: detik 0 = momen "kemenangan" palsu, lalu keadaan berbalik.
-- **Mengapa bekerja:** penonton yang mengira tahu akhirnya dikagetkan —
-  pembalikan adalah pattern interrupt alami yang tidak butuh efek
-  `[dari-repo]`.
-- **Kapan TIDAK dipakai:** bila pembalikannya tidak terlihat jelas tanpa
-  penjelasan panjang; bila momennya butuh konteks 1 menit untuk dipahami
-  (momen tidak berdiri sendiri — cari momen lain).
-- **Cara ukur:** rewatch/loop % — penonton yang kaget cenderung menonton
-  ulang momen pembalikannya; bila loop rendah, pembalikannya kurang jelas.
+- **BEFORE:** "Dia hampir menang di pertandingan ini."
+- **AFTER:** "Dia pikir sudah menang. Musuhnya belum menyerang." —
+  frame: second 0 = the fake "kemenangan" moment, then the situation flips.
+- **Why it works:** viewers who think they know the ending get surprised —
+  the reversal is a natural pattern interrupt needing no effects
+  `[from-repo]`.
+- **When NOT to use:** if the reversal is not clearly visible without a
+  long explanation; if the moment needs 1 minute of context to understand
+  (moment is not standalone — find another moment).
+- **How to measure:** rewatch/loop % — surprised viewers tend to rewatch
+  the reversal moment; if looping is low, the reversal is unclear.
 
-### 3C. Tantangan dari penonton / chat
+### 3C. Challenge from viewers / chat
 
-- **SEBELUM:** "Penonton menantang dia melakukan sesuatu di game."
-- **SESUDAH:** "Chat nantangin dia pakai senjata paling jelek. Dia terima." —
-  frame: detik 0 = tantangan tertulis (chat) + wajah streamer menerima.
-- **Mengapa bekerja:** penonton merasa ikut menentukan isi — tantangan dari
-  chat adalah taruhan yang dibuat penonton sendiri, jadi mereka tinggal
-  untuk melihat hasilnya `[perlu-verifikasi]`.
-- **Kapan TIDAK dipakai:** bila tantangannya tidak terlihat di klip
-  (penonton baru tidak tahu asal tantangannya); bila tantangan itu
-  melanggar aturan game/platform (cheat, ujaran kebencian).
-- **Cara ukur:** komentar — tantangan baru dari penonton di komentar =
-  pola ini mengundang partisipasi; bila komentar sepi, tantangannya kurang
-  menarik untuk ditiru.
+- **BEFORE:** "Penonton menantang dia melakukan sesuatu di game."
+- **AFTER:** "Chat nantangin dia pakai senjata paling jelek. Dia terima." —
+  frame: second 0 = written challenge (chat) + streamer's face accepting.
+- **Why it works:** viewers feel they co-determine the content — a chat
+  challenge is stakes the viewers made themselves, so they stay
+  to see the result `[needs-verification]`.
+- **When NOT to use:** if the challenge is not visible in the clip
+  (new viewers do not know where it came from); if the challenge
+  violates game/platform rules (cheats, hate speech).
+- **How to measure:** comments — new challenges from viewers in the comments =
+  this pattern invites participation; if comments are quiet, the challenge is not
+  interesting enough to imitate.
 
-### 3D. Nyaris menang — satu kesalahan kecil
+### 3D. Near-win — one small mistake
 
-- **SEBELUM:** "Dia kalah di detik terakhir pertandingan."
-- **SESUDAH:** "Satu tombol salah — dan semuanya hilang." —
-  frame: detik 0 = momen kesalahan itu (tangan / layar), lalu mundur
-  sedetik ke situasi sebelum kesalahan.
-- **Mengapa bekerja:** "nyaris" lebih menyakitkan daripada kalah telak —
-  penonton yang pernah bermain langsung merasakan tegangnya
-  `[perlu-verifikasi]`.
-- **Kapan TIDAK dipakai:** bila kesalahannya tidak kelihatan tanpa
-  penjelasan (mis. keputusan strategi yang abstrak); bila klip butuh
-  konteks pertandingan yang panjang.
-- **Cara ukur:** rewatch/loop % + komentar "sakit banget" / "pernah
-  ngalamin" — komentar yang berbagi pengalaman = hook mengena.
+- **BEFORE:** "Dia kalah di detik terakhir pertandingan."
+- **AFTER:** "Satu tombol salah — dan semuanya hilang." —
+  frame: second 0 = that mistake moment (hand / screen), then rewind
+  a second to the situation before the mistake.
+- **Why it works:** "nyaris" hurts more than a crushing loss —
+  viewers who have played feel the tension instantly
+  `[needs-verification]`.
+- **When NOT to use:** if the mistake is invisible without
+  explanation (e.g. an abstract strategy decision); if the clip needs
+  long match context.
+- **How to measure:** rewatch/loop % + "sakit banget" / "pernah
+  ngalamin" comments — experience-sharing comments = the hook landed.

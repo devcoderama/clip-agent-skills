@@ -5,10 +5,10 @@ __pycache__/
 *.egg-info/
 .venv/
 
-# Node (template Remotion)
+# Node (Remotion template)
 node_modules/
 
-# Fixture video uji (tidak di-commit; lihat tests/fixtures/README.md)
+# Test fixture videos (not committed; see tests/fixtures/README.md)
 tests/fixtures/downloads/
 
 # OS

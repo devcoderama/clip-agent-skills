@@ -1,60 +1,60 @@
 # Brief — MIRANDA HAIR COLOR — THANK YOU, MINDIE!
 
-> Ringkasan brief campaign konten.com "MIRANDA HAIR COLOR — THANK YOU,
-> MINDIE!" (Jules / Miranda Hair Care), dibaca penuh 6 Des 2026 `[teruji]`.
-> File sumber: laporan produksi clip 1 KlipIndo.
+> Summary of the konten.com campaign brief "MIRANDA HAIR COLOR — THANK YOU,
+> MINDIE!" (Jules / Miranda Hair Care), read in full 6 Dec 2026 `[tested]`.
+> Source file: KlipIndo clip 1 production report.
 
-## Fakta campaign
+## Campaign facts
 
-| Item | Nilai |
+| Item | Value |
 |---|---|
 | Campaign | MIRANDA HAIR COLOR — THANK YOU, MINDIE! |
-| Jenis | CLIPPING, LIFESTYLE |
-| Tarif kotor | Rp5.000 / 1.000 views |
-| Tarif NET (80%) | Rp4.000 / 1.000 views |
-| Min views | 500 (paling rendah di rotasi — payout paling mudah) |
+| Type | CLIPPING, LIFESTYLE |
+| Gross rate | Rp5.000 / 1.000 views |
+| NET rate (80%) | Rp4.000 / 1.000 views |
+| Min views | 500 (lowest in the rotation — easiest payout) |
 | Max views / video | 200.000 |
-| Anggaran | 83% tersisa (6 Des 2026) |
-| Status | Aktif (6 Des 2026) |
+| Budget | 83% remaining (6 Dec 2026) |
+| Status | Active (6 Dec 2026) |
 
 ## Angle
 
-**Apresiasi untuk Mindie** — Miranda Color Corner di Blok M Hub Jakarta,
-25–29 Nov 2026 (5 hari). **BUKAN promo produk.**
+**Appreciation for Mindie** — Miranda Color Corner at Blok M Hub Jakarta,
+25–29 Nov 2026 (5 days). **NOT a product promo.**
 
-## Yang wajib ada di klip
+## What must be in the clip
 
-- **Opening WAJIB:** ucapkan terima kasih ke Mindie + sebut
+- **MANDATORY opening:** thank Mindie + mention
   "Miranda Color Corner".
-- **Konten:** montase booth, free hair coloring, games, photostrip,
-  kebersamaan.
-- **Penutup WAJIB (apresiasi):** "Keseruan Miranda Color Corner kemarin
+- **Content:** booth montage, free hair coloring, games, photostrip,
+  togetherness.
+- **MANDATORY closing (appreciation):** "Keseruan Miranda Color Corner kemarin
   nggak akan sama tanpa kalian. Thank you, Mindie!"
-- **TANPA** yellow basket / ajakan datang ke event.
-- **Angka (asli, dari brief):** 4.500+ pengunjung, 250+ free hair coloring.
-- **Hashtag:** #MirandaColorCorner #LiterallyMi #MirandaHairColor
+- **NO** yellow basket / invitation to come to the event.
+- **Figures (original, from the brief):** 4.500+ visitors, 250+ free hair coloring.
+- **Hashtags:** #MirandaColorCorner #LiterallyMi #MirandaHairColor
   #M1226C1KC.
-- Durasi: 20–120 detik (target produksi ~25–35 detik).
-- Gaya: hangat/positif.
+- Duration: 20–120 seconds (production target ~25–35 seconds).
+- Style: warm/positive.
 
-## Materi
+## Material
 
-4 recap TikTok @mirandahaircare + 2 folder Drive.
+4 TikTok recaps from @mirandahaircare + 2 Drive folders.
 
-## Status klip `[teruji]`
+## Clip status `[tested]`
 
-**Clip 1 — SUDAH DIPRODUKSI 6 Des 2026, standby** (file
-`miranda-klipindo-clip1.mp4`: 32,03 dtk, 1080×1920 30fps, −14,08 LUFS /
-TP −2,78 dBTP, frame QA 21/21 PASS, karaoke satu-event-per-kata).
+**Clip 1 — ALREADY PRODUCED 6 Dec 2026, standby** (file
+`miranda-klipindo-clip1.mp4`: 32,03 sec, 1080×1920 30fps, −14,08 LUFS /
+TP −2,78 dBTP, frame QA 21/21 PASS, one-event-per-word karaoke).
 
-- 10 segmen dari 4 recap @mirandahaircare: hook "THANK YOU, MINDIE! /
-  MIRANDA COLOR CORNER" di detik 1, vlog "Eventnya seru banget", free hair
-  coloring + stat "250+", photostrip, games + "Santil banget sih", gacha
-  gold, crowd + stat "4.500+", koplo disko, dancing, closing apresiasi.
-- Judul (75 karakter): "Thank You, Mindie! 5 Hari Penuh Warna di Miranda
+- 10 segments from 4 @mirandahaircare recaps: hook "THANK YOU, MINDIE! /
+  MIRANDA COLOR CORNER" at second 1, vlog "Eventnya seru banget", free hair
+  coloring + stat "250+", photostrip, games + "Santil banget sih", gold
+  gacha, crowd + stat "4.500+", koplo disco, dancing, appreciation closing.
+- Title (75 characters): "Thank You, Mindie! 5 Hari Penuh Warna di Miranda
   Color Corner, Blok M Hub 💖".
-- Upload MANUAL via browser — JANGAN dijadwalkan; menunggu keputusan
-  Teh Pucuk clip 3 (cek 19:00 WIB 6 Des 2026).
+- MANUAL upload via browser — do NOT schedule; awaiting the
+  Teh Pucuk clip 3 decision (check 19:00 WIB 6 Dec 2026).
 
-**Catatan untuk clip 2:** shot dance-machine 0,5 dtk muncul 2× di clip 1
-(vlog sumbernya sendiri mengulang shot itu) — clip 2 JANGAN pakai lagi.
+**Note for clip 2:** the 0,5 sec dance-machine shot appears 2× in clip 1
+(the source vlog itself repeats that shot) — clip 2 must NOT reuse it.

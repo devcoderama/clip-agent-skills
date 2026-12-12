@@ -1,68 +1,68 @@
-# Music Bed + Ducking — Sumber Berlisensi Aman (Remotion Shorts)
+# Music Bed + Ducking — Safely Licensed Sources (Remotion Shorts)
 
-> Sumber riset: `../../docs/RESEARCH-2026-12.md` §5.2 + §1.6
+> Research source: `../../docs/RESEARCH-2026-12.md` §5.2 + §1.6
 > (`last_verified: 2026-12-04`).
 
-## Sumber musik yang boleh dipakai
+## Usable music sources
 
-| Sumber | Lisensi | Komersial? | Atribusi? | Catatan |
+| Source | License | Commercial? | Attribution? | Notes |
 |---|---|---|---|---|
-| **YouTube Audio Library** (di YouTube Studio) | Lisensi YouTube Audio Library / CC (per trek) | Ya, untuk video YouTube (termasuk monetisasi YPP) | Hanya trek CC (tombol Copy menulis kreditnya) | **Paling aman untuk YouTube** — pre-cleared terhadap Content ID. Cek lisensi sebelum dipakai di luar YouTube |
-| **Pixabay Music** (pixabay.com/music/) | Pixabay Content License | Ya (termasuk iklan & video monetisasi) | Tidak (dihargai) | Tidak boleh dijual ulang as-is / dipakai sebagai merek dagang. Simpan License Certificate bila kena klaim Content ID (sebagian trek terdaftar di Content ID) |
-| **Mixkit** (mixkit.co/free-stock-music/) | Mixkit Free License | Ya | Tidak | Tanpa signup; WAV+MP3 |
-| **Freesound** (freesound.org) — HANYA file CC0 | **Per file: CC0 / CC BY / CC BY-NC / Sampling+** | Tergantung file — **CC BY-NC & Sampling+ DILARANG untuk komersial/iklan** | CC BY: wajib (nama + tautan + lisensi); CC0: tidak | Wajib cek lisensi TIAP file; akun gratis diperlukan untuk unduh |
+| **YouTube Audio Library** (in YouTube Studio) | YouTube Audio Library / CC license (per track) | Yes, for YouTube videos (incl. YPP monetization) | CC tracks only (Copy button writes the credit) | **Safest for YouTube** — pre-cleared against Content ID. Check license before use outside YouTube |
+| **Pixabay Music** (pixabay.com/music/) | Pixabay Content License | Yes (incl. ads & monetized videos) | No (appreciated) | Must not resell as-is / use as trademark. Keep the License Certificate in case of a Content ID claim (some tracks are registered in Content ID) |
+| **Mixkit** (mixkit.co/free-stock-music/) | Mixkit Free License | Yes | No | No signup; WAV+MP3 |
+| **Freesound** (freesound.org) — CC0 files ONLY | **Per file: CC0 / CC BY / CC BY-NC / Sampling+** | Depends on file — **CC BY-NC & Sampling+ FORBIDDEN for commercial/ads** | CC BY: required (name + link + license); CC0: no | MUST check EACH file's license; free account needed to download |
 
-**JANGAN PERNAH:** tempel lagu komersial dari editor luar (tidak
-berlisensi → klaim/blokir mungkin); pakai Freesound CC BY-NC /
-Sampling+ untuk konten monetisasi; ganti audio live campaign Whop
-dengan musik (aturan repo).
+**NEVER:** paste a commercial song from an external editor (unlicensed
+→ claim/block possible); use Freesound CC BY-NC /
+Sampling+ for monetized content; replace Whop campaign live audio
+with music (repo rule).
 
-**Satu lagu membawa DUA hak** (komposisi + rekaman); lisensi yang
-hanya mencakup satu tidak membersihkan lagu itu.
+**One song carries TWO rights** (composition + recording); a license
+covering only one does not clear the song.
 
-## Aturan pakai
+## Usage rules
 
-- Music bed = latar, bukan pemeran utama: musik **-18 s.d. -24 dB di
-  bawah narasi** saat narasi bicara (ducking, lihat bawah).
-- Jangan menaruh musik di atas hook 3 detik pertama bila mengganggu
-  keterbacaan hook — hook harus bekerja tanpa suara.
-- Target loudness akhir: -14 LUFS, true peak ≤ -1 dBTP sebagai
-  **target kerja** (bukan spek resmi TikTok/IG — RESEARCH §1.7 #10).
-- Catat tiap file musik di `sources.md`: judul, URL halaman file,
-  lisensi, atribusi bila wajib (lihat `sources-template.md`).
+- Music bed = background, not the lead: music **-18 to -24 dB below
+  narration** while narration speaks (ducking, see below).
+- Don't put music over the first 3-sec hook if it hurts hook
+  readability — the hook must work without sound.
+- Final loudness target: -14 LUFS, true peak ≤ -1 dBTP as a
+  **working target** (not an official TikTok/IG spec — RESEARCH §1.7 #10).
+- Log each music file in `sources.md`: title, file-page URL,
+  license, attribution if required (see `sources-template.md`).
 
-## Template atribusi (bila lisensi mewajibkan)
+## Attribution template (if the license requires it)
 
 ```text
 Musik latar: "<Judul Trek>" oleh <Nama Kreator> (<URL halaman file>),
 lisensi <CC BY 4.0 / ...>. Atribusi: <teks atribusi sesuai lisensi>.
 ```
 
-Simpan teks ini di `sources.md` DAN di deskripsi video bila lisensi
-meminta atribusi publik (CC BY).
+Keep this text in `sources.md` AND in the video description if the license
+requires public attribution (CC BY).
 
-## Ducking — volume envelope, BUKAN `sidechaincompress`
+## Ducking — volume envelope, NOT `sidechaincompress`
 
-Perintah lama di `template/README.md` memakai `sidechaincompress`
-— **JANGAN PAKAI LAGI** untuk musik latar: deteksi RMS-nya bereaksi
-lambat (sidechain 1 dtk yang di-delay hanya menurunkan dialog ~1,5 dB)
-sehingga ducking nyaris tidak terasa [teruji — transitions.md].
-Pakai `scripts/duck_music.py` (volume envelope deterministis):
+The old command in `template/README.md` used `sidechaincompress`
+— **DO NOT USE IT AGAIN** for background music: its RMS detection reacts
+slowly (a delayed 1-sec sidechain only lowers dialogue ~1,5 dB)
+so ducking is barely audible [tested — transitions.md].
+Use `scripts/duck_music.py` (deterministic volume envelope):
 
 ```bash
-# [teruji] — musik -12 dB dasar, -12 dB lagi saat narasi bicara (total ~-24 dB)
+# [tested] — music -12 dB base, -12 dB more while narration speaks (total ~-24 dB)
 python3 scripts/duck_music.py --narration narasi.wav --music music.wav --output mix.wav
 ```
 
-Skrip mendeteksi segmen bicara (silencedetect), menurunkan musik
-dengan faktor tetap selama segmen itu (pad ±0,05 dtk), lalu mengukur
-ulang RMS musik di jendela bicara vs jeda dan melaporkan rasionya.
-Hasil terukur audio sintetis (4 Des 2026): segmen bicara 2 dtk →
-rasio **-11,5 dB (target -12 dB)**; segmen 1 dtk → -10,2 dB
-(meleset ~2 dB karena frame audio `volume` ~21 ms di tepi segmen —
-makin pendek segmen, makin besar melesetnya; narasi nyata bersegmen
-panjang sehingga efek ini kecil).
+The script detects speech segments (silencedetect), lowers the music
+by a fixed factor during those segments (pad ±0,05 sec), then re-measures
+music RMS in speech vs pause windows and reports the ratio.
+Measured result on synthetic audio (4 Dec 2026): 2-sec speech segment →
+ratio **-11,5 dB (target -12 dB)**; 1-sec segment → -10,2 dB
+(off by ~2 dB due to the `volume` audio frame ~21 ms at segment edges —
+the shorter the segment, the bigger the miss; real narration has long
+segments so this effect is small).
 
-Verifikasi ducking **JANGAN** pakai `volumedetect` + `-ss`/`-to`
-(memberi angka menyesatkan) — ukur RMS dari PCM hasil decode per
-jendela (yang dilakukan skrip ini).
+Verify ducking **NOT** with `volumedetect` + `-ss`/`-to`
+(gives misleading numbers) — measure RMS from decoded PCM per
+window (what this script does).

@@ -1,24 +1,24 @@
 #!/usr/bin/env python3
-"""upload_package.py — hasilkan upload_package/ per klip.
+"""upload_package.py — generate an upload_package/ per clip.
 
-Isi paket (lihat references/upload-package.md):
-  video.mp4, cover.jpg (frame terbaik — dipilih otomatis dari frame
-  ekspresi/aksi puncak, bukan frame datar), metadata.json per
-  platform (judul, caption, hashtag), checklist.md, dan opsional
-  loop.mp4 (varian loop ending).
+Package contents (see references/upload-package.md):
+  video.mp4, cover.jpg (best frame — auto-picked from peak
+  expression/action frames, not flat frames), per-platform
+  metadata.json (title, caption, hashtags), checklist.md, and optional
+  loop.mp4 (loop-ending variant).
 
-Ditulis sebagai fungsi bersih + CLI kecil supaya clipkit.py (Wave C,
-orkestrator) bisa mengimpornya: build_package(...) mengembalikan
-dict ringkasan; pick_cover_frame(...) dan build_metadata(...)
-bisa dipakai terpisah.
+Written as clean functions + a small CLI so clipkit.py (Wave C,
+orchestrator) can import it: build_package(...) returns a
+summary dict; pick_cover_frame(...) and build_metadata(...)
+can be used separately.
 
-Status: [teruji] 4 Des 2026 — video sintetis 12 dtk: paket lengkap
-  (video + cover 1080x1920 + metadata.json valid + checklist),
-  cover terpilih bukan frame datar (std luma >10, varians Laplacian
-  tertinggi di antara kandidat). Uji klip nyata: lihat
-  references/upload-package.md (dicatat koordinator di TESTING.md).
+Status: [teruji] 4 Dec 2026 — synthetic 12 s video: complete package
+  (video + 1080x1920 cover + valid metadata.json + checklist),
+  chosen cover not a flat frame (luma std >10, highest Laplacian
+  variance among candidates). Real-clip test: see
+  references/upload-package.md (recorded by the coordinator in TESTING.md).
 
-Pakai:
+Usage:
   python3 upload_package.py --video clip_final.mp4 \\
       --moments moments.json --moment-index 0 \\
       --out-dir upload_package/speed-gta6-01 \\
@@ -37,15 +37,15 @@ import numpy as np
 
 DEFAULT_SCHEDULE = "19:00"
 CHECKLIST_ITEMS = [
-    "qa_check.py PASS + contact sheet diperiksa.",
-    "Hook terlihat di detik 0-3; teks hook terbaca tanpa suara.",
-    "Caption tidak menutup wajah/mulut; tidak ketutup UI platform.",
-    "Judul/caption/hashtag sesuai isi (tidak menyesatkan).",
-    "YouTube Studio: channel target benar (nama + ID dicek).",
-    'Instagram: "Share to Facebook" MATI per Reel.',
-    "Jadwal posting tercatat (07:00 / 19:00 WIB atau eksperimen).",
-    "Setelah terbit: verifikasi di halaman publik (video muter "
-    "normal, judul + deskripsi + hashtag tampil).",
+    "qa_check.py PASS + contact sheet checked.",
+    "Hook visible at seconds 0-3; hook text readable without sound.",
+    "Caption does not cover face/mouth; not covered by platform UI.",
+    "Title/caption/hashtags match the content (not misleading).",
+    "YouTube Studio: correct target channel (name + ID checked).",
+    'Instagram: "Share to Facebook" OFF per Reel.',
+    "Posting schedule recorded (07:00 / 19:00 WIB or experiment).",
+    "After publishing: verify on the public page (video plays "
+    "normally, title + description + hashtags shown).",
 ]
 
 
@@ -61,33 +61,33 @@ def ffprobe_info(path):
 
 
 def frame_sharpness(gray):
-    """Varians Laplacian — ketajaman frame (tinggi = tajam)."""
+    """Laplacian variance — frame sharpness (high = sharp)."""
     return float(cv2.Laplacian(gray, cv2.CV_64F).var())
 
 
 def frame_is_flat(gray, min_std=10.0, min_mean=20.0):
-    """Frame datar/hitam: std luma rendah atau mean sangat gelap."""
+    """Flat/black frame: low luma std or very dark mean."""
     return float(gray.std()) < min_std or float(gray.mean()) < min_mean
 
 
 def candidate_times(duration, emphasis_times):
-    """Kandidat detik cover: momen penekanan + 25/50/75% durasi."""
+    """Cover-second candidates: emphasis moments + 25/50/75% of duration."""
     cands = sorted(set([round(t, 2) for t in emphasis_times] +
                        [round(duration * f, 2) for f in (0.25, 0.5, 0.75)]))
     return [t for t in cands if 0 <= t < duration]
 
 
 def pick_cover_frame(video_path, times, out_path, model_path=None):
-    """Pilih frame terbaik dari kandidat detik `times`.
+    """Pick the best frame from candidate seconds `times`.
 
-    Skor = ketajaman (varians Laplacian) + bonus 500 bila ada wajah
-    (YuNet, bila model tersedia). Frame datar/hitam ditolak.
-    Mengembalikan (detik_terpilih, skor, info_frame) atau None bila
-    semua kandidat datar (fallback: tengah durasi, tanpa bonus).
+    Score = sharpness (Laplacian variance) + 500 bonus if a face is
+    present (YuNet, if the model is available). Flat/black frames rejected.
+    Returns (chosen_second, score, frame_info) or None if
+    all candidates are flat (fallback: mid-duration, no bonus).
     """
     cap = cv2.VideoCapture(video_path)
     if not cap.isOpened():
-        raise RuntimeError(f"tidak bisa membuka video: {video_path}")
+        raise RuntimeError(f"cannot open video: {video_path}")
     det = None
     if model_path and os.path.exists(model_path):
         h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
@@ -123,9 +123,9 @@ def pick_cover_frame(video_path, times, out_path, model_path=None):
 def build_metadata(clip_id, moment, duration, platforms, title=None,
                    hashtags=None, schedule=DEFAULT_SCHEDULE,
                    description=None):
-    """metadata.json per platform (lihat references/upload-package.md §3)."""
+    """Per-platform metadata.json (see references/upload-package.md §3)."""
     title = title or moment.get("hook") or moment.get("alasan") or clip_id
-    title = str(title)[:100]  # batas judul YouTube 100 karakter
+    title = str(title)[:100]  # YouTube title limit, 100 chars
     hashtags = hashtags or []
     desc = description or title
     meta = {"clip_id": clip_id, "video": "video.mp4", "cover": "cover.jpg",
@@ -147,7 +147,7 @@ def build_metadata(clip_id, moment, duration, platforms, title=None,
 
 
 def build_checklist():
-    return "# Checklist sebelum posting\n\n" + "\n".join(
+    return "# Pre-posting checklist\n\n" + "\n".join(
         f"- [ ] {item}" for item in CHECKLIST_ITEMS) + "\n"
 
 
@@ -156,20 +156,20 @@ def build_package(video_path, out_dir, clip_id, moment, duration,
                   emphasis_times=(), title=None, hashtags=None,
                   schedule=DEFAULT_SCHEDULE, description=None,
                   model_path=None, loop_video=None):
-    """Bangun upload_package/<clip_id>/; kembalikan dict ringkasan."""
+    """Build upload_package/<clip_id>/; return a summary dict."""
     os.makedirs(out_dir, exist_ok=True)
     video_out = os.path.join(out_dir, "video.mp4")
     shutil.copyfile(video_path, video_out)
     cover_out = os.path.join(out_dir, "cover.jpg")
     times = candidate_times(duration, emphasis_times)
     cover = pick_cover_frame(video_path, times, cover_out, model_path)
-    if cover is None:  # semua kandidat datar — pakai tengah, tanpa skor
+    if cover is None:  # all candidates flat — use the middle, no score
         mid = round(duration / 2, 2)
         cover = pick_cover_frame(video_path, [mid], cover_out, None)
         if cover is None:
-            raise RuntimeError("gagal mengekstrak cover: tidak ada frame "
-                               "terbaca dari video")
-        cover["note"] = "fallback: semua kandidat awal datar"
+            raise RuntimeError("cover extraction failed: no readable "
+                               "frame in the video")
+        cover["note"] = "fallback: all initial candidates flat"
     meta = build_metadata(clip_id, moment, duration, platforms, title,
                           hashtags, schedule, description)
     meta_path = os.path.join(out_dir, "metadata.json")
@@ -194,17 +194,17 @@ def main() -> int:
     ap.add_argument("--moment-index", type=int, default=0)
     ap.add_argument("--clip-id", default=None)
     ap.add_argument("--words", default=None,
-                    help="words.json (momen penekanan -> kandidat cover)")
+                    help="words.json (emphasis moments -> cover candidates)")
     ap.add_argument("--emphasis", default=None,
-                    help="Detik penekanan, dipisah koma (alternatif --words)")
+                    help="Emphasis seconds, comma-separated (alternative to --words)")
     ap.add_argument("--title", default=None)
     ap.add_argument("--description", default=None)
     ap.add_argument("--hashtags", default=None,
-                    help="Hashtag dipisah koma, mis. '#a,#b'")
+                    help="Comma-separated hashtags, e.g. '#a,#b'")
     ap.add_argument("--platforms", default="youtube,tiktok,instagram")
     ap.add_argument("--schedule", default=DEFAULT_SCHEDULE)
-    ap.add_argument("--model", default=None, help="Model YuNet .onnx")
-    ap.add_argument("--loop", default=None, help="Video varian loop ending")
+    ap.add_argument("--model", default=None, help="YuNet .onnx model")
+    ap.add_argument("--loop", default=None, help="Loop-ending variant video")
     ap.add_argument("--out-dir", required=True)
     args = ap.parse_args()
 
@@ -230,9 +230,9 @@ def main() -> int:
         platforms, emphasis, args.title, hashtags, args.schedule,
         args.description, args.model, args.loop)
     print(f"OK: {args.out_dir} — {summary['files']}; "
-          f"cover t={summary['cover']['time']} dtk "
-          f"(skor {summary['cover']['score']}, "
-          f"{summary['cover']['faces']} wajah)", file=sys.stderr)
+          f"cover t={summary['cover']['time']} s "
+          f"(score {summary['cover']['score']}, "
+          f"{summary['cover']['faces']} faces)", file=sys.stderr)
     return 0
 
 

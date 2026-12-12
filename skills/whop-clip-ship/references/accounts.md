@@ -1,144 +1,143 @@
-# Akun — Whop vs Content Rewards
+# Accounts — Whop vs Content Rewards
 
-> Referensi akun untuk skill `whop-clip-ship`. Semua akun sosial di sini
-> adalah placeholder generik — data akun asli TIDAK BOLEH masuk repo (lihat
-> `../../config.example.yaml` untuk format placeholder).
+> Account reference for the `whop-clip-ship` skill. All social accounts here
+> are generic placeholders — real account data must NOT enter the repo (see
+> `../../config.example.yaml` for the placeholder format).
 >
-> **Aturan login (wajib):** login selalu dilakukan **pemilik akun sendiri**,
-> bukan agent. Agent TIDAK menyimpan, menebak, atau mengirim ulang kode
-> login/OTP apa pun. Bila sebuah langkah butuh login, agent memberi tahu
-> langkahnya dan berhenti sampai pemilik akun menyelesaikannya.
+> **Login rule (mandatory):** login is always done by the **account owner**,
+> not the agent. The agent does NOT store, guess, or resend any login
+> code/OTP. If a step needs login, the agent explains the step and stops
+> until the account owner completes it.
 
 ---
 
-## 1. Dua sistem, dua daftar akun — JEBAKAN #1
+## 1. Two systems, two account lists — TRAP #1
 
-Whop dan Content Rewards menyimpan **daftar akun sosial masing-masing secara
-terpisah**. Refresh TIDAK menyinkronkan keduanya.
+Whop and Content Rewards keep **their own separate social-account
+lists**. Refreshing does NOT sync the two.
 
-Contoh nyata `[dari-repo]`: Whop sudah menampilkan akun TikTok / YouTube
-sebagai terhubung, tapi Content Rewards masih menampilkan daftar lama dengan
-status **"Masuk lagi"** untuk semua akun. Submission akan **gagal** sampai akun
-dihubungkan langsung di Content Rewards.
+Real example `[from-repo]`: Whop already showed the TikTok / YouTube accounts
+as connected, but Content Rewards still showed the old list with
+**"Masuk lagi"** status for every account. Submissions will **fail** until the accounts
+are connected directly in Content Rewards.
 
-**Selalu periksa KEDUA sisi sebelum submit:**
+**Always check BOTH sides before submitting:**
 
-| Sisi | Lokasi |
+| Side | Location |
 |---|---|
-| Content Rewards | Settings → Accounts — https://contentrewards.com/c/settings, tab Accounts |
+| Content Rewards | Settings → Accounts — https://contentrewards.com/c/settings, Accounts tab |
 | Whop | Settings → External Accounts — https://whop.com/@me/settings/external-accounts/ |
 
-Akun yang mau dipakai submit harus berstatus **"Terhubung"** (centang hijau)
-di **kedua** sisi. Jangan menganggap akun sudah terhubung hanya karena terlihat
-terhubung di satu sisi.
+The account used to submit must have **"Terhubung"** status (green check)
+on **both** sides. Do not assume an account is connected just because it looks
+connected on one side.
 
-### Cara memperbaiki akun "Masuk lagi" di Content Rewards
+### How to fix a "Masuk lagi" account in Content Rewards
 
-1. Buka **Content Rewards → Settings → Accounts**.
-2. Hubungkan ulang akun yang berstatus "Masuk lagi" **langsung di dalam
-   Content Rewards** (bukan di Whop).
-3. Pastikan status berubah jadi **"Terhubung"** (centang hijau) sebelum submit.
-4. Jangan hanya memperbaiki di Whop — itu tidak menyinkronkan ke Content
+1. Open **Content Rewards → Settings → Accounts**.
+2. Reconnect the "Masuk lagi" account **directly inside
+   Content Rewards** (not in Whop).
+3. Make sure the status changes to **"Terhubung"** (green check) before submitting.
+4. Do not only fix it in Whop — that does not sync to Content
    Rewards.
 
 ---
 
-## 2. Akun Whop
+## 2. Whop account
 
-- Daftar / login Whop dengan akun sendiri.
-- Gabung komunitas **The Clip Ship** (gratis).
-- Di dalam Whop, buka app **Content Rewards**.
+- Register / log in to Whop with your own account.
+- Join **The Clip Ship** community (free).
+- Inside Whop, open the **Content Rewards** app.
 
 ---
 
-## 3. Sign-in Content Rewards — PENTING
+## 3. Content Rewards sign-in — IMPORTANT
 
-Content Rewards adalah app **terpisah** di dalam Whop dan butuh **sign-in
-email-code sendiri**.
+Content Rewards is a **separate** app inside Whop and needs its **own
+email-code sign-in**.
 
-| Hal | Fakta |
+| Item | Fact |
 |---|---|
-| Kode login Whop | Dikirim dari **no-reply@whop.com** (alamat pengirim SISTEM, bukan pribadi) |
-| Kode login Content Rewards | Dikirim dari **noreply@contentrewards.com** (alamat pengirim SISTEM, bukan pribadi) |
-| Masa berlaku kode | **5 menit** (kedaluwarsa cepat — segera pakai) |
-| Cara sign-in paling aman | **Langsung di https://contentrewards.com/login** |
+| Whop login code | Sent from **no-reply@whop.com** (SYSTEM sender address, not personal) |
+| Content Rewards login code | Sent from **noreply@contentrewards.com** (SYSTEM sender address, not personal) |
+| Code validity | **5 minutes** (expires fast — use immediately) |
+| Safest sign-in | **Directly at https://contentrewards.com/login** |
 
-**JANGAN sign-in lewat iframe Whop.** Automated code entry ke iframe Content
-Rewards di dalam Whop **TIDAK BISA** karena cross-origin (halaman Verify ada
-di iframe beda origin dari tab Whop). Kalau diarahkan ke iframe, tutup dan
-buka langsung `https://contentrewards.com/login`.
+**Do NOT sign in via the Whop iframe.** Automated code entry into the Content
+Rewards iframe inside Whop **DOES NOT WORK** due to cross-origin (the Verify page is
+in a different-origin iframe from the Whop tab). If directed to the iframe, close it and
+open it directly: `https://contentrewards.com/login`.
 
-**Cara kerja kode yang benar:**
+**How the code flow works correctly:**
 
-1. Minta kode (dari halaman login Content Rewards atau Whop).
-2. Cek inbox email pengirim yang sesuai (lihat tabel di atas — cek **kedua**
-   pengirim bila ragu; cek juga folder spam/promosi).
-3. Masukkan 6 digit kode **sebelum 5 menit**.
-4. Kalau kode kedaluwarsa, minta kode baru (jangan pakai kode lama).
+1. Request a code (from the Content Rewards or Whop login page).
+2. Check the inbox for the matching sender (see the table above — check **both**
+   senders if unsure; also check spam/promotions).
+3. Enter the 6-digit code **within 5 minutes**.
+4. If the code expires, request a new one (do not use the old code).
 
-**Keamanan OTP (eksplisit):**
+**OTP security (explicit):**
 
-- Agent TIDAK menyimpan kode login/OTP di file, memori, atau chat.
-- Agent TIDAK menebak atau "memulihkan" digit kode dari placeholder.
-- Agent TIDAK mengirim ulang kode atas nama pemilik akun.
-- Kode hanya dimasukkan oleh pemilik akun sendiri, lewat mekanisme yang
-  didukung (input langsung / protected reference).
-- Bila pemilik akun mengirim kode ke agent (mis. ditempel di chat), agent
-  TIDAK menggunakannya dan TIDAK menyimpannya — minta pemilik akun
-  memasukkan sendiri, atau minta kode baru bila yang lama sudah terpapar.
+- The agent does NOT store login codes/OTPs in files, memory, or chat.
+- The agent does NOT guess or "recover" code digits from placeholders.
+- The agent does NOT resend codes on the account owner's behalf.
+- Codes are entered only by the account owner, via a supported
+  mechanism (direct input / protected reference).
+- If the account owner sends a code to the agent (e.g. pasted in chat), the agent
+  does NOT use it and does NOT store it — ask the owner to
+  enter it themselves, or request a new code if the old one was exposed.
 
 ---
 
-## 4. Akun sosial yang harus terhubung
+## 4. Social accounts that must be connected
 
-Akun sosial berikut harus terhubung ke Whop **DAN** ke Content Rewards:
+The following social accounts must be connected to Whop **AND** to Content Rewards:
 
 - **TikTok**
 - **Instagram**
 - **YouTube**
 
-Periksa statusnya di kedua sisi (lihat §1) sebelum submit pertama tiap
+Check their status on both sides (see §1) before the first submission of each
 campaign.
 
 ---
 
-## 5. Verifikasi Instagram via kode bio
+## 5. Instagram verification via bio code
 
-Untuk menghubungkan Instagram ke Whop:
+To connect Instagram to Whop:
 
-1. Di Whop, pilih hubungkan Instagram — Whop memberi **kode verifikasi**.
-2. Tambahkan kode itu ke **bio Instagram** akun yang mau dihubungkan.
-3. Kembali ke Whop, klik **Verifikasi** — Whop membaca bio dan mengonfirmasi.
-4. **SETELAH terverifikasi, HAPUS kode dari bio** (bio dikembalikan seperti
-   semula).
+1. In Whop, choose connect Instagram — Whop gives a **verification code**.
+2. Add that code to the **Instagram bio** of the account to connect.
+3. Back in Whop, click **Verifikasi** — Whop reads the bio and confirms.
+4. **AFTER verification, DELETE the code from the bio** (restore the bio).
 
-Jangan biarkan kode verifikasi tertinggal di bio — itu kode sekali pakai yang
-tidak perlu dipajang.
+Do not leave the verification code in the bio — it is a one-time code that
+does not need to be displayed.
 
-### Mengganti akun Instagram yang terhubung
+### Changing the connected Instagram account
 
-Bisa dilakukan dari Whop → Settings → External Accounts: **Disconnect** akun
-lama, lalu **Connect** akun baru dan verifikasi dengan kode bio seperti di
-atas. Pastikan akun baru juga dihubungkan di Content Rewards (lihat §1).
-
----
-
-## 6. Sesi media sosial terlempar (login ulang)
-
-- Login ulang dilakukan oleh **pemilik akun sendiri** — terutama TikTok
-  (login via QR scan; jangan memaksa alur email/password).
-- Jangan mencoba melewati verifikasi telepon / checkpoint keamanan dengan
-  cara lain — hanya pemilik akun yang bisa menyelesaikannya.
-- Kalau sesi hilang di tengah upload, periksa dulu apakah draf / postingan
-  sudah tersimpan sebelum mengunggah ulang (hindari duplikat).
+Doable from Whop → Settings → External Accounts: **Disconnect** the old
+account, then **Connect** the new one and verify with a bio code as
+above. Make sure the new account is also connected in Content Rewards (see §1).
 
 ---
 
-## 7. Referensi
+## 6. Social session kicked out (re-login)
+
+- Re-login is done by the **account owner** — especially TikTok
+  (login via QR scan; do not force the email/password flow).
+- Do not try to bypass phone verification / security checkpoints another
+  way — only the account owner can complete them.
+- If the session is lost mid-upload, first check whether the draft / post
+  was already saved before re-uploading (avoid duplicates).
+
+---
+
+## 7. References
 
 - The Clip Ship (Whop): https://whop.com/theclipship/exp_gELKSum0xoWk9l/app/?type=clipping
-- Content Rewards (login langsung): https://contentrewards.com/login
-- Content Rewards (pengaturan akun): https://contentrewards.com/c/settings
-- Whop (pengaturan akun eksternal): https://whop.com/@me/settings/external-accounts/
-- Troubleshooting login/submission: `troubleshooting.md`
-- Workflow lengkap: `../SKILL.md`
+- Content Rewards (direct login): https://contentrewards.com/login
+- Content Rewards (account settings): https://contentrewards.com/c/settings
+- Whop (external account settings): https://whop.com/@me/settings/external-accounts/
+- Login/submission troubleshooting: `troubleshooting.md`
+- Full workflow: `../SKILL.md`

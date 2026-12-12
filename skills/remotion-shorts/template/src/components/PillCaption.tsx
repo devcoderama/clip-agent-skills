@@ -1,29 +1,29 @@
 import React from "react";
 import {interpolate, spring, useCurrentFrame, useVideoConfig} from "remotion";
 
-// (b) Pill caption — frasa pendek (2-4 kata) dalam pill membulat.
-// Background gelap, teks putih, pop-in spring, hilang setelah 1-2 detik.
-// Bukan untuk kalimat panjang (>4 kata) — pill jadi terlalu lebar.
-// (lihat teknik-b.md; pill membulat hanya bisa di Remotion, bukan ffmpeg.)
+// (b) Pill caption — short phrase (2-4 words) in a rounded pill.
+// Dark background, white text, pop-in spring, gone after 1-2 seconds.
+// Not for long sentences (>4 words) — the pill gets too wide.
+// (see teknik-b.md; rounded pills only work in Remotion, not ffmpeg.)
 //
-// Contoh pakai [teruji — render contoh 4 Des 2026, lihat laporan §5.3]:
-//   <PillCaption text="TETAP FOKUS" />
-//   <PillCaption text="3 FAKTA" top={420} accent="#FFD60A" />
+// Example usage [tested — sample render 4 Dec 2026, see report §5.3]:
+//   <PillCaption text="STAY FOCUSED" />
+//   <PillCaption text="3 FACTS" top={420} accent="#FFD60A" />
 
 export const PillCaption: React.FC<{
-	/** Frasa pendek, 2-4 kata. */
+	/** Short phrase, 2-4 words. */
 	text: string;
-	/** Posisi atas pill (px, frame 1080x1920). Default 1150. */
+	/** Pill top position (px, 1080x1920 frame). Default 1150. */
 	top?: number;
-	/** Ukuran font px. Default 44. */
+	/** Font size px. Default 44. */
 	fontSize?: number;
-	/** Warna latar pill. Default rgba(0,0,0,0.85). */
+	/** Pill background color. Default rgba(0,0,0,0.85). */
 	background?: string;
-	/** Warna teks. Default putih. */
+	/** Text color. Default white. */
 	color?: string;
-	/** Warna aksen garis bawah pill (opsional). */
+	/** Pill bottom-line accent color (optional). */
 	accent?: string;
-	/** Durasi tampil (frame). Default 60 (2 dtk @30fps). */
+	/** Display duration (frames). Default 60 (2s @30fps). */
 	durationInFrames?: number;
 }> = ({
 	text,
@@ -37,7 +37,7 @@ export const PillCaption: React.FC<{
 	const frame = useCurrentFrame();
 	const {fps} = useVideoConfig();
 	const scale = spring({frame, fps, config: {damping: 12, stiffness: 160}});
-	// Fade-out halus 8 frame terakhir; di luar durasi, pill hilang.
+	// Gentle fade-out over the last 8 frames; past the duration, pill is gone.
 	const opacity = interpolate(
 		frame,
 		[0, durationInFrames - 8, durationInFrames],

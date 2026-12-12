@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Jalankan test clip-agent-skills di VM lokal.
-# WAJIB: pytest + opencv + faster-whisper hidup di user-site, dan python3
-# sistem TIDAK memasukkannya ke sys.path — skrip ini men-set PYTHONPATH dulu.
-# Di GitHub Actions langkah ini tidak diperlukan (pip install ke site-packages
-# biasa). Pemakaian:
-#   ./run_tests.sh            # semua test kecuali marker network
-#   ./run_tests.sh -m network # hanya test jaringan (cek tautan live)
+# Run clip-agent-skills tests on the local VM.
+# REQUIRED: pytest + opencv + faster-whisper live in user-site, and system
+# python3 does NOT put it on sys.path — this script sets PYTHONPATH first.
+# On GitHub Actions this step is not needed (pip installs into regular
+# site-packages). Usage:
+#   ./run_tests.sh            # all tests except the network marker
+#   ./run_tests.sh -m network # network tests only (live link checks)
 #   ./run_tests.sh -v         # verbose
 set -euo pipefail
 cd "$(dirname "$0")"

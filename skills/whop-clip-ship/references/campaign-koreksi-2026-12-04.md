@@ -1,67 +1,67 @@
-# Campaign Rules — §0 Koreksi Penting (cek live 4 Des 2026)
+# Campaign Rules — §0 Important Correction (live check 4 Dec 2026)
 
-> Dipecah dari `campaign-rules.md` (12 Des 2026, file induk kepanjangan).
-> Isi tidak diubah; nomor § sama seperti di file induk.
+> Split from `campaign-rules.md` (12 Dec 2026; parent file too long).
+> Content unchanged; § numbers match the parent file.
 
-## 0. Koreksi penting — cek live 4 Desember 2026
+## 0. Important correction — live check 4 December 2026
 
-**Catatan bertanggal 2026-12-04 (menarik rekomendasi AUDIT.md §12c):**
+**Note dated 2026-12-04 (retracting the AUDIT.md §12c recommendation):**
 
-Audit 3 Des 2026 merekomendasikan campaign Mumford & Sons / Chris Stapleton
-dipindah ke `archive/` karena deadline brief-nya (31 Mei 2026) sudah lewat.
-**Rekomendasi itu SALAH dan ditarik.** Cek live halaman publik Content
-Rewards pada 4 Des 2026 00:10 WIB (tanpa login) membuktikan:
+The 3 Dec 2026 audit recommended moving the Mumford & Sons / Chris Stapleton
+campaign to `archive/` because its brief deadline (31 May 2026) had passed.
+**That recommendation was WRONG and is retracted.** A live check of the public
+Content Rewards page on 4 Dec 2026 00:10 WIB (no login) proved:
 
-- **Mumford & Sons / Chris Stapleton: AKTIF** — status "Menerima klip",
-  diluncurkan 1 minggu lalu. Anggaran terpakai naik $2.693 → $2.782 dalam
-  sehari, dan jumlah kreator naik 56 → 58. Campaign yang sudah mati tidak
-  menerima klip dan anggarannya tidak bergerak.
-- **Ella Langley x Kameron Marlowe: AKTIF** — diluncurkan 2 bulan lalu,
-  kreator naik 29 → 30.
-- **Slash: AKTIF** — diluncurkan 3 hari lalu, 5 kreator.
+- **Mumford & Sons / Chris Stapleton: ACTIVE** — status "Menerima klip",
+  launched 1 week ago. Budget used rose $2.693 → $2.782 in a day, and creator
+  count rose 56 → 58. A dead campaign does not accept clips and its budget
+  does not move.
+- **Ella Langley x Kameron Marlowe: ACTIVE** — launched 2 months ago,
+  creators rose 29 → 30.
+- **Slash: ACTIVE** — launched 3 days ago, 5 creators.
 
-**Kesalahan audit:** tanggal 31 Mei 2026 di brief lama dipakai sebagai dasar
-arsip, padahal halaman campaign TIDAK menampilkan tanggal deadline sama sekali
-— dan campaign-nya live, menerima klip, dan budget-nya terus terpakai.
-Pelajaran: **deadline brief lama TIDAK BISA dipakai sebagai dasar arsip
-tanpa cek live halaman campaign.** Sejak koreksi ini, tiap blok campaign di
-bawah memakai `status:` + `last_verified:` + `expires:` — dan `expires:`
-ditulis `[perlu-verifikasi]` bila tanggalnya tidak tercantum di halaman
-publik maupun brief. Sampai ada bukti lain, ketiga campaign diperlakukan
-sebagai **"aktif sampai anggaran habis"**.
+**Audit error:** the 31 May 2026 date in the old brief was used as grounds for
+archiving, even though the campaign page shows NO deadline date at all — and
+the campaign is live, accepting clips, and its budget keeps being spent.
+Lesson: **an old brief deadline CANNOT justify archiving without a live check
+of the campaign page.** Since this correction, every campaign block below uses
+`status:` + `last_verified:` + `expires:` — and `expires:` is written
+`[needs-verification]` when the date appears on neither the public page nor
+the brief. Until there is other evidence, all three campaigns are treated as
+**"active until the budget runs out"**.
 
-Yang TIDAK bisa dicek tanpa login (tetap `[perlu-verifikasi]`): status
-join/submission akun sendiri, dan formulir aplikasi Slash. Jangan minta
-OTP/login ke siapa pun untuk mengeceknya.
+What CANNOT be checked without login (still `[needs-verification]`): own
+account join/submission status, and the Slash application form. Do not ask
+anyone for OTP/login to check them.
 
-**Tidak ada campaign yang diarsip di ronde ini.** Folder `archive/` dibuat
-siap pakai (lihat `archive/README.md`) untuk campaign yang benar-benar sudah
-berakhir — dibuktikan cek live, bukan dari tanggal brief lama.
+**No campaign was archived in this round.** The `archive/` folder was created
+ready to use (see `archive/README.md`) for campaigns that have truly ended —
+proven by a live check, not by an old brief date.
 
-**Refresh 4 Des 2026 02:39 WIB (cek ulang halaman publik Content Rewards,
-tanpa login — crawl langsung, bukan dari ingatan):**
+**Refresh 4 Dec 2026 02:39 WIB (recheck of the public Content Rewards page,
+no login — direct crawl, not from memory):**
 
-- **Mumford: AKTIF, menerima klip** — terpakai $2.782 → **$2.785**, sisa
-  **$9.646** (total $12.431, min $3, maks $600, rate $2/1K, 58 kreator).
-  ClippingAlpha (cermin halaman yang sama, crawl 3 Des 19:17 UTC):
-  sisa $9.645, laju bakar ~$58/hari → sisa budget ~52 hari (proyeksi,
-  BUKAN deadline), $1.265 dibayar ke clipper dalam 7 hari.
-- **Ella: AKTIF, menerima klip** — terpakai $1.666 → **$1.673**, sisa
-  **$2.471** (total $4.144, min $4,50, maks $400, rate $3/1K, kreator
-  30 → **31**). ClippingAlpha: sisa $2.477, laju bakar ~$46/hari → sisa
-  budget ~38 hari (proyeksi, BUKAN deadline), $429 dibayar dalam 7 hari.
-- **Slash: MASIH LIVE menurut ClippingAlpha** ("Slash · Press Circuit
-  Clips", $3/1K) — TAPI budget diperkirakan habis **~2–3 hari** pada laju
-  bakar saat ini. Angka repo (terpakai $1.060, sisa $765, 5 kreator)
-  **[perlu-verifikasi]**: URL halaman Content Rewards Slash tidak ada di
-  repo sehingga sisa budget/creator tidak bisa dicek ulang dari sumber
-  primer. Jangan kerjakan Slash tanpa cek live dulu.
-- **Fee platform 10% (baru dicatat):** payout di dokumen ini adalah BRUTO.
-  Content Rewards memotong fee 10% — bersih: Mumford $1,80/1K (maks
-  $540/klip), Ella/Slash $2,70/1K (maks Ella $360/klip, Slash $180/klip).
-  Sumber: ClippingAlpha + dev.to + clipsdk (meringkas ketentuan Content
-  Rewards), crawl 3 Des 2026.
-- Deadline ketiga campaign tetap **[perlu-verifikasi]** — tidak tercantum
-  di halaman campaign mana pun.
+- **Mumford: ACTIVE, accepting clips** — used $2.782 → **$2.785**, remaining
+  **$9.646** (total $12.431, min $3, max $600, rate $2/1K, 58 creators).
+  ClippingAlpha (mirror of the same page, crawled 3 Dec 19:17 UTC):
+  remaining $9.645, burn rate ~$58/day → budget left ~52 days (projection,
+  NOT a deadline), $1.265 paid to clippers in 7 days.
+- **Ella: ACTIVE, accepting clips** — used $1.666 → **$1.673**, remaining
+  **$2.471** (total $4.144, min $4,50, max $400, rate $3/1K, creators
+  30 → **31**). ClippingAlpha: remaining $2.477, burn rate ~$46/day → budget
+  left ~38 days (projection, NOT a deadline), $429 paid in 7 days.
+- **Slash: STILL LIVE per ClippingAlpha** ("Slash · Press Circuit
+  Clips", $3/1K) — BUT budget is estimated to run out in **~2–3 days** at the
+  current burn rate. Repo figures (used $1.060, remaining $765, 5 creators)
+  **[needs-verification]**: the Slash Content Rewards page URL is not in the
+  repo, so remaining budget/creators cannot be rechecked from a primary
+  source. Do not work on Slash without a live check first.
+- **Platform fee 10% (newly recorded):** payouts in this document are GROSS.
+  Content Rewards deducts a 10% fee — net: Mumford $1,80/1K (max
+  $540/clip), Ella/Slash $2,70/1K (max Ella $360/clip, Slash $180/clip).
+  Sources: ClippingAlpha + dev.to + clipsdk (summarizing Content Rewards
+  terms), crawled 3 Dec 2026.
+- All three campaign deadlines remain **[needs-verification]** — listed on no
+  campaign page.
 
 ---

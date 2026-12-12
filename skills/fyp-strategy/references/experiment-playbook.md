@@ -1,84 +1,83 @@
-# Experiment Playbook — Template Eksperimen & Kalender Uji 4 Minggu
+# Experiment Playbook — Experiment Template & 4-Week Test Calendar
 
-> Detail dari `fyp-strategy/SKILL.md` §5.4. Prinsip: 1 variabel, 2 kondisi,
-> sampel minimum ≥5 per kondisi, keputusan pakai MEDIAN (bukan rata-rata),
-> dan "belum bisa diputuskan" adalah jawaban yang sah.
+> Detail from `fyp-strategy/SKILL.md` §5.4. Principles: 1 variable, 2 conditions,
+> minimum sample ≥5 per condition, decide by MEDIAN (not mean),
+> and "cannot decide yet" is a valid answer.
 >
-> Label fakta: `[perlu-verifikasi]` untuk angka praktis (sampel minimum,
-> ambang 5 poin) — angka praktis, bukan hasil uji statistik formal
-> (views short-form sangat bervariasi antar klip).
+> Fact labels: `[needs-verification]` for practical numbers (minimum sample,
+> 5-point threshold) — practical numbers, not formal statistical test results
+> (short-form views vary hugely between clips).
 
-## 1. Template eksperimen — salin & isi sebelum posting
+## 1. Experiment template — copy & fill in before posting
 
-| Field | Isi |
+| Field | Value |
 |---|---|
-| Nama eksperimen | (mis. EXP-07 Hook pertanyaan vs klaim) |
-| Variabel (SATU saja) | Hook / jam posting / durasi / cover / judul |
-| Kondisi A (default saat ini) | (mis. A = hook klaim langsung) |
-| Kondisi B (varian baru) | (mis. B = hook pertanyaan) |
-| Yang dibuat SAMA | Kanal, platform, jenis klip/momen, durasi ±5 dtk, hari posting selang-seling |
-| Urutan posting | A / B / A / B / ... (selang-seling — JANGAN semua A dulu lalu semua B; tren harian/mingguan akan mengacaukan hasil) |
-| Sampel minimum | ≥5 klip per kondisi (≥10 lebih baik bila kanal memproduksi cukup klip) |
-| Metrik keputusan (urutan penting) | 1. retention 3 detik → 2. completion % → 3. avg watch time → 4. shares/saves → 5. komentar bermakna → 6. views (PALING AKHIR) |
-| Titik ukur | 24 jam / 48 jam / 7 hari setelah posting (sama untuk semua klip) |
-| Aturan keputusan | Adopsi B hanya bila MEDIAN retention 3 detik ATAU completion naik ≥5 poin persentase pada sampel minimum, dan tidak ada pelanggaran kepatuhan. Selisih <5 poin atau sampel belum cukup = "belum bisa diputuskan — lanjutkan sampel" |
-| Catatan | Tanggal, jam, varian, metrik — dicatat di `clip-performance-loop` |
-| Hasil | (diisi setelah sampel cukup) |
-| Keputusan | Adopsi B / tetap A / belum bisa diputuskan |
+| Experiment name | (e.g. EXP-07 Question hook vs claim) |
+| Variable (ONE only) | Hook / posting time / duration / cover / title |
+| Condition A (current default) | (e.g. A = direct claim hook) |
+| Condition B (new variant) | (e.g. B = question hook) |
+| Kept the SAME | Channel, platform, clip/moment type, duration ±5 sec, alternating posting days |
+| Posting order | A / B / A / B / ... (alternating — do NOT post all A first then all B; daily/weekly trends will confound the result) |
+| Minimum sample | ≥5 clips per condition (≥10 better if the channel produces enough clips) |
+| Decision metrics (order matters) | 1. 3-second retention → 2. completion % → 3. avg watch time → 4. shares/saves → 5. meaningful comments → 6. views (LAST) |
+| Measurement points | 24 hours / 48 hours / 7 days after posting (same for all clips) |
+| Decision rule | Adopt B only if MEDIAN 3-second retention OR completion rises ≥5 percentage points at minimum sample, with no compliance violations. Difference <5 points or sample insufficient = "cannot decide yet — continue sampling" |
+| Notes | Date, time, variant, metrics — recorded in `clip-performance-loop` |
+| Result | (fill in after enough sample) |
+| Decision | Adopt B / keep A / cannot decide yet |
 
-**Contoh terisi (EXP-07):**
+**Filled example (EXP-07):**
 
-| Field | Isi |
+| Field | Value |
 |---|---|
-| Nama eksperimen | EXP-07 Hook pertanyaan vs klaim (kanal Media Reactor) |
-| Variabel | Hook (teks hook saja; visual + durasi sama) |
-| Kondisi A | Hook klaim: "Dia bilang ini mustahil. Sepuluh detik kemudian..." |
-| Kondisi B | Hook pertanyaan: "Apa jadinya kalau dia coba trik mustahil ini?" |
-| Yang dibuat SAMA | Klip stream Speed, YouTube Shorts, durasi 36–40 dtk, cover frame puncak |
-| Urutan posting | A/B/A/B/A/B/A/B/A/B (10 klip, 5 per kondisi) |
-| Sampel minimum | 5 per kondisi |
-| Metrik keputusan | Retention 3 detik (median) → completion % (median) → shares → views |
-| Titik ukur | 48 jam setelah posting |
-| Aturan keputusan | Adopsi B bila median retention 3 detik naik ≥5 poin vs A |
-| Hasil | (diisi setelah 10 klip) |
-| Keputusan | (diisi setelah hasil) |
+| Experiment name | EXP-07 Question hook vs claim (Media Reactor channel) |
+| Variable | Hook (hook text only; visual + duration same) |
+| Condition A | Claim hook: "Dia bilang ini mustahil. Sepuluh detik kemudian..." |
+| Condition B | Question hook: "Apa jadinya kalau dia coba trik mustahil ini?" |
+| Kept the SAME | Speed stream clips, YouTube Shorts, duration 36–40 sec, peak-frame cover |
+| Posting order | A/B/A/B/A/B/A/B/A/B (10 clips, 5 per condition) |
+| Minimum sample | 5 per condition |
+| Decision metrics | 3-second retention (median) → completion % (median) → shares → views |
+| Measurement point | 48 hours after posting |
+| Decision rule | Adopt B if median 3-second retention rises ≥5 points vs A |
+| Result | (fill in after 10 clips) |
+| Decision | (fill in after results) |
 
-## 2. Variabel yang BOLEH vs TIDAK BOLEH diuji
+## 2. Variables that MAY vs MAY NOT be tested
 
-**BOLEH diuji:** hook (teks/sudut), jam posting, durasi (panjang vs
-pendek untuk momen sejenis), cover (frame/teks), judul.
+**MAY test:** hook (text/angle), posting time, duration (long vs short for
+similar moments), cover (frame/text), title.
 
-**TIDAK BOLEH diuji dengan melanggar aturan:** apa pun yang melanggar
-campaign brief, kebijakan platform, atau larangan etika
-(`../SKILL.md` §4) — mis. menguji judul menyesatkan "demi data" tetap
-dilarang; menguji musik berhak cipta tetap dilarang; menguji CTA
-engagement bait ("komen X") tetap dilarang.
+**MAY NOT test by breaking rules:** anything violating the campaign brief,
+platform policy, or ethics prohibitions (`../SKILL.md` §4) — e.g. testing a
+misleading title "for the data" stays prohibited; testing copyrighted music
+stays prohibited; testing engagement-bait CTA ("komen X") stays prohibited.
 
-## 3. Kesalahan yang paling sering terjadi
+## 3. Most common mistakes
 
-| Kesalahan | Kenapa fatal | Perbaikan |
+| Mistake | Why fatal | Fix |
 |---|---|---|
-| Mengubah 2 hal sekaligus (hook + jam) lalu mengklaim "jam baru lebih bagus" | Tidak tahu penyebab perubahan | Variabel tunggal; yang lain dibuat sama |
-| Menilai dari views klip | Views dipengaruhi distribusi, bukan hanya kualitas | Nilai dari retention 3 detik + completion |
-| Mengganti jam setelah 1 klip sepi | 1 klip = noise, bukan sinyal | Tunggu sampel minimum; selingi A/B |
-| Membaca rata-rata views, bukan median | 1 klip viral menutupi 9 klip sepi | Pakai median untuk keputusan adopsi |
-| Semua A dulu, lalu semua B | Tren harian/mingguan mengacaukan hasil | Selingi A/B/A/B |
-| Mengumumkan pemenang sebelum sampel cukup | Keputusan dari noise | "Belum bisa diputuskan" adalah jawaban sah |
+| Changing 2 things at once (hook + time) then claiming "the new time is better" | Cause of the change unknown | Single variable; keep the rest the same |
+| Judging by clip views | Views are driven by distribution, not only quality | Judge by 3-second retention + completion |
+| Changing posting time after 1 quiet clip | 1 clip = noise, not signal | Wait for minimum sample; alternate A/B |
+| Reading mean views, not median | 1 viral clip hides 9 quiet clips | Use median for adoption decisions |
+| All A first, then all B | Daily/weekly trends confound results | Alternate A/B/A/B |
+| Declaring a winner before enough sample | Deciding from noise | "Cannot decide yet" is a valid answer |
 
-## 4. Kalender uji 4 minggu (siklus yang berulang)
+## 4. 4-week test calendar (repeating cycle)
 
-Jadwal posting default 07:00 + 19:00 WIB tetap berjalan selama kalender
-ini (D7 — default operasional, BUKAN bukti jam optimal; jam itu sendiri
-diuji di Minggu 2).
+Default posting schedule 07:00 + 19:00 WIB keeps running during this calendar
+(D7 — operational default, NOT proof of optimal times; the time itself is
+tested in Week 2).
 
-| Minggu | Fokus eksperimen | Kegiatan |
+| Week | Experiment focus | Activity |
 |---|---|---|
-| Minggu 1 — Riset + hook | Hook (teks/sudut) | Riset tren 30 menit (`references/trend-research.md` §2); pilih 1 pola hook baru dari `references/hook-library.md`; nilai tiap hook dengan `../scripts/score_hook.py` (skor <60 = tulis ulang); posting selang-seling A/B hook |
-| Minggu 2 — Jam posting | Jam posting | A = 19:00 (default), B = 21:00 (atau jam lain yang dihipotesiskan dari data kanal); klip sejenis, hook sama; selang-seling; sampel ≥5 per kondisi |
-| Minggu 3 — Durasi + cover | Durasi, lalu cover | Paruh pertama: durasi pendek vs menengah untuk momen sejenis (hipotesis di `references/series-playbook.md` §5). Paruh kedua: cover frame puncak vs frame reaksi (teks cover sama). JANGAN uji durasi + cover bersamaan — satu variabel per eksperimen |
-| Minggu 4 — Judul + evaluasi | Judul/caption + rekap | A = judul janji langsung, B = judul pertanyaan (kata kunci sama di awal); akhir minggu: rekap semua eksperimen bulan ini di `clip-performance-loop` — adopsi pemenang (median ≥5 poin), hentikan yang kalah, lanjutkan sampel yang belum bisa diputuskan |
+| Week 1 — Research + hook | Hook (text/angle) | Trend research 30 minutes (`references/trend-research.md` §2); pick 1 new hook pattern from `references/hook-library.md`; score each hook with `../scripts/score_hook.py` (score <60 = rewrite); post alternating A/B hooks |
+| Week 2 — Posting time | Posting time | A = 19:00 (default), B = 21:00 (or another time hypothesized from channel data); similar clips, same hook; alternating; sample ≥5 per condition |
+| Week 3 — Duration + cover | Duration, then cover | First half: short vs medium duration for similar moments (hypothesis in `references/series-playbook.md` §5). Second half: peak-frame cover vs reaction-frame cover (same cover text). Do NOT test duration + cover together — one variable per experiment |
+| Week 4 — Title + evaluation | Title/caption + recap | A = direct-promise title, B = question title (same keywords up front); end of week: recap all this month's experiments in `clip-performance-loop` — adopt winners (median ≥5 points), stop losers, continue sampling the undecided |
 
-**Setelah 4 minggu:** ulangi siklus dengan variabel berikutnya
-(format seri baru, pola hook lain, jam lain). Eksperimen yang sudah
-diputuskan TIDAK diulang tanpa alasan baru — kanal belajar dari catatan,
-bukan dari mengulang tes yang sama.
+**After 4 weeks:** repeat the cycle with the next variable (new series
+format, another hook pattern, another time). Decided experiments are NOT
+repeated without a new reason — the channel learns from notes, not from
+rerunning the same test.

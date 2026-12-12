@@ -1,170 +1,170 @@
-# Hook Library — Fakta, Musik, Podcast (§4–§6)
+# Hook Library — Facts, Music, Podcast (§4–§6)
 
-> Dipecah dari `hook-library.md` (12 Des 2026, file induk kepanjangan).
-> Isi tidak diubah; nomor § sama seperti di file induk.
+> Split from `hook-library.md` (12 Dec 2026, parent file too long).
+> Content unchanged; § numbers same as in the parent file.
 
-## 4. Fakta listicle (Fakta Unik / Remotion)
+## 4. Fact listicle (Fakta Unik / Remotion)
 
-### 4A. Fakta yang berlawanan dengan intuisi
+### 4A. Counterintuitive fact
 
-- **SEBELUM:** "Tahukah kamu fakta menarik tentang hewan ini?"
-- **SESUDAH:** "Kamu kira hewan ini lemah. Ternyata dia…" —
-  frame: gambar hewan/benda + teks hook 3–5 kata, narasi langsung ke fakta.
-- **Mengapa bekerja:** kontradiksi dengan pengetahuan penonton menciptakan
-  rasa penasaran instan — otak ingin menyelesaikan ketidaksesuaian itu
-  `[perlu-verifikasi]`.
-- **Kapan TIDAK dipakai:** bila "fakta"-nya tidak benar / tidak ada
-  sumbernya (wajib `sources.md` per video — lihat remotion-shorts);
-  bila faktanya sebenarnya sudah umum diketahui (tidak ada kejutan).
-- **Cara ukur:** retention 3 detik + saves — fakta yang mengejutkan
-  disimpan orang; bila saves rendah, faktanya kurang mengejutkan atau
-  payoff-nya lemah.
+- **BEFORE:** "Tahukah kamu fakta menarik tentang hewan ini?"
+- **AFTER:** "Kamu kira hewan ini lemah. Ternyata dia…" —
+  frame: animal/object image + 3–5 word hook text, narration straight to the fact.
+- **Why it works:** contradicting viewer knowledge creates
+  instant curiosity — the brain wants to resolve the mismatch
+  `[needs-verification]`.
+- **When NOT to use:** when the "fakta" is untrue / has no
+  source (mandatory `sources.md` per video — see remotion-shorts);
+  when the fact is actually already common knowledge (no surprise).
+- **How to measure:** 3-second retention + saves — surprising facts
+  get saved; if saves are low, the fact is not surprising enough or
+  the payoff is weak.
 
-### 4B. Daftar bernomor + payoff di akhir
+### 4B. Numbered list + payoff at the end
 
-- **SEBELUM:** "5 fakta menarik tentang luar angkasa."
-- **SESUDAH:** "5 fakta luar angkasa. Nomor 3 paling gila." —
-  frame: nomor 1 muncul cepat, tiap fakta = scene dengan gambar yang
-  benar-benar berbeda.
-- **Mengapa bekerja:** nomor memberi struktur (penonton tahu ada 5 dan
-  tahu posisinya) dan janji "nomor 3" menahan mereka sampai tengah klip
-  `[dari-repo]` (prinsip open loop; aturan "ganti scene = ganti gambar").
-- **Kapan TIDAK dipakai:** bila "nomor 3 paling gila" bohong (nomor 3
-  biasa saja) — itu judul menyesatkan; bila daftar sebenarnya hanya 2–3
-  fakta yang kuat (jangan dipaksa jadi 5 dengan fakta lemah — potong
-  daftarnya).
-- **Cara ukur:** avg watch time + completion % — bila penonton berhenti
-  di nomor 2, nomor 2 terlalu lama atau nomor 3 tidak cukup kuat.
+- **BEFORE:** "5 fakta menarik tentang luar angkasa."
+- **AFTER:** "5 fakta luar angkasa. Nomor 3 paling gila." —
+  frame: number 1 appears fast, each fact = a scene with a truly
+  different image.
+- **Why it works:** numbers give structure (viewers know there are 5 and
+  know their position) and the "nomor 3" promise holds them to mid-clip
+  `[from-repo]` (open loop principle; "ganti scene = ganti gambar" rule).
+- **When NOT to use:** when "nomor 3 paling gila" is a lie (number 3 is
+  ordinary) — that is a misleading title; when the list really has only 2–3
+  strong facts (do not force it to 5 with weak facts — cut
+  the list).
+- **How to measure:** avg watch time + completion % — if viewers stop
+  at number 2, number 2 is too long or number 3 is not strong enough.
 
-### 4C. Angka yang tidak masuk akal
+### 4C. Implausible number
 
-- **SEBELUM:** "Benda ini sangat besar."
-- **SESUDAH:** "Benda ini beratnya sama dengan 200 gajah." —
-  frame: detik 0 = angka perbandingan tertulis besar + visual
-  perbandingannya.
-- **Mengapa bekerja:** angka yang dibanding-bandingkan dengan benda
-  sehari-hari langsung terbayang besarnya — lebih kuat daripada angka
-  mentah ("12.000 ton") yang tidak dirasakan `[perlu-verifikasi]`.
-- **Kapan TIDAK dipakai:** bila perbandingannya salah / tidak ada
-  sumbernya (angka wajib benar — cek `sources.md`); bila perbandingannya
-  lebih membingungkan daripada angkanya sendiri.
-- **Cara ukur:** saves + komentar — penonton yang menyimpan atau
-  mengoreksi angka di komentar menandakan angka itu "menempel"; koreksi
-  yang benar = perbaiki angka + catat sumbernya.
+- **BEFORE:** "Benda ini sangat besar."
+- **AFTER:** "Benda ini beratnya sama dengan 200 gajah." —
+  frame: second 0 = large written comparison number + visual
+  comparison.
+- **Why it works:** a number compared to an everyday object is
+  instantly imaginable in size — stronger than a raw number
+  ("12.000 ton") that is not felt `[needs-verification]`.
+- **When NOT to use:** when the comparison is wrong / has no
+  source (numbers must be correct — check `sources.md`); when the comparison is
+  more confusing than the number itself.
+- **How to measure:** saves + comments — viewers saving or
+  correcting the number in comments signal it "menempel"; a correct
+  correction = fix the number + record the source.
 
-## 5. Musik / live (campaign Clip Ship)
+## 5. Music / live (Clip Ship campaign)
 
-### 5A. Momen vokal / musikal puncak dulu
+### 5A. Peak vocal / musical moment first
 
-- **SEBELUM:** "Penampilan live lagu ini sangat bagus."
-- **SESUDAH:** "[nada tinggi / chorus] — langsung dari panggung." —
-  frame: detik 0 = nada tertinggi / momen paling emosional lagu, bukan
-  intro musik atau tepuk tangan pembuka.
-- **Mengapa bekerja:** musik dinilai dalam 1–2 detik pertama — nada puncak
-  adalah "momen terkuat" untuk konten musik, sama seperti reaksi untuk
-  konten streamer `[perlu-verifikasi]`.
-- **Kapan TIDAK dipakai:** bila campaign mewajibkan audio live UTUH dari
-  awal tanpa pemotongan (brief campaign menang — cek
-  `../whop-clip-ship/campaign-rules.md` dulu); bila momen puncak ada di
-  tengah lagu dan memotong ke sana merusak konteks penampilan.
-- **Cara ukur:** retention 3 detik + completion % — klip musik yang
-  bekerja ditonton sampai akhir lagu/segmen; bila penonton keluar di
-  detik 3–5, momen puncaknya bukan yang mereka kira.
+- **BEFORE:** "Penampilan live lagu ini sangat bagus."
+- **AFTER:** "[nada tinggi / chorus] — langsung dari panggung." —
+  frame: second 0 = the song's highest note / most emotional moment, not
+  a music intro or opening applause.
+- **Why it works:** music is judged in the first 1–2 seconds — the peak note
+  is the "momen terkuat" for music content, just like a reaction for
+  streamer content `[needs-verification]`.
+- **When NOT to use:** when the campaign requires FULL live audio from
+  the start without cutting (campaign brief wins — check
+  `../whop-clip-ship/campaign-rules.md` first); when the peak moment is in
+  the middle of the song and cutting there destroys performance context.
+- **How to measure:** 3-second retention + completion % — a working music clip
+  is watched to the end of the song/segment; if viewers leave at
+  seconds 3–5, the peak moment is not what they expected.
 
-### 5B. Konteks panggung + reaksi penonton
+### 5B. Stage context + audience reaction
 
-- **SEBELUM:** "Penonton sangat menikmati penampilan ini."
-- **SESUDAH:** "Satu ruangan ikut menyanyi — ini momennya." —
-  frame: detik 0 = kerumunan penonton bernyanyi / bersorak, lalu potong
-  ke panggung.
-- **Mengapa bekerja:** bukti sosial visual (banyak orang merasakan hal
-  yang sama) memberi alasan emosional untuk tinggal, terutama untuk lagu
-  yang belum dikenal penonton `[perlu-verifikasi]`.
-- **Kapan TIDAK dipakai:** bila reaksi penonton tidak terlihat/jelas di
-  footage; bila footage penonton menutupi teks wajib campaign atau
-  melanggar aturan campaign (cek brief).
-- **Cara ukur:** shares + komentar — klip dengan bukti sosial yang bekerja
-  dibagikan ("kamu harus lihat ini"); bila shares rendah, konteksnya
-  kurang kuat.
+- **BEFORE:** "Penonton sangat menikmati penampilan ini."
+- **AFTER:** "Satu ruangan ikut menyanyi — ini momennya." —
+  frame: second 0 = crowd singing / cheering, then cut
+  to the stage.
+- **Why it works:** visual social proof (many people feeling the
+  same thing) gives an emotional reason to stay, especially for songs
+  viewers do not know yet `[needs-verification]`.
+- **When NOT to use:** when audience reaction is not visible/clear in
+  the footage; when audience footage covers mandatory campaign text or
+  violates campaign rules (check the brief).
+- **How to measure:** shares + comments — clips with working social proof get
+  shared ("kamu harus lihat ini"); if shares are low, the context is
+  not strong enough.
 
-### 5C. Lirik yang selama ini salah didengar
+### 5C. Lyrics misheard all this time
 
-- **SEBELUM:** "Lirik lagu ini sering disalahartikan."
-- **SESUDAH:** "Kamu nyanyiin lirik ini salah selama bertahun-tahun." —
-  frame: detik 0 = lirik yang salah (teks besar) dicoret, diganti lirik
-  yang benar + momen lagu itu dinyanyikan.
-- **Mengapa bekerja:** penonton langsung mengecek ingatannya sendiri —
-  "aku juga nyanyiin begitu?" — dan tinggal untuk pembuktiannya
-  `[perlu-verifikasi]`.
-- **Kapan TIDAK dipakai:** bila lirik "benar"-nya tidak bisa dibuktikan
-  (lirik resmi tidak tersedia / masih diperdebatkan); bila lagunya tidak
-  cukup dikenal sehingga tidak ada yang "salah menyanyikan".
-- **Cara ukur:** komentar — penonton yang menulis versi lirik mereka =
-  hook mengena; bila komentar justru membuktikan lirikmu salah, perbaiki
-  dan cantumkan sumber lirik resmi.
+- **BEFORE:** "Lirik lagu ini sering disalahartikan."
+- **AFTER:** "Kamu nyanyiin lirik ini salah selama bertahun-tahun." —
+  frame: second 0 = the wrong lyric (large text) crossed out, replaced with the correct
+  lyric + the moment that line is sung.
+- **Why it works:** viewers immediately check their own memory —
+  "aku juga nyanyiin begitu?" — and stay for the proof
+  `[needs-verification]`.
+- **When NOT to use:** when the "benar" lyric cannot be proven
+  (official lyrics unavailable / still disputed); when the song is not
+  well-known enough for anyone to have been "salah menyanyikan".
+- **How to measure:** comments — viewers writing their version of the lyric =
+  hook landed; if comments instead prove your lyric wrong, fix it
+  and cite the official lyric source.
 
-## 6. Podcast / obrolan (format bagi-dua, v4)
+## 6. Podcast / conversation (split format, v4)
 
-> Pola 6A–6D ditulis untuk format podcast dua orang (layout bagi-dua
-> horizontal, v4 — lihat UPGRADE-PLAN D8). Hook harus datang dari UCAPAN
-> tamu/pembawa acara, bukan dari narasi tambahan.
+> Patterns 6A–6D are written for the two-person podcast format (horizontal split
+> layout, v4 — see UPGRADE-PLAN D8). The hook must come from the guest/host's
+> SPOKEN words, not from added narration.
 
-### 6A. Pernyataan tamu yang berlawanan dengan umum
+### 6A. Guest statement against the mainstream
 
-- **SEBELUM:** "Di episode ini tamu bercerita tentang pengalamannya."
-- **SESUDAH:** "Menurut dia, kerja keras itu bukan kuncinya. Ini kuncinya." —
-  frame: detik 0 = wajah tamu saat mengucapkan kalimat itu, teks hook
-  menampilkan kalimatnya kata per kata.
-- **Mengapa bekerja:** pernyataan yang menentang nasihat umum membuat
-  penonton berhenti — mereka ingin tahu alasan di baliknya
-  `[perlu-verifikasi]`.
-- **Kapan TIDAK dipakai:** bila kalimat itu dipotong dari konteks sehingga
-  artinya berubah (misquote — melanggar kejujuran isi); bila "kunci"
-  yang dijanjikan ternyata tidak pernah dijelaskan di klip.
-- **Cara ukur:** retention 3 detik + komentar yang setuju/menentang —
-  perdebatan di komentar = hook bekerja; komentar "clickbait" = janji
-  tidak dibayar.
+- **BEFORE:** "Di episode ini tamu bercerita tentang pengalamannya."
+- **AFTER:** "Menurut dia, kerja keras itu bukan kuncinya. Ini kuncinya." —
+  frame: second 0 = guest's face saying that sentence, hook text
+  showing the sentence word by word.
+- **Why it works:** a statement opposing common advice makes
+  viewers stop — they want the reason behind it
+  `[needs-verification]`.
+- **When NOT to use:** when the sentence is cut from context so
+  its meaning changes (misquote — violates content honesty); when the promised "kunci"
+  is never actually explained in the clip.
+- **How to measure:** 3-second retention + agreeing/opposing comments —
+  debate in comments = hook works; "clickbait" comments = promise
+  not paid off.
 
-### 6B. Kutipan paling tajam dulu
+### 6B. Sharpest quote first
 
-- **SEBELUM:** "Ada satu bagian menarik di podcast ini."
-- **SESUDAH:** "'Saya dipecat hari itu juga.' — cerita selengkapnya." —
-  frame: detik 0 = kutipan terkuat dari tamu (teks + wajah), baru setelah
-  itu mundur ke awal cerita.
-- **Mengapa bekerja:** satu kalimat yang berdiri sendiri lebih kuat
-  daripada ringkasan — penonton tidak perlu tahu konteks untuk merasakan
-  tarikannya `[perlu-verifikasi]`.
-- **Kapan TIDAK dipakai:** bila kutipan itu butuh konteks panjang untuk
-  dipahami (mis. nama orang yang tidak dikenal penonton); bila kutipan
-  dipotong sampai mengubah maksud pembicara.
-- **Cara ukur:** completion % — pola ini hidup dari cerita lengkapnya;
-  bila penonton keluar di tengah, ceritanya terlalu panjang untuk satu
-  klip (potong jadi seri — lihat `references/series-playbook.md`).
+- **BEFORE:** "Ada satu bagian menarik di podcast ini."
+- **AFTER:** "'Saya dipecat hari itu juga.' — cerita selengkapnya." —
+  frame: second 0 = the guest's strongest quote (text + face), only after
+  that rewind to the start of the story.
+- **Why it works:** one standalone sentence is stronger
+  than a summary — viewers need no context to feel
+  its pull `[needs-verification]`.
+- **When NOT to use:** when the quote needs long context to
+  understand (e.g. a name viewers do not know); when the quote is
+  cut so it changes the speaker's intent.
+- **How to measure:** completion % — this pattern lives on the full story;
+  if viewers leave midway, the story is too long for one
+  clip (cut into a series — see `references/series-playbook.md`).
 
-### 6C. Pertanyaan pendengar yang dijawab tamu
+### 6C. Listener question answered by the guest
 
-- **SEBELUM:** "Banyak pendengar bertanya soal ini."
-- **SESUDAH:** "Pertanyaan yang paling sering masuk: kenapa dia berhenti?" —
-  frame: detik 0 = pertanyaan tertulis + wajah tamu yang siap menjawab.
-- **Mengapa bekerja:** pertanyaan dari pendengar nyata adalah bukti ada
-  yang peduli — penonton baru ikut penasaran karena "banyak yang nanya"
-  `[perlu-verifikasi]`.
-- **Kapan TIDAK dipakai:** bila pertanyaan itu sebenarnya tidak pernah
-  masuk (klaim palsu — jangan mengarang "banyak yang nanya"); bila
-  jawaban tamu datar / tidak menjawab pertanyaan.
-- **Cara ukur:** komentar — pertanyaan lanjutan dari penonton = pola ini
-  membuka percakapan; jadikan pertanyaan itu bahan episode berikut.
+- **BEFORE:** "Banyak pendengar bertanya soal ini."
+- **AFTER:** "Pertanyaan yang paling sering masuk: kenapa dia berhenti?" —
+  frame: second 0 = written question + guest's face ready to answer.
+- **Why it works:** a question from real listeners proves someone
+  cares — new viewers get curious because "banyak yang nanya"
+  `[needs-verification]`.
+- **When NOT to use:** when the question never actually
+  came in (false claim — do not invent "banyak yang nanya"); when the
+  guest's answer is flat / does not answer the question.
+- **How to measure:** comments — follow-up questions from viewers = this pattern
+  opens conversation; use those questions as material for the next episode.
 
-### 6D. Cerita yang belum pernah diceritakan
+### 6D. Never-before-told story
 
-- **SEBELUM:** "Tamu ini punya cerita menarik dari masa lalunya."
-- **SESUDAH:** "Ini pertama kalinya dia cerita soal ini di depan umum." —
-  frame: detik 0 = tamu menarik napas / jeda sebelum bercerita, teks hook
-  menampilkan klaim "pertama kalinya".
-- **Mengapa bekerja:** rasa eksklusif ("pertama kalinya") memberi alasan
-  menonton sekarang, bukan nanti `[perlu-verifikasi]`.
-- **Kapan TIDAK dipakai:** bila klaim "pertama kalinya" tidak benar (dia
-  sudah cerita di tempat lain); bila ceritanya ternyata biasa saja —
-  klaim eksklusif + isi biasa = penonton merasa dijebak.
-- **Cara ukur:** shares + saves — cerita eksklusif yang bekerja dibagikan;
-  bila shares rendah, ceritanya kurang kuat untuk klaimnya.
+- **BEFORE:** "Tamu ini punya cerita menarik dari masa lalunya."
+- **AFTER:** "Ini pertama kalinya dia cerita soal ini di depan umum." —
+  frame: second 0 = guest takes a breath / pauses before telling, hook text
+  showing the "pertama kalinya" claim.
+- **Why it works:** exclusivity ("pertama kalinya") gives a reason
+  to watch now, not later `[needs-verification]`.
+- **When NOT to use:** when the "pertama kalinya" claim is untrue (they
+  already told it elsewhere); when the story turns out ordinary —
+  exclusive claim + ordinary content = viewers feel tricked.
+- **How to measure:** shares + saves — a working exclusive story gets shared;
+  if shares are low, the story is not strong enough for its claim.

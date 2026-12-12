@@ -1,106 +1,107 @@
 ---
 name: yt-dlp-download
-description: "Download sumber dan referensi video/audio dengan yt-dlp — pakai saat mengambil sumber klip, referensi, atau audio dari YouTube dan situs lain untuk pipeline klip."
-version: 3.0.1
+description: "Download video/audio sources and references with yt-dlp — use when fetching clip sources, references, or audio from YouTube and other sites for the clip pipeline."
+version: 3.0.2
 last_verified: 2026-12-04
 expires: 2027-03-04
 ---
 
-# yt-dlp Download — Download Sumber + Referensi
+# yt-dlp Download — Download Sources + References
+> Language: see [CONVENTIONS.md](../../CONVENTIONS.md).
 
-> Cara **mengunduh** sumber klip: satu alat (`yt-dlp`) untuk video, section,
-> dan audio. Skill ini TIDAK memotong, TIDAK mentranskripsi, dan TIDAK
-> me-render — potong lokal pakai `ffmpeg-cut-export`, transkripsi pakai
-> `whisper-subtitles`. Label resep: `[teruji]` = dijalankan sendiri 4 Des
-> 2026 (yt-dlp 2026.11.23, ffmpeg 8.1.2); `[dari-repo]` = dari pipeline repo;
-> `[perlu-verifikasi]` = belum bisa dipastikan di mesin ini.
+> How to **download** clip sources: one tool (`yt-dlp`) for video, sections,
+> and audio. This skill does NOT cut, does NOT transcribe, and does NOT
+> render — cut locally with `ffmpeg-cut-export`, transcribe with
+> `whisper-subtitles`. Recipe labels: `[tested]` = run ourselves 4 Dec
+> 2026 (yt-dlp 2026.11.23, ffmpeg 8.1.2); `[from-repo]` = from the repo pipeline;
+> `[needs-verification]` = not yet confirmable on this machine.
 
-## 1. Tujuan
+## 1. Goal
 
-Mengunduh sumber video/audio ke file lokal dengan format yang benar
-(H.264, tinggi ≤1080p), section yang tepat (bukan meleset 10 detik),
-dan jalur fallback yang jelas bila YouTube menolak satu percobaan.
-Aturan emas: **download dulu, olah belakangan** — ffmpeg tidak pernah membuka URL video langsung (lihat §7).
+Download video/audio sources to local files in the right format
+(H.264, height ≤1080p), with the right section (not off by 10 sec),
+and a clear fallback path if YouTube rejects an attempt.
+Golden rule: **download first, process later** — ffmpeg never opens a video URL directly (see §7).
 
-## 2. Kapan dipakai
+## 2. When to use
 
-**Pakai saat:** mengambil sumber klip dari YouTube (stream, podcast,
-musik live); mengunduh referensi (contoh: klip IShowSpeed, Windah);
-mengunduh audio saja untuk transkripsi; memeriksa format/metadata
-video tanpa mengunduh. **Jangan pakai saat:** sumber sudah ada
-sebagai file lokal; butuh subtitle saja (`--write-subs`, §6); butuh
-potong/trim (itu kerja `ffmpeg-cut-export` setelah file ada).
+**Use when:** fetching clip sources from YouTube (streams, podcasts,
+live music); downloading references (e.g. IShowSpeed, Windah clips);
+downloading audio only for transcription; checking video format/metadata
+without downloading. **Do not use when:** the source already exists
+as a local file; only subtitles are needed (`--write-subs`, §6); cutting/trimming
+is needed (that's `ffmpeg-cut-export` work after the file exists).
 
-## 3. Prasyarat + instalasi
+## 3. Prerequisites + installation
 
-| Tool | Versi | Keterangan |
+| Tool | Version | Description |
 |---|---|---|
-| yt-dlp | **2026.11.23** | Pin versi ini; versi lama bisa gagal lawan perubahan YouTube `[dari-repo]` |
-| ffmpeg / ffprobe | 8.1.2 | Verifikasi hasil + potong lokal `[teruji]` |
-| Python | 3.12 | Hanya untuk hitung section (§5) |
+| yt-dlp | **2026.11.23** | Pin this version; old versions can fail against YouTube changes `[from-repo]` |
+| ffmpeg / ffprobe | 8.1.2 | Result verification + local cutting `[tested]` |
+| Python | 3.12 | Only for section math (§5) |
 
-**Instalasi:** pakai **binary standalone** yt-dlp (satu file, tanpa
-`pip install`), letakkan di PATH. Bila binary tidak ada di PATH, set
-`YT_DLP` ke lokasi binary-nya — perintah di skill ini ditulis sebagai
-`yt-dlp`, ganti dengan `$YT_DLP` bila perlu `[perlu-verifikasi]`.
-Cek versi sebelum mulai (perintah berikut `[teruji]`):
+**Installation:** use the yt-dlp **standalone binary** (one file, no
+`pip install`), put it on PATH. If the binary is not on PATH, set
+`YT_DLP` to its binary location — commands in this skill are written as
+`yt-dlp`; replace with `$YT_DLP` if needed `[needs-verification]`.
+Check the version before starting (command below `[tested]`):
 
 ```bash
 yt-dlp --version
 ```
 
-Hasil yang diharapkan: `2026.11.23`. **Jangan menaruh token, cookie,
-atau kata sandi** di perintah yt-dlp yang dibagikan.
+Expected result: `2026.11.23`. **Do not put tokens, cookies,
+or passwords** in shared yt-dlp commands.
 
-## 4. Pemilihan format — H.264 dulu, cek daftar dulu
+## 4. Format selection — H.264 first, check the list first
 
-Format default yt-dlp bisa jatuh ke **SABR itag 616** (HLS yang ffmpeg-nya
-jalan 0,001x = mustahil) atau ke **AV1** (macet) `[dari-repo]`. Paksa H.264
-DASH dengan batas tinggi 1080p. Perintah berikut `[dari-repo]`:
+yt-dlp's default format can fall to **SABR itag 616** (HLS that ffmpeg runs at
+0,001x = impossible) or to **AV1** (stalls) `[from-repo]`. Force H.264
+DASH with a 1080p height limit. Command below `[from-repo]`:
 
 ```bash
 yt-dlp -f "bestvideo[height<=1080][vcodec^=avc1]+bestaudio" "<url>"
 ```
 
-`bestvideo[height<=1080]` = video terbaik ≤1080p; `[vcodec^=avc1]` =
-H.264 saja (bukan AV1/VP9); `+bestaudio` = gabung audio terbaik
-(tanpanya, hasil video tanpa suara).
+`bestvideo[height<=1080]` = best video ≤1080p; `[vcodec^=avc1]` =
+H.264 only (not AV1/VP9); `+bestaudio` = merge best audio
+(without it, the result is silent video).
 
-**Audio saja:** format **249** (Opus ~50 kbps, ringan — untuk
-transkripsi) atau **251** (Opus ~107 kbps, kualitas lebih baik).
-Perintah berikut `[dari-repo]`:
+**Audio only:** format **249** (Opus ~50 kbps, light — for
+transcription) or **251** (Opus ~107 kbps, better quality).
+Command below `[from-repo]`:
 
 ```bash
 yt-dlp -f "249/bestaudio[ext=opus]/bestaudio" -o "audio.%(ext)s" "<url>"
 ```
 
-Fallback berantai: coba 249 dulu, lalu audio Opus terbaik, lalu audio
-apa pun. **Periksa daftar format dulu** bila ragu — format audio
-punya sufiks bahasa (contoh: `249-22` / `251-22`) `[dari-repo]`.
-Perintah berikut `[teruji]`:
+Chained fallback: try 249 first, then best Opus audio, then any
+audio. **Check the format list first** if unsure — audio formats
+have language suffixes (e.g. `249-22` / `251-22`) `[from-repo]`.
+Command below `[tested]`:
 
 ```bash
 yt-dlp -F --no-download "https://www.youtube.com/watch?v=q3h2CRhie3g"
 ```
 
-Hasil uji 4 Des 2026 (A3): `249` Opus 48k, `251` Opus 107k, `137`
-avc1 1920x1080, `136` avc1 1280x720 — sesuai manifest fixture.
-Detail tabel format: `references/formats.md`.
+4 Dec 2026 test result (A3): `249` Opus 48k, `251` Opus 107k, `137`
+avc1 1920x1080, `136` avc1 1280x720 — matches the fixture manifest.
+Format table details: `references/formats.md`.
 
-**Metadata tanpa download:** cek judul/durasi/resolusi dulu sebelum
-mengunduh file besar. Perintah berikut `[teruji]`:
+**Metadata without download:** check title/duration/resolution first before
+downloading a large file. Command below `[tested]`:
 
 ```bash
 yt-dlp --print "%(title)s | %(duration)s dtk | %(height)s" --no-download "https://www.youtube.com/watch?v=q3h2CRhie3g"
 ```
 
-Hasil uji: `Five things you never knew about whiskers | The Royal Society | 343 dtk | 1080`.
+Test result: `Five things you never knew about whiskers | The Royal Society | 343 dtk | 1080`.
 
-## 5. Section download — potong di server, verifikasi start-nya
+## 5. Section download — cut on the server, verify its start
 
-### 5.1 Cara utama: `--download-sections`
+### 5.1 Main method: `--download-sections`
 
-Unduh hanya rentang detik yang dibutuhkan (hemat bandwidth). Perintah berikut `[dari-repo]`:
+Download only the needed second range (saves bandwidth). Command below `[from-repo]`:
 
 ```bash
 yt-dlp -f "bestvideo[height<=1080][vcodec^=avc1]+bestaudio" \
@@ -108,64 +109,64 @@ yt-dlp -f "bestvideo[height<=1080][vcodec^=avc1]+bestaudio" \
   -o "speed-avengers.mp4" "<url>"
 ```
 
-`*798-841` = section 798–841 detik pada semua stream (`*`).
-`--downloader native` + `-c copy` (implisit, tanpa re-encode) adalah
-perbaikan file section yang terpotong — perangkap (b) §7. **Jangan
-tambahkan `--force-keyframes-at-cuts`**: flag itu memaksa re-encode
-di titik potong dan justru bikin file section terpotong `[dari-repo]`.
+`*798-841` = 798–841 sec section on all streams (`*`).
+`--downloader native` + `-c copy` (implicit, no re-encode) is the
+fix for truncated section files — pitfall (b) §7. **Do not
+add `--force-keyframes-at-cuts`**: that flag forces re-encoding
+at the cut point and actually truncates section files `[from-repo]`.
 
-### 5.2 Jebakan section (+10 detik meleset)
+### 5.2 Section trap (+10 sec off)
 
-`--download-sections` mulai dari **keyframe** terdekat, jadi hasil
-bisa mendarat **~10 detik lebih lambat** dari start yang diminta
-(perangkap (a)) `[dari-repo]`. Perbaikannya: **minta section 10 detik
-lebih awal** (start asli − 10, minimal 0), lalu potong kelebihan itu
-secara lokal. Contoh: klip 798–841 → minta `*788-841`. Hitung manual
-dengan perintah berikut `[dari-repo]`:
+`--download-sections` starts from the nearest **keyframe**, so the result
+can land **~10 sec later** than the requested start
+(pitfall (a)) `[from-repo]`. The fix: **request the section 10 sec
+earlier** (true start − 10, minimum 0), then cut the excess
+locally. Example: clip 798–841 → request `*788-841`. Compute manually
+with the command below `[from-repo]`:
 
 ```bash
 python3 -c "print(max(0.0, float('798') - 10.0))"
 ```
 
-File section biasanya juga membawa **~5 detik pre-roll keyframe**
-(perangkap (d)) `[dari-repo]` — jangan mengasumsikan file mulai persis
-di awal section. **Verifikasi start sebenarnya via transkripsi**
-sebelum render (skill `whisper-subtitles`), jangan dari nama file.
+Section files usually also carry **~5 sec of keyframe pre-roll**
+(pitfall (d)) `[from-repo]` — do not assume the file starts exactly
+at the section start. **Verify the true start via transcription**
+before rendering (`whisper-subtitles` skill), not from the filename.
 
-### 5.3 Bila section GAGAL — fallback berurutan
+### 5.3 If a section FAILS — ordered fallback
 
-YouTube kadang menolak section (bot-check "Sign in to confirm you're
-not a bot" yang flaky per-request) atau video tertentu tidak
-mendukung section `[dari-repo]`. Jalur fallback (jangan loncat):
+YouTube sometimes rejects sections (flaky per-request bot-check "Sign in to confirm you're
+not a bot") or specific videos do not
+support sections `[from-repo]`. Fallback path (do not skip):
 
-1. **Download penuh, potong lokal.** Perintah berikut `[dari-repo]`:
+1. **Full download, cut locally.** Command below `[from-repo]`:
 
 ```bash
 yt-dlp -f "bestvideo[height<=1080][vcodec^=avc1]+bestaudio" -o "sumber.full.%(ext)s" "<url>"
 ffmpeg -y -v error -ss 798 -t 43 -i sumber.full.mp4 -c copy klip.mp4
 ```
 
-`-ss` SEBELUM `-i` (input seeking / pre-trim) + `-c copy` (tanpa
-re-encode). Jangan pakai output seeking (`-ss` setelah `-i`) saat render
-dengan subtitle — timestamp tidak ter-reset, subtitle bergeser (e) `[dari-repo]`.
+`-ss` BEFORE `-i` (input seeking / pre-trim) + `-c copy` (no
+re-encode). Do not use output seeking (`-ss` after `-i`) when rendering
+with subtitles — timestamps don't reset, subtitles shift (e) `[from-repo]`.
 
-2. **Download audio penuh (format 249), potong lokal.** Bila video
-penuh pun gagal, ambil audionya saja — cukup untuk transkripsi +
-cari momen. Perintah berikut `[dari-repo]`:
+2. **Full audio download (format 249), cut locally.** If even the full video
+fails, take its audio only — enough for transcription +
+moment-finding. Command below `[from-repo]`:
 
 ```bash
 yt-dlp -f "249/bestaudio[ext=opus]/bestaudio" -o "sumber.audio.%(ext)s" "<url>"
 ```
 
-Percobaan ini belum pernah terpicu di uji repo `[perlu-verifikasi]`.
-Bila semua percobaan gagal: unduh manual (browser), lalu lanjutkan
-pipeline dari file lokal — jangan memaksa retry tanpa jeda.
+This attempt has never been triggered in repo tests `[needs-verification]`.
+If all attempts fail: download manually (browser), then continue the
+pipeline from the local file — do not force retries without a pause.
 
-## 6. Output template (`-o`), penamaan, anti-gagal
+## 6. Output template (`-o`), naming, anti-failure
 
-Selalu beri `-o` eksplisit — tanpa itu yt-dlp memakai judul video
-sebagai nama file (spasi, karakter aneh, sulit di-skrip). Perintah
-berikut `[teruji]`:
+Always give an explicit `-o` — without it yt-dlp uses the video title
+as the filename (spaces, odd characters, hard to script). Command
+below `[tested]`:
 
 ```bash
 yt-dlp -f "bestvideo[height<=1080][vcodec^=avc1]+bestaudio" \
@@ -173,108 +174,107 @@ yt-dlp -f "bestvideo[height<=1080][vcodec^=avc1]+bestaudio" \
   "https://www.youtube.com/watch?v=q3h2CRhie3g"
 ```
 
-Hasil uji 4 Des 2026: file jadi `a3-section.mp4.mkv` (bukan `.mp4`!) — yt-dlp
-**mengubah ekstensi** bila container hasil merge tidak cocok `[teruji]`. Ini
-normal, bukan gagal: remux ke `.mp4` dengan perintah berikut `[dari-repo]`:
+4 Dec 2026 test result: the file became `a3-section.mp4.mkv` (not `.mp4`!) — yt-dlp
+**changes the extension** if the merged container doesn't match `[tested]`. This is
+normal, not a failure: remux to `.mp4` with the command below `[from-repo]`:
 
 ```bash
 ffmpeg -y -v error -i "a3-section.mp4.mkv" -c copy "a3-section.mp4"
 ```
 
-Aturan penamaan: nama file = `slug-sumber` + `slug-klip` (contoh:
-`speed-avengers.mp4`, `a3-section.mp4`); simpan hasil download di
-folder kerja (`work/`), **jangan** di folder skill; video TIDAK
-PERNAH di-commit ke repo. Template `-o` yang berguna:
+Naming rule: filename = `slug-sumber` + `slug-klip` (e.g.
+`speed-avengers.mp4`, `a3-section.mp4`); keep downloads in the
+work folder (`work/`), **not** in the skill folder; video is NEVER
+committed to the repo. Useful `-o` templates:
 `%(title)s.%(ext)s`, `%(id)s.%(ext)s`,
-`%(upload_date)s-%(title)s.%(ext)s` `[perlu-verifikasi]`.
+`%(upload_date)s-%(title)s.%(ext)s` `[needs-verification]`.
 
-**Anti-gagal:** **JANGAN `--concurrent-fragments`** — me-reset file
-`.part` ke 0, download mengulang dari nol `[dari-repo]`; biarkan
-fragment berurutan (default). **Resume:** jalankan perintah yang SAMA
-lagi — yt-dlp melanjutkan `.part` yang ada `[perlu-verifikasi]`
-(jangan hapus `.part` kecuali ukuran sudah ≥ harapan tapi sha salah).
-**Bot-check YouTube flaky:** section bisa kena bot-check di satu
-request lalu berhasil di request berikutnya `[dari-repo]` — tunggu
-sebentar, coba lagi, lalu turun ke fallback §5.3; jangan spam retry.
-**Satu download per satu waktu** (RAM VM ketat) `[dari-repo]`.
-**Subtitle (opsional):** `--write-subs --sub-lang en` bila butuh
-subtitle bawaan sebagai pembanding transkripsi `[perlu-verifikasi]`.
+**Anti-failure:** **Do NOT use `--concurrent-fragments`** — it resets the
+`.part` file to 0, download restarts from zero `[from-repo]`; leave
+fragments sequential (default). **Resume:** run the SAME command
+again — yt-dlp continues the existing `.part` `[needs-verification]`
+(do not delete `.part` unless its size is already ≥ expected but the sha is wrong).
+**Flaky YouTube bot-check:** a section can hit a bot-check on one
+request then succeed on the next `[from-repo]` — wait
+a bit, retry, then drop to the §5.3 fallback; do not spam retries.
+**One download at a time** (tight VM RAM) `[from-repo]`.
+**Subtitles (optional):** `--write-subs --sub-lang en` if built-in
+subtitles are needed as a transcription comparison `[needs-verification]`.
 
-## 7. Perangkap — gejala → penyebab → perbaikan
+## 7. Pitfalls — symptom → cause → fix
 
-| # | Gejala | Penyebab | Perbaikan | Status |
+| # | Symptom | Cause | Fix | Status |
 |---|---|---|---|---|
-| (a) | Section mendarat +10 dtk terlambat | Mulai dari keyframe | Minta 10 dtk lebih awal (§5.2) | `[dari-repo]` |
-| (b) | File section terpotong | `--force-keyframes-at-cuts` + re-encode | `--downloader native` + `-c copy`, tanpa re-encode | `[dari-repo]` |
-| (c) | `--download-sections` gagal total | Video tidak mendukung section | Download penuh / audio penuh, potong lokal (§5.3) | `[dari-repo]` |
-| (d) | ~5 dtk pre-roll keyframe ikut terunduh | Keyframe sebelum start ikut | Jangan asumsikan file mulai di awal section | `[dari-repo]` |
-| (e) | Subtitle bergeser setelah render | Output seeking tidak me-reset timestamp | Pre-trim (§5.3 langkah 1), render tanpa seeking | `[dari-repo]` |
-| (f) | HLS jalan 0,001x / macet AV1; `.part` ke-reset 0 | SABR itag 616 / AV1; `--concurrent-fragments` | Paksa H.264 DASH (§4); jangan pakai flag itu | `[dari-repo]` |
-| (g) | ffmpeg gagal buka URL video | URL Google Video diblokir proxy | Download dulu dengan yt-dlp, jangan beri URL ke ffmpeg | `[dari-repo]` |
-| (h) | Ekstraksi audio gagal / timing melar | Audio di-copy mentah (`-c copy`) atau sample rate salah | Decode ke WAV 16 kHz mono (§8) | `[dari-repo]` |
+| (a) | Section lands +10 sec late | Starts from keyframe | Request 10 sec earlier (§5.2) | `[from-repo]` |
+| (b) | Section file truncated | `--force-keyframes-at-cuts` + re-encode | `--downloader native` + `-c copy`, no re-encode | `[from-repo]` |
+| (c) | `--download-sections` fails entirely | Video doesn't support sections | Full download / full audio, cut locally (§5.3) | `[from-repo]` |
+| (d) | ~5 sec keyframe pre-roll downloaded too | Keyframe before start included | Do not assume the file starts at the section start | `[from-repo]` |
+| (e) | Subtitles shift after render | Output seeking doesn't reset timestamps | Pre-trim (§5.3 step 1), render without seeking | `[from-repo]` |
+| (f) | HLS runs 0,001x / AV1 stalls; `.part` resets to 0 | SABR itag 616 / AV1; `--concurrent-fragments` | Force H.264 DASH (§4); do not use that flag | `[from-repo]` |
+| (g) | ffmpeg fails to open video URL | Google Video URL blocked by proxy | Download first with yt-dlp, do not give the URL to ffmpeg | `[from-repo]` |
+| (h) | Audio extraction fails / timing stretched | Audio copied raw (`-c copy`) or wrong sample rate | Decode to 16 kHz mono WAV (§8) | `[from-repo]` |
 
-Perangkap (g): **ffmpeg TIDAK BISA download langsung dari URL Google
-Video** (proxy gagal) `[dari-repo]` — `ffmpeg -i "https://rr<...>.googlevideo.com/<...>"`
-akan gagal. Selalu download dulu dengan yt-dlp, lalu beri ffmpeg **file lokal**.
+Pitfall (g): **ffmpeg CANNOT download directly from a Google Video
+URL** (proxy fails) `[from-repo]` — `ffmpeg -i "https://rr<...>.googlevideo.com/<...>"`
+will fail. Always download first with yt-dlp, then give ffmpeg a **local file**.
 
-## 8. Ekstraksi audio untuk transkripsi — decode, JANGAN `-c copy`
+## 8. Audio extraction for transcription — decode, do NOT `-c copy`
 
-Audio untuk Whisper harus WAV **16 kHz mono** (model Whisper mengasumsikan
-16 kHz; audio 22,05 kHz bikin timing melar ~1,378x) `[dari-repo]`. Ekstrak
-dari file lokal dengan **decode**, bukan copy — perintah berikut `[teruji]`:
+Audio for Whisper must be **16 kHz mono** WAV (the Whisper model assumes
+16 kHz; 22,05 kHz audio stretches timing ~1,378x) `[from-repo]`. Extract
+from a local file by **decoding**, not copying — command below `[tested]`:
 
 ```bash
 ffmpeg -y -v error -ss 0 -t 5 -i a3-section.mp4.mkv -ac 1 -ar 16000 a3-16k.wav
 ```
 
-Hasil uji 4 Des 2026: `pcm_s16le`, 16000 Hz, 1 channel, durasi 4,979
-dtk (dari 5 dtk yang diminta). `-ac 1` = mono, `-ar 16000` = 16 kHz.
-JANGAN `-c copy` untuk audio: copy mentah tidak mengubah sample
-rate/channel; faster-whisper sensitif jalur PyAV — beri numpy via
-modul `wave`, bukan path file `[dari-repo]`.
+4 Dec 2026 test result: `pcm_s16le`, 16000 Hz, 1 channel, duration 4,979
+sec (of 5 sec requested). `-ac 1` = mono, `-ar 16000` = 16 kHz.
+Do NOT `-c copy` for audio: raw copy doesn't change sample
+rate/channel; faster-whisper is sensitive to the PyAV path — pass numpy via the
+`wave` module, not a file path `[from-repo]`.
 
-## 9. Verifikasi hasil (WAJIB sebelum lanjut pipeline)
+## 9. Result verification (REQUIRED before continuing the pipeline)
 
-Setiap file hasil download dicek dengan `ffprobe` sebelum dipakai.
-Perintah berikut `[teruji]`:
+Every downloaded file is checked with `ffprobe` before use. Command below `[tested]`:
 
 ```bash
 ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_type,codec_name,width,height,r_frame_rate -of default=noprint_wrappers=1 a3-section.mp4.mkv
 ```
 
-Hasil uji 4 Des 2026 (section A3 *0-30): durasi `30.120000` dtk,
-ukuran `8157580` byte, video `h264` 1920x1080 25 fps, audio `opus`.
-Cek yang harus lolos: file ada + ukuran > 0; durasi ≈ durasi section
-(±2 dtk, toleransi pre-roll); codec `h264` (bukan `av1`/`vp9` — kecuali
-sumber memang VP9 seperti fixture Wikimedia); ada stream audio. Bila
-durasi meleset jauh atau codec salah → kembali ke §4/§5.
+4 Dec 2026 test result (A3 section *0-30): duration `30.120000` sec,
+size `8157580` bytes, video `h264` 1920x1080 25 fps, audio `opus`.
+Checks that must pass: file exists + size > 0; duration ≈ section duration
+(±2 sec, pre-roll tolerance); codec `h264` (not `av1`/`vp9` — unless the
+source really is VP9 like the Wikimedia fixture); audio stream present. If
+duration is far off or the codec is wrong → back to §4/§5.
 
 ## 10. Smoke test — `scripts/smoke_test.sh`
 
-Skrip smoke test mendownload section 0–30 detik fixture A3 ("Five things
+The smoke-test script downloads the 0–30 sec section of fixture A3 ("Five things
 you never knew about whiskers" — The Royal Society, CC BY 3.0, YouTube
-`q3h2CRhie3g`) lalu memverifikasi dengan `ffprobe` (durasi ≈30 dtk,
-h264+opus). Hasil download TIDAK masuk folder skill. Perintah berikut `[teruji]`:
+`q3h2CRhie3g`) then verifies with `ffprobe` (duration ≈30 sec,
+h264+opus). Downloads do NOT enter the skill folder. Command below `[tested]`:
 
 ```bash
 YT_DLP=yt-dlp ./scripts/smoke_test.sh --work-dir ./work/ytdlp
 ```
 
-**Bukti [teruji, 4 Des 2026]:** section `*0-30` berhasil (8.157.580
-byte, 30,12 dtk, h264 1920x1080 25fps + opus); audio-only 249 section
-`*0-10` berhasil (62.843 byte, 10,02 dtk, opus); `-F` menampilkan
-249/251/136/137 sesuai manifest; `--print` menampilkan judul + 343
-dtk + 1080. **Fallback bila jaringan gagal:** skrip memeriksa fixture
-A3 lokal — sha256 cocok dengan manifest repo + `ffprobe` (342,948
-dtk, 1920x1080, vp9+opus). Jaringan gagal = laporkan error pastinya,
-jangan klaim smoke test lolos.
+**Evidence [tested, 4 Dec 2026]:** section `*0-30` succeeded (8.157.580
+bytes, 30,12 sec, h264 1920x1080 25fps + opus); audio-only 249 section
+`*0-10` succeeded (62.843 bytes, 10,02 sec, opus); `-F` showed
+249/251/136/137 per manifest; `--print` showed title + 343
+sec + 1080. **Fallback if the network fails:** the script checks the local A3
+fixture — sha256 matches the repo manifest + `ffprobe` (342,948
+sec, 1920x1080, vp9+opus). Network failure = report the exact error,
+do not claim the smoke test passed.
 
-## 11. Yang tidak boleh dilakukan
+## 11. What must not be done
 
-- Jangan memberi URL Google Video langsung ke ffmpeg (selalu download dulu dengan yt-dlp).
-- Jangan pakai `--concurrent-fragments`; jangan pakai `--force-keyframes-at-cuts` tanpa paham risikonya.
-- Jangan memakai format default tanpa `-f` H.264 (risiko SABR/AV1).
-- Jangan memakai `-c copy` untuk ekstraksi audio transkripsi.
-- Jangan mengasumsikan file section mulai persis di detik yang diminta — verifikasi via transkripsi sebelum render.
-- Jangan mengunduh materi berhak cipta tanpa dasar yang sah; simpan URL sumber + lisensi tiap file (atribusi A3: CC BY 3.0, The Royal Society — §10).
-- Jangan menaruh token, cookie, atau kata sandi di perintah yt-dlp.
+- Do not give a Google Video URL directly to ffmpeg (always download first with yt-dlp).
+- Do not use `--concurrent-fragments`; do not use `--force-keyframes-at-cuts` without understanding its risk.
+- Do not use the default format without H.264 `-f` (SABR/AV1 risk).
+- Do not use `-c copy` for transcription audio extraction.
+- Do not assume a section file starts exactly at the requested second — verify via transcription before rendering.
+- Do not download copyrighted material without a lawful basis; keep the source URL + license for each file (A3 attribution: CC BY 3.0, The Royal Society — §10).
+- Do not put tokens, cookies, or passwords in yt-dlp commands.

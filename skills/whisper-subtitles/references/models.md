@@ -1,49 +1,50 @@
-# Model faster-whisper — kecepatan vs akurasi
+# faster-whisper models — speed vs accuracy
 
-> Label fakta: `[teruji]` = dijalankan/diukur sendiri;
-> `[dari-repo]` = dari pemakaian pipeline repo; `[perlu-verifikasi]` =
-> belum bisa dipastikan. Semua waktu di bawah CPU-only, tanpa GPU.
+> Fact labels: `[tested]` = run/measured directly;
+> `[from-repo]` = from repo pipeline use; `[needs-verification]` =
+> not yet confirmable. All times below are CPU-only, no GPU.
 
-## 1. Tabel model
+## 1. Model table
 
-| Model | Pakai saat | Akurasi / timing | Kecepatan ukur [teruji] |
+| Model | Use when | Accuracy / timing | Measured speed [tested] |
 |---|---|---|---|
-| `tiny` (~75 MB) | Uji cepat, hunting momen, smoke test | Teks sering kacau di ucapan cepat/overlap; timing cukup untuk cari momen, **bukan** acuan final | B1 10,3 dtk audio → **12,8 dtk** (0,8x realtime); A1 29,7 dtk → **39,8 dtk** (0,7x realtime) |
-| `base` | Cari momen di video panjang (dipakai `youtube-clipping`) | Timing bisa meleset **~4,5 dtk** — JANGAN jadi acuan subtitle final | `[dari-repo]` |
-| `small` | **Subtitle final + timing acuan** (dipakai `clip-production`, `remotion-shorts`) | Timing yang jadi acuan pipeline; teks paling bisa diandalkan dari ketiganya | B1 10,3 dtk audio → **63,7 dtk** (0,2x realtime, ~5x lebih lambat dari tiny) |
-| `medium` / `large` | Tidak dipakai pipeline repo | Lebih akurat, jauh lebih lambat + rakus RAM | `[perlu-verifikasi]` di VM ini |
+| `tiny` (~75 MB) | Quick test, moment hunting, smoke test | Text often garbled in fast/overlapping speech; timing is enough to find moments, **not** a final reference | B1 10,3 sec audio → **12,8 sec** (0,8x realtime); A1 29,7 sec → **39,8 sec** (0,7x realtime) |
+| `base` | Finding moments in long videos (used by `youtube-clipping`) | Timing can be off by **~4,5 sec** — do NOT use as the final subtitle reference | `[from-repo]` |
+| `small` | **Final subtitles + reference timing** (used by `clip-production`, `remotion-shorts`) | The pipeline's reference timing; the most reliable text of the three | B1 10,3 sec audio → **63,7 sec** (0,2x realtime, ~5x slower than tiny) |
+| `medium` / `large` | Not used by the repo pipeline | More accurate, far slower + RAM-hungry | `[needs-verification]` on this VM |
 
-Model yang tersedia di daftar pipeline (`clipkit.py` `WHISPER_MODELS`):
-`tiny`, `base`, `small`, `medium`, `large` `[dari-repo]`.
-Model `tiny`/`base`/`small` sudah ada di cache VM ini
-(`$HOME/.cache/huggingface`) sehingga tidak perlu diunduh ulang
-`[teruji]` — cek isi cache sebelum mengira download gagal.
+Models available in the pipeline list (`clipkit.py` `WHISPER_MODELS`):
+`tiny`, `base`, `small`, `medium`, `large` `[from-repo]`.
+The `tiny`/`base`/`small` models are already in this VM's cache
+(`$HOME/.cache/huggingface`), so they don't need re-downloading
+`[tested]` — check the cache contents before assuming a download failed.
 
-## 2. Aturan pilih model
+## 2. Model selection rules
 
-- **Hunting momen / uji cepat → `tiny`.** Cukup untuk menemukan
-  "di mana orang bicara" dan jendela hook kasar.
-- **Subtitle final / karaoke / punch → `small`.** Satu-satunya model
-  yang timing-nya dijadikan acuan pipeline `[dari-repo]`.
-- **`base` JANGAN untuk subtitle final** — meleset ~4,5 dtk
-  `[dari-repo]`; di `youtube-clipping` ia hanya dipakai mencari
-  momen, timing final tetap dari `small`.
-- **Jangan jalankan dua Whisper / Whisper + render bersamaan** —
-  RAM VM ketat (diukur ~850 MB tersedia saat uji); `small` +
-  render bisa OOM `[dari-repo]`.
+- **Moment hunting / quick test → `tiny`.** Enough to find
+  "where people are speaking" and rough hook windows.
+- **Final subtitles / karaoke / punch → `small`.** The only model
+  whose timing is the pipeline reference `[from-repo]`.
+- **`base` NOT for final subtitles** — off by ~4,5 sec
+  `[from-repo]`; in `youtube-clipping` it is only used to find
+  moments, final timing still comes from `small`.
+- **Don't run two Whisper jobs / Whisper + render at the same time** —
+  VM RAM is tight (measured ~850 MB available during testing); `small` +
+  render can OOM `[from-repo]`.
 
-## 3. Opsi transcribe yang dipakai pipeline
+## 3. Transcribe options the pipeline uses
 
 ```python
-# [dari-repo] — sama di transcribe_words.py dan sync_words.py
+# [from-repo] — same in transcribe_words.py and sync_words.py
 model = WhisperModel("small", device="cpu", compute_type="int8")
 segments, info = model.transcribe(
     audio, word_timestamps=True, language="en")
 ```
 
-- `device="cpu"`, `compute_type="int8"` — satu-satunya konfigurasi
-  yang dipakai repo di VM tanpa GPU `[dari-repo]`.
-- `word_timestamps=True` WAJIB — tanpa ini tidak ada timing per kata.
-- `language`: isi kode bahasa (`en`, `id`) bila tahu bahasanya —
-  deteksi otomatis bisa salah (contoh nyata: halusinasi Khmer
-  terdeteksi sebagai bahasa `la`, lihat `perangkap.md`).
+- `device="cpu"`, `compute_type="int8"` — the only configuration
+  the repo uses on a GPU-less VM `[from-repo]`.
+- `word_timestamps=True` is MANDATORY — without it there is no
+  per-word timing.
+- `language`: set the language code (`en`, `id`) if you know the
+  language — auto-detection can be wrong (real example: a Khmer
+  hallucination detected as language `la`, see `perangkap.md`).

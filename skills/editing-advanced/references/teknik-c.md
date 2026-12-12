@@ -1,116 +1,116 @@
-# (c) B-roll cutaway + full-screen takeover (termasuk takeover tekstur)
+# (c) B-roll cutaway + full-screen takeover (including texture takeover)
 
-> Induk: [`../SKILL.md`](../SKILL.md) (prinsip, matriks keputusan, indeks).
-> Label fakta: `[teruji]` = dijalankan/diukur sendiri; `[dari-repo]` = klaim
-> lama, belum diuji ulang; `[perlu-verifikasi]` = belum bisa dipastikan.
+> Parent: [`../SKILL.md`](../SKILL.md) (principles, decision matrix, index).
+> Fact labels: `[tested]` = run/measured firsthand; `[from-repo]` = old claim,
+> not retested; `[needs-verification]` = not yet confirmable.
 
-## Tujuan
+## Purpose
 
-Saat narasi menyebut sesuatu, layar memotong ke visual yang
-mengilustrasikannya (cutaway) — atau visual itu mengambil alih SELURUH layar
-(takeover) selama 1–2 detik, lalu kembali ke subjek utama. Setiap kata
-penting dapat visual.
+When narration mentions something, cut to a visual illustrating it
+(cutaway) — or that visual takes over the ENTIRE screen (takeover)
+for 1–2 seconds, then returns to the main subject. Every important
+word gets a visual.
 
-## Kapan dipakai
+## When to use
 
-Setiap kata benda/konsep yang bisa divisualkan. Takeover dipakai
-di momen paling penting (angka besar, perubahan topik, beat drop).
+Every visualizable noun/concept. Use takeover at the most important
+moment (big number, topic change, beat drop).
 
-## Kapan TIDAK dipakai
+## When NOT to use
 
-- Takeover full-screen di tengah perform musik / campaign Whop — tengah
-  perform = performer yang tampil, bukan efek (takeover hanya di
-  intro/outro; lihat `../recipes/musik-perform.md`).
-- B-roll yang tidak berhubungan dengan kata yang diucapkan — penonton
-  merasakan "gambar tempel acak" dan kehilangan kepercayaan pada narasi.
-- B-roll berlisensi tidak jelas — cek lisensi tiap gambar/footage sebelum
-  dipakai (`../../../references/policies.md` §4).
+- Full-screen takeover mid music performance / Whop campaign — mid
+  performance = the performer on screen, not effects (takeover only in
+  intro/outro; see `../recipes/musik-perform.md`).
+- B-roll unrelated to the spoken word — viewers feel "random pasted
+  image" and lose trust in the narration.
+- B-roll with unclear licensing — check each image/footage license before
+  use (`../../../references/policies.md` §4).
 
-## Input yang dibutuhkan
+## Required inputs
 
-- B-roll / gambar / tekstur yang relevan dengan kata yang diucapkan
-  (lisensi jelas; simpan sumbernya).
-- Timestamp kata kunci dari transkrip word-level.
+- B-roll / image / texture relevant to the spoken word
+  (clear license; save the source).
+- Keyword timestamps from a word-level transcript.
 
-## Langkah
+## Steps
 
-### APA
+### WHAT
 
-Saat narasi menyebut sesuatu, layar memotong ke visual yang
-mengilustrasikannya (cutaway) — atau visual itu mengambil alih SELURUH layar
-(takeover) selama 1–2 detik, lalu kembali ke subjek utama.
+When narration mentions something, cut to a visual illustrating it
+(cutaway) — or that visual takes over the ENTIRE screen (takeover)
+for 1–2 seconds, then returns to the main subject.
 
-### CONTOH (dari video referensi)
+### EXAMPLES (from reference videos)
 
-Ref 1 (podcast): B-roll peta + pin lokasi + ikon orang + panah
-putus-putus (mengilustrasikan "lokasi"); wanita menulis catatan; grup siswa.
-Ref 2 (marksoy): takeover full-screen background angka/huruf matriks oranye.
-Ref 3 (marksoy): takeover full-screen tekstur koran.
+Ref 1 (podcast): map B-roll + location pin + person icon + dashed
+arrow (illustrating "lokasi"); woman writing notes; student group.
+Ref 2 (marksoy): full-screen takeover, orange matrix number/letter background.
+Ref 3 (marksoy): full-screen newspaper-texture takeover.
 
 ### Remotion
 
-Tampilkan `<Img>` B-roll hanya di rentang frame tertentu
-(`isInRange`), dengan zoom spring; takeover tekstur = div `backgroundImage`
-tekstur + opacity 1 selama 30–60 frame, lalu fade out. [dari-repo]
+Show the B-roll `<Img>` only within a specific frame range
+(`isInRange`), with spring zoom; texture takeover = div `backgroundImage`
+texture + opacity 1 for 30–60 frames, then fade out. [from-repo]
 
 ### ffmpeg
 
-Cutaway = ganti segmen dengan B-roll lalu sambung pakai `xfade`
-(lihat `../../clip-production/transitions.md` §1 — resep `xfade` teruji);
-takeover tekstur = overlay gambar tekstur full-screen di rentang waktu
-tertentu.
+Cutaway = replace the segment with B-roll, then join with `xfade`
+(see `../../clip-production/transitions.md` §1 — tested `xfade` recipe);
+texture takeover = full-screen texture-image overlay over a specific
+time range.
 
-Status resep: [teruji] — perintah takeover di bawah dijalankan 4 Des 2026
-pada input sintetis (testsrc 270x480, ffmpeg 8.1.2); render sukses, overlay
-hanya aktif di jendela `between(t,1,2)` sesuai `enable`.
+Recipe status: [tested] — the takeover command below was run 4 Dec 2026
+on synthetic input (testsrc 270x480, ffmpeg 8.1.2); render succeeded, overlay
+active only in the `between(t,1,2)` window per `enable`.
 
 ```bash
 ffmpeg -i in.mp4 -i texture.jpg -filter_complex "[1:v]scale=1080:1920,format=yuv420p[tex];[0:v][tex]overlay=0:0:enable='between(t,5,6)'[v]" -map "[v]" -c:a copy out.mp4
 ```
 
-## Resep kombinasi
+## Combination recipes
 
-- Takeover + SFX momen (teknik (p)): takeover di angka besar + pop/ding
-  tepat saat takeover muncul.
-- Cutaway + caption dinamis (teknik (l)): B-roll jalan, caption pindah ke
-  zona yang tidak menutupi B-roll.
+- Takeover + moment SFX (technique (p)): takeover on a big number + pop/ding
+  exactly when the takeover appears.
+- Cutaway + dynamic caption (technique (l)): B-roll plays, caption moves to
+  a zone that does not cover the B-roll.
 
-## Biaya / efort
+## Cost / effort
 
-- Sedang — butuh kurasi B-roll per kata (mencari/menyiapkan gambar yang
-  benar-benar relevan adalah pekerjaan utamanya, bukan filternya).
-- Takeover tekstur: rendah — satu overlay gambar.
+- Medium — needs per-word B-roll curation (finding/preparing truly
+  relevant images is the main work, not the filter).
+- Texture takeover: low — one image overlay.
 
-## Risiko visual
+## Visual risks
 
-- B-roll tidak relevan → penonton bingung ("kenapa tiba-tiba ada gambar
+- Irrelevant B-roll → viewers confused ("kenapa tiba-tiba ada gambar
   ini?").
-- Takeover terlalu lama (>2 detik) → penonton lupa subjek utamanya.
-- Ganti gambar = ganti gambar yang benar-benar berbeda (aturan lapangan);
-  zoom/crop ulang foto yang sama TIDAK dihitung ganti scene.
+- Takeover too long (>2 seconds) → viewers forget the main subject.
+- Changing image = changing to a truly different image (field rule);
+  re-zooming/re-cropping the same photo does NOT count as a scene change.
 
-## Output & kriteria lulus
+## Output & pass criteria
 
-- Setiap kata benda/konsep penting punya visual yang cocok di frame yang
-  sama dengan kata itu diucapkan (sinkron A/V).
-- Takeover 1–2 detik, lalu kembali ke subjek utama tanpa frame hitam/pecah.
+- Every important noun/concept has a matching visual in the same frame
+  as the word is spoken (A/V sync).
+- Takeover 1–2 seconds, then back to the main subject with no black/broken frame.
 
-## Perangkap
+## Pitfalls
 
-- Memakai B-roll stok generik yang sama di semua video — konten terasa
-  template dan berisiko dinilai tidak orisinal (lihat
+- Using the same generic stock B-roll in every video — content feels
+  templated and risks being judged unoriginal (see
   `../../../references/policies.md` §1).
 
-## Versi yang berjalan
+## Working versions
 
-- ffmpeg 8.1.2 [teruji] — perintah takeover di atas (input sintetis,
-  4 Des 2026). Resep cutaway `xfade` teruji di `transitions.md` (audit §3.4).
-- Remotion 4.0.548 [dari-repo] — contoh `<Img>` + `isInRange` di atas belum
-  di-render ulang di refactor ini [perlu-verifikasi].
+- ffmpeg 8.1.2 [tested] — takeover command above (synthetic input,
+  4 Dec 2026). Cutaway `xfade` recipe tested in `transitions.md` (audit §3.4).
+- Remotion 4.0.548 [from-repo] — the `<Img>` + `isInRange` example above has not
+  been re-rendered in this refactor [needs-verification].
 
-## Referensi
+## References
 
-- Induk: `../SKILL.md` §2 (prinsip), §3 (matriks keputusan).
-- Transisi penyambung: `../../clip-production/transitions.md` §1 (`xfade`).
-- Resep pemakaian: `../recipes/fakta-listicle.md`, `../recipes/podcast-talking-head.md`.
-- Referensi video: Ref 1, Ref 2, Ref 3 (`../SKILL.md` §9).
+- Parent: `../SKILL.md` §2 (principles), §3 (decision matrix).
+- Joining transitions: `../../clip-production/transitions.md` §1 (`xfade`).
+- Usage recipes: `../recipes/fakta-listicle.md`, `../recipes/podcast-talking-head.md`.
+- Video references: Ref 1, Ref 2, Ref 3 (`../SKILL.md` §9).

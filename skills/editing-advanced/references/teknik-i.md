@@ -1,104 +1,103 @@
-# (i) Matchcut split screen — gerakan menyambung melintasi split
+# (i) Matchcut split screen — motion continues across the split
 
-> Induk: [`../SKILL.md`](../SKILL.md) (prinsip, matriks keputusan, indeks).
-> Label fakta: `[teruji]` = dijalankan/diukur sendiri; `[dari-repo]` = klaim
-> lama, belum diuji ulang; `[perlu-verifikasi]` = belum bisa dipastikan.
+> Parent: [`../SKILL.md`](../SKILL.md) (principles, decision matrix, index).
+> Fact labels: `[tested]` = run/measured firsthand; `[from-repo]` = old claim,
+> not retested; `[needs-verification]` = not yet confirmable.
 
-## Tujuan
+## Purpose
 
-Dua adegan berbeda ditampilkan berdampingan (split screen), dan
-GERAKAN yang sama berlanjut dari satu sisi ke sisi lain — seolah-olah satu
-gerakan yang sama terjadi di dua dunia.
+Two different scenes are shown side by side (split screen), and the
+same MOTION continues from one side to the other — as if one
+motion were happening in two worlds.
 
-## Kapan dipakai
+## When to use
 
-Perbandingan (dulu vs sekarang, dua orang, dua tempat), atau
-transisi antar adegan yang temanya berhubungan.
+Comparisons (before vs now, two people, two places), or
+transitions between thematically related scenes.
 
-## Kapan TIDAK dipakai
+## When NOT to use
 
-- Gerakan kedua klip TIDAK selaras (arah/kecepatan beda) — matchcut gagal
-  dan terlihat seperti dua video tempel acak. Kalau gerakannya tidak
-  selaras, JANGAN dipaksakan: ganti whip pan atau hard cut
+- The two clips' motions are NOT aligned (different direction/speed) — the matchcut fails
+  and looks like two randomly pasted videos. If the motions are not
+  aligned, do NOT force it: use a whip pan or hard cut instead
   (`../SKILL.md` §7).
-- Split menutupi caption atau wajah — tiap sisi hanya setengah lebar frame.
+- The split covers captions or faces — each side is only half the frame width.
 
-## Input yang dibutuhkan
+## Required input
 
-- Dua klip dengan gerakan searah di titik potong (pilih momennya dulu —
-  gerakan menyambung adalah soal PEMILIHAN momen, bukan filter).
+- Two clips with same-direction motion at the cut point (choose the moment first —
+  continuing motion is about moment SELECTION, not filters).
 
-## Langkah
+## Steps
 
-### APA
+### WHAT
 
-Dua adegan berbeda ditampilkan berdampingan (split screen), dan
-GERAKAN yang sama berlanjut dari satu sisi ke sisi lain — seolah-olah satu
-gerakan yang sama terjadi di dua dunia.
+Two different scenes are shown side by side (split screen), and the
+same MOTION continues from one side to the other — as if one
+motion were happening in two worlds.
 
-### CONTOH (dari video referensi)
+### EXAMPLE (from a reference video)
 
-Ref 4 (Gaku Lange): contoh iklan Nike — tendangan bola (sepak
-bola) menyambung menjadi lompatan (basket), gerakan berlanjut melintasi garis
-split.
+Ref 4 (Gaku Lange): a Nike ad example — a ball kick (soccer)
+continues into a jump (basketball), the motion carrying across the split
+line.
 
 ### Remotion
 
-Dua `<Video>`/`<Img>` berdampingan (`display: flex`), garis
-pembatas dianimasikan; kunci = timing gerakan di kedua klip harus SELARAS —
-pilih momen yang gerakannya mirip. [dari-repo]
+Two `<Video>`/`<Img>` side by side (`display: flex`), divider line
+animated; the key = motion timing in both clips must be ALIGNED —
+choose moments with similar motion. [from-repo]
 
 ### ffmpeg
 
-`hstack` dua klip yang masing-masing di-scale setengah lebar.
-Gerakan menyambung = soal PEMILIHAN momen (dua klip harus punya gerakan
-searah di titik potong). Tidak ada filter yang bisa "memperbaiki" gerakan
-yang tidak selaras.
+`hstack` two clips, each scaled to half width.
+Continuing motion = a matter of moment SELECTION (both clips must have
+same-direction motion at the cut point). No filter can "fix" motion
+that is not aligned.
 
-Status resep: [teruji] — perintah di bawah dijalankan 4 Des 2026 pada input
-sintetis (dua testsrc 270x480, ffmpeg 8.1.2, di-scale ke 135x480 per sisi);
-render sukses. Keselarasan gerakan pada footage nyata [perlu-verifikasi]
-(soal pemilihan momen, bukan filter).
+Recipe status: [tested] — the command below was run on 4 Dec 2026 on synthetic
+input (two testsrc 270x480, ffmpeg 8.1.2, scaled to 135x480 per side);
+render succeeded. Motion alignment on real footage [needs-verification]
+(a matter of moment selection, not filters).
 
 ```bash
 ffmpeg -i clipA.mp4 -i clipB.mp4 -filter_complex "[0:v]scale=540:1920[left];[1:v]scale=540:1920[right];[left][right]hstack=inputs=2[v]" -map "[v]" -c:a aac out.mp4
 ```
 
-## Biaya / efort
+## Cost / effort
 
-- Sedang — pekerjaan utamanya adalah MENCARI dua momen dengan gerakan
-  selaras (menonton + menandai), bukan filternya.
-- Tinggi bila gerakan tidak selaras dan tetap dipaksakan (hasilnya tetap
-  jelek — jangan).
+- Medium — the main work is FINDING two moments with aligned
+  motion (watching + marking), not the filter.
+- High if the motion is misaligned and still forced (the result stays
+  bad — do not).
 
-## Risiko visual
+## Visual risks
 
-- Gerakan tidak selaras → penonton merasakan "patahan" di garis split.
-- Dua audio bersamaan → berisik; pilih SATU audio (biasanya klip yang
-  gerakannya "mendarat") atau mute salah satunya.
-- Garis split di tengah memotong wajah/subjek — atur crop tiap sisi supaya
-  subjek tidak terpotong garis.
+- Misaligned motion → viewers feel a "break" at the split line.
+- Two audios at once → noisy; pick ONE audio (usually the clip whose
+  motion "lands") or mute one of them.
+- A center split line cuts through faces/subjects — adjust each side's crop so
+  the subject is not cut by the line.
 
-## Output & kriteria lulus
+## Output & pass criteria
 
-- Gerakan terlihat menyambung melintasi garis split saat ditonton normal
-  (cek di kecepatan normal, bukan frame-by-frame saja).
-- Tidak ada subjek yang terpotong garis split; audio tunggal dan jelas.
+- Motion visibly continues across the split line at normal playback
+  (check at normal speed, not frame-by-frame only).
+- No subject cut by the split line; single, clear audio.
 
-## Perangkap
+## Pitfalls
 
-- Mengira ada filter yang bisa "memperbaiki" gerakan tidak selaras — tidak
-  ada.
+- Assuming a filter can "fix" misaligned motion — none can.
 
-## Versi yang berjalan
+## Working versions
 
-- ffmpeg 8.1.2 [teruji] — perintah `hstack` di atas (input sintetis,
-  4 Des 2026).
-- Remotion 4.0.548 [dari-repo] — contoh dua `<Video>` berdampingan di atas
-  belum di-render ulang di refactor ini [perlu-verifikasi].
+- ffmpeg 8.1.2 [tested] — the `hstack` command above (synthetic input,
+  4 Dec 2026).
+- Remotion 4.0.548 [from-repo] — the two-`<Video>` side-by-side example above
+  has not been re-rendered in this refactor [needs-verification].
 
-## Referensi
+## References
 
-- Induk: `../SKILL.md` §2 (prinsip), §3 (matriks keputusan), §7 (batasan
-  matchcut).
-- Referensi video: Ref 4 (`../SKILL.md` §9).
+- Parent: `../SKILL.md` §2 (principles), §3 (decision matrix), §7 (matchcut
+  limits).
+- Reference video: Ref 4 (`../SKILL.md` §9).

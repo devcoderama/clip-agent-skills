@@ -1,7 +1,7 @@
-# Aturan Campaign konten.com — Teh Pucuk, Miranda, King Cello (§3–§5)
+# konten.com Campaign Rules — Teh Pucuk, Miranda, King Cello (§3–§5)
 
-> Dipecah dari `campaign-rules.md` (12 Des 2026, file induk kepanjangan).
-> Isi tidak diubah; nomor § sama seperti di file induk.
+> Split from `campaign-rules.md` (12 Dec 2026, parent file too long).
+> Content unchanged; § numbers same as in the parent file.
 
 ## 3. Teh Pucuk Harum Lychee Bliss (Clipping)
 
@@ -17,45 +17,45 @@ max_views_per_video: 1000000
 brief_dibaca_penuh: 2026-12-05
 ```
 
-### 3.1 Wajib
+### 3.1 Required
 
-- **Narasi wajib** (satu-satunya narasi): "BARU! Teh Pucuk Harum hadir
-  dengan sensasi rasa Lychee. Sudah rilis di Jabodetabek!" + 2 poin (rasa
-  Lychee baru + rilis di Jabodetabek).
+- **Mandatory narration** (the only narration): "BARU! Teh Pucuk Harum hadir
+  dengan sensasi rasa Lychee. Sudah rilis di Jabodetabek!" + 2 points (new
+  Lychee flavor + released in Jabodetabek).
 - **Big idea:** "Pucuk Tehnya, Asli Lychee-nya!"
-- **CTA akhir PERSIS:** "Cobain rasa baru Teh Pucuk Harum Lychee, udah
+- **EXACT closing CTA:** "Cobain rasa baru Teh Pucuk Harum Lychee, udah
   rilis di Jabodetabek!"
-- Sebut nama produk **"Teh Pucuk Harum Lychee (Lychee Bliss)"**.
-- **Tanpa hashtag.**
-- Gaya: pengalaman pertama / reaksi natural.
-- Durasi: ~35 detik (kolom durasi di sistem KOSONG — 35 dtk dipakai
-  produksi).
+- Say the product name **"Teh Pucuk Harum Lychee (Lychee Bliss)"**.
+- **No hashtags.**
+- Style: first experience / natural reaction.
+- Duration: ~35 seconds (duration column in the system EMPTY — 35 sec used in
+  production).
 
-### 3.2 Materi
+### 3.2 Source material
 
-7 klip TikTok (opsional, tanpa Drive): @anakmamii_7, @ninoniagaragara,
+7 TikTok clips (optional, no Drive): @anakmamii_7, @ninoniagaragara,
 @adityadarmawan33, @icapetamburan, @olohomorra, @jehanditanita,
-@jovanputra3. Detail: `references/teh-pucuk-brief.md`.
+@jovanputra3. Details: `references/teh-pucuk-brief.md`.
 
-### 3.3 Dilarang
+### 3.3 Prohibited
 
-- **AI DILARANG** — footage + audio asli saja (text overlay boleh).
-- Kompetitor, testimoni palsu, klaim ketersediaan di luar Jabodetabek,
-  janji promo/harga, klaim rasa berlebihan, SARA/politik/seksual, bot/iklan.
-- **Segmen terlarang:** anakmamii_7 t=27–31 ("Bandung");
-  ninoniagaragara t=29,4–46,2 (kertas "Bioskop Mini 7.000/jam Gratis Teh
+- **AI PROHIBITED** — original footage + audio only (text overlay allowed).
+- Competitors, fake testimonials, availability claims outside Jabodetabek,
+  promo/price promises, excessive flavor claims, SARA/politics/sexual content, bots/ads.
+- **Prohibited segments:** anakmamii_7 t=27–31 ("Bandung");
+  ninoniagaragara t=29,4–46,2 (paper "Bioskop Mini 7.000/jam Gratis Teh
   Pucuk Leci"); adityadarmawan33 t=37–41,6 ("gratis om").
 
-### 3.4 Status klip `[teruji]`
+### 3.4 Clip status `[tested]`
 
-- Clip 1 (tkt-VjQPsys): **Approved 8 Des 2026** — 32.317 views konten.com, payout **Rp206.828**.
-- Clip 2 (2tTX7Bh6Eow): **Approved 8 Des 2026** — 2.402 views konten.com, payout **Rp7.686**.
-- Clip 3 (RhaWX1iTv24): **Approved 8 Des 2026** — 27.230 views konten.com, payout **Rp174.272**.
-- Clip 4 (5CrYweANJhk, KlipLokal): tayang 7 Des 13:53, 9 views — 15 jam lewat tanpa nyentuh min 1.000 → **TIDAK di-submit** (aturan 15 jam §2.2); menunggu keputusan pemilik repo.
-- Clip 5 (lX8HUv6F-aQ, KlipIndo): tayang 8 Des ~07:45, submitted 8 Des 12:43, **Pending** — 1.166 views konten.com.
-- Clip 6 (0CfmQ149YdA, KlipLokal): tayang 8 Des ~07:48, 16 views — 15 jam lewat (22:48) tanpa nyentuh min 1.000 → **TIDAK di-submit** (aturan 15 jam §2.2); menunggu keputusan pemilik repo.
-- Clip 7 (rM1Blwj-l7c, KlipLokal): tayang 8 Des ~19:26 — **daur ulang resmi** (lihat §2.5: window KlipIndo + angle baru "Nonton Bioskop di Kosan"); belum di-submit, cek 15 jam 9 Des 10:30.
-- Stok momen segar **habis** (audit 8 Des 2026) — klip Teh Pucuk berikutnya harus daur ulang (§2.5) atau menunggu materi baru.
+- Clip 1 (tkt-VjQPsys): **Approved 8 Dec 2026** — 32.317 konten.com views, payout **Rp206.828**.
+- Clip 2 (2tTX7Bh6Eow): **Approved 8 Dec 2026** — 2.402 konten.com views, payout **Rp7.686**.
+- Clip 3 (RhaWX1iTv24): **Approved 8 Dec 2026** — 27.230 konten.com views, payout **Rp174.272**.
+- Clip 4 (5CrYweANJhk, KlipLokal): published 7 Dec 13:53, 9 views — 15 hours passed without touching min 1.000 → **NOT submitted** (15-hour rule §2.2); awaiting repo owner's decision.
+- Clip 5 (lX8HUv6F-aQ, KlipIndo): published 8 Dec ~07:45, submitted 8 Dec 12:43, **Pending** — 1.166 konten.com views.
+- Clip 6 (0CfmQ149YdA, KlipLokal): published 8 Dec ~07:48, 16 views — 15 hours passed (22:48) without touching min 1.000 → **NOT submitted** (15-hour rule §2.2); awaiting repo owner's decision.
+- Clip 7 (rM1Blwj-l7c, KlipLokal): published 8 Dec ~19:26 — **official recycle** (see §2.5: KlipIndo window + new angle "Nonton Bioskop di Kosan"); not yet submitted, 15-hour check 9 Dec 10:30.
+- Fresh-moment stock **exhausted** (audit 8 Dec 2026) — the next Teh Pucuk clip must be a recycle (§2.5) or wait for new source material.
 
 ## 4. MIRANDA HAIR COLOR — THANK YOU, MINDIE!
 
@@ -71,36 +71,36 @@ max_views_per_video: 200000
 brief_dibaca_penuh: 2026-12-06
 ```
 
-### 4.1 Wajib
+### 4.1 Required
 
-- **Angle: apresiasi untuk Mindie** — Miranda Color Corner di Blok M Hub
-  Jakarta, 25–29 Nov 2026 (5 hari). **BUKAN promo produk.**
-- **Opening WAJIB:** ucapkan terima kasih ke Mindie + sebut
+- **Angle: appreciation for Mindie** — Miranda Color Corner at Blok M Hub
+  Jakarta, 25–29 Nov 2026 (5 days). **NOT a product promo.**
+- **REQUIRED opening:** thank Mindie + say
   "Miranda Color Corner".
-- **Konten:** montase booth, free hair coloring, games, photostrip,
-  kebersamaan.
-- **Penutup WAJIB (apresiasi):** "Keseruan Miranda Color Corner kemarin
-  nggak akan sama tanpa kalian. Thank you, Mindie!" — TANPA yellow basket
-  / ajakan datang ke event.
-- **Angka (asli):** 4.500+ pengunjung, 250+ free hair coloring.
-- **Hashtag:** #MirandaColorCorner #LiterallyMi #MirandaHairColor
+- **Content:** booth montage, free hair coloring, games, photostrip,
+  togetherness.
+- **REQUIRED closing (appreciation):** "Keseruan Miranda Color Corner kemarin
+  nggak akan sama tanpa kalian. Thank you, Mindie!" — NO yellow basket
+  / invitation to come to the event.
+- **Numbers (original):** 4.500+ visitors, 250+ free hair coloring.
+- **Hashtags:** #MirandaColorCorner #LiterallyMi #MirandaHairColor
   #M1226C1KC.
-- Durasi: 20–120 detik (target produksi ~25–35 detik).
-- Gaya: hangat/positif.
+- Duration: 20–120 seconds (production target ~25–35 seconds).
+- Style: warm/positive.
 
-### 4.2 Materi
+### 4.2 Source material
 
-4 recap TikTok @mirandahaircare + 2 folder Drive. Detail:
+4 TikTok recaps @mirandahaircare + 2 Drive folders. Details:
 `references/miranda-brief.md`.
 
-### 4.3 Status klip `[teruji]`
+### 4.3 Clip status `[tested]`
 
-- Clip 1 (4vb_DuQaK1w): tayang + submitted 6 Des 19:06, **Pending** —
-  15 views (cek 8 Des 07:00), di bawah min 500.
-- Clip 2 (CVCgi1Ddvqc): tayang 7 Des 13:02, submitted 13:06,
-  **Pending** — 11 views (cek 8 Des 07:00). Verdict: **STUK** (tes
-  12 jam) — rotasi kembali ke Teh Pucuk (keputusan pemilik repo
-  7 Des 12:19).
+- Clip 1 (4vb_DuQaK1w): published + submitted 6 Dec 19:06, **Pending** —
+  15 views (checked 8 Dec 07:00), below min 500.
+- Clip 2 (CVCgi1Ddvqc): published 7 Dec 13:02, submitted 13:06,
+  **Pending** — 11 views (checked 8 Dec 07:00). Verdict: **STUK** (12-hour
+  test) — rotation back to Teh Pucuk (repo owner's decision
+  7 Dec 12:19).
 
 ## 5. KING CELLO — BAGI BAGI MODAL TRADING GRATIS!
 
@@ -116,44 +116,44 @@ max_views_per_video: 1000000
 brief_dibaca_penuh: 2026-12-08
 ```
 
-Brand: Onchain Collective. Judul halaman: "TRADING DAPET MODAL GRATIS
-DARI KING CELLO". Dibuat 10 Nov 2026; slot 50 orang, budget tersisa 75%
-(saat dibaca 8 Des 2026). Tanggal berakhir TIDAK TERCANTUM. Detail:
+Brand: Onchain Collective. Page title: "TRADING DAPET MODAL GRATIS
+DARI KING CELLO". Created 10 Nov 2026; 50-person slots, budget remaining 75%
+(when read 8 Dec 2026). End date NOT LISTED. Details:
 `references/king-cello-brief.md`.
 
-### 5.1 Wajib
+### 5.1 Required
 
-- **Narasi wajib (teks persis, harus sampai ke penonton):**
+- **Mandatory narration (exact text, must reach viewers):**
   1. "Trader ini mau kasih 50 orang modal gratis, bahkan sampai diajarin"
   2. "King cello trader dari umur 13 tahun hingga sekarang umur 20 tahun ingin membagikan ilmu nya secara gratis... bahkan sampe modalin 50 orang"
-- **Durasi minimal 30 detik.**
-- Video dari materi yang disiapkan; hook menarik di awal; caption sesuai
-  narasi; tag `@king_cellooo` dan `@onchain.collective` di Instagram.
-- CTA bebas, asal relevan dengan materi.
-- **Hashtag: TIDAK ADA** (kolom brief: "Tidak ada" — jangan jadikan
-  `#kingcello` hashtag wajib; baris itu sempat muncul sekali dari
-  template caption tersembunyi, bukan kolom hashtag).
+- **Minimum duration 30 seconds.**
+- Video from the prepared source material; engaging hook at the start; caption matching the
+  narration; tag `@king_cellooo` and `@onchain.collective` on Instagram.
+- CTA free, as long as relevant to the source material.
+- **Hashtags: NONE** (brief column: "Tidak ada" — do not make
+  `#kingcello` a mandatory hashtag; that line once appeared from a
+  hidden caption template, not the hashtag column).
 
-### 5.2 Materi
+### 5.2 Source material
 
 1. YouTube — "KEMANA ARAH BITCOIN KEDEPANYA ??":
    https://www.youtube.com/watch?v=pig_W33oyuE
 2. Google Drive — "Refrensi clipping":
    https://drive.google.com/drive/folders/1yMSKVM6YHkzkEkLcPV_RwknYzMUYbKyd?usp=sharing
 
-### 5.3 Dilarang
+### 5.3 Prohibited
 
-- Footage AI (disebut 2x di brief); footage dari creator lain selain
-  materi yang disiapkan; video asal-asalan / tidak jelas.
-- SARA, ujaran kebencian, kekerasan, pornografi, menjelekkan kompetitor.
-- Kecurangan views (bot/boost/ads) → akun bisa di-banned.
+- AI footage (stated 2x in the brief); footage from other creators besides
+  the prepared source material; sloppy / unclear video.
+- SARA, hate speech, violence, pornography, disparaging competitors.
+- View fraud (bots/boost/ads) → account may be banned.
 
-### 5.4 Status klip `[teruji]`
+### 5.4 Clip status `[tested]`
 
-- Clip 1 (b2xSq7cxxtM, KlipIndo): tayang 8 Des ~18:51, submitted
-  9 Des ~07:47, **Pending** — 1.079 views konten.com (nyentuh min 1.000
-  dalam 15 jam, batas ~09:51). Materi talking-head — lihat teknik
-  layout switching di `../clip-production/layouts.md` §6.
+- Clip 1 (b2xSq7cxxtM, KlipIndo): published 8 Dec ~18:51, submitted
+  9 Dec ~07:47, **Pending** — 1.079 konten.com views (touched min 1.000
+  within 15 hours, limit ~09:51). Talking-head source material — see layout
+  switching technique in `../clip-production/layouts.md` §6.
 
 ```yaml
 campaign: Monster Hunter Outlanders

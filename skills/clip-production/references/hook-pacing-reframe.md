@@ -1,48 +1,48 @@
-# Hook, Pacing & Reframe — Mesin §5.2 (v3)
+# Hook, Pacing & Reframe — §5.2 Engine (v3)
 
-> Detail Langkah 2/4/6 dari [`SKILL.md`](../SKILL.md): hook reorder,
-> hapus dead air, auto-punch, reframe/tracking, dan loop ending.
-> Ditulis 4 Des 2026 (Fase 2, §5.2).
+> Detail for Steps 2/4/6 from [`SKILL.md`](../SKILL.md): hook reorder,
+> dead-air removal, auto-punch, reframe/tracking, and loop ending.
+> Written 4 Dec 2026 (Phase 2, §5.2).
 >
-> Label fakta: `[teruji]` = dijalankan/diukur sendiri;
-> `[dari-repo]` = klaim lama, belum diuji ulang;
-> `[perlu-verifikasi]` = belum bisa dipastikan.
+> Fact labels: `[tested]` = run/measured ourselves;
+> `[from-repo]` = older claim, not re-tested;
+> `[needs-verification]` = not yet confirmable.
 
-## 1. Hook reorder — `scripts/hook_reorder.py` `[teruji]`
+## 1. Hook reorder — `scripts/hook_reorder.py` `[tested]`
 
-**Masalah (G2):** cold open / reorder hook hanya instruksi teks di
-v2; tidak ada eksekusi. Skrip ini memindahkan jendela hook ke detik
-0–3 (`[hook][awal-sampai-hook][sisa]`) via trim + filter `concat`
-satu pass (video+audio dipotong dengan rentang yang sama).
+**Problem (G2):** cold open / hook reorder was text-only instruction in
+v2; no execution. This script moves the hook window to seconds
+0–3 (`[hook][awal-sampai-hook][sisa]`) via trim + single-pass `concat`
+filter (video+audio cut with the same ranges).
 
-**Keputusan reorder:** reorder hanya bila hook mulai setelah 3 dtk
-DAN (bila ada skor) `hook_score` > skor pembuka. Jendela hook:
-eksplisit (`--hook-start/--hook-end`) atau otomatis dari `words.json`
-(jendela 3 dtk dengan kata terbanyak — proxy energi; skor hook
-semantik milik `score_hook.py` di `fyp-strategy`).
+**Reorder decision:** reorder only if the hook starts after 3 s AND
+(if scored) `hook_score` > opening score. Hook window: explicit
+(`--hook-start/--hook-end`) or automatic from `words.json` (3 s window
+with most words — energy proxy; semantic hook scoring belongs to
+`score_hook.py` in `fyp-strategy`).
 
-**Teks hook:** `--hook-text` + `--ass-out` menulis event ASS 0–3 dtk
-(style Hook via `make_ass.py`). Posisi teks hook — **[teruji] di klip
-nyata B1** (Speed GTA 6, render v3-split 1080x1920, ukur via selisih
-frame dengan/ tanpa ASS):
+**Hook text:** `--hook-text` + `--ass-out` write a 0–3 s ASS event
+(Hook style via `make_ass.py`). Hook text position — **[tested] on real
+clip B1** (Speed GTA 6, v3-split 1080x1920 render, measured via frame
+difference with/without ASS):
 
-| | Tepi atas teks (y) | Putusan |
+| | Text top edge (y) | Verdict |
 |---|---|---|
-| MarginV=200 (lama) | **213–283** | DI ATAS safe zone cross-post (y288) — SALAH, jangan kembalikan |
-| **MarginV=300 (kini)** | **313–383** | Di dalam safe zone y288–1248 ✓ |
-| Caption Default (cross-post) | 1170–1234 | ≤1248 ✓ |
+| MarginV=200 (old) | **213–283** | ABOVE cross-post safe zone (y288) — WRONG, never restore |
+| **MarginV=300 (current)** | **313–383** | Inside safe zone y288–1248 ✓ |
+| Default caption (cross-post) | 1170–1234 | ≤1248 ✓ |
 
-**Bukti uji `[teruji]`:**
+**Test evidence `[tested]`:**
 
-- Sintetis 12 dtk (segmen warna merah/hijau/biru): hook 8–11 dtk
-  pindah ke depan — frame t=1 biru, t=5 merah; durasi 12,00 dtk
-  tetap; selisih durasi video vs audio ≤1 frame.
-- Klip nyata B1 12 dtk (52 dtk sumber, 60fps): hook 8–11 dtk,
-  durasi 12,00 dtk tetap, A/V ≤1 frame.
-- **Perangkap:** concat-demuxer per segmen (re-encode lalu `-c copy`)
-  mengakumulasi priming AAC — 3 segmen memberi selisih A/V 0,046 dtk
-  (>1 frame). Perbaiki ke filter `concat` satu pass (encode sekali):
-  selisih ≤0,02 dtk. Jangan kembali ke concat-demuxer.
+- Synthetic 12 s (red/green/blue color segments): hook 8–11 s moved to
+  front — frame t=1 blue, t=5 red; duration stays 12,00 s; video vs
+  audio duration difference ≤1 frame.
+- Real clip B1 12 s (52 s source, 60fps): hook 8–11 s, duration stays
+  12,00 s, A/V ≤1 frame.
+- **Trap:** per-segment concat-demuxer (re-encode then `-c copy`)
+  accumulates AAC priming — 3 segments give 0,046 s A/V difference
+  (>1 frame). Fixed with single-pass `concat` filter (encode once):
+  difference ≤0,02 s. Never return to concat-demuxer.
 
 ```bash
 python3 scripts/hook_reorder.py --input clip.mp4 --moments moments.json \
@@ -50,117 +50,115 @@ python3 scripts/hook_reorder.py --input clip.mp4 --moments moments.json \
   --plan-out plan.json --hook-text "TEKS HOOK" --ass-out hook.ass
 ```
 
-## 2. Hapus dead air — `scripts/remove_deadair.py` `[teruji]`
+## 2. Dead-air removal — `scripts/remove_deadair.py` `[tested]`
 
-Deteksi diam via `silencedetect` (noise=-40dB, d=0,5 — resep
-`[teruji]` v2) + filler dari `words.json` ("eee", "anu", "um", "eh",
-"hmm"). Jeda dramatis dipertahankan via `--keep START:END` atau
-field `keep_ranges`/`dramatic_pauses` di `moments.json`. Potong
-dengan rantai `xfade` (video) + `acrossfade` (audio) — keduanya
-memendekkan total sama besar, syarat lulus **A/V sync ≤1 frame**.
+Silence detection via `silencedetect` (noise=-40dB, d=0,5 — v2
+`[tested]` recipe) + fillers from `words.json` ("eee", "anu", "um", "eh",
+"hmm"). Preserve dramatic pauses via `--keep START:END` or
+`keep_ranges`/`dramatic_pauses` fields in `moments.json`. Cut with an
+`xfade` (video) + `acrossfade` (audio) chain — both shorten the total
+equally; pass criterion **A/V sync ≤1 frame**.
 
-**Perangkap xfade — margin 1 frame [teruji]:** `offset` + `duration`
-TIDAK BOLEH melewati durasi *frame-rounded* segmen pertama. Durasi
-nominal (mis. 0,918 dtk) dibulatkan trim ke grid frame (55 frame
-@60fps = 0,9167 dtk); bila akhir transisi melewati durasi aktual
-walau <1 frame, `xfade` MEMBUANG segmen pertama. Teruji di B1 60fps
-(tanpa margin: video 7,03 dtk vs audio 10,09 dtk). Perbaikan:
-`offset` = total − durasi − 1/fps; acrossfade d = durasi + 1/fps.
-Perangkap yang sama dicatat di [`../transitions.md`](../transitions.md) §1.
+**xfade trap — 1-frame margin [tested]:** `offset` + `duration` must
+NOT exceed the first segment's *frame-rounded* duration. Nominal
+duration (e.g. 0,918 s) is rounded by trim to the frame grid (55 frames
+@60fps = 0,9167 s); if the transition end passes the actual duration
+even by <1 frame, `xfade` DROPS the first segment. Tested on B1 60fps
+(no margin: video 7,03 s vs audio 10,09 s). Fix: `offset` = total −
+duration − 1/fps; acrossfade d = duration + 1/fps. Same trap recorded
+in [`../transitions.md`](../transitions.md) §1.
 
-**Bukti uji `[teruji]`:**
+**Test evidence `[tested]`:**
 
-| Uji | Hasil |
+| Test | Result |
 |---|---|
-| Sintetis 10 dtk, diam 3–5 dtk | 1 potongan; 10,00 → 7,95 dtk (harapan 7,95); A/V 0,000 dtk |
-| Sintetis 60fps, segmen pertama 0,918 dtk (regresi bug B1) | A/V ≤1 frame |
-| Klip nyata B1 12 dtk, 60fps | 2 potongan (0,918–2,184 + 4,377–4,981); 12,00 → 10,07 dtk (harapan 10,06); **A/V 0,011 dtk** |
-| Jeda dramatis `--keep 3.0:5.0` | Tidak dipotong, durasi tetap 10,00 dtk |
-| Filler "eee" 4,0–4,6 dtk | 1 potongan; A/V ≤1 frame |
+| Synthetic 10 s, silence 3–5 s | 1 cut; 10,00 → 7,95 s (expected 7,95); A/V 0,000 s |
+| Synthetic 60fps, first segment 0,918 s (B1 bug regression) | A/V ≤1 frame |
+| Real clip B1 12 s, 60fps | 2 cuts (0,918–2,184 + 4,377–4,981); 12,00 → 10,07 s (expected 10,06); **A/V 0,011 s** |
+| Dramatic pause `--keep 3.0:5.0` | Not cut, duration stays 10,00 s |
+| Filler "eee" 4,0–4,6 s | 1 cut; A/V ≤1 frame |
 
 ```bash
 python3 scripts/remove_deadair.py --input clip.mp4 --out clip_tight.mp4 \
   --report-out report.json [--words words.json] [--keep 12.0:14.5]
 ```
 
-## 3. Auto-punch — `scripts/auto_punch.py` `[teruji]` (sintetis)
+## 3. Auto-punch — `scripts/auto_punch.py` `[tested]` (synthetic)
 
-Zoom punch-in / pattern interrupt pada kata penekanan: energi suara
-per kata (RMS WAV 16 kHz mono) + kata kunci Indonesia ("banget",
+Zoom punch-in / pattern interrupt on emphasis words: per-word voice
+energy (RMS WAV 16 kHz mono) + Indonesian keywords ("banget",
 "gila", "parah", "luar", "paling", "terbaik", "jangan", "wajib",
 "gratis", "rahasia", "pecah", "gokil", "sumpah", "wow", "hebat",
-"menang", "gol", "pertama", "terakhir"). Pemilihan punch: greedy
-dari energi tertinggi, **jarak minimal 5 dtk** (maks 1 gaya transisi
-per ±5 dtk — [`../transitions.md`](../transitions.md)).
+"menang", "gol", "pertama", "terakhir"). Punch selection: greedy from
+highest energy, **minimum spacing 5 s** (max 1 transition style per
+±5 s — [`../transitions.md`](../transitions.md)).
 
-**HANYA resep teruji:** zoom STATIS (crop 90% tengah + scale kembali
-— rekomendasi utama `transitions.md` §2; `zoompan d=1` masih
-`[perlu-verifikasi]` di footage nyata) + opsional flash `drawbox`
-0,15 dtk (§4). Shake TIDAK dipakai di sini (hanya via segmentasi §5,
-momen impact sangat pendek).
+**ONLY tested recipe:** STATIC zoom (center 90% crop + scale back —
+main recommendation `transitions.md` §2; `zoompan d=1` still
+`[needs-verification]` on real footage) + optional `drawbox` flash
+0,15 s (§4). Shake is NOT used here (only via §5 segmentation, very
+short impact moments).
 
-**Bukti uji `[teruji]` (sintetis 12 dtk):** 1 punch di 4,3 dtk (kata
-"GILA"/"banget"); durasi 12,00 → 12,00 dtk; frame di jendela punch
-ter-zoom (MAD vs sumber **28,47**), di luar jendela identik (MAD
-**0,10**) — rasio 276x.
+**Test evidence `[tested]` (synthetic 12 s):** 1 punch at 4,3 s (words
+"GILA"/"banget"); duration 12,00 → 12,00 s; frames in the punch window
+zoomed (MAD vs source **28,47**), outside identical (MAD **0,10**) —
+276x ratio.
 
-**Yang masih `[perlu-verifikasi]`:** punch di footage nyata
-(butuh `words.json` dari transkripsi Whisper klip nyata — belum
-dijalankan di Fase 2 ini karena RAM ketat; uji di Fase 3 dengan
-transkrip B1/A3).
+**Still `[needs-verification]`:** punch on real footage (needs
+`words.json` from Whisper transcription of a real clip — not run in
+this Phase 2 due to tight RAM; test in Phase 3 with B1/A3 transcripts).
 
 ```bash
 python3 scripts/auto_punch.py --input clip.mp4 --words words.json \
   --out clip_punch.mp4 --report-out punch.json [--flash]
 ```
 
-## 4. Reframe — `scripts/reframe.py` `[teruji]`
+## 4. Reframe — `scripts/reframe.py` `[tested]`
 
-Deteksi wajah YuNet (OpenCV `FaceDetectorYN`, model
-`face_detection_yunet_2023mar.onnx`, lisensi MIT, 227 KB — unduh
-sekali, TIDAK ada di repo):
+YuNet face detection (OpenCV `FaceDetectorYN`, model
+`face_detection_yunet_2023mar.onnx`, MIT license, 227 KB — download
+once, NOT in repo):
 
 ```bash
 curl -L -o face_detection_yunet_2023mar.onnx \
   https://github.com/opencv/opencv_zoo/raw/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx
 ```
 
-**Perangkap YuNet [teruji]:** di cv2 5.1.0, confidence ada di elemen
-TERAKHIR baris hasil (indeks 14), bukan `f[4]` — membaca `f[4]`
-memberi koordinat landmark (271,6 pada uji Lena), BUKAN skor.
-`reframe.py` membaca `row[-1]`.
+**YuNet trap [tested]:** in cv2 5.1.0, confidence is the LAST element
+of the result row (index 14), not `f[4]` — reading `f[4]` gives a
+landmark coordinate (271,6 on the Lena test), NOT a score.
+`reframe.py` reads `row[-1]`.
 
-**Tracking pembicara aktif:** sampel 1 fps → wajah utama (skor
-tertinggi, seri → luas terbesar) → haluskan EMA (alpha 0,35) →
-batasi kecepatan pan (maks 200 px/dtk di koordinat sumber) supaya
-crop tidak goyang. `vertical-crop` memakai track yang dihaluskan
-per segmen 2–3 dtk (median x per segmen — prosedur `layouts.md` §2.1).
+**Active-speaker tracking:** sample 1 fps → main face (highest score,
+tie → largest area) → EMA smoothing (alpha 0,35) → pan-speed limit
+(max 200 px/s in source coordinates) so the crop does not wobble.
+`vertical-crop` uses the smoothed track per 2–3 s segment (median x
+per segment — `layouts.md` §2.1 procedure).
 
-**Mode:** `vertical-crop` (tracked / `--crop-x` manual), `v3-split`
-(facecam = wajah terbesar di paruh bawah, posisi median),
-`blur-bg`, `pip`, `split-bagi-dua` (dua panel 1080x960, garis
-pemisah y=958). `split-bagi-dua` otomatis: 2 klaster wajah (kiri/
-kanan) → satu panel per pembicara; 1 wajah → atas close-up
-pembicara, bawah crop konteks/B-roll (aturan satu pembicara di
-`layouts.md` §3.1).
+**Modes:** `vertical-crop` (tracked / manual `--crop-x`), `v3-split`
+(facecam = largest face in the bottom half, median position),
+`blur-bg`, `pip`, `split-bagi-dua` (two 1080x960 panels, divider line
+y=958). Automatic `split-bagi-dua`: 2 face clusters (left/right) → one
+panel per speaker; 1 face → top speaker close-up, bottom context/B-roll
+crop (single-speaker rule in `layouts.md` §3.1).
 
-**Bukti uji `[teruji]`:**
+**Test evidence `[tested]`:**
 
-| Uji | Hasil |
+| Test | Result |
 |---|---|
-| Lena 512×512 (riset §4.4) | 1 wajah, skor 0,909, 0,09 dtk |
-| B1 Speed GTA 6, frame t=5 | Facecam kiri-bawah x=224 y=663 w=114 h=156 skor **0,937** (konsisten dengan fallback `layouts.md` §1.2 `crop=858:540:0:540`); wajah kedua (Kai, kanan) skor 0,912 |
-| A3 Robyn Grant — scan wajah tiap 1 dtk | Wajah di 60, 66–68, 285, 295, 315, 320, 330 dtk (skor 0,92–0,96); selingan B-roll tanpa wajah di antaranya |
-| **Split-bagi-dua A3 nyata, window 65–70 dtk** | Output 1080x1920, 5,00 dtk; 3/5 sampel berwajah; panel atas/bawah berbeda (mean luma beda >1); garis pemisah lebih gelap dari konten tetangga; wajah terdeteksi ulang di panel atas (skor >0,7) |
-| Sintetis: `blur-bg`, `split-bagi-dua` | 1080x1920; garis pemisah di atas sumber putih: strip y958–962 mean ~127 (hitam 50% di atas putih) |
+| Lena 512×512 (research §4.4) | 1 face, score 0,909, 0,09 s |
+| B1 Speed GTA 6, frame t=5 | Bottom-left facecam x=224 y=663 w=114 h=156 score **0,937** (consistent with `layouts.md` §1.2 fallback `crop=858:540:0:540`); second face (Kai, right) score 0,912 |
+| A3 Robyn Grant — face scan every 1 s | Faces at 60, 66–68, 285, 295, 315, 320, 330 s (scores 0,92–0,96); faceless B-roll inserts between |
+| **Real A3 split-bagi-dua, window 65–70 s** | Output 1080x1920, 5,00 s; 3/5 samples with faces; top/bottom panels differ (mean luma differs >1); divider line darker than neighboring content; face re-detected in top panel (score >0,7) |
+| Synthetic: `blur-bg`, `split-bagi-dua` | 1080x1920; divider line over white source: strip y958–962 mean ~127 (50% black over white) |
 
-**Status `split-bagi-dua` [draft — perlu uji klip podcast nyata]:**
-bukti di atas MENUTUP uji teknis di 1 klip podcast nyata (A3, 1
-pembicara — panel bawah = crop konteks, bukan pembicara kedua).
-Label `[draft]` TETAP sampai reviewer menyetujui — dan dua hal
-masih terbuka: (a) kasus 2 pembicara berdampingan belum teruji di
-footage nyata (tidak ada fixture podcast 2-orang; A1 belum
-diunduh); (b) penilaian "pembicara tampil penuh" oleh reviewer.
+**`split-bagi-dua` status [draft — needs a real podcast clip test]:**
+evidence above CLOSES the technical test on 1 real podcast clip (A3, 1
+speaker — bottom panel = context crop, not a second speaker).
+`[draft]` label STAYS until a reviewer approves — and two things remain
+open: (a) the 2-speakers-side-by-side case is untested on real footage
+(no 2-person podcast fixture; A1 not downloaded); (b) reviewer judgment
+of "speaker fully visible".
 
 ```bash
 python3 scripts/reframe.py --input clip.mp4 --mode v3-split --out v3.mp4
@@ -168,21 +166,20 @@ python3 scripts/reframe.py --input clip.mp4 --mode split-bagi-dua \
   --top-crop 1215:1080:366:0 --bot-crop 1215:1080:0:0 --out s2.mp4
 ```
 
-## 5. Loop ending — `scripts/loop_ending.py` `[teruji]`
+## 5. Loop ending — `scripts/loop_ending.py` `[tested]`
 
-Akhir menyambung ke awal (RESEARCH §3.1: "loop close" — frame akhir
-mengalir kembali ke frame awal agar platform me-replay).
+Ending connects to the start (RESEARCH §3.1: "loop close" — the last
+frame flows back into the first so the platform replays).
 
-- **Mode `crossfade` (default):** 0,5 dtk terakhir di-crossfade
-  (`xfade` + `acrossfade`) ke 0,5 dtk pertama. Durasi total TIDAK
-  berubah (minus 1 frame — margin keamanan, lihat §2). Bukti
-  `[teruji]` (sintetis 12 dtk): durasi 12,00 → 12,00 dtk; jarak
-  piksel frame-terakhir vs frame-pertama (MAD) **7,2 → 3,1**;
-  luma sambungan 124,0 (normal, tanpa frame hitam).
-- **Mode `closing-line`:** kartu penutup hitam + kalimat (drawtext)
-  1,5 dtk di akhir; durasi +1,5 dtk. Bukti `[teruji]` (sintetis
-  10 dtk): durasi 10,00 → 11,50 dtk; kartu terbaca (luma mean <60,
-  teks putih max >200).
+- **`crossfade` mode (default):** last 0,5 s crossfaded (`xfade` +
+  `acrossfade`) into the first 0,5 s. Total duration unchanged (minus
+  1 frame — safety margin, see §2). Evidence `[tested]` (synthetic
+  12 s): duration 12,00 → 12,00 s; last-vs-first frame pixel distance
+  (MAD) **7,2 → 3,1**; join luma 124,0 (normal, no black frame).
+- **`closing-line` mode:** black closing card + sentence (drawtext)
+  1,5 s at the end; duration +1,5 s. Evidence `[tested]` (synthetic
+  10 s): duration 10,00 → 11,50 s; card readable (mean luma <60,
+  white text max >200).
 
 ```bash
 python3 scripts/loop_ending.py --input clip.mp4 --mode crossfade --out loop.mp4
@@ -190,42 +187,41 @@ python3 scripts/loop_ending.py --input clip.mp4 --mode closing-line \
   --text "TONTON LAGI DARI AWAL" --out loop.mp4
 ```
 
-## 6. Aturan pacing, SFX, loop (riset 12 Des 2026)
+## 6. Pacing, SFX, loop rules (research 12 Dec 2026)
 
-Sintesis karyawan DeepSeek ditinjau kepala peneliti; angka vendor
-`[perlu-verifikasi]`, bukan ambang resmi YouTube. Durasi minimum
-campaign selalu menang — klip terasa panjang diatasi pacing lebih
-rapat, bukan memotong di bawah minimum.
+DeepSeek staff synthesis reviewed by the lead researcher; vendor numbers
+`[needs-verification]`, not official YouTube thresholds. Campaign minimum
+duration always wins — an over-long-feeling clip is fixed with tighter
+pacing, never by cutting below the minimum.
 
-| Kategori | Interval visual change | Cut total (25–30 dtk) |
+| Category | Visual-change interval | Total cuts (25–30 s) |
 |---|---|---|
-| Jualan/produk (Karomah, Milkow, Secret Clean) | 2–3 dtk | 8–12 |
-| Event keramaian (Miranda, Teh Pucuk) | 1,5–2 dtk | 12–18 |
-| Musik/religi (Nada Doaku) | ikut beat, 2–4 dtk | 6–10 |
-| Whop English (Ella/Mumford) | 2–3 dtk | 8–12 |
+| Sales/product (Karomah, Milkow, Secret Clean) | 2–3 s | 8–12 |
+| Crowd event (Miranda, Teh Pucuk) | 1,5–2 s | 12–18 |
+| Music/religious (Nada Doaku) | follow beat, 2–4 s | 6–10 |
+| Whop English (Ella/Mumford) | 2–3 s | 8–12 |
 
-- **Punch-in** 110–120%, maks 1x per 5–7 dtk, hanya di kata
-  klaim/emosi; jangan digabung whoosh di cut yang sama (dobel
-  stimulus). Di atas 125% terlihat digital-zoom norak di sumber
-  kompresi ganda.
-- **Whoosh/SFX** hanya di cut pergantian scene/topik, maks 3–4x
-  per klip 30 dtk, **12–18 dB di bawah dialog**. Whoosh sejajar
-  dialog menutupi kata pertama chunk berikut; whoosh di semua cut
-  terdengar template AI dan menggerus nilai tambah. Resep SFX:
+- **Punch-in** 110–120%, max 1x per 5–7 s, only on claim/emotion words;
+  never combine with a whoosh on the same cut (double stimulus). Above
+  125% looks like tacky digital zoom on double-compressed sources.
+- **Whoosh/SFX** only on scene/topic-change cuts, max 3–4x per 30 s
+  clip, **12–18 dB below dialog**. A whoosh aligned with dialog masks
+  the next chunk's first word; whoosh on every cut sounds like an AI
+  template and erodes added value. SFX recipes:
   [`transitions-sfx.md`](transitions-sfx.md).
-- **Dialog di speaker HP:** high-pass 80–100 Hz + kompresi 3:1
-  sebelum loudnorm -14 LUFS/TP ≤ -1,0. Master lebih keras dari
-  -14 LUFS sia-sia (YouTube normalisasi balik). Cek di speaker HP
-  sungguhan, bukan hanya headphone.
-- **Loop narasi:** tulis hook + penutup sebagai SATU kalimat yang
-  terbelah ending→opening (penonton tidak sadar restart), plus
-  visual match cut frame akhir≈awal. Target APV ≥100%; pola klip
-  Karomah 131,4% `[teruji]` data operasi. Teknik render loop: §5.
-- **Dead air:** potong semua jeda >0,5 dtk di konten jualan/
-  narasi (total jeda non-fungsional maks 1,5 dtk/klip 30 dtk).
-  Jeda dramatis sah hanya setelah klaim kuat, maks 1 dtk, visual
-  tetap bergerak. Musik/religi: jeda adalah ritme, potong hanya
-  filler verbal. Alat: §2 `remove_deadair.py`.
-- **Caption:** chunk 2–4 kata, kata kuning jatuh di kata bermuatan
-  (angka, nama produk, kata sifat), bukan kata fungsi. Gaya +
-  spesifikasi ASS: [`subtitle-styles.md`](subtitle-styles.md).
+- **Dialog on phone speakers:** high-pass 80–100 Hz + 3:1 compression
+  before loudnorm -14 LUFS/TP ≤ -1,0. Mastering louder than -14 LUFS is
+  wasted (YouTube normalizes back). Check on a real phone speaker, not
+  only headphones.
+- **Narrative loop:** write hook + closing as ONE sentence split
+  ending→opening (viewers do not notice the restart), plus a visual
+  match cut last frame≈first. Target APV ≥100%; Karomah clip pattern
+  131,4% `[tested]` operations data. Loop render technique: §5.
+- **Dead air:** cut every pause >0,5 s in sales/narration content
+  (total non-functional pauses max 1,5 s per 30 s clip). A dramatic
+  pause is legitimate only after a strong claim, max 1 s, visuals keep
+  moving. Music/religious: pauses are rhythm, cut only verbal fillers.
+  Tool: §2 `remove_deadair.py`.
+- **Captions:** 2–4 word chunks, yellow word lands on a loaded word
+  (number, product name, adjective), not a function word. Style + ASS
+  spec: [`subtitle-styles.md`](subtitle-styles.md).

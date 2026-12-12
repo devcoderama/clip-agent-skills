@@ -1,13 +1,13 @@
 import React from "react";
 import {interpolate, spring, useCurrentFrame, useVideoConfig} from "remotion";
 
-// (d) Overlay grafik — notifikasi, ikon, panah, pin, vinyl berputar.
-// Ikon digambar sebagai SVG inline (bukan emoji teks) supaya tampil sama
-// di render headless — drawtext/emoji berwarna tidak bisa diandalkan di
-// ffmpeg, dan emoji sistem bisa jadi kotak di Chromium headless.
-// Maks 1-2 overlay per scene; hilang setelah 1-2 detik (lihat teknik-d.md).
+// (d) Graphic overlay — notifications, icons, arrows, pins, spinning vinyl.
+// Icons drawn as inline SVG (not text emoji) so they render the same
+// headless — drawtext/color emoji are unreliable in ffmpeg, and system
+// emoji can become boxes in headless Chromium.
+// Max 1-2 overlays per scene; gone after 1-2 seconds (see teknik-d.md).
 //
-// Contoh pakai [teruji — render contoh 4 Des 2026, lihat laporan §5.3]:
+// Example usage [tested — sample render 4 Dec 2026, see report §5.3]:
 //   <OverlayGraphic kind="heart" x={820} y={420} label="+1.2K" />
 //   <OverlayGraphic kind="pin" x={140} y={700} label="Jakarta" />
 //   <OverlayGraphic kind="vinyl" x={390} y={800} size={300} spin />
@@ -70,21 +70,21 @@ const ICONS: Record<Exclude<OverlayKind, "vinyl">, React.FC<{size: number; color
 
 export const OverlayGraphic: React.FC<{
 	kind: OverlayKind;
-	/** Posisi kiri (px, frame 1080x1920). Default 840. */
+	/** Left position (px, 1080x1920 frame). Default 840. */
 	x?: number;
-	/** Posisi atas (px). Default 420. */
+	/** Top position (px). Default 420. */
 	y?: number;
-	/** Ukuran ikon (px). Default 120. */
+	/** Icon size (px). Default 120. */
 	size?: number;
-	/** Warna ikon. Default #FF3B30 (hati) / putih. */
+	/** Icon color. Default #FF3B30 (heart) / white. */
 	color?: string;
-	/** Label kecil di bawah ikon (mis. "+1.2K", "Jakarta"). */
+	/** Small label below the icon (e.g. "+1.2K", "Jakarta"). */
 	label?: string;
-	/** Vinyl: putar terus (rotate frame*2). Default false. */
+	/** Vinyl: keep spinning (rotate frame*2). Default false. */
 	spin?: boolean;
-	/** Goyang melayang sinus (naik-turun). Default true. */
+	/** Sine float sway (up-down). Default true. */
 	float?: boolean;
-	/** Durasi tampil (frame). Default 60 (2 dtk @30fps). */
+	/** Display duration (frames). Default 60 (2s @30fps). */
 	durationInFrames?: number;
 }> = ({
 	kind,

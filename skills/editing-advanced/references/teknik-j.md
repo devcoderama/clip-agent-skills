@@ -1,102 +1,102 @@
-# (j) Freeze frame — bekukan + overlay (rotoscope sederhana)
+# (j) Freeze frame — freeze + overlay (simple rotoscope)
 
-> Induk: [`../SKILL.md`](../SKILL.md) (prinsip, matriks keputusan, indeks).
-> Label fakta: `[teruji]` = dijalankan/diukur sendiri; `[dari-repo]` = klaim
-> lama, belum diuji ulang; `[perlu-verifikasi]` = belum bisa dipastikan.
+> Parent: [`../SKILL.md`](../SKILL.md) (principles, decision matrix, index).
+> Fact labels: `[tested]` = run/measured firsthand; `[from-repo]` = old claim,
+> not retested; `[needs-verification]` = not yet confirmable.
 
-## Tujuan
+## Purpose
 
-Bekukan SATU frame dari video, lalu overlay-kan frame beku itu di
-atas klip lain — membuat penonton berhenti dan menganalisis detail. Versi
-sederhana dari "freeze frame rotoscope".
+Freeze ONE frame from the video, then overlay that frozen frame on
+top of another clip — making viewers stop and analyze the detail. A simple
+version of "freeze frame rotoscope".
 
-## Kapan dipakai
+## When to use
 
-Momen yang harus dianalisis penonton (detail kecil, ekspresi,
-kesalahan, Easter egg), atau sebagai jeda dramatis sebelum punchline.
+A moment viewers must analyze (small detail, expression,
+mistake, Easter egg), or as a dramatic pause before the punchline.
 
-## Kapan TIDAK dipakai
+## When NOT to use
 
-- Dua klip TIDAK dari sudut yang sama persis — kalau sudutnya beda,
-  efeknya tidak terasa "beku", hanya seperti gambar tempel.
-- Freeze terlalu lama (>3 detik) tanpa panah/lingkaran penunjuk — penonton
-  mengira video macet (freeze = diam; diam >3 detik = scroll).
-- Freeze dipakai berulang kali dalam satu video — sekali per video sudah
-  cukup sebagai penanda "perhatikan ini".
+- The two clips are NOT from exactly the same angle — if angles differ,
+  the effect does not feel "frozen", just like a pasted image.
+- Freeze too long (>3 seconds) without a pointer arrow/circle — viewers
+  think the video froze (freeze = still; still >3 seconds = scroll).
+- Freeze used repeatedly in one video — once per video is enough
+  as a "pay attention to this" marker.
 
-## Input yang dibutuhkan
+## Required inputs
 
-- Frame yang akan dibekukan (nomor frame / timestamp momen kunci).
-- Klip kedua dari sudut yang sama persis (syarat Ref 4).
+- Frame to freeze (frame number / key-moment timestamp).
+- Second clip from exactly the same angle (Ref 4 requirement).
 
-## Langkah
+## Steps
 
-### APA
+### WHAT
 
-Bekukan SATU frame dari video, lalu overlay-kan frame beku itu di
-atas klip lain — membuat penonton berhenti dan menganalisis detail. Versi
-sederhana dari "freeze frame rotoscope".
+Freeze ONE frame from the video, then overlay that frozen frame on
+top of another clip — making viewers stop and analyze the detail. A simple
+version of "freeze frame rotoscope".
 
-### CONTOH (dari video referensi)
+### EXAMPLES (from reference videos)
 
-Ref 4 (Gaku Lange) — tren #1 "FREEZE FRAME ROTOSCOPE": bekukan
-satu frame, overlay di atas klip lain yang diambil dari sudut yang SAMA persis.
+Ref 4 (Gaku Lange) — #1 trend "FREEZE FRAME ROTOSCOPE": freeze
+one frame, overlay it on another clip shot from exactly the SAME angle.
 
 ### Remotion
 
-Frame beku = gambar hasil ekstrak (`ffmpeg select`), tampil
-sebagai `<Img>` dengan scale spring (0.9→1) + sedikit rotasi + `borderRadius`
-+ `boxShadow`, di atas video yang jalan. Tambahkan panah/lingkaran di atas
-frame beku untuk menunjuk detailnya. [dari-repo]
+Frozen frame = extracted image (`ffmpeg select`), shown
+as `<Img>` with spring scale (0.9→1) + slight rotation + `borderRadius`
++ `boxShadow`, over the playing video. Add an arrow/circle over the
+frozen frame to point at the detail. [from-repo]
 
 ### ffmpeg
 
-Ekstrak frame (`select='eq(n\,150)'`), lalu overlay di rentang
-waktu tertentu. Syarat Ref 4: kedua klip HARUS dari sudut yang sama persis —
-kalau sudutnya beda, efeknya tidak terasa "beku", hanya seperti gambar tempel.
+Extract the frame (`select='eq(n\,150)'`), then overlay over a specific
+time range. Ref 4 requirement: both clips MUST be from exactly the same angle —
+if angles differ, the effect does not feel "frozen", just like a pasted image.
 
-Status resep: [teruji] — kedua perintah di bawah dijalankan 4 Des 2026 pada
-input sintetis (testsrc 270x480, ffmpeg 8.1.2); ekstrak frame + overlay
-`between(t,1,2)` render sukses.
+Recipe status: [tested] — both commands below were run 4 Dec 2026 on
+synthetic input (testsrc 270x480, ffmpeg 8.1.2); frame extraction + overlay
+`between(t,1,2)` rendered successfully.
 
 ```bash
 ffmpeg -i in.mp4 -vf "select='eq(n\,150)'" -frames:v 1 freeze.jpg
 ffmpeg -i clip2.mp4 -i freeze.jpg -filter_complex "[1:v]scale=864:1536[fr];[0:v][fr]overlay=(W-w)/2:(H-h)/2:enable='between(t,2,5)'[v]" -map "[v]" -c:a copy out.mp4
 ```
 
-## Biaya / efort
+## Cost / effort
 
-- Rendah — ekstrak 1 frame + 1 overlay. Syarat sudut sama adalah yang
-  mahal (butuh footage yang memang diambil dari sudut sama).
+- Low — extract 1 frame + 1 overlay. The same-angle requirement is the
+  expensive part (needs footage actually shot from the same angle).
 
-## Risiko visual
+## Visual risks
 
-- Sudut beda → terlihat seperti gambar tempel, bukan "beku".
-- Frame beku terlalu kecil di layar → detail yang ditunjuk tidak terbaca;
-  skala freeze 864x1536 (80% lebar frame) adalah titik awal.
-- Freeze tanpa penunjuk (panah/lingkaran) → penonton tidak tahu detail mana
-  yang harus dilihat.
+- Different angle → looks like a pasted image, not "frozen".
+- Frozen frame too small on screen → the pointed detail is unreadable;
+  freeze scale 864x1536 (80% of frame width) is the starting point.
+- Freeze without a pointer (arrow/circle) → viewers do not know which detail
+  to look at.
 
-## Output & kriteria lulus
+## Output & pass criteria
 
-- Frame beku tampil 1–3 detik dengan panah/lingkaran menunjuk detailnya.
-- Penonton bisa mengenali bahwa ini frame beku dari klip yang sama (sudut
-  sama persis).
+- Frozen frame shown 1–3 seconds with an arrow/circle pointing at its detail.
+- Viewers can recognize this is a frozen frame from the same clip (exactly
+  the same angle).
 
-## Perangkap
+## Pitfalls
 
-- Memakai freeze frame sebagai pengganti rotoscope penuh — ini versi
-  SEDERHANA; masking objek frame-by-frame tetap butuh After Effects
+- Using freeze frame as a substitute for full rotoscope — this is the
+  SIMPLE version; frame-by-frame object masking still needs After Effects
   (`../SKILL.md` §7).
 
-## Versi yang berjalan
+## Working versions
 
-- ffmpeg 8.1.2 [teruji] — kedua perintah di atas (input sintetis,
-  4 Des 2026).
-- Remotion 4.0.548 [teruji] — komponen `FreezeFrame.tsx` ter-render contoh 4 Des 2026 (demo 540p, frame diperiksa; panah + caption terbaca).
+- ffmpeg 8.1.2 [tested] — both commands above (synthetic input,
+  4 Dec 2026).
+- Remotion 4.0.548 [tested] — `FreezeFrame.tsx` component rendered as an example 4 Dec 2026 (540p demo, frame checked; arrow + caption readable).
 
-## Referensi
+## References
 
-- Induk: `../SKILL.md` §2 (prinsip), §3 (matriks keputusan), §7 (batasan
-  rotoscope).
-- Referensi video: Ref 4 (`../SKILL.md` §9).
+- Parent: `../SKILL.md` §2 (principles), §3 (decision matrix), §7 (rotoscope
+  limits).
+- Video reference: Ref 4 (`../SKILL.md` §9).

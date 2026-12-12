@@ -1,119 +1,119 @@
-# Template Remotion — Shorts Listicle Fakta Unik
+# Remotion Template — Fakta Unik Listicle Shorts
 
-Template proyek Remotion yang bisa di-clone untuk YouTube Shorts listicle
-("7...") berbahasa Indonesia. Bagian dari skill `remotion-shorts`
-(`../SKILL.md` — baca dulu sebelum memakai template ini).
+A cloneable Remotion project template for Indonesian-language listicle
+("7...") YouTube Shorts. Part of the `remotion-shorts` skill
+(`../SKILL.md` — read it before using this template).
 
-- Komposisi: **1080x1920, 30fps**, alur hook → kartu intro fakta → fakta → CTA
-- Karaoke word-level (maks 5 kata/chunk), progress bar, kartu intro 0,7 detik
-- Komposisi v3.0.0 (§5.6, semua terdaftar di `src/Root.tsx`): `FactsShort`
-  (573f), `QuoteShort` (300f), `RankingShort` (480f, 3 item), `StoryShort`
-  (510f, 3 babak), `ReactionOverlay` (300f) — props/JSON contoh di
-  `src/data/formats.ts`; render uji: `npx remotion render src/index.ts
-  <Komposisi> out/test-540.mp4 --scale=0.5 --concurrency=1` [teruji]
-- Versi tool: Remotion **4.0.548**, Node 24.x, npm 10.9.4, ffmpeg 8.1.2
-  (`last_verified: 2026-12-03`, `expires: 2027-03-04`) [dari-repo]
+- Composition: **1080x1920, 30fps**, hook → fact intro card → facts → CTA flow
+- Word-level karaoke (max 5 words/chunk), progress bar, 0,7-second intro cards
+- v3.0.0 compositions (§5.6, all registered in `src/Root.tsx`): `FactsShort`
+  (573f), `QuoteShort` (300f), `RankingShort` (480f, 3 items), `StoryShort`
+  (510f, 3 acts), `ReactionOverlay` (300f) — example props/JSON in
+  `src/data/formats.ts`; test render: `npx remotion render src/index.ts
+  <Komposisi> out/test-540.mp4 --scale=0.5 --concurrency=1` [tested]
+- Tool versions: Remotion **4.0.548**, Node 24.x, npm 10.9.4, ffmpeg 8.1.2
+  (`last_verified: 2026-12-03`, `expires: 2027-03-04`) [from-repo]
 
-## Cara pakai
+## How to use
 
 ```bash
-# [dari-repo] — install lalu render uji resolusi rendah (cepat, ~3 detik video)
+# [from-repo] — install, then render a low-res test (fast, ~3 seconds of video)
 npm install
 npm run test-render
 # Bila lolos, render penuh:
 npm run build
 ```
 
-Hasil uji ada di `out/`. Render penuh bisa lama (contoh lapangan: ~1256 frame,
-~11 menit, concurrency 2) [dari-repo] — jalankan detached (nohup) dengan log
-persisten bila mesin bisa restart di tengah jalan.
+Test output is in `out/`. A full render can take long (field example: ~1256 frames,
+~11 minutes, concurrency 2) [from-repo] — run it detached (nohup) with a persistent
+log if the machine may restart mid-run.
 
-## Cara uji render (bila `npm install` / render gagal)
+## How to test the render (if `npm install` / render fails)
 
-1. Pastikan Node 24.x + npm 10.9.4 (`node --version`, `npm --version`).
-2. `npm install` butuh akses ke registry npm — bila jaringanmu memblokir
-   registry, install tidak bisa lanjut; laporkan apa adanya, jangan klaim
-   template ter-render.
-3. Render pertama mengunduh browser headless (Playwright Chromium) secara
-   otomatis — butuh akses jaringan ke CDN browser Remotion. Bila unduhan
-   gagal, jalankan `npx remotion browser download` manual lalu ulangi render.
-4. Verifikasi hasil dengan `ffprobe` (durasi, 1080x1920, 30fps, H.264 + AAC)
-   dan cek frame kunci (lihat `../SKILL.md` §5.8).
+1. Confirm Node 24.x + npm 10.9.4 (`node --version`, `npm --version`).
+2. `npm install` needs access to the npm registry — if your network blocks the
+   registry, the install cannot proceed; report it as-is, do not claim the
+   template rendered.
+3. The first render downloads a headless browser (Playwright Chromium)
+   automatically — it needs network access to the Remotion browser CDN. If the download
+   fails, run `npx remotion browser download` manually, then retry the render.
+4. Verify the output with `ffprobe` (duration, 1080x1920, 30fps, H.264 + AAC)
+   and check key frames (see `../SKILL.md` §5.8).
 
-## Isi template
+## Template contents
 
-| File | Isi |
+| File | Contents |
 |---|---|
-| `src/index.ts` | Entry point Remotion |
-| `src/Root.tsx` | `RemotionRoot` + komposisi `FactsShort` |
-| `src/compositions/FactsShort.tsx` | Alur hook → fakta → CTA + transisi slide 0,3 dtk |
-| `src/compositions/QuoteShort.tsx` | Kutipan + kata kunci + penulis + sumber (300f) |
-| `src/compositions/RankingShort.tsx` | Ranking top-N, #N → #1 + CTA (480f, 3 item) |
-| `src/compositions/StoryShort.tsx` | Cerita 3 babak + karaoke narasi (510f) |
-| `src/compositions/ReactionOverlay.tsx` | Reaksi berkomentar di atas klip sumber (300f) |
-| `src/data/formats.ts` | Props/JSON contoh keempat komposisi §5.6 |
-| `src/components/Karaoke.tsx` | Caption kata-per-kata (chunk ≤5 kata) |
-| `src/components/ProgressBar.tsx` | Progress bar gradien + thumb |
-| `src/components/IntroCard.tsx` | Kartu intro per fakta (0,7 detik) |
-| `src/components/FactCard.tsx` | Kartu fakta: pill, overlay angka besar, Ken Burns |
-| `src/data/script.ts` | Naskah contoh + data fakta (ganti dengan naskahmu) |
-| `src/data/words.json` | Contoh timing kata (hasilkan yang asli via `../scripts/sync_words.py`) |
+| `src/index.ts` | Remotion entry point |
+| `src/Root.tsx` | `RemotionRoot` + `FactsShort` composition |
+| `src/compositions/FactsShort.tsx` | Hook → facts → CTA flow + 0,3 sec slide transitions |
+| `src/compositions/QuoteShort.tsx` | Quote + keyword + author + source (300f) |
+| `src/compositions/RankingShort.tsx` | Top-N ranking, #N → #1 + CTA (480f, 3 items) |
+| `src/compositions/StoryShort.tsx` | 3-act story + narration karaoke (510f) |
+| `src/compositions/ReactionOverlay.tsx` | Commented reaction over a source clip (300f) |
+| `src/data/formats.ts` | Example props/JSON for the four §5.6 compositions |
+| `src/components/Karaoke.tsx` | Word-by-word captions (chunks ≤5 words) |
+| `src/components/ProgressBar.tsx` | Gradient progress bar + thumb |
+| `src/components/IntroCard.tsx` | Per-fact intro card (0,7 seconds) |
+| `src/components/FactCard.tsx` | Fact card: pill, big-number overlay, Ken Burns |
+| `src/data/script.ts` | Example script + fact data (replace with your script) |
+| `src/data/words.json` | Example word timings (generate real ones via `../scripts/sync_words.py`) |
 
-## Yang harus diganti sebelum dipakai produksi
+## What must be replaced before production use
 
-1. **Naskah + data fakta** di `src/data/script.ts` — ganti contoh dengan
-   naskah finalmu (ikuti rumus naskah di `../SKILL.md` §5.1).
-2. **Timing kata asli** — hasilkan `words.json` dari audio TTS-mu dengan
-   `../scripts/sync_words.py` (resample 16 kHz dulu), lalu ganti
+1. **Script + fact data** in `src/data/script.ts` — replace the example with
+   your final script (follow the script formula in `../SKILL.md` §5.1).
+2. **Real word timings** — generate `words.json` from your TTS audio with
+   `../scripts/sync_words.py` (resample to 16 kHz first), then replace
    `src/data/words.json`.
-3. **Gambar latar** — template memakai gradien warna sebagai placeholder.
-   Ganti dengan **foto asli berlisensi jelas** (satu gambar berbeda per
-   scene — aturan mutlak di `../SKILL.md` §5.3) dan catat sumber +
-   lisensinya di `sources.md`. Jangan memakai gambar AI / tanpa lisensi.
-4. **Audio narasi** — letakkan file audio TTS di `public/narasi.wav`, lalu
-   aktifkan komponen `<Audio>` yang sudah disiapkan (komentar) di
-   `FactsShort.tsx`. Sesuaikan `durationInFrames` dengan durasi audio
-   sebenarnya (`ffprobe`).
-5. **Font** — template memakai tumpukan font sistem
-   (`Montserrat, 'Arial Black', sans-serif`). Untuk Montserrat ExtraBold
-   asli: pasang file TTF lokal + `@font-face`, muat dengan `delayRender` /
-   `document.fonts.load` sebelum render (lihat `../SKILL.md` §5.6).
-6. **Nama channel / badge** — isi dari konfigurasi (`config.yaml`), bukan
-   hardcode nama channel asli di repo.
+3. **Background images** — the template uses color gradients as placeholders.
+   Replace them with **real, clearly licensed photos** (one different image per
+   scene — an absolute rule in `../SKILL.md` §5.3) and record the source +
+   license in `sources.md`. Do not use AI / unlicensed images.
+4. **Narration audio** — put the TTS audio file in `public/narasi.wav`, then
+   enable the prepared (commented) `<Audio>` component in
+   `FactsShort.tsx`. Adjust `durationInFrames` to the actual audio
+   duration (`ffprobe`).
+5. **Font** — the template uses a system font stack
+   (`Montserrat, 'Arial Black', sans-serif`). For real Montserrat ExtraBold:
+   install a local TTF file + `@font-face`, load it with `delayRender` /
+   `document.fonts.load` before rendering (see `../SKILL.md` §5.6).
+6. **Channel name / badge** — fill from configuration (`config.yaml`), do not
+   hardcode the real channel name in the repo.
 
-## Music bed + ducking (opsional)
+## Music bed + ducking (optional)
 
-Hanya musik berlisensi aman (YouTube Audio Library, Pixabay, Mixkit,
-Freesound-CC0 — lihat `../references/music-bed.md`).
-Campur musik di bawah narasi (-18 s.d. -24 dB) dengan volume envelope —
-**JANGAN pakai `sidechaincompress`**: deteksi RMS-nya bereaksi lambat
-(sidechain 1 dtk yang di-delay hanya menurunkan dialog ~1,5 dB) [teruji].
-Pakai `../scripts/duck_music.py`:
+Only safely licensed music (YouTube Audio Library, Pixabay, Mixkit,
+Freesound-CC0 — see `../references/music-bed.md`).
+Mix music under the narration (-18 to -24 dB) with a volume envelope —
+**do NOT use `sidechaincompress`**: its RMS detection reacts slowly
+(a delayed 1 sec sidechain only lowers dialogue by ~1,5 dB) [tested].
+Use `../scripts/duck_music.py`:
 
 ```bash
-# [teruji] — musik -12 dB dasar, -12 dB lagi saat narasi bicara (total ~-24 dB)
+# [tested] — music -12 dB base, another -12 dB while narration speaks (total ~-24 dB)
 python3 ../scripts/duck_music.py --narration narasi.wav --music music.wav --output mix.wav
 ```
 
-Skrip mendeteksi segmen bicara (silencedetect), menurunkan musik dengan
-faktor tetap selama segmen itu, lalu mengukur ulang RMS musik di jendela
-bicara vs jeda (segmen 2 dtk → -11,5 dB dari target -12 dB) [teruji].
+The script detects speech segments (silencedetect), lowers the music by a
+fixed factor during those segments, then re-measures music RMS in speech
+vs pause windows (2 sec segments → -11,5 dB from the -12 dB target) [tested].
 
-Periksa level akhir dengan `volumedetect` / `loudnorm` sebelum render
-final. Target loudness kerja: -14 LUFS, true peak ≤ -1 dBTP
-`[perlu-verifikasi]` sebagai spek resmi (lihat
+Check final levels with `volumedetect` / `loudnorm` before the final
+render. Working loudness target: -14 LUFS, true peak ≤ -1 dBTP
+`[needs-verification]` as an official spec (see
 `../../references/platform-specs.md` §3).
 
-## Troubleshooting (generik)
+## Troubleshooting (generic)
 
-- **Render mati di tengah jalan:** jalankan detached (nohup) + log
-  persisten; render ulang bila terpotong [dari-repo].
-- **Font tidak termuat:** pastikan font siap sebelum render
-  (`delayRender` / `document.fonts.load`); jangan pakai `loadFont`
-  (tidak ada di Remotion 4.0.548) [dari-repo].
-- **TTS cloud gagal:** layanan cloud yang memakai WebSocket bisa gagal
-  bila jaringanmu memblokirnya — pakai TTS offline (Piper) sebagai
-  fallback [dari-repo].
-- **Lokasi tool/model:** simpan model TTS + file kerja di folder yang
-  dikonfigurasi di `config.yaml` (lihat `../../config.example.yaml`
-  bagian `paths` / `tts`) — jangan hardcode path absolut di kode.
+- **Render dies mid-run:** run detached (nohup) + persistent log;
+  re-render if cut off [from-repo].
+- **Font not loaded:** ensure the font is ready before rendering
+  (`delayRender` / `document.fonts.load`); do not use `loadFont`
+  (absent in Remotion 4.0.548) [from-repo].
+- **Cloud TTS fails:** cloud services using WebSocket can fail
+  if your network blocks them — use offline TTS (Piper) as a
+  fallback [from-repo].
+- **Tool/model locations:** store TTS models + working files in the folder
+  configured in `config.yaml` (see `../../config.example.yaml`,
+  `paths` / `tts` sections) — do not hardcode absolute paths in code.

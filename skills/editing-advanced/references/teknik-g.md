@@ -1,104 +1,104 @@
-# (g) Cutout + background ilustrasi
+# (g) Cutout + illustrated background
 
-> Induk: [`../SKILL.md`](../SKILL.md) (prinsip, matriks keputusan, indeks).
-> Label fakta: `[teruji]` = dijalankan/diukur sendiri; `[dari-repo]` = klaim
-> lama, belum diuji ulang; `[perlu-verifikasi]` = belum bisa dipastikan.
+> Parent: [`../SKILL.md`](../SKILL.md) (principles, decision matrix, index).
+> Fact labels: `[tested]` = run/measured ourselves; `[from-repo]` = old claim,
+> not re-tested; `[needs-verification]` = not yet confirmable.
 
-## Tujuan
+## Purpose
 
-Subjek dipotong dari background aslinya (cutout/rotoscope), lalu
-diletakkan di atas background ilustrasi yang BERGANTI mengikuti kata yang
-diucapkan (hutan, gunung, kota, tekstur).
+The subject is cut out from its original background (cutout/rotoscope), then
+placed over an illustrated background that CHANGES with the spoken
+words (forest, mountain, city, texture).
 
-## Kapan dipakai
+## When to use
 
-Saat narasi berpindah tempat/tema dan kamu ingin penonton langsung
-"merasa" perpindahannya tanpa B-roll video.
+When the narration moves place/theme and you want viewers to instantly
+"feel" the move without video B-roll.
 
-## Kapan TIDAK dipakai
+## When NOT to use
 
-- Tanpa cutout yang bersih — tepi cutout bergerigi / ada sisa background
-  merusak ilusi lebih parah daripada tidak memakai cutout sama sekali.
-- Rotoscope penuh frame-by-frame — TIDAK BISA di Remotion/ffmpeg 1:1;
-  butuh After Effects (lihat `../SKILL.md` §7). Pakai PNG cutout siap-pakai
-  atau green screen + `chromakey`.
-- Background ilustrasi berlisensi tidak jelas — cek lisensi
+- Without a clean cutout — jagged cutout edges / leftover background
+  ruin the illusion worse than not using a cutout at all.
+- Full frame-by-frame rotoscope — NOT possible 1:1 in Remotion/ffmpeg;
+  needs After Effects (see `../SKILL.md` §7). Use a ready-made PNG cutout
+  or green screen + `chromakey`.
+- Illustrated background with an unclear license — check the license
   (`../../../references/policies.md` §4).
 
-## Input yang dibutuhkan
+## Required input
 
-- Cutout subjek: PNG transparan (remove.bg / Photoshop / green screen).
-- Background ilustrasi per tema (hutan, gunung, kota, tekstur).
+- Subject cutout: transparent PNG (remove.bg / Photoshop / green screen).
+- Illustrated background per theme (forest, mountain, city, texture).
 
-## Langkah
+## Steps
 
-### APA
+### WHAT
 
-Subjek dipotong dari background aslinya (cutout/rotoscope), lalu
-diletakkan di atas background ilustrasi yang BERGANTI mengikuti kata yang
-diucapkan (hutan, gunung, kota, tekstur).
+The subject is cut out from its original background (cutout/rotoscope), then
+placed over an illustrated background that CHANGES with the spoken
+words (forest, mountain, city, texture).
 
-### CONTOH (dari video referensi)
+### EXAMPLE (from reference video)
 
-Ref 3 (marksoy): subjek di-cutout, background ilustrasi
-hutan/pegunungan hijau yang berubah mengikuti kata.
+Ref 3 (marksoy): subject cut out, green forest/mountain illustrated
+background changing with the words.
 
 ### Remotion
 
-Cutout = PNG transparan (dibuat di remove.bg / Photoshop /
-green screen); background ilustrasi diganti per segmen (crossfade 0,3 dtk);
-cutout `<Img>` absolut di atasnya. [dari-repo]
+Cutout = transparent PNG (made in remove.bg / Photoshop /
+green screen); illustrated background swapped per segment (0,3 sec crossfade);
+cutout `<Img>` absolute on top. [from-repo]
 
 ### ffmpeg
 
-Green screen → `chromakey`, lalu overlay ke background
-ilustrasi. Tanpa green screen, cutout harus PNG siap-pakai — ffmpeg tidak
-bisa rotoscope otomatis.
+Green screen → `chromakey`, then overlay onto the illustrated
+background. Without green screen, the cutout must be a ready-made PNG — ffmpeg cannot
+rotoscope automatically.
 
-Status resep: [teruji] — perintah di bawah dijalankan 4 Des 2026 pada input
-sintetis (layar hijau solid + testsrc sebagai background, ffmpeg 8.1.2);
-render sukses, `chromakey` + overlay jalan.
+Recipe status: [tested] — the command below was run 4 Dec 2026 on synthetic
+input (solid green screen + testsrc as background, ffmpeg 8.1.2);
+render succeeded, `chromakey` + overlay worked.
 
 ```bash
 ffmpeg -i subject-greenscreen.mp4 -i forest.jpg -filter_complex "[0:v]chromakey=0x00FF00:0.3:0.1[cut];[1:v]scale=1080:1920[bg];[bg][cut]overlay=0:0[v]" -map "[v]" -c:a aac out.mp4
 ```
 
-## Biaya / efort
+## Cost / effort
 
-- Tinggi — pekerjaan utamanya adalah MEMBUAT cutout yang bersih (remove.bg /
-  Photoshop / green screen saat syuting). Filternya sendiri rendah.
-- Ganti background per segmen: rendah (crossfade 0,3 dtk).
+- High — the main work is MAKING a clean cutout (remove.bg /
+  Photoshop / green screen while filming). The filter itself is low.
+- Swapping background per segment: low (0,3 sec crossfade).
 
-## Risiko visual
+## Visual risks
 
-- Tepi cutout bergerigi / green spill (sisa hijau di rambut/tepi) → subjek
-  terlihat "tempelan".
-- Background ilustrasi berganti terlalu cepat (<1 detik per tema) →
-  penonton pusing; ganti hanya saat tema narasi benar-benar berpindah.
-- Skala subjek vs background tidak konsisten antar segmen → subjek
-  tiba-tiba membesar/mengecil tanpa alasan.
+- Jagged cutout edges / green spill (green residue on hair/edges) → subject
+  looks "pasted on".
+- Illustrated background changing too fast (<1 second per theme) →
+  viewers get dizzy; change only when the narration theme truly moves.
+- Subject scale vs background inconsistent between segments → subject
+  suddenly grows/shrinks for no reason.
 
-## Output & kriteria lulus
+## Output & pass criteria
 
-- Tepi cutout bersih di frame render (zoom frame, cek tepi rambut/baju).
-- Background berganti tepat saat tema narasi berpindah, dengan crossfade
-  0,3 dtk.
+- Clean cutout edges in a rendered frame (zoom the frame, check hair/clothes edges).
+- Background changes exactly when the narration theme moves, with a 0,3 sec
+  crossfade.
 
-## Perangkap
+## Traps
 
-- Mengira ffmpeg bisa rotoscope otomatis — tidak bisa; tanpa green screen
-  atau PNG siap-pakai, teknik ini tidak jalan di ffmpeg.
+- Assuming ffmpeg can rotoscope automatically — it cannot; without green screen
+  or a ready-made PNG, this technique does not work in ffmpeg.
 
-## Versi yang berjalan
+## Working versions
 
-- ffmpeg 8.1.2 [teruji] — perintah `chromakey` di atas (input sintetis,
-  4 Des 2026). Kualitas cutout pada footage nyata [perlu-verifikasi]
-  (tergantung pencahayaan green screen).
-- Remotion 4.0.548 [dari-repo] — contoh PNG cutout + crossfade di atas
-  belum di-render ulang di refactor ini [perlu-verifikasi].
+- ffmpeg 8.1.2 [tested] — the `chromakey` command above (synthetic input,
+  4 Dec 2026). Cutout quality on real footage [needs-verification]
+  (depends on green-screen lighting).
+- Remotion 4.0.548 [from-repo] — the PNG cutout + crossfade example above
+  has not been re-rendered in this refactor [needs-verification].
 
-## Referensi
+## References
 
-- Induk: `../SKILL.md` §2 (prinsip), §3 (matriks keputusan), §7 (batasan
-  rotoscope).
-- Referensi video: Ref 3 (`../SKILL.md` §9).
+- Parent: `../SKILL.md` §2 (principles), §3 (decision matrix), §7 (rotoscope
+  limits).
+- Reference video: Ref 3 (`../SKILL.md` §9).

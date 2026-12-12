@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="id" data-resolution="portrait">
+<html lang="en" data-resolution="portrait">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=1080, height=1920" />
-    <!-- GSAP lokal (vendored dari paket hyperframes) — tanpa CDN, render offline. -->
+    <!-- Local GSAP (vendored from the hyperframes package) — no CDN, offline render. -->
     <script src="assets/gsap.min.js"></script>
     <style>
       :root {
@@ -24,7 +24,7 @@
         background: linear-gradient(180deg, var(--ground-2) 0%, var(--ground) 55%, #000 100%);
       }
       .clip { position: absolute; inset: 0; }
-      /* --- equalizer: 24 bar = 24 fagot --- */
+      /* --- equalizer: 24 bars = 24 bassoons --- */
       #eq {
         position: absolute; left: 60px; right: 60px; bottom: 200px;
         height: 220px; display: flex; align-items: flex-end; gap: 12px;
@@ -34,7 +34,7 @@
         background: linear-gradient(180deg, var(--gold), #7a4dff);
         transform-origin: bottom;
       }
-      /* --- judul --- */
+      /* --- title --- */
       #title-wrap { display: flex; align-items: flex-start; justify-content: center; }
       #title-inner { margin-top: 430px; text-align: center; }
       #kicker {
@@ -80,7 +80,7 @@
       data-height="1920"
       data-fps="30"
     >
-      <!-- Latar: equalizer 24 bar -->
+      <!-- Background: 24-bar equalizer -->
       <div id="bg" class="clip" data-start="0" data-duration="6" data-track-index="0">
         <div id="eq">
           <div class="bar"></div><div class="bar"></div><div class="bar"></div>
@@ -94,10 +94,10 @@
         </div>
       </div>
 
-      <!-- Judul animasi -->
+      <!-- Animated title -->
       <div id="title-wrap" class="clip" data-start="0" data-duration="6" data-track-index="1">
         <div id="title-inner">
-          <div id="kicker">PERTUNJUKAN LIVE</div>
+          <div id="kicker">LIVE PERFORMANCE</div>
           <h1 id="title">BURN</h1>
           <div id="rule"></div>
           <div id="subtitle">24 BASSOONS</div>
@@ -108,7 +108,7 @@
       <div id="lower-third" class="clip" data-start="2.5" data-duration="3.5" data-track-index="2">
         <div id="lt-inner">
           <div id="lt-pill"><span id="lt-dot"></span>24 BASSOONS &bull; LIVE</div>
-          <div id="lt-text">Satu panggung, 24 fagot &mdash;<br />dengarkan sampai akhir.</div>
+          <div id="lt-text">One stage, 24 bassoons &mdash;<br />listen to the end.</div>
         </div>
       </div>
     </div>
@@ -116,9 +116,9 @@
     <script>
       const tl = gsap.timeline({ paused: true });
 
-      // Equalizer: 24 bar, pola tetap (tanpa Math.random) — mengisi penuh 6 detik.
+      // Equalizer: 24 bars, fixed pattern (no Math.random) — fills the full 6 seconds.
       document.querySelectorAll("#eq .bar").forEach((bar, i) => {
-        const dur = 0.2 + (i % 4) * 0.1; // 0,2–0,5 dtk
+        const dur = 0.2 + (i % 4) * 0.1; // 0.2-0.5s
         const reps = Math.round(6 / dur) - 1;
         tl.fromTo(
           bar,
@@ -128,13 +128,13 @@
         );
       });
 
-      // Judul masuk 0 dtk; kicker sudah tampil di frame 0 (frame pertama = thumbnail).
-      // #title-inner TIDAK dianimasikan — kicker harus terlihat di frame 0.
+      // Title enters at 0s; kicker already shown at frame 0 (first frame = thumbnail).
+      // #title-inner is NOT animated — the kicker must be visible at frame 0.
       tl.fromTo("#title", { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 0);
       tl.fromTo("#rule", { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power2.inOut" }, 0.8);
       tl.fromTo("#subtitle", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 1.0);
 
-      // Lower third naik 2,5 dtk; dot LIVE berdenyut.
+      // Lower third rises at 2.5s; LIVE dot pulses.
       tl.fromTo("#lt-inner", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 2.5);
       tl.fromTo("#lt-dot", { opacity: 1 }, { opacity: 0.25, duration: 0.5, repeat: 6, yoyo: true }, 2.5);
 

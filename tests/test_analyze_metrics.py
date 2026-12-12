@@ -1,10 +1,10 @@
-"""Uji clip-performance-loop §5.7: analyze_metrics.py (median/IQR,
-uji varian, outlier, laporan mingguan, winners, kalibrasi),
-import_metrics.py (impor ekspor platform) dan retention_curve.py
-(kurva retensi -> saran edit).
+"""Tests for clip-performance-loop §5.7: analyze_metrics.py (median/IQR,
+variant tests, outliers, weekly report, winners, calibration),
+import_metrics.py (platform-export import) and retention_curve.py
+(retention curve -> edit suggestions).
 
-Semua data uji SINTETIS dan dilabeli CONTOH/SINTETIS — bukan data nyata.
-File contoh ekspor asli repo dipakai di sini sebagai fixture
+All test data is SYNTHETIC and labeled CONTOH/SINTETIS — not real data.
+The repo's example export files are used here as fixtures
 (skills/clip-performance-loop/templates/examples/*-contoh.csv).
 """
 
@@ -41,7 +41,7 @@ def _perf_row(clip_id, score, retention, completion, **extra):
 
 
 def _write_metrics_csv(path, rows):
-    """Tulis CSV metrics-log sintetis dari list dict (kolom penuh)."""
+    """Write a synthetic metrics-log CSV from a list of dicts (full columns)."""
     with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=analyze.METRICS_COLUMNS)
         w.writeheader()
@@ -68,7 +68,7 @@ def _metric_row(clip_id, platform="shorts", hook="tanya", ret=60, comp=60,
 
 
 # ---------------------------------------------------------------------------
-# Header konsisten antar skrip + template
+# Consistent header across scripts + template
 # ---------------------------------------------------------------------------
 
 def test_metrics_header_consistent():
@@ -83,14 +83,14 @@ def test_metrics_header_consistent():
 
 
 # ---------------------------------------------------------------------------
-# Fungsi murni analyze_metrics: parsing + bucket
+# analyze_metrics pure functions: parsing + buckets
 # ---------------------------------------------------------------------------
 
 def test_to_float_and_buckets():
     assert analyze.to_float("12,5") == 12.5
     assert analyze.to_float("") is None
     assert analyze.to_float("bukan-angka") is None
-    assert analyze.to_float("27/30") == 27.0  # skor QA "27/30"
+    assert analyze.to_float("27/30") == 27.0  # QA score "27/30"
     assert analyze.duration_bucket(20) == "<=30 dtk"
     assert analyze.duration_bucket(45) == "31-47 dtk"
     assert analyze.duration_bucket(70) == ">60 dtk"
@@ -122,15 +122,15 @@ def test_group_stats_has_median_and_iqr():
     stats = analyze.group_stats(rows, lambda r: "semua")
     s = stats["semua"]
     assert s["n"] == 2
-    assert s["retention"] == 50.0  # rata-rata lama tetap ada
+    assert s["retention"] == 50.0  # old mean still present
     assert s["median_retention"] == 50.0
     assert s["median_score"] == 60.0
-    assert s["iqr_score"] == 10.0  # kuartil inklusif: Q1=55, Q3=65
+    assert s["iqr_score"] == 10.0  # inclusive quartiles: Q1=55, Q3=65
 
 
 def test_group_stats_without_score_key():
-    # Regresi 4 Des 2026: group_stats lama dipanggil dengan baris tanpa
-    # _score (uji smoke lama) — tidak boleh KeyError; median skor = None.
+    # Regression 4 Dec 2026: old group_stats called with rows without
+    # _score (old smoke test) — must not KeyError; median score = None.
     rows = [{"_retention": 40.0, "_completion": 60.0, "_views": 1000},
             {"_retention": 60.0, "_completion": 80.0, "_views": 3000}]
     stats = analyze.group_stats(rows, lambda r: "semua")
@@ -141,7 +141,7 @@ def test_group_stats_without_score_key():
 
 
 # ---------------------------------------------------------------------------
-# Mann-Whitney U + perbandingan varian
+# Mann-Whitney U + variant comparison
 # ---------------------------------------------------------------------------
 
 def test_mann_whitney_identical_samples_p_one():
@@ -160,7 +160,7 @@ def test_mann_whitney_separated_samples_small_p():
 def test_mann_whitney_small_n_warns_and_empty_none():
     result = analyze.mann_whitney_u([1, 2, 3], [4, 5, 6])
     assert result["warning"] is not None
-    assert "n kecil" in result["warning"]
+    assert "small n" in result["warning"]
     assert analyze.mann_whitney_u([], [1, 2, 3]) is None
 
 
@@ -189,7 +189,7 @@ def test_compare_groups_verdicts():
 
 
 # ---------------------------------------------------------------------------
-# Outlier (pagar IQR 1,5x)
+# Outliers (1,5x IQR fence)
 # ---------------------------------------------------------------------------
 
 def test_detect_outliers_high_low_and_none():
@@ -208,12 +208,12 @@ def test_detect_outliers_high_low_and_none():
     flat = [_perf_row(f"K{i}", s, s, s) for i, s in
             enumerate([50, 51, 52, 53, 54, 55])]
     assert analyze.detect_outliers(flat) == []
-    # n < 5: tidak ada deteksi (bukan bukti tidak ada outlier).
+    # n < 5: no detection (not proof there are no outliers).
     assert analyze.detect_outliers(flat[:4]) == []
 
 
 # ---------------------------------------------------------------------------
-# Skor rubrik + kalibrasi
+# Rubric scores + calibration
 # ---------------------------------------------------------------------------
 
 def test_parse_rubric_scores_full_partial_alias():
@@ -236,7 +236,7 @@ def test_calibration_not_eligible_below_five():
     status = analyze.calibration_status(rows)
     assert status["eligible"] is False
     assert status["n"] == 4
-    assert status["note"].startswith("belum memenuhi syarat, n = 4")
+    assert status["note"].startswith("not yet eligible, n = 4")
 
 
 def test_calibration_not_eligible_without_7d():
@@ -282,7 +282,7 @@ def test_calibration_never_proposes_lowering_risk():
 
 
 # ---------------------------------------------------------------------------
-# Pemenang
+# Winners
 # ---------------------------------------------------------------------------
 
 def test_find_winners_needs_min_n():
@@ -305,11 +305,11 @@ def test_find_winners_warns_mixed_ages():
                       metric_age="48h" if i < 3 else "7d")
             for i, s in enumerate([40, 45, 50, 70, 72])]
     _winners, note = analyze.find_winners(rows, min_n=3)
-    assert "umur campur" in note
+    assert "mixed metric ages" in note
 
 
 # ---------------------------------------------------------------------------
-# load_metrics: FAIL QA dipisah, kolom wajib dijaga
+# load_metrics: FAIL QA separated, required columns enforced
 # ---------------------------------------------------------------------------
 
 def test_load_metrics_splits_qa_failures(tmp_path):
@@ -328,12 +328,12 @@ def test_load_metrics_splits_qa_failures(tmp_path):
 def test_load_metrics_missing_required_column(tmp_path):
     path = tmp_path / "bad.csv"
     path.write_text("clip_id,platform\nX,shorts\n", encoding="utf-8")
-    with pytest.raises(ValueError, match="kolom wajib hilang"):
+    with pytest.raises(ValueError, match="missing required columns"):
         analyze.load_metrics(str(path))
 
 
 # ---------------------------------------------------------------------------
-# CLI analyze_metrics: template CONTOH + CSV sintetis + laporan + winners
+# analyze_metrics CLI: CONTOH template + synthetic CSV + report + winners
 # ---------------------------------------------------------------------------
 
 def test_cli_template_contoh_is_honest():
@@ -342,8 +342,8 @@ def test_cli_template_contoh_is_honest():
         [str(TEMPLATE_CSV)])
     assert result.returncode == 0, result.stderr
     assert "Total baris: 3" in result.stdout
-    assert "belum memenuhi syarat, n = 0" in result.stdout
-    assert "belum ada pemenang" in result.stdout
+    assert "not yet eligible, n = 0" in result.stdout
+    assert "no winners yet" in result.stdout
 
 
 def _synthetic_ab_csv(tmp_path):
@@ -365,9 +365,9 @@ def test_cli_synthetic_ab_compare_and_json(tmp_path):
          "--json"])
     assert result.returncode == 0, result.stderr
     assert "beda konsisten" in result.stdout
-    assert "Pola per varian hook" in result.stdout
-    assert "Pola per jumlah cut" in result.stdout
-    assert "Pola per skor QA" in result.stdout
+    assert "Pattern by hook variant" in result.stdout
+    assert "Pattern by cut count" in result.stdout
+    assert "Pattern by QA score" in result.stdout
     data = json.loads(result.stdout.split("-- JSON --", 1)[1])
     assert data["n_perf"] == 10
     assert data["winners"] == ["A-4", "A-3", "A-1", "A-2", "A-0"]
@@ -385,14 +385,14 @@ def test_cli_weekly_report_and_winners(tmp_path):
          "--winners", str(winners)])
     assert result.returncode == 0, result.stderr
     text = report.read_text(encoding="utf-8")
-    assert "## 2. Tabel keputusan" in text
-    assert "## 4. Pemenang minggu ini" in text
-    assert "## 5. Usulan bobot rubrik" in text
+    assert "## 2. Decision table" in text
+    assert "## 4. This week's winners" in text
+    assert "## 5. Rubric-weight proposals" in text
     assert "Lakukan lagi" in text
     assert "2026-12-01 s.d. 2026-12-07" in text
     wtext = winners.read_text(encoding="utf-8")
     assert "A-4" in wtext
-    assert "belum memenuhi syarat, n = 0" in wtext
+    assert "not yet eligible, n = 0" in wtext
 
 
 def test_cli_compare_unknown_variant(tmp_path):
@@ -405,7 +405,7 @@ def test_cli_compare_unknown_variant(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# import_metrics: parser + tiga format contoh + generic + append dedup
+# import_metrics: parsers + three example formats + generic + append dedup
 # ---------------------------------------------------------------------------
 
 def test_parse_number_duration_datetime():
@@ -430,17 +430,17 @@ def test_import_youtube_studio_example(tmp_path):
         [str(EXAMPLES / "youtube-studio-table-data-contoh.csv"),
          "--format", "youtube-studio", "--age", "48h", "--out", str(out)])
     assert result.returncode == 0, result.stderr
-    assert "ternormalisasi: 2" in result.stderr  # baris Total dilewati
+    assert "normalized: 2" in result.stderr  # Total row skipped
     with open(out, newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     assert len(rows) == 2
     assert rows[0]["clip_id"] == "dQw4w9WgXcQ"
     assert rows[0]["views"] == "12500"
-    assert rows[0]["avg_watch_s"] == "28"  # "0:28" diurai ke detik
+    assert rows[0]["avg_watch_s"] == "28"  # "0:28" parsed to seconds
     assert rows[0]["retention_pct"] == "63.3"
-    assert rows[0]["completion_pct"] == ""  # tidak ada di ekspor
+    assert rows[0]["completion_pct"] == ""  # not in export
     assert rows[0]["metric_age"] == "48h"
-    assert rows[0]["hook"] == ""  # diisi manual, bukan ditebak
+    assert rows[0]["hook"] == ""  # filled manually, not guessed
 
 
 def test_import_tiktok_auto_detect_and_completion(tmp_path):
@@ -450,7 +450,7 @@ def test_import_tiktok_auto_detect_and_completion(tmp_path):
         [str(EXAMPLES / "tiktok-studio-content-contoh.csv"),
          "--age", "7d", "--out", str(out)])
     assert result.returncode == 0, result.stderr
-    assert "tiktok-studio" in result.stderr  # deteksi otomatis
+    assert "tiktok-studio" in result.stderr  # auto-detection
     with open(out, newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
     assert len(rows) == 2
@@ -473,7 +473,7 @@ def test_import_instagram_example(tmp_path):
     assert rows[0]["clip_id"] == "POST-CONTOH-001"
     assert rows[0]["platform"] == "reels"
     assert rows[0]["views"] == "7400"
-    assert rows[0]["avg_watch_s"] == ""  # tidak ada di ekspor
+    assert rows[0]["avg_watch_s"] == ""  # not in export
     assert rows[0]["retention_pct"] == ""
 
 
@@ -484,7 +484,7 @@ def test_import_unknown_format_fails(tmp_path):
         "skills/clip-performance-loop/scripts/import_metrics.py",
         [str(bad)])
     assert result.returncode == 1
-    assert "tidak dikenali" in result.stderr
+    assert "not recognized" in result.stderr
 
 
 def test_import_append_dedup(tmp_path):
@@ -494,11 +494,11 @@ def test_import_append_dedup(tmp_path):
     first = run_script(
         "skills/clip-performance-loop/scripts/import_metrics.py", args)
     assert first.returncode == 0, first.stderr
-    assert "Ditambahkan" in first.stdout and ": 2 baris" in first.stdout
+    assert "Added" in first.stdout and ": 2 rows" in first.stdout
     second = run_script(
         "skills/clip-performance-loop/scripts/import_metrics.py", args)
     assert second.returncode == 0, second.stderr
-    assert "duplikat dilewati: 2" in second.stdout
+    assert "duplicates skipped: 2" in second.stdout
     with open(target, newline="", encoding="utf-8") as f:
         assert len(list(csv.DictReader(f))) == 2
 
@@ -517,13 +517,13 @@ def test_import_generic_roundtrip(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# retention_curve: per-detik + bentuk API + gagal yang jujur
+# retention_curve: per-second + API shape + honest failures
 # ---------------------------------------------------------------------------
 
 def test_retention_seconds_example_drops():
     points, meta = retention.parse_retention_csv(
         str(EXAMPLES / "retention-seconds-contoh.csv"))
-    assert meta["shape"] == "per-detik"
+    assert meta["shape"] == "per-second"
     assert meta["n_points"] == 46
     analysis = retention.find_dropoffs(points, min_drop=5.0)
     assert analysis["start_ret"] == 100.0
@@ -534,8 +534,8 @@ def test_retention_seconds_example_drops():
     assert analysis["hook_drop"]["drop_pp"] == 19.0
     assert analysis["crossings"]["50%"] == 27.0
     suggestions = retention.suggest_edits(analysis)
-    assert any("Hook lemah di detik 0" in s for s in suggestions)
-    assert any("detik 13" in s and "14" in s for s in suggestions)
+    assert any("Weak hook at seconds 0" in s for s in suggestions)
+    assert any("seconds 13" in s and "14" in s for s in suggestions)
 
 
 def test_retention_api_shape_needs_duration():
@@ -552,7 +552,7 @@ def test_retention_api_shape_needs_duration():
 
 
 def test_retention_bad_columns_raise():
-    with pytest.raises(ValueError, match="tidak dikenali"):
+    with pytest.raises(ValueError, match="not recognized"):
         retention.parse_retention_csv(
             str(EXAMPLES / "tiktok-studio-content-contoh.csv"))
 
@@ -565,11 +565,11 @@ def test_retention_cli_json_and_out(tmp_path):
          "--duration", "45", "--clip-id", "CONTOH-001",
          "--out", str(out)])
     assert result.returncode == 0, result.stderr
-    assert "Drop-off terbesar" in result.stdout
-    assert "Hook lemah" in result.stdout
+    assert "Largest drop-offs" in result.stdout
+    assert "Weak hook" in result.stdout
     text = out.read_text(encoding="utf-8")
-    assert text.startswith("# Kurva Retensi — CONTOH-001")
-    assert "KAPAN penonton pergi, bukan MENGAPA" in text
+    assert text.startswith("# Retention Curve — CONTOH-001")
+    assert "WHEN viewers leave, not WHY" in text
 
     result = run_script(
         "skills/clip-performance-loop/scripts/retention_curve.py",

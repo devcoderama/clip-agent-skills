@@ -1,23 +1,23 @@
 #!/usr/bin/env python3
-"""Smoke test untuk skill openverse-audio (clip-agent-skills v3.0.1).
+"""Smoke test for the openverse-audio skill (clip-agent-skills v3.0.1).
 
-Mengetes, terhadap API Openverse LIVE (tanpa API key):
+Tests, against the LIVE Openverse API (no API key):
   1. Query SFX: q=whoosh, license=cc0, length=shortest, page_size=5
-     -> HTTP 200, result_count > 0, tiap hasil punya `url` dan `license`.
-  2. Aturan filter lisensi (offline, deterministik): CC0/BY/BY-SA lolos,
-     apa pun yang mengandung `nc` (non-komersial) atau `nd` (no derivatives)
-     DITOLAK untuk konten monetisasi.
-  3. Unduh hasil pertama -> verifikasi `file` + `ffprobe`
-     (codec audio, durasi > 0).
+     -> HTTP 200, result_count > 0, each result has `url` and `license`.
+  2. License filter rules (offline, deterministic): CC0/BY/BY-SA pass,
+     anything containing `nc` (non-commercial) or `nd` (no derivatives)
+     is REJECTED for monetized content.
+  3. Download the first result -> verify with `file` + `ffprobe`
+     (audio codec, duration > 0).
 
-API kadang 504: tiap request di-retry 3x (jeda 5/10/20 dtk).
-Exit code: 0 = lolos; 1 = gagal (assert); 2 = network-dependent
-(API down / rate limit setelah retry — BUKAN lolos, laporkan status HTTP-nya).
+The API sometimes returns 504: each request is retried 3x (5/10/20 s pauses).
+Exit code: 0 = pass; 1 = fail (assert); 2 = network-dependent
+(API down / rate limit after retries — NOT a pass; report its HTTP status).
 
-Pemakaian:
+Usage:
     python3 scripts/smoke_test.py [--out-dir DIR] [--keep]
-Default out-dir: ./smoke-out (relatif terhadap cwd). Jangan hardcode
-path pribadi di sini; oper path lewat argumen.
+Default out-dir: ./smoke-out (relative to cwd). Do not hardcode
+personal paths here; pass paths via arguments.
 """
 import argparse
 import json
@@ -36,7 +36,7 @@ BACKOFF = (5, 10, 20)
 
 
 def fetch_json(url):
-    """GET JSON dengan retry. Kembalikan (status, data|None, error|None)."""
+    """GET JSON with retries. Returns (status, data|None, error|None)."""
     last_status, last_err = None, None
     for attempt in range(RETRIES):
         try:
@@ -59,10 +59,10 @@ def fetch_json(url):
 
 
 def is_usable_commercial(license_slug):
-    """True bila lisensi boleh dipakai di konten monetisasi + boleh di-trim/mix.
+    """True if the license may be used in monetized content + may be trimmed/mixed.
 
-    Lolos: cc0, by, by-sa, pdm. Ditolak: apa pun ber-`nc` (non-komersial)
-    atau ber-`nd` (no derivatives — trimming/mixing = perubahan).
+    Pass: cc0, by, by-sa, pdm. Rejected: anything with `nc` (non-commercial)
+    or `nd` (no derivatives — trimming/mixing = modification).
     """
     lic = (license_slug or "").strip().lower()
     if not lic:
@@ -73,8 +73,8 @@ def is_usable_commercial(license_slug):
 
 
 def needs_attribution(license_slug):
-    """True bila lisensi mewajibkan atribusi: semua varian BY (by, by-sa,
-    by-nc, by-nd, by-nc-sa, by-nc-nd). CC0/PDM: tidak."""
+    """True if the license requires attribution: all BY variants (by, by-sa,
+    by-nc, by-nd, by-nc-sa, by-nc-nd). CC0/PDM: no."""
     return (license_slug or "").strip().lower().startswith("by")
 
 
@@ -102,59 +102,59 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out-dir", default="./smoke-out")
     ap.add_argument("--keep", action="store_true",
-                    help="Jangan hapus file unduhan setelah test")
+                    help="Do not delete the downloaded file after the test")
     args = ap.parse_args()
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     failures, notes = [], []
 
-    # --- 1. Query SFX live -----------------------------------------------
+    # --- 1. Live SFX query -----------------------------------------------
     q = {"q": "whoosh", "license": "cc0", "length": "shortest", "page_size": 5}
     url = BASE + "?" + urllib.parse.urlencode(q)
     print(f"[1/3] GET {url}")
     status, data, err = fetch_json(url)
-    print(f"      status HTTP: {status} (error: {err})")
+    print(f"      HTTP status: {status} (error: {err})")
     if status != 200 or data is None:
-        print(f"NETWORK-DEPENDENT: API tidak menjawab 200 setelah {RETRIES}x "
-              f"retry (status terakhir: {status}, error: {err}). Test TIDAK lolos.")
+        print(f"NETWORK-DEPENDENT: API did not answer 200 after {RETRIES}x "
+              f"retries (last status: {status}, error: {err}). Test did NOT pass.")
         return 2
     rc = data.get("result_count")
     results = data.get("results") or []
-    print(f"      result_count: {rc}, hasil diterima: {len(results)}")
+    print(f"      result_count: {rc}, results received: {len(results)}")
     if not rc or rc <= 0 or not results:
-        failures.append("query whoosh/cc0 mengembalikan 0 hasil")
+        failures.append("whoosh/cc0 query returned 0 results")
     for r in results:
         if not r.get("url") or not r.get("license"):
-            failures.append(f"hasil tanpa url/license: {r.get('id')}")
+            failures.append(f"result without url/license: {r.get('id')}")
         if not is_usable_commercial(r.get("license")):
-            failures.append(f"hasil berlisensi tak layak komersial: {r.get('license')}")
+            failures.append(f"result with non-commercial-grade license: {r.get('license')}")
     first = results[0] if results else None
     if first:
-        print(f"      pertama: {first.get('title')!r} oleh {first.get('creator')} "
-              f"| {first.get('license')} | durasi {first.get('duration')} ms "
+        print(f"      first: {first.get('title')!r} by {first.get('creator')} "
+              f"| {first.get('license')} | duration {first.get('duration')} ms "
               f"| {first.get('source')}")
 
-    # --- 2. Aturan filter lisensi (offline) -------------------------------
-    print("[2/3] Aturan filter lisensi (offline)")
+    # --- 2. License filter rules (offline) -------------------------------
+    print("[2/3] License filter rules (offline)")
     bad = check_license_rules()
     if bad:
         failures.extend(bad)
     else:
-        print("      9 kasus lisensi (cc0/by/by-sa/pdm lolos; nc/nd ditolak): OK")
+        print("      9 license cases (cc0/by/by-sa/pdm pass; nc/nd rejected): OK")
 
-    # --- 3. Unduh + verifikasi file ---------------------------------------
+    # --- 3. Download + verify file ---------------------------------------
     if first is None:
-        failures.append("tidak ada hasil pertama untuk diunduh")
+        failures.append("no first result to download")
     else:
-        print(f"[3/3] Unduh hasil pertama: {first['url']}")
+        print(f"[3/3] Downloading first result: {first['url']}")
         dest = out_dir / "smoke-whoosh.mp3"
         try:
             req = urllib.request.Request(first["url"], headers=UA)
             with urllib.request.urlopen(req, timeout=60) as resp, open(dest, "wb") as f:
                 f.write(resp.read())
-            print(f"      tersimpan: {dest} ({dest.stat().st_size} byte)")
+            print(f"      saved: {dest} ({dest.stat().st_size} bytes)")
         except Exception as e:
-            failures.append(f"unduh gagal: {e}")
+            failures.append(f"download failed: {e}")
             dest = None
         if dest is not None and dest.exists():
             code, out, _ = run(["file", str(dest)])
@@ -164,31 +164,31 @@ def main():
                                   "-show_entries", "format=duration",
                                   "-of", "json", str(dest)])
             if code != 0:
-                failures.append(f"ffprobe gagal: {err}")
+                failures.append(f"ffprobe failed: {err}")
             else:
                 probe = json.loads(out)
                 streams = probe.get("streams") or []
                 dur = float(probe.get("format", {}).get("duration") or 0)
                 print(f"      ffprobe: codec={streams[0].get('codec_name') if streams else '?'} "
                       f"type={streams[0].get('codec_type') if streams else '?'} "
-                      f"durasi={dur:.3f} dtk")
+                      f"duration={dur:.3f} s")
                 if not streams:
-                    failures.append("ffprobe: tidak ada stream audio")
+                    failures.append("ffprobe: no audio stream")
                 elif streams[0].get("codec_type") != "audio":
-                    failures.append(f"stream pertama bukan audio: {streams[0].get('codec_type')}")
+                    failures.append(f"first stream is not audio: {streams[0].get('codec_type')}")
                 if dur <= 0:
-                    failures.append(f"durasi ffprobe <= 0: {dur}")
+                    failures.append(f"ffprobe duration <= 0: {dur}")
             if not args.keep:
                 dest.unlink(missing_ok=True)
-                print("      file unduhan dihapus (--keep untuk menyimpan)")
+                print("      downloaded file deleted (--keep to retain it)")
 
     if failures:
-        print("\nGAGAL:")
+        print("\nFAILED:")
         for f in failures:
             print(f"  - {f}")
         return 1
-    print("\nSMOKE TEST LOLOS: API 200, hasil > 0, lisensi terfilter, "
-          "file terunduh + terverifikasi ffprobe.")
+    print("\nSMOKE TEST PASSED: API 200, results > 0, licenses filtered, "
+          "file downloaded + verified with ffprobe.")
     return 0
 
 

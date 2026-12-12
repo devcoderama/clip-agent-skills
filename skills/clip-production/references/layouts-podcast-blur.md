@@ -1,47 +1,47 @@
 # Layout — Split Bagi Dua, Blur-BG, PIP, Switching (§3–§6)
 
-> Dipecah dari `layouts.md` (12 Des 2026, file induk kepanjangan).
-> Isi tidak diubah; nomor § sama seperti di file induk.
+> Split from `layouts.md` (12 Dec 2026, parent file too long).
+> Content unchanged; § numbers same as in the parent file.
 
-## 3. Split Bagi Dua — bicara / podcast **[draft — perlu uji klip podcast nyata]**
+## 3. Split Bagi Dua — talking / podcast **[draft — needs a real podcast clip test]**
 
-> **Status draft di setiap penyebutan: [draft — perlu uji klip
-> podcast nyata].** Layout ini BUKAN aturan final. Definisi di bawah
-> adalah **Opsi 1 (rekomendasi audit)**: dua panel 1080x960
-> atas+bawah, masing-masing full-width, pembicara tampil penuh.
-> Jangan jadikan patokan final sebelum 1 klip podcast nyata diuji
-> dan disetujui reviewer.
+> **Draft status at every mention: [draft — needs a real
+> podcast clip test].** This layout is NOT a final rule. The definition below
+> is **Option 1 (audit recommendation)**: two 1080x960 panels
+> top+bottom, each full-width, speaker shown in full.
+> Do not treat as final before 1 real podcast clip is tested
+> and approved by a reviewer.
 
-**Aturan format (keputusan pemilik channel) `[dari-repo]`:**
-untuk klip di mana seseorang sedang **BICARA / gaya podcast**
-(BUKAN stream facecam gameplay): **JANGAN** pakai split
-gameplay-atas / facecam-bawah. Pakai format **"split bagi dua"**
-(bagi dua horizontal atas+bawah) supaya orang yang bicara tampil
-penuh. Berlaku untuk **klip MASA DEPAN saja** — klip yang sudah jadi
-dibiarkan.
+**Format rule (channel owner decision) `[from-repo]`:**
+for clips where someone is **TALKING / podcast-style**
+(NOT gameplay facecam stream): **DO NOT** use a split
+gameplay-top / facecam-bottom. Use the **"split bagi dua"** format
+(horizontal top+bottom split) so the speaker appears in
+full. Applies to **FUTURE clips only** — finished clips are
+left as is.
 
-### 3.1 Spesifikasi draft (Opsi 1) [draft — perlu uji klip podcast nyata]
+### 3.1 Draft specification (Option 1) [draft — needs a real podcast clip test]
 
-| Elemen | Spesifikasi draft |
+| Element | Draft specification |
 |---|---|
-| Panel atas | **1080x960** — pembicara 1, full-width, tampil penuh (kepala s.d. dada). |
-| Panel bawah | **1080x960** — pembicara 2, full-width, tampil penuh. |
-| Pemisah | Garis tipis (4 px, hitam 50% atau putih 30%) di y=960. |
-| Caption | Di **panel bawah**, preset **cross-post** (tepi bawah ≤1248 — lihat `caption-preset.md`). Caption tidak boleh menutup mulut pembicara bawah. |
-| Satu pembicara saja | Panel atas = pembicara (1080x960), panel bawah = reaksi / B-roll / teks hook — atau dua panel orang yang sama dari angle berbeda. |
-| Audio | Audio live utuh (campaign Whop); tanpa musik pengganti. |
+| Top panel | **1080x960** — speaker 1, full-width, shown in full (head to chest). |
+| Bottom panel | **1080x960** — speaker 2, full-width, shown in full. |
+| Separator | Thin line (4 px, black 50% or white 30%) at y=960. |
+| Caption | In the **bottom panel**, **cross-post** preset (bottom edge ≤1248 — see `caption-preset.md`). Captions must not cover the bottom speaker's mouth. |
+| Single speaker | Top panel = speaker (1080x960), bottom panel = reaction / B-roll / hook text — or two panels of the same person from different angles. |
+| Audio | Full live audio (Whop campaign); no replacement music. |
 
-### 3.2 Template ffmpeg (draft)
+### 3.2 ffmpeg template (draft)
 
-`status: teruji` (di sintetis) `[teruji]` — diuji 4 Des 2026 pada
-input sintetis 1920x1080 5 dtk (panel atas = kiri frame, panel bawah
-= kanan frame sebagai pengganti dua pembicara) → output **1080x1920,
-5,015 dtk**; kedua panel terisi konten berbeda (mean luma panel atas
-123,1 vs bawah 129,6). **Hasil di klip podcast nyata masih
-[perlu-verifikasi].**
+`status: teruji` (on synthetic) `[tested]` — tested 4 Dec 2026 on
+synthetic 1920x1080 5 sec input (top panel = left of frame, bottom panel
+= right of frame as stand-ins for two speakers) → output **1080x1920,
+5,015 sec**; both panels filled with different content (mean luma top panel
+123,1 vs bottom 129,6). **Result on a real podcast clip is still
+[needs-verification].**
 
 ```bash
-# $TOP_CROP / $BOT_CROP = crop tiap pembicara, mis. "960:1080:0:0" dan "960:1080:960:0"
+# $TOP_CROP / $BOT_CROP = crop per speaker, e.g. "960:1080:0:0" and "960:1080:960:0"
 ffmpeg -y -i in.mp4 -filter_complex \
 "[0:v]split[a][b]; \
  [a]crop=$TOP_CROP,scale=1080:960[top]; \
@@ -50,25 +50,25 @@ ffmpeg -y -i in.mp4 -filter_complex \
 -map "[v]" -map 0:a -c:v libx264 -c:a aac split2.mp4
 ```
 
-- Bila sumbernya DUA file video (satu per pembicara), ganti
-  `[0:v]split[a][b]` dengan dua input `-i p1.mp4 -i p2.mp4` dan
+- If the source is TWO video files (one per speaker), replace
+  `[0:v]split[a][b]` with two inputs `-i p1.mp4 -i p2.mp4` and
   `[0:v]...[top];[1:v]...[bot]`.
-- **Hasil yang diharapkan (sintetis):** 1080x1920; dua panel sama
-  besar; garis pemisah terlihat di y≈960; wajah kedua pembicara
-  utuh.
-- **Verifikasi sebelum dipatok:** render 1 klip podcast nyata,
-  cek frame (wajah utuh? caption tidak menutup mulut? garis
-  pemisah tidak mengganggu?), tonton di HP, minta reviewer
-  menyetujui — baru hapus label draft.
+- **Expected result (synthetic):** 1080x1920; two equal-sized
+  panels; separator line visible at y≈960; both speakers' faces
+  intact.
+- **Verification before locking in:** render 1 real podcast clip,
+  check frames (faces intact? captions not covering mouths? separator
+  line not distracting?), watch on a phone, get reviewer
+  approval — only then remove the draft label.
 
-## 4. Blur-BG — konten 16:9 + background blur
+## 4. Blur-BG — 16:9 content + blurred background
 
-Untuk konten **16:9 yang harus tampil penuh** (tanpa crop):
-frame asli fit lebar 1080 di tengah, sisanya diisi salinan blur
-dari frame yang sama.
+For **16:9 content that must show in full** (no crop):
+the original frame fits width 1080 in the center, the rest is filled with a blurred copy
+of the same frame.
 
-`status: teruji` `[teruji]` — diuji 4 Des 2026 pada input sintetis
-1920x1080 5 dtk → output **1080x1920, 5,015 dtk**.
+`status: teruji` `[tested]` — tested 4 Dec 2026 on synthetic
+1920x1080 5 sec input → output **1080x1920, 5,015 sec**.
 
 ```bash
 ffmpeg -y -i in.mp4 -filter_complex \
@@ -79,25 +79,25 @@ ffmpeg -y -i in.mp4 -filter_complex \
 -map "[v]" -map 0:a -c:v libx264 -c:a aac blurbg.mp4
 ```
 
-- `scale=1080:607` = frame 16:9 fit lebar 1080 (607 = 1080×9/16).
-  Ganti 607 bila sumber bukan 16:9 (mis. 4:3 → 810).
-- `gblur=sigma=40` — naikkan bila background masih terlalu tajam,
-  turunkan bila terlalu "berkabut".
-- **Hasil yang diharapkan:** 1080x1920; konten utuh tanpa crop;
-  tidak ada bar hitam polos (terisi blur).
-- **Verifikasi:** `ffprobe` resolusi; cek frame — konten tidak
-  terpotong, background blur tidak mengganggu keterbacaan.
+- `scale=1080:607` = 16:9 frame fit to width 1080 (607 = 1080×9/16).
+  Change 607 if the source is not 16:9 (e.g. 4:3 → 810).
+- `gblur=sigma=40` — raise if the background is still too sharp,
+  lower if too "foggy".
+- **Expected result:** 1080x1920; content intact without crop;
+  no plain black bars (filled with blur).
+- **Verification:** `ffprobe` resolution; check frames — content not
+  cut off, blurred background does not hurt readability.
 
-## 5. Gameplay Penuh + Facecam Kecil (PIP)
+## 5. Full Gameplay + Small Facecam (PIP)
 
-Untuk klip di mana **gameplay adalah fokus** dan wajah hanya reaksi
-pendukung (bukan setara seperti v3).
+For clips where **gameplay is the focus** and the face is only supporting
+reaction (not equal as in v3).
 
-`status: teruji` `[teruji]` — diuji 4 Des 2026 pada input sintetis
-1920x1080 5 dtk → output **1080x1920**.
+`status: teruji` `[tested]` — tested 4 Dec 2026 on synthetic
+1920x1080 5 sec input → output **1080x1920**.
 
 ```bash
-# Facecam kecil 480x270 di kanan-bawah, margin 40 px
+# Small facecam 480x270 at bottom-right, 40 px margin
 ffmpeg -y -i in.mp4 -filter_complex \
 "[0:v]split[g][f]; \
  [g]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920[game]; \
@@ -106,35 +106,35 @@ ffmpeg -y -i in.mp4 -filter_complex \
 -map "[v]" -map 0:a -c:v libx264 -c:a aac pip.mp4
 ```
 
-- `$FACE_CROP` dari deteksi §1.1 / fallback §1.2.
-- Ukuran facecam bisa diubah (mis. 360x202 untuk reaksi sangat
-  kecil); posisi bisa kiri-bawah (`overlay=40:H-h-40`).
-- Tambahkan border pada facecam bila perlu:
+- `$FACE_CROP` from detection §1.1 / fallback §1.2.
+- Facecam size can change (e.g. 360x202 for a very small
+  reaction); position can be bottom-left (`overlay=40:H-h-40`).
+- Add a border to the facecam if needed:
   `...scale=480:270,drawbox=x=0:y=0:w=480:h=270:color=white@0.8:t=4[face]`.
-- **Hasil yang diharapkan:** 1080x1920; gameplay memenuhi frame;
-  facecam kecil tidak menutup elemen penting gameplay (cek frame!).
-- **Verifikasi:** ekstrak frame — facecam tidak menutup HUD/teks
-  penting; bila menutup, pindah posisi atau kecilkan.
+- **Expected result:** 1080x1920; gameplay fills the frame;
+  small facecam does not cover important gameplay elements (check frames!).
+- **Verification:** extract frames — facecam does not cover HUD/important
+  text; if it does, move position or shrink it.
 
-## 6. Layout switching — talking-head statis `[perlu-verifikasi]`
+## 6. Layout switching — static talking-head `[needs-verification]`
 
-Untuk materi talking-head statis (satu orang bicara ke kamera tanpa
-gerakan — mis. materi King Cello), satu layout monoton selama 30 detik
-terasa membosankan. Polanya: **ganti layout mengikuti kalimat** —
-split-screen (atas ilustrasi/grafis, bawah talking head), sesekali
-layar penuh (talking head saja atau grafis saja) — supaya footage
-statis terasa dinamis (Reel @dikawbo, Des 2026).
+For static talking-head material (one person talking to camera without
+movement — e.g. King Cello material), one monotonous layout for 30 seconds
+feels boring. The pattern: **switch layout following sentences** —
+split-screen (illustration/graphics on top, talking head below), occasionally
+full screen (talking head only or graphics only) — so static
+footage feels dynamic (Reel @dikawbo, Dec 2026).
 
-- **Split-screen (default):** panel atas = ilustrasi/grafis yang
-  relevan dengan kalimat yang diucapkan; panel bawah = talking head.
-  Pakai spesifikasi split-bagi-dua (§3) sebagai dasar.
-- **Layar penuh (sesekali):** di punchline / angka kunci — talking head
-  penuh atau grafis penuh, 1–3 detik, lalu kembali ke split-screen.
-- **Pergantian mengikuti kalimat** (bukan timer acak) — tiap ide visual
-  1–3 detik, sejalan dengan prinsip ritme di
+- **Split-screen (default):** top panel = illustration/graphics
+  relevant to the spoken sentence; bottom panel = talking head.
+  Use the split-bagi-dua specification (§3) as the base.
+- **Full screen (occasionally):** at punchlines / key numbers — full talking head
+  or full graphics, 1–3 seconds, then back to split-screen.
+- **Switches follow sentences** (not a random timer) — each visual idea
+  1–3 seconds, in line with the rhythm principle in
   `../editing-advanced/SKILL.md` §2.
-- **SFX ikut ganti layout** — tiap pergantian layout dapat SFX transisi
-  (lihat `transitions.md` §SFX + frame-exact di
+- **SFX follows layout switches** — each layout switch gets a transition SFX
+  (see `transitions.md` §SFX + frame-exact in
   `../editing-advanced/references/teknik-o.md`).
-- Status `[perlu-verifikasi]` — pola ini diamati dari satu Reel
-  referensi, belum diuji di klip King Cello nyata.
+- Status `[needs-verification]` — this pattern was observed from one reference Reel,
+  not yet tested on a real King Cello clip.

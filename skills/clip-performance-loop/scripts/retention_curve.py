@@ -1,38 +1,37 @@
 #!/usr/bin/env python3
-"""Impor + analisis kurva retensi — clip-performance-loop.
+"""Import + analyze retention curves — clip-performance-loop.
 
-Membaca kurva retensi dari file CSV LOKAL lalu menandai titik drop-off dan
-memetakannya ke detik klip + saran edit. Stdlib saja (csv, argparse, json).
+Reads a retention curve from a LOCAL CSV file, marks drop-off points and
+maps them to clip seconds + edit suggestions. Stdlib only (csv, argparse, json).
 
-DUA BENTUK INPUT (keduanya file lokal; tanpa API, tanpa kredensial):
-  A. Per-detik generik: kolom `second` (+ `retention_pct` atau
-     `audience_pct`). Satu baris per detik (atau per bucket detik).
-  B. YouTube Analytics API: kolom `elapsedVideoTimeRatio` (0,01–1,0) +
-     `audienceWatchRatio` (0–1, bisa >1 bila penonton memutar ulang) +
-     opsional `relativeRetentionPerformance` (0–1; 0,5 = median video
-     sejenis). WAJIB `--duration` (detik) untuk mengubah rasio -> detik.
-     Nama dimensi/metrik ini resmi API YouTube (lihat
-     references/retention-curve.md); file CSV-nya dibuat pengguna dari
-     hasil query API-nya sendiri — skrip tidak memanggil API.
+TWO INPUT SHAPES (both local files; no API, no credentials):
+  A. Generic per-second: `second` column (+ `retention_pct` or
+     `audience_pct`). One row per second (or per second bucket).
+  B. YouTube Analytics API: `elapsedVideoTimeRatio` column (0,01–1,0) +
+     `audienceWatchRatio` (0–1, can exceed 1 if viewers replay) +
+     optional `relativeRetentionPerformance` (0–1; 0,5 = median of similar
+     videos). `--duration` (seconds) REQUIRED to convert ratio -> seconds.
+     These are official YouTube API dimension/metric names (see
+     references/retention-curve.md); the CSV is made by the user from their
+     own API query results — the script does not call the API.
 
-  TikTok / Instagram TIDAK menyediakan kurva retensi per-detik di ekspor
-  CSV-nya [perlu-verifikasi]: TikTok hanya memberi rata-rata durasi tonton
-  + "watched full video rate"; IG hanya rata-rata durasi tonton (API).
-  Untuk kedua platform itu, kurva TIDAK BISA diimpor — pakai metrik
-  agregat di metrics-log.csv saja, jangan mengarang kurva.
+  TikTok / Instagram do NOT provide per-second retention curves in their
+  CSV exports [perlu-verifikasi]: TikTok only gives average watch duration
+  + "watched full video rate"; IG only average watch duration (API).
+  For those platforms curves CANNOT be imported — use aggregate metrics
+  in metrics-log.csv only, do not invent curves.
 
-KEJUJURAN:
-  - Kurva menjelaskan KAPAN penonton pergi, bukan MENGAPA. Saran edit di
-    sini adalah hipotesis yang dicek manual di detik itu ("cek apakah ada
-    dead air / pergantian topik / caption hilang di detik X"), bukan
-    diagnosis.
-  - Drop-off dihitung dari SELISIH antar titik berurutan (poin persentase).
-    Ambang default `--min-drop 5` poin = ambang kerja repo, BUKAN ambang
-    resmi platform (platform tidak mempublikasikan ambang apa pun).
-  - Kurva dari video dengan views sangat sedikit tidak stabil — skrip
-    menulis n titik + rentang, dan menolak menyimpulkan bila titik < 5.
+HONESTY:
+  - A curve explains WHEN viewers leave, not WHY. Edit suggestions here
+    are hypotheses to check manually at that second ("check for dead
+    air / topic change / missing caption at second X"), not diagnoses.
+  - Drop-off is the DIFFERENCE between consecutive points (percentage
+    points). Default threshold `--min-drop 5` points = repo working
+    threshold, NOT an official platform threshold (platforms publish none).
+  - Curves from videos with very few views are unstable — the script
+    writes n points + range, and refuses to conclude if points < 5.
 
-Penggunaan:
+Usage:
     python3 scripts/retention_curve.py kurva.csv --duration 45
     python3 scripts/retention_curve.py kurva-api.csv --duration 45 \\
         --clip-id CONTOH-001 --out retention-report.md
@@ -44,7 +43,7 @@ import csv
 import json
 import sys
 
-# Kolom yang dikenali (tidak sensitif huruf; spasi dinormalisasi).
+# Recognized columns (case-insensitive; spaces normalized).
 SECOND_COLS = ("second", "elapsed_seconds", "elapsed second",
                "time_s", "timestamp_s", "second_s")
 RETENTION_COLS = ("retention_pct", "retention", "audience_pct",
@@ -72,16 +71,16 @@ def _to_float(value):
 
 
 def parse_retention_csv(path, duration_s=None):
-    """Baca CSV kurva -> list [(detik, retensi_%)] terurut naik.
+    """Read curve CSV -> list [(second, retention_%)] sorted ascending.
 
-    Kembalikan (points, meta) dengan meta berisi bentuk input, n titik,
-    dan peringatan. Gagal (ValueError) bila kolom tidak dikenali atau
-    titik < 2.
+    Return (points, meta) with meta holding input shape, n points,
+    and warnings. Fails (ValueError) if columns unrecognized or
+    points < 2.
     """
     with open(path, newline="", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
         if reader.fieldnames is None:
-            raise ValueError("file kosong / tanpa header")
+            raise ValueError("empty file / no header")
         headers = {_norm(h): h for h in reader.fieldnames if h}
         rows = list(reader)
 
@@ -100,26 +99,26 @@ def parse_retention_csv(path, duration_s=None):
     points, relative = [], []
     warnings = []
     if second_col and ret_col:
-        shape = "per-detik"
+        shape = "per-second"
         for i, row in enumerate(rows, start=2):
             sec = _to_float(row.get(second_col))
             ret = _to_float(row.get(ret_col))
             if sec is None or ret is None:
-                warnings.append(f"baris {i}: detik/retensi tidak terbaca — "
-                                "dilewati")
+                warnings.append(f"row {i}: second/retention not readable — "
+                                "skipped")
                 continue
             points.append((sec, ret))
     elif ratio_time_col and ratio_ret_col:
         shape = "youtube-analytics-api"
         if duration_s is None:
             raise ValueError(
-                "format YouTube Analytics API (elapsedVideoTimeRatio) butuh "
-                "--duration DETIK untuk mengubah rasio menjadi detik")
+                "YouTube Analytics API format (elapsedVideoTimeRatio) needs "
+                "--duration SECONDS to convert ratio to seconds")
         for i, row in enumerate(rows, start=2):
             ratio = _to_float(row.get(ratio_time_col))
             ret = _to_float(row.get(ratio_ret_col))
             if ratio is None or ret is None:
-                warnings.append(f"baris {i}: rasio tidak terbaca — dilewati")
+                warnings.append(f"row {i}: ratio not readable — skipped")
                 continue
             points.append((ratio * duration_s, ret * 100.0))
             if relative_col:
@@ -127,20 +126,20 @@ def parse_retention_csv(path, duration_s=None):
                 relative.append(rel)
     else:
         raise ValueError(
-            "kolom kurva tidak dikenali. Butuh (second + retention_pct) "
-            "atau (elapsedVideoTimeRatio + audienceWatchRatio). Header yang "
-            f"ditemukan: {', '.join(reader.fieldnames)}")
+            "curve columns not recognized. Need (second + retention_pct) "
+            "or (elapsedVideoTimeRatio + audienceWatchRatio). Headers "
+            f"found: {', '.join(reader.fieldnames)}")
 
     points.sort()
-    # Dedup detik yang sama (ambil nilai pertama).
+    # Dedup identical seconds (keep first value).
     deduped = []
     for sec, ret in points:
         if deduped and abs(sec - deduped[-1][0]) < 1e-9:
             continue
         deduped.append((sec, ret))
     if len(deduped) < 2:
-        raise ValueError(f"hanya {len(deduped)} titik kurva terbaca — "
-                         "butuh minimal 2 titik")
+        raise ValueError(f"only {len(deduped)} curve points readable — "
+                         "need at least 2 points")
     meta = {"shape": shape, "n_points": len(deduped),
             "warnings": warnings,
             "has_relative": bool(relative),
@@ -150,12 +149,12 @@ def parse_retention_csv(path, duration_s=None):
 
 
 def find_dropoffs(points, min_drop=5.0):
-    """Analisis drop-off. Kembalikan dict hasil.
+    """Drop-off analysis. Return result dict.
 
-    - drops: selisih antar titik berurutan <= -min_drop, urut terbesar.
-    - hook_drop: retensi awal (titik pertama) vs titik di/terdekat <=3 dtk.
-    - crossings: detik pertama retensi < 50% dan < 30% dari titik awal.
-    - bumps: kenaikan antar titik >= +3 poin (kemungkinan ditonton ulang).
+    - drops: consecutive-point differences <= -min_drop, largest first.
+    - hook_drop: initial retention (first point) vs point at/nearest <=3 dtk.
+    - crossings: first second retention < 50% and < 30% of starting point.
+    - bumps: rises between points >= +3 points (possibly rewatched).
     """
     start_sec, start_ret = points[0]
     end_sec, end_ret = points[-1]
@@ -197,111 +196,111 @@ def find_dropoffs(points, min_drop=5.0):
 
 
 def suggest_edits(analysis, duration_s=None):
-    """Drop-off -> saran edit. Setiap saran adalah HIPOTESIS untuk dicek
-    manual di detik itu — bukan diagnosis ("cek apakah ...")."""
+    """Drop-off -> edit suggestions. Each suggestion is a HYPOTHESIS to check
+    manually at that second — not a diagnosis ("check whether ...")."""
     suggestions = []
     hook = analysis["hook_drop"]
     if hook and hook["drop_pp"] >= 5:
         suggestions.append(
-            f"Hook lemah di detik 0–{hook['at_s']:g}: retensi turun "
-            f"{hook['drop_pp']} poin sebelum detik {hook['at_s']+1:g}. "
-            "Cek apakah 3 detik pertama sudah berisi visual/ klaim terkuat — "
-            "bukan salam, bukan throat-clearing. Uji varian hook lain "
-            "(lihat score_hook.py) sebelum menyalahkan isi klip.")
+            f"Weak hook at seconds 0–{hook['at_s']:g}: retention fell "
+            f"{hook['drop_pp']} points before second {hook['at_s']+1:g}. "
+            "Check whether the first 3 seconds already carry the strongest "
+            "visual/claim — not a greeting, not throat-clearing. Test another "
+            "hook variant (see score_hook.py) before blaming clip content.")
     elif hook:
         suggestions.append(
-            f"Hook bertahan: retensi hanya turun {hook['drop_pp']} poin "
-            f"dalam 3 detik pertama. Pertahankan pola hook ini.")
+            f"Hook holds: retention fell only {hook['drop_pp']} points "
+            f"in the first 3 seconds. Keep this hook pattern.")
     for d in analysis["drops"][:3]:
-        when = f"detik {d['from_s']:g}–{d['to_s']:g}"
+        when = f"seconds {d['from_s']:g}–{d['to_s']:g}"
         suggestions.append(
-            f"Drop-off {d['drop_pp']} poin di {when} (retensi "
-            f"{d['ret_before']}% -> {d['ret_after']}%). Cek apa yang terjadi "
-            "di detik itu: jeda/dead air? Pergantian topik mendadak? Caption "
-            "hilang / visual diam? Bila dead air: potong (remove_deadair.py). "
-            "Bila topik berganti: pangkas transisi atau pindah payoff lebih awal.")
+            f"Drop-off of {d['drop_pp']} points at {when} (retention "
+            f"{d['ret_before']}% -> {d['ret_after']}%). Check what happens "
+            "at that second: pause/dead air? Abrupt topic change? Missing "
+            "caption / static visual? If dead air: cut it (remove_deadair.py). "
+            "If topic changes: trim the transition or move payoff earlier.")
     for b in analysis["bumps"][:2]:
         suggestions.append(
-            f"Kenaikan {b['rise_pp']} poin di detik {b['from_s']:g}–"
-            f"{b['to_s']:g} — kemungkinan bagian ini ditonton ulang. "
-            "Catat apa yang terjadi di detik itu sebagai kandidat 'pemenang' "
-            "(hook / momen / gaya yang layak diulang).")
+            f"Rise of {b['rise_pp']} points at seconds {b['from_s']:g}–"
+            f"{b['to_s']:g} — this part may be rewatched. "
+            "Note what happens at that second as a 'winner' candidate "
+            "(hook / moment / style worth repeating).")
     if analysis["crossings"].get("50%") is not None:
         suggestions.append(
-            f"Retensi menembus 50% dari awal di detik "
-            f"{analysis['crossings']['50%']:g} — setelah titik ini mayoritas "
-            "penonton awal sudah pergi. Bila payoff penting ada sesudah detik "
-            "itu, pindahkan lebih awal atau buat ulang sebagai klip sendiri.")
+            f"Retention crosses 50% of start at second "
+            f"{analysis['crossings']['50%']:g} — after this point most "
+            "initial viewers have left. If an important payoff sits after that "
+            "second, move it earlier or remake it as its own clip.")
     if not analysis["drops"] and not analysis["bumps"]:
         suggestions.append(
-            "Tidak ada drop-off >= ambang dalam kurva ini — kurva relatif "
-            "datar. Bila views tetap rendah, masalahnya mungkin di distribusi/"
-            "judul, bukan di isi klip (cek metrik tayang, bukan kurva).")
+            "No drop-off >= threshold in this curve — curve is relatively "
+            "flat. If views stay low, the problem may be distribution/"
+            "title, not clip content (check published metrics, not the curve).")
     return suggestions
 
 
 def render_markdown(clip_id, duration_s, points, meta, analysis,
                     suggestions):
-    """Laporan Markdown kurva retensi (bisa ditempel ke weekly-review)."""
-    lines = [f"# Kurva Retensi — {clip_id or 'tanpa ID'}",
+    """Retention-curve Markdown report (can paste into weekly-review)."""
+    lines = [f"# Retention Curve — {clip_id or 'no ID'}",
              "",
-             f"- Durasi klip: {duration_s} dtk" if duration_s else
-             "- Durasi klip: tidak dicatat",
-             f"- Bentuk input: {meta['shape']} (n={meta['n_points']} titik)",
-             f"- Retensi awal: {analysis['start_ret']}% "
-             f"(detik {analysis['start_s']:g})",
-             f"- Retensi akhir: {analysis['end_ret']}% "
-             f"(detik {analysis['end_s']:g})",
-             f"- Total penurunan: {analysis['total_drop_pp']} poin",
+             f"- Clip duration: {duration_s} dtk" if duration_s else
+             "- Clip duration: not recorded",
+             f"- Input shape: {meta['shape']} (n={meta['n_points']} points)",
+             f"- Initial retention: {analysis['start_ret']}% "
+             f"(second {analysis['start_s']:g})",
+             f"- Final retention: {analysis['end_ret']}% "
+             f"(second {analysis['end_s']:g})",
+             f"- Total drop: {analysis['total_drop_pp']} points",
              ]
     if meta.get("relative_median") is not None:
         lines.append(
-            f"- Relative retention (median vs video sejenis): "
-            f"{meta['relative_median']:.2f} (0,5 = median; >0,5 = di atas "
+            f"- Relative retention (median vs similar videos): "
+            f"{meta['relative_median']:.2f} (0,5 = median; >0,5 = above "
             f"median)")
     lines.append("")
-    lines.append("## Drop-off terbesar")
+    lines.append("## Largest drop-offs")
     lines.append("")
     if analysis["drops"]:
-        lines.append("| Dari (dtk) | Ke (dtk) | Turun (poin) | Retensi |")
+        lines.append("| From (dtk) | To (dtk) | Drop (points) | Retention |")
         lines.append("|---|---|---|---|")
         for d in analysis["drops"][:5]:
             lines.append(f"| {d['from_s']:g} | {d['to_s']:g} | "
                          f"{d['drop_pp']} | {d['ret_before']}% -> "
                          f"{d['ret_after']}% |")
     else:
-        lines.append("Tidak ada drop-off >= ambang.")
+        lines.append("No drop-off >= threshold.")
     lines.append("")
-    lines.append("## Saran edit (hipotesis — cek manual di detik itu)")
+    lines.append("## Edit suggestions (hypotheses — check manually at that second)")
     lines.append("")
     for s in suggestions:
         lines.append(f"- {s}")
     lines.append("")
-    lines.append("> Kurva menjelaskan KAPAN penonton pergi, bukan MENGAPA. "
-                 "Jangan ubah strategi dari satu kurva.")
+    lines.append("> A curve explains WHEN viewers leave, not WHY. "
+                 "Do not change strategy from one curve.")
     for w in meta.get("warnings", []):
         lines.append("")
-        lines.append(f"> PERINGATAN: {w}")
+        lines.append(f"> WARNING: {w}")
     return "\n".join(lines) + "\n"
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        description="Analisis kurva retensi dari CSV lokal "
-                    "(per-detik atau YouTube Analytics API).")
-    parser.add_argument("csv_path", help="path CSV kurva retensi")
+        description="Analyze a retention curve from a local CSV "
+                    "(per-second or YouTube Analytics API).")
+    parser.add_argument("csv_path", help="path to retention-curve CSV")
     parser.add_argument("--duration", type=float, default=None,
-                        help="durasi klip (detik) — wajib untuk format API "
+                        help="clip duration (seconds) — required for API format "
                              "(elapsedVideoTimeRatio)")
     parser.add_argument("--clip-id", default="",
-                        help="ID klip untuk laporan")
+                        help="clip ID for the report")
     parser.add_argument("--min-drop", type=float, default=5.0,
-                        help="ambang drop-off antar titik, poin persentase "
-                             "(default 5 — ambang kerja repo)")
+                        help="drop-off threshold between points, percentage points "
+                             "(default 5 — repo working threshold)")
     parser.add_argument("--out",
-                        help="tulis laporan Markdown ke file ini")
+                        help="write Markdown report to this file")
     parser.add_argument("--json", action="store_true",
-                        help="cetak hasil sebagai JSON (bukan teks)")
+                        help="print result as JSON (not text)")
     args = parser.parse_args(argv)
 
     try:
@@ -326,11 +325,11 @@ def main(argv=None):
     if args.out:
         with open(args.out, "w", encoding="utf-8") as f:
             f.write(report)
-        print(f"Laporan retensi ditulis ke {args.out}")
+        print(f"Retention report written to {args.out}")
     print(report, end="")
     if len(points) < 5:
-        print("PERINGATAN: kurva hanya %d titik — jangan simpulkan dari "
-              "kurva setipis ini." % len(points), file=sys.stderr)
+        print("WARNING: curve has only %d points — do not conclude from "
+              "a curve this thin." % len(points), file=sys.stderr)
     return 0
 
 

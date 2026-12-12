@@ -1,11 +1,11 @@
-# Format words.json + pemakaian karaoke
+# words.json Format + Karaoke Use
 
-> Format ini yang ditulis `transcribe_words.py` (pipeline
-> `clip-production`) dan dibaca `make_ass.py`, `hook_reorder.py`,
-> `auto_punch.py`, serta `sync_words.py` (Remotion). Jangan ubah
-> nama field — semua pembaca di repo mengandalkan struktur ini.
+> This format is written by `transcribe_words.py` (`clip-production`
+> pipeline) and read by `make_ass.py`, `hook_reorder.py`,
+> `auto_punch.py`, and `sync_words.py` (Remotion). Do not rename
+> fields — every reader in the repo relies on this structure.
 
-## 1. Struktur
+## 1. Structure
 
 ```json
 {
@@ -26,56 +26,53 @@
 }
 ```
 
-- `word` membawa **spasi di depan** (`" I"`, `" got"`) — format
-  asli Whisper. Gabungkan kata apa adanya untuk merekonstruksi
-  kalimat; jangan `strip()` lalu gabung dengan spasi bila ingin
-  teks persis (spasi ganda bisa muncul di tanda baca).
-- `start`/`end` dalam **detik**, relatif terhadap awal audio yang
-  ditranskripsi (bukan awal video sumber bila audio di-trim).
-- `duration` = durasi audio menurut Whisper (`info.duration`).
+- `word` carries a **leading space** (`" I"`, `" got"`) — Whisper's
+  native format. Join words as-is to reconstruct the sentence; do not
+  `strip()` then join with spaces if exact text matters (double spaces
+  can appear at punctuation).
+- `start`/`end` are in **seconds**, relative to the start of the
+  transcribed audio (not the source video start if audio was trimmed).
+- `duration` = audio duration per Whisper (`info.duration`).
 
-## 2. Validasi minimal sebelum dipakai
+## 2. Minimum validation before use
 
-Kata harus **terurut** (`start` naik), `start <= end`, dan `end`
-tidak melewati durasi audio (+toleransi 0,5 dtk). Skrip
-`scripts/smoke_test.py` memeriksa ketiganya dan gagal bila ada
-yang melanggar. Catatan ukur `[teruji]`: model `tiny` bisa
-mengeluarkan kata berdurasi **0 dtk** setelah pembulatan
-(mis. `1.82–1.82`, 5 kata dari 29 di B1) — itu artefak pembulatan,
-bukan error, dan diloloskan sebagai peringatan (lihat
-`perangkap.md`).
+Words must be **sorted** (`start` ascending), `start <= end`, and `end`
+must not exceed audio duration (+0,5 s tolerance). `scripts/smoke_test.py`
+checks all three and fails on any violation. Measured note `[tested]`:
+the `tiny` model can emit **0 s**-duration words after rounding
+(e.g. `1.82–1.82`, 5 of 29 words in B1) — a rounding artifact, not an
+error, passed as a warning (see `perangkap.md`).
 
-## 3. Karaoke word-level — teks tampilan dari naskah, bukan Whisper
+## 3. Word-level karaoke — display text from script, not Whisper
 
-**Aturan emas:** Whisper hanya menyumbang **timing**
-(`start`/`end`); teks yang tampil di layar diambil dari **naskah
-asli** `[dari-repo]`. Alasannya: ejaan Whisper mentah bisa salah
-("TARDIGRADA" jadi lain) dan di ucapan cepat teksnya kacau —
-bukti ukur `[teruji]`: `tiny` di klip B1 Speed menulis
-"I'm up. I'm up. I'm up." berulang; `small` pun menulis
-"I got I'm up" yang tidak sesuai ucapan aslinya.
+**Golden rule:** Whisper supplies only **timing** (`start`/`end`);
+on-screen text comes from the **original script** `[from-repo]`. Reason:
+raw Whisper spelling can be wrong ("TARDIGRADA" becomes something else)
+and fast speech garbles its text — measured evidence `[tested]`: `tiny`
+on clip B1 Speed wrote "I'm up. I'm up. I'm up." repeatedly; even `small`
+wrote "I got I'm up", which does not match the actual speech.
 
-Cara pemetaan (dipakai `sync_words.py` `[dari-repo]`):
+Mapping method (used by `sync_words.py` `[from-repo]`):
 
-1. Normalisasi kata naskah + kata Whisper (huruf kecil, buang
-   tanda baca) lalu cocokkan urutannya (`difflib.SequenceMatcher`).
-2. Kata naskah yang cocok mendapat `start`/`end` Whisper.
-3. Kata naskah yang tidak ketemu diberi timing **interpolasi**
-   dari tetangganya (bagi rata selisih waktu).
-4. Output `sync_words.py` menambah `chunks`: kelompok **≤5 kata**
-   untuk karaoke Remotion, dan `fact` per kata (dari penanda
-   "FAKTA n" di naskah).
+1. Normalize script words + Whisper words (lowercase, strip
+   punctuation), then match their sequences (`difflib.SequenceMatcher`).
+2. Matched script words get Whisper `start`/`end`.
+3. Unmatched script words get **interpolated** timing from neighbors
+   (split the time difference evenly).
+4. `sync_words.py` output adds `chunks`: groups of **≤5 words** for
+   Remotion karaoke, and per-word `fact` (from "FAKTA n" markers in
+   the script).
 
-Untuk caption ASS klip (`make_ass.py`), chunking berbeda: maks
-**4 kata DAN lebar render maks 760 px** — chunking berbasis lebar
-piksel, bukan jumlah kata (lihat `caption-ass.md`).
+For clip ASS captions (`make_ass.py`), chunking differs: max
+**4 words AND max render width 760 px** — pixel-width-based chunking,
+not word count (see `caption-ass.md`).
 
-## 4. Pemakaian lain words.json di pipeline
+## 4. Other words.json uses in the pipeline
 
-| Pembaca | Memakai words.json untuk |
+| Reader | Uses words.json for |
 |---|---|
-| `make_ass.py` | Caption ASS karaoke (word-highlight kuning) |
-| `hook_reorder.py` | Jendela hook otomatis: jendela 3 dtk dengan kata terbanyak |
-| `auto_punch.py` | Kata penekanan (punch) dari timing kata |
-| `remove_deadair.py` | Deteksi filler ("eee", "anu", "um", "eh", "hmm") |
-| `find_moments.py` | Titik potong kalimat + momen puncak dari transkrip |
+| `make_ass.py` | ASS karaoke captions (yellow word highlight) |
+| `hook_reorder.py` | Automatic hook window: 3 s window with most words |
+| `auto_punch.py` | Emphasis (punch) words from word timing |
+| `remove_deadair.py` | Filler detection ("eee", "anu", "um", "eh", "hmm") |
+| `find_moments.py` | Sentence cut points + peak moments from transcript |

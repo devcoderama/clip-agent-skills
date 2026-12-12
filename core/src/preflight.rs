@@ -1,6 +1,6 @@
-//! Preflight metadata campaign. Angka dari campaign-rules whop +
-//! konten-com (dibaca 12 Des 2026). Campaign tanpa data duration/
-//! hashtag di skill = WARN cek brief, bukan karangan.
+//! Campaign metadata preflight. Numbers from campaign-rules whop +
+//! konten-com (read 12 Dec 2026). A campaign with no duration/hashtag
+//! data in the skill = WARN check the brief, never invented.
 
 use crate::util::Report;
 use serde::Deserialize;
@@ -32,7 +32,7 @@ pub struct Campaign {
 pub fn campaign(id_raw: &str) -> Option<Campaign> {
     let id = id_raw.to_lowercase().replace([' ', '_'], "-");
     Some(match id.as_str() {
-        // Whop: min 8 s, submit 1.500 views (Ella early 1.200 per brief tugas)
+        // Whop: min 8s, submit 1,500 views (Ella early 1,200 per task brief)
         "ella" => Campaign { min_duration: Some(8.0),
             hashtags: &["#kameronmarlowe", "#country", "#ellalangley"],
             threshold: 1500, early: 1200 },
@@ -107,7 +107,7 @@ pub fn check(m: &Meta) -> Report {
                 "Milkow first line must be exactly: {MILKOW_FIRST_LINE}")));
         }
     }
-    // hashtag dicari di deskripsi + tags (case-insensitive)
+    // hashtag searched in description + tags (case-insensitive)
     let hay = format!("{} {}", m.description, m.tags.join(" ")).to_lowercase();
     // boundary check: #milkow must not match #milkowxyz
     let has_tag = |h: &str| {

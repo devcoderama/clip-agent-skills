@@ -1,63 +1,62 @@
-# Definisi Kolom metrics-log.csv
+# metrics-log.csv Column Definitions
 
-> Satu baris = satu klip di satu platform. Klip yang sama tayang di
-> Shorts dan Reels = dua baris. Jam posting dalam WIB. File:
+> One row = one clip on one platform. Same clip on Shorts and Reels =
+> two rows. Posting time in WIB. File:
 > [`templates/metrics-log.csv`](../templates/metrics-log.csv).
 >
 > `last_verified: 2026-12-04`.
 
-## 1. Kolom identitas + variabel eksperimen
+## 1. Identity + experiment-variable columns
 
-| Kolom | Arti | Nilai |
+| Column | Meaning | Values |
 |---|---|---|
-| `clip_id` | ID unik klip | Format bebas, konsisten (mis. `CONTOH-001`; dari impor: ID video / Post ID platform) |
-| `title` | Judul klip | Generik pada contoh; jangan pakai judul asli di template |
-| `platform` | Platform tayang | `shorts` / `tiktok` / `reels` |
-| `posted_at` / `post_time_wib` | Tanggal (`YYYY-MM-DD`) / jam posting WIB (`HH:MM`) | |
-| `hook` | Teks hook ≤3 detik, dikodekan singkat | Mis. `pertanyaan`, `kejutan`, `angka` |
-| `hook_variant` | **(baru §5.7)** Varian hook yang diuji | `A` / `B` / `C`, atau teks singkat varian. Satu variabel berubah per klip — jangan ganti hook + jam + durasi sekaligus |
-| `duration_s` | Durasi klip (detik) | |
-| `layout` | Layout klip | `v3-split` / `vertical-crop` / `split-dua` / `blur-bg` / lainnya |
-| `caption_preset` | Preset caption | `shorts-only` / `cross-post` (lihat [platform-specs.md](../../../references/platform-specs.md) §2.4) |
-| `style_preset` | **(baru §5.7)** Gaya/preset edit yang dipakai | Nilai bebas, konsisten — mis. `standar`, `podcast-clean`, `gaming-hype`, `musik-perform`, `storytelling` (nama gaya dari `editing-advanced/styles/`) |
-| `cut_count` | **(baru §5.7)** Jumlah cut dalam klip | Integer (0 bila satu take tanpa potongan). Dipakai untuk korelasi pacing vs completion |
-| `qa_score` | **(baru §5.7)** Skor QA gate | Angka 0–30 (boleh `27/30` — importer/skrip mengambil pembilangnya). Ambang lolos ≥18 (clip-qa-gate) |
+| `clip_id` | Unique clip ID | Free format, consistent (e.g. `CONTOH-001`; from import: video ID / platform Post ID) |
+| `title` | Clip title | Generic in examples; never use a real title in the template |
+| `platform` | Posting platform | `shorts` / `tiktok` / `reels` |
+| `posted_at` / `post_time_wib` | Date (`YYYY-MM-DD`) / WIB posting time (`HH:MM`) | |
+| `hook` | Hook text ≤3 seconds, short-coded | E.g. `pertanyaan`, `kejutan`, `angka` |
+| `hook_variant` | **(new §5.7)** Hook variant tested | `A` / `B` / `C`, or short variant text. Change one variable per clip — never hook + time + duration at once |
+| `duration_s` | Clip duration (seconds) | |
+| `layout` | Clip layout | `v3-split` / `vertical-crop` / `split-dua` / `blur-bg` / other |
+| `caption_preset` | Caption preset | `shorts-only` / `cross-post` (see [platform-specs.md](../../../references/platform-specs.md) §2.4) |
+| `style_preset` | **(new §5.7)** Edit style/preset used | Free value, consistent — e.g. `standar`, `podcast-clean`, `gaming-hype`, `musik-perform`, `storytelling` (style names from `editing-advanced/styles/`) |
+| `cut_count` | **(new §5.7)** Number of cuts in the clip | Integer (0 if one take, no cuts). For pacing vs completion correlation |
+| `qa_score` | **(new §5.7)** QA gate score | Number 0–30 (`27/30` allowed — importer/script takes the numerator). Pass threshold ≥18 (clip-qa-gate) |
 
-## 2. Kolom metrik (dari analytics platform — salin persis, jangan dibulatkan)
+## 2. Metric columns (from platform analytics — copy exactly, never round)
 
-| Kolom | Arti |
+| Column | Meaning |
 |---|---|
-| `views`, `avg_watch_s`, `retention_pct`, `completion_pct`, `shares`, `saves`, `follower_gain` | Angka dari analytics platform |
-| `metric_age` | **(baru §5.7)** Umur snapshot metrik pada baris ini: `24h` / `48h` / `7d`. Angka di satu baris = SATU umur — jangan campur umur dalam satu perbandingan. Kalibrasi bobot rubrik hanya memakai baris `7d` |
+| `views`, `avg_watch_s`, `retention_pct`, `completion_pct`, `shares`, `saves`, `follower_gain` | Numbers from platform analytics |
+| `metric_age` | **(new §5.7)** Age of this row's metric snapshot: `24h` / `48h` / `7d`. Numbers in one row = ONE age — never mix ages in one comparison. Rubric-weight calibration uses only `7d` rows |
 
-**Aturan pencatatan:** isi satu baris saat klip diposting (identitas +
-variabel + `qa_result`), kembali pada **24 jam, 48 jam, dan 7 hari**
-untuk mengisi metrik. Bila analytics tidak menampilkan satu metrik,
-kosongkan kolomnya dan tulis alasannya di `notes` — jangan isi 0 dan
-jangan tebak angkanya `[perlu-verifikasi]` (ketersediaan metrik per
-platform belum dipetakan lengkap).
+**Recording rule:** fill one row when the clip is posted (identity +
+variables + `qa_result`); return at **24 hours, 48 hours, and 7 days**
+to fill metrics. If analytics lacks a metric, leave the column empty
+and give the reason in `notes` — never enter 0, never guess
+`[needs-verification]` (per-platform metric availability not fully mapped).
 
-**Angka yang dicatat di `notes` (format yang dibaca skrip):**
+**Numbers recorded in `notes` (script-read format):**
 
-- **Skor rubrik momen asal** (dari `moments.json`, untuk kalibrasi):
+- **Source-moment rubric scores** (from `moments.json`, for calibration):
   `skor-hook:16, skor-emosi:14, skor-mandiri:12, skor-payoff:12,
-  skor-kutip:7, skor-visual:8, skor-risiko:10` — ketujuh kriteria
-  rubrik youtube-clipping (rentang: hook 0–20, emosi 0–20, mandiri
+  skor-kutip:7, skor-visual:8, skor-risiko:10` — the seven
+  youtube-clipping rubric criteria (ranges: hook 0–20, emosi 0–20, mandiri
   0–15, payoff 0–15, kutip 0–10, visual 0–10, risiko 0–10).
-  `analyze_metrics.py` membaca token ini untuk usulan kalibrasi.
-- **Umur metrik** (bila `metric_age` kosong, mis. baris lama): tulis
-  `metrik 7 hari` / `metrik 48 jam` di notes — tapi kalibrasi hanya
-  menghitung kolom `metric_age = 7d`, jadi isi kolomnya bila bisa.
+  `analyze_metrics.py` reads these tokens for calibration proposals.
+- **Metric age** (if `metric_age` empty, e.g. old rows): write
+  `metrik 7 hari` / `metrik 48 jam` in notes — but calibration counts
+  only `metric_age = 7d`, so fill the column when possible.
 
-## 3. Kolom QA + Whop
+## 3. QA + Whop columns
 
-| Kolom | Arti |
+| Column | Meaning |
 |---|---|
-| `qa_result` | `PASS` / `FAIL:<alasan>` (mis. `FAIL:caption-keluar-safe-zone`). Klip gagal QA tetap dicatat barisnya — metrik dikosongkan |
-| `notes` | Catatan bebas (alasan metrik kosong, perbaikan setelah FAIL, skor rubrik — lihat §2) |
-| `campaign`, `submission_id`, `payout_estimate_usd`, `payout_actual_usd` | Merujuk ke tracker Whop (lihat SKILL.md §6). Estimasi BUKAN janji bayar |
+| `qa_result` | `PASS` / `FAIL:<alasan>` (e.g. `FAIL:caption-keluar-safe-zone`). QA-failed clips still get a row — metrics left empty |
+| `notes` | Free notes (reason metrics are empty, fix after FAIL, rubric scores — see §2) |
+| `campaign`, `submission_id`, `payout_estimate_usd`, `payout_actual_usd` | Refer to the Whop tracker (see SKILL.md §6). An estimate is NOT a payment promise |
 
-## 4. Privasi
+## 4. Privacy
 
-Jangan tulis email, nama akun, atau nama channel asli di metrics-log
-atau review. Data contoh harus generik/fiktif dan diberi label CONTOH.
+Never write emails, account names, or real channel names in metrics-log
+or reviews. Example data must be generic/fictional and labeled CONTOH.

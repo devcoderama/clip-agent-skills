@@ -8,7 +8,7 @@ export type Word = {
 	fact: number;
 };
 
-const CHUNK_SIZE = 5; // Maks 5 kata per chunk (aturan skill)
+const CHUNK_SIZE = 5; // Max 5 words per chunk (skill rule)
 
 export const Karaoke: React.FC<{words: Word[]; fps: number}> = ({
 	words,
@@ -17,7 +17,7 @@ export const Karaoke: React.FC<{words: Word[]; fps: number}> = ({
 	const frame = useCurrentFrame();
 	const t = frame / fps;
 
-	// Kata aktif = kata yang sedang diucapkan pada detik t.
+	// Active word = the word being spoken at second t.
 	let activeIdx = words.findIndex((w) => t >= w.start && t < w.end);
 	if (activeIdx === -1) {
 		activeIdx = t < (words[0]?.start ?? 0) ? 0 : words.length - 1;
@@ -45,9 +45,9 @@ export const Karaoke: React.FC<{words: Word[]; fps: number}> = ({
 						style={{
 							fontFamily: "Montserrat, 'Arial Black', sans-serif",
 							fontWeight: 800,
-							// Karaoke = GANTI WARNA SAJA (aturan repo): kata aktif
-							// hanya berubah warna — tanpa scale/pop-in/perubahan
-							// ukuran. Padding antar kata mencegah kata menempel.
+							// Karaoke = COLOR CHANGE ONLY (repo rule): the active word
+							// only changes color — no scale/pop-in/size
+							// change. Padding between words keeps them from sticking.
 							fontSize: 64,
 							color: isActive ? "#FFD60A" : isPast ? "#FFFFFF" : "#9A9A9A",
 							padding: "0 10px",

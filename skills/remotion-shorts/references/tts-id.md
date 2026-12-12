@@ -1,53 +1,51 @@
-# TTS Bahasa Indonesia — Perbandingan + Bukti Uji (Remotion Shorts)
+# Indonesian TTS — Comparison + Test Evidence (Remotion Shorts)
 
-> Perbandingan SAJA — tidak ada pembelian/langganan yang dilakukan.
-> Harga dicek Nov 2026, dapat berubah — cek ulang sebelum membeli.
-> Sumber riset: `../../docs/RESEARCH-2026-12.md` §5.1
+> Comparison ONLY — no purchase/subscription was made.
+> Prices checked Nov 2026, may change — re-check before buying.
+> Research source: `../../docs/RESEARCH-2026-12.md` §5.1
 > (`last_verified: 2026-12-04`).
 
-## Tabel perbandingan
+## Comparison table
 
-| Opsi | Kualitas (Indonesia) | Lisensi | Biaya (Nov 2026) | Putusan |
+| Option | Quality (Indonesian) | License | Cost (Nov 2026) | Verdict |
 |---|---|---|---|---|
-| **ElevenLabs** (voice Senandika dipakai produksi) | Terbaik di kelasnya; Multilingual v2 dukung ID (29 bahasa); v3 70+ bahasa; suara ID native: Andi, Putri Maharani, Bian, Dakocan, Ahmad | Lisensi komersial di SEMUA paket berbayar; Free = non-komersial + atribusi | Free 10 rb kredit/bln; Starter $6/bln (30 rb kredit); Creator $22/bln (121 rb); Pro $99/bln (600 rb); 1 kredit/karakter. API v3/Multilingual v2 $80/1 jt karakter; Turbo/Flash $40/1 jt | **PAKAI (utama)** — satu-satunya TTS ID premium yang teruji di produksi repo |
-| **Piper `id_ID-news_tts-medium`** | Baik untuk draf; satu-satunya suara ID resmi Piper | **NON-KOMERSIAL** — keturunan Lessac (riset-only); engine GPL-3.0-or-later; tiap suara punya lisensi sendiri | Gratis (lokal, CPU) | **JANGAN PAKAI untuk konten monetisasi/Clip Ship.** Boleh untuk draf internal / uji timing |
-| **Google Cloud TTS (id-ID)** | Baik (Neural2/WaveNet); tanpa kloning suara | Ketentuan Google Cloud (komersial, bayar per pakai) | Standard/WaveNet $4/1 jt karakter (4 jt gratis/bln); Neural2 $16/1 jt (1 jt gratis); Chirp 3 HD $30/1 jt (1 jt gratis); Studio $160/1 jt | **ALTERNATIF** — termurah untuk narasi ID bila kredit ElevenLabs habis; daftar suara id-ID persisnya `[perlu-verifikasi]` di halaman voices Google |
-| Kokoro-82M | TIDAK ada bahasa Indonesia (8 bahasa: EN, JA, ZH, ES, FR, HI, IT, PT-BR) | Apache-2.0 (komersial OK) | Gratis (lokal, CPU) | **JANGAN PAKAI untuk ID**; boleh untuk narasi Inggris |
-| Qwen3-TTS (0.6B/1.7B) | TIDAK ada bahasa Indonesia (10 bahasa, tanpa ID) | Apache-2.0 (komersial OK) | Gratis (lokal; kloning dari klip 3 dtk) | **JANGAN PAKAI untuk ID** |
-| Coqui XTTS v2 | 17 bahasa (termasuk ID) | **Coqui Public Model License — NON-KOMERSIAL SAJA** | Gratis (non-komersial) | **JANGAN PAKAI** |
-| F5-TTS | Bervariasi per checkpoint | Bobot **CC-BY-NC-4.0 (non-komersial)** | Gratis (non-komersial) | **JANGAN PAKAI** |
+| **ElevenLabs** (Senandika voice used in production) | Best in class; Multilingual v2 supports ID (29 languages); v3 70+ languages; native ID voices: Andi, Putri Maharani, Bian, Dakocan, Ahmad | Commercial license on ALL paid plans; Free = non-commercial + attribution | Free 10 rb credits/mo; Starter $6/mo (30 rb credits); Creator $22/mo (121 rb); Pro $99/mo (600 rb); 1 credit/character. API v3/Multilingual v2 $80/1 jt characters; Turbo/Flash $40/1 jt | **USE (primary)** — the only premium ID TTS tested in repo production |
+| **Piper `id_ID-news_tts-medium`** | Good for drafts; Piper's only official ID voice | **NON-COMMERCIAL** — Lessac descendant (research-only); engine GPL-3.0-or-later; each voice has its own license | Free (local, CPU) | **DO NOT USE for monetized/Clip Ship content.** OK for internal drafts / timing tests |
+| **Google Cloud TTS (id-ID)** | Good (Neural2/WaveNet); no voice cloning | Google Cloud terms (commercial, pay per use) | Standard/WaveNet $4/1 jt characters (4 jt free/mo); Neural2 $16/1 jt (1 jt free); Chirp 3 HD $30/1 jt (1 jt free); Studio $160/1 jt | **ALTERNATIVE** — cheapest for ID narration if ElevenLabs credits run out; exact id-ID voice list `[needs-verification]` on Google's voices page |
+| Kokoro-82M | NO Indonesian (8 languages: EN, JA, ZH, ES, FR, HI, IT, PT-BR) | Apache-2.0 (commercial OK) | Free (local, CPU) | **DO NOT USE for ID**; OK for English narration |
+| Qwen3-TTS (0.6B/1.7B) | NO Indonesian (10 languages, no ID) | Apache-2.0 (commercial OK) | Free (local; cloning from a 3-second clip) | **DO NOT USE for ID** |
+| Coqui XTTS v2 | 17 languages (incl. ID) | **Coqui Public Model License — NON-COMMERCIAL ONLY** | Free (non-commercial) | **DO NOT USE** |
+| F5-TTS | Varies by checkpoint | Weights **CC-BY-NC-4.0 (non-commercial)** | Free (non-commercial) | **DO NOT USE** |
 
-**Temuan kunci [teruji — riset Fase 1]:** TIDAK ADA model TTS
-open-weight berlisensi permisif yang mendukung bahasa Indonesia
-(Kokoro & Qwen3-TTS tidak mencakup ID). Untuk narasi ID komersial,
-pilihannya hanya layanan berbayar (ElevenLabs / Google Cloud TTS).
+**Key finding [tested — Phase 1 research]:** NO permissively licensed
+open-weight TTS model supports Indonesian (Kokoro & Qwen3-TTS do not cover
+ID). For commercial ID narration, the only options are paid services
+(ElevenLabs / Google Cloud TTS).
 
-**Aturan lisensi voice:** engine boleh gratis (MIT/Apache) tapi
-**voice-nya bisa punya lisensi terpisah** — selalu cek lisensi voice,
-bukan hanya lisensi engine. Jangan meniru suara orang nyata tanpa izin.
+**Voice license rule:** the engine may be free (MIT/Apache) but **the voice
+can carry a separate license** — always check the voice license, not just
+the engine license. Do not imitate a real person's voice without permission.
 
-## Bukti uji `sync_words.py` — audio TTS nyata, model `small` [teruji]
+## `sync_words.py` test evidence — real TTS audio, `small` model [tested]
 
-Diuji 4 Des 2026 (lihat `tests/test_remotion.py`):
+Tested 4 Dec 2026 (see `tests/test_remotion.py`):
 
-| Audio | Durasi | Kata naskah | Hasil | Catatan |
+| Audio | Duration | Script words | Result | Notes |
 |---|---|---|---|---|
-| Piper `id_ID-news_tts` (draf, naskah hewan abadi) | 35,9 dtk (22,05 kHz → resample 16 kHz) | 97 | 97 kata, 20 chunk karaoke, 0 warning, timing monotonik, kata terakhir berakhir 35,66 dtk | DRAF SAJA — suara non-komersial |
-| ElevenLabs voice Senandika (produksi, naskah Gen Z) | 42,19 dtk (44,1 kHz → resample 16 kHz) | 98 | 98 kata, 20 chunk karaoke, 0 warning, timing monotonik, kata terakhir berakhir 41,86 dtk | Produksi |
+| Piper `id_ID-news_tts` (draft, immortal-animals script) | 35,9 seconds (22,05 kHz → resample 16 kHz) | 97 | 97 words, 20 karaoke chunks, 0 warnings, monotonic timing, last word ends at 35,66 seconds | DRAFT ONLY — non-commercial voice |
+| ElevenLabs Senandika voice (production, Gen Z script) | 42,19 seconds (44,1 kHz → resample 16 kHz) | 98 | 98 words, 20 karaoke chunks, 0 warnings, monotonic timing, last word ends at 41,86 seconds | Production |
 
-**Kualitas alignment ElevenLabs [teruji]:** dari 98 kata, 67 kata
-yang posisinya sama persis dengan `words.json` produksi lama
-cocok start-nya dalam **0,3 dtk (67/67 = 100%)**. Sisanya berbeda
-BUKAN karena timing salah — melainkan karena `words.json` lama
-dibangun dari teks transkrip Whisper (ejaan salah: "nelfon",
-"telefon", "lipak", "bumer", "GenZ"), sementara `sync_words.py`
-mengambil teks tampilan dari **naskah asli** (ejaan benar) — persis
-perilaku yang dirancang (§5.5). Item `[perlu-verifikasi]` di
-UPGRADE-PLAN §1 (G11) untuk `sync_words.py` model `small` di TTS
-nyata kini **TERTUTUP**.
+**ElevenLabs alignment quality [tested]:** of 98 words, the 67 words whose
+positions exactly match the old production `words.json` agree on start time
+within **0,3 seconds (67/67 = 100%)**. The rest differ NOT because timing is
+wrong — but because the old `words.json` was built from Whisper transcript
+text (misspellings: "nelfon", "telefon", "lipak", "bumer", "GenZ"), while
+`sync_words.py` takes display text from the **original script** (correct
+spelling) — exactly the designed behavior (§5.5). The `[needs-verification]`
+item in UPGRADE-PLAN §1 (G11) for `sync_words.py` `small` model on real TTS
+is now **CLOSED**.
 
-**Perangkap yang tetap berlaku:** faster-whisper mengasumsikan
-16 kHz — audio TTS 22,05/44,1 kHz WAJIB di-resample dulu
-(`--resample` atau ffmpeg manual), kalau tidak timing melar ~1,378x.
-API path-file faster-whisper RUSAK di env ini (PyAV) — skrip memakai
-jalur decode numpy via ffmpeg.
+**Trap that still applies:** faster-whisper assumes 16 kHz — 22,05/44,1 kHz
+TTS audio MUST be resampled first (`--resample` or manual ffmpeg), otherwise
+timing stretches ~1,378x. faster-whisper's file-path API is BROKEN in this
+env (PyAV) — the script uses a numpy decode path via ffmpeg.

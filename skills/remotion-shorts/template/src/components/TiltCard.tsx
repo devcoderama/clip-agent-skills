@@ -1,34 +1,34 @@
 import React from "react";
 import {spring, useCurrentFrame, useVideoConfig} from "remotion";
 
-// (f) Kartu 3D miring + rounded corner + drop shadow.
-// Video/gambar sebagai "kartu" melayang di atas background polos.
-// Ini 2.5D (perspective + rotateX/rotateY CSS), BUKAN 3D camera beneran
-// (lihat SKILL.md §7). Miring jangan >~20 derajat (lihat teknik-f.md).
-// Rounded corner + drop shadow di ffmpeg sangat rumit — di Remotion
-// hanya CSS; karena itu komponen ini jalur yang disarankan.
+// (f) Tilted 3D card + rounded corners + drop shadow.
+// Video/image as a "card" floating over a plain background.
+// This is 2.5D (CSS perspective + rotateX/rotateY), NOT a real 3D camera
+// (see SKILL.md §7). Never tilt >~20 degrees (see teknik-f.md).
+// Rounded corners + drop shadow in ffmpeg are very fiddly — in Remotion
+// it is just CSS; that is why this component is the recommended path.
 //
-// Contoh pakai [teruji — render contoh 4 Des 2026, lihat laporan §5.3]:
+// Example usage [tested — sample render 4 Dec 2026, see report §5.3]:
 //   <TiltCard background="#EDEDED">
 //     <div style={{flex: 1, background: "linear-gradient(160deg,#FFD60A,#FF3B30)"}} />
 //   </TiltCard>
-//   <TiltCard label="SEBELUM" rotateY={-14}>…</TiltCard>
+//   <TiltCard label="BEFORE" rotateY={-14}>…</TiltCard>
 
 export const TiltCard: React.FC<{
 	children: React.ReactNode;
-	/** Background di belakang kartu. Default #EDEDED (abu-abu terang). */
+	/** Background behind the card. Default #EDEDED (light gray). */
 	background?: string;
-	/** Label kecil di atas kartu (mis. "SEBELUM" / "SESUDAH"). */
+	/** Small label above the card (e.g. "BEFORE" / "AFTER"). */
 	label?: string;
-	/** Lebar kartu (px). Default 880. */
+	/** Card width (px). Default 880. */
 	width?: number;
-	/** Tinggi kartu (px). Default 1100. */
+	/** Card height (px). Default 1100. */
 	height?: number;
-	/** Sudut rotateY akhir (derajat). Default -10. */
+	/** Final rotateY angle (degrees). Default -10. */
 	rotateY?: number;
-	/** Sudut rotateX akhir (derajat). Default 6. */
+	/** Final rotateX angle (degrees). Default 6. */
 	rotateX?: number;
-	/** Radius sudut (px). Default 32. */
+	/** Corner radius (px). Default 32. */
 	radius?: number;
 }> = ({
 	children,
@@ -42,7 +42,7 @@ export const TiltCard: React.FC<{
 }) => {
 	const frame = useCurrentFrame();
 	const {fps} = useVideoConfig();
-	// Kartu masuk: rotateY -18 -> target dengan spring.
+	// Card entry: rotateY -18 -> target with a spring.
 	const progress = spring({
 		frame,
 		fps,

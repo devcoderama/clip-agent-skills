@@ -1,21 +1,21 @@
 # Preflight Checklist — Whop Clip Ship
 
-> Checklist machine-readable per campaign. Script pemeriksanya:
-> `../scripts/preflight.py` — memeriksa metadata klip (JSON) terhadap
-> checklist ini dan **MENOLAK submit bila ada item gagal** (exit 1 + daftar
-> item gagal).
+> Machine-readable checklist per campaign. Checker script:
+> `../scripts/preflight.py` — checks clip metadata (JSON) against this
+> checklist and **REJECTS submission if any item fails** (exit 1 + failed-item
+> list).
 >
-> **Aturan tertinggi:** brief / Google Doc campaign yang dibaca setelah join
-> adalah sumber terbaru. Bila checklist ini bertentangan dengan brief, BRIEF
-> yang dipakai dan checklist ini harus diperbarui.
+> **Top rule:** the campaign brief / Google Doc read after joining is the
+> latest source. If this checklist conflicts with the brief, the BRIEF wins
+> and this checklist must be updated.
 >
-> Label fakta: aturan Mumford/Ella `[dari-repo]` (brief yang dibaca setelah
-> join); aturan Slash `[perlu-verifikasi]` (brief terkunci sampai aplikasi
-> disetujui).
+> Fact labels: Mumford/Ella rules `[from-repo]` (brief read after joining);
+> Slash rules `[needs-verification]` (brief locked until the application is
+> approved).
 
 ---
 
-## 1. Format input (clip.json)
+## 1. Input format (clip.json)
 
 ```json
 {
@@ -42,105 +42,107 @@
 }
 ```
 
-| Field | Tipe | Keterangan |
+| Field | Type | Description |
 |---|---|---|
 | `campaign` | string | `mumford` \| `ella` \| `slash` |
-| `footage_from_official_folder` | boolean | `true` bila SEMUA footage dari folder resmi campaign |
-| `audio_live_kept` | boolean | `true` bila audio live dipertahankan (tidak ditutup musik) |
-| `on_screen_text` | boolean | `true` bila ada on-screen text |
-| `hook_word_count` | integer | Jumlah kata hook (opsional, INFORMATIF saja — TIDAK ada aturan min kata; koreksi 9 Des 2026: brief live tidak mensyaratkan jumlah kata) |
-| `hashtags` | list string | Hashtag yang dipakai di postingan |
-| `title` | string | Judul klip |
-| `title_unique` | boolean | `true` bila judul ini belum dipakai klip lain |
-| `caption` | string | Caption postingan (opsional; dipakai cek kata wajib) |
-| `duration_sec` | number | Durasi klip dalam detik |
-| `watermark` | string | `none` \| `clip-ship` \| `other` — izinnya PER-CAMPAIGN (lihat C4) |
-| `overlay_format_used` | boolean | `true` bila memakai format dari folder ClipShip_Overlays |
-| `platforms` | list string | Platform tempat klip diposting |
-| `file_path` | string | (opsional, v2.1.0) Path file klip untuk probe ffprobe — durasi/audio/vertikal dicek dari FILE NYATA, bukan deklarasi. Alias: `video_path`. Tanpa ini, probe jadi WARN |
-| `accounts_connected` | dict/list | (opsional, v2.1.0) `{"whop": true, "content_rewards": true}` atau `["whop", "content_rewards"]`. Tanpa ini, cek akun jadi WARN |
-| `submission_id` | string | (opsional, v2.1.0) UUID submission Content Rewards — dipakai cek duplikasi di tracker |
-| `url` | string | (opsional, v2.1.0) URL publik postingan — dipakai cek duplikasi bila tanpa submission_id |
-| `posts_today` | integer | (opsional, v2.1.0) Jumlah klip campaign ini yang sudah diposting hari ini di platform ini (maks 3) |
-| `views_now` | integer | (opsional, v2.3.0) Views saat ini — dipakai cek jendela submit 15 jam (C10) |
-| `hours_since_post` | number | (opsional, v2.3.0) Jam sejak posting — dipakai cek jendela submit 15 jam (C10) |
+| `footage_from_official_folder` | boolean | `true` if ALL footage is from the official campaign folder |
+| `audio_live_kept` | boolean | `true` if live audio is kept (not covered by music) |
+| `on_screen_text` | boolean | `true` if there is on-screen text |
+| `hook_word_count` | integer | Hook word count (optional, INFORMATIONAL only — NO minimum-word rule; correction 9 Dec 2026: the live brief does not require a word count) |
+| `hashtags` | list string | Hashtags used in the post |
+| `title` | string | Clip title |
+| `title_unique` | boolean | `true` if this title has not been used by another clip |
+| `caption` | string | Post caption (optional; used for the required-word check) |
+| `duration_sec` | number | Clip duration in seconds |
+| `watermark` | string | `none` \| `clip-ship` \| `other` — permission is PER-CAMPAIGN (see C4) |
+| `overlay_format_used` | boolean | `true` if using the format from the ClipShip_Overlays folder |
+| `platforms` | list string | Platforms where the clip is posted |
+| `file_path` | string | (optional, v2.1.0) Clip file path for the ffprobe probe — duration/audio/vertical checked from the REAL FILE, not declarations. Alias: `video_path`. Without it, the probe is WARN |
+| `accounts_connected` | dict/list | (optional, v2.1.0) `{"whop": true, "content_rewards": true}` or `["whop", "content_rewards"]`. Without it, the account check is WARN |
+| `submission_id` | string | (optional, v2.1.0) Content Rewards submission UUID — used for the tracker duplicate check |
+| `url` | string | (optional, v2.1.0) Public post URL — used for the duplicate check when there is no submission_id |
+| `posts_today` | integer | (optional, v2.1.0) Number of this campaign's clips already posted today on this platform (max 3) |
+| `views_now` | integer | (optional, v2.3.0) Current views — used for the 15-hour submit-window check (C10) |
+| `hours_since_post` | number | (optional, v2.3.0) Hours since posting — used for the 15-hour submit-window check (C10) |
 
 ---
 
-## 2. Item umum (semua campaign)
+## 2. General items (all campaigns)
 
-| # | Item | Lolos bila | Gagal = |
+| # | Item | Passes if | Fail = |
 |---|---|---|---|
-| C1 | Footage dari folder resmi | `footage_from_official_folder` = true | Sumber di luar folder = ditolak |
-| C2 | Judul unik per klip | `title` terisi dan `title_unique` = true | Judul kosong/sama = bisa ditolak |
-| C3 | Durasi minimum | `duration_sec` >= 8 | Di bawah min 8 detik |
-| C4 | Watermark diizinkan campaign | `watermark` ada di daftar izin campaign itu — **Mumford: `none` saja; Ella: `none` atau `clip-ship`; Slash: `none` saja** (brief terkunci, default ketat) | Watermark di luar daftar izin campaign itu. Dulu (bug §1.1.1 UPGRADE-PLAN) semua watermark selain `none` di-FAIL termasuk `clip-ship` di Ella — sudah diperbaiki v2.1.0 + regression test |
-| C5 | Probe file nyata (ffprobe) | `file_path` diisi DAN durasi file ≈ deklarasi (toleransi maks 2 dtk / 5%) DAN file punya audio stream DAN resolusi vertikal (tinggi > lebar) | File tidak ditemukan / durasi file ≠ deklarasi / tanpa audio stream / bukan vertikal. Tanpa `file_path` atau bila ffprobe tidak ada → **WARN** (periksa manual), bukan FAIL |
-| C6 | Akun terhubung (Whop + Content Rewards) | `accounts_connected` menyatakan Whop DAN Content Rewards terhubung | Salah satu belum terhubung. Tanpa field → **WARN** (periksa manual di kedua Settings — daftarnya TERPISAH) |
-| C7 | Duplikasi submit (tracker) | `submission_id`/`url` belum ada di `references/submission-tracker.csv` | Sudah ada di tracker = submit ulang → FAIL. Tanpa `submission_id`/`url` atau tracker tidak ditemukan → **WARN** |
-| C8 | Batas posting harian | `posts_today` (bila diisi) < 3 | Sudah 3 klip hari ini di platform ini. Tanpa field, item ini dilewati |
-| C9 | Teks non-lirik ada (CEK MANUAL) | Produser menonton klip dan memastikan ada teks NON-LIRIK (hook/komentar/narasi) yang jelas — **bukan hanya lirik karaoke** `[teruji]` (penolakan 6 Des 2026: lirik tidak dihitung sebagai on-screen text) | Klip yang teksnya HANYA lirik karaoke = DITOLAK. **Item ini TIDAK diperiksa script** (script hanya memeriksa metadata `on_screen_text`, bukan isi teks) — wajib dicek manual sebelum submit |
-| C10 | Jendela submit 15 jam (v2.3.0) | `views_now` >= 1.500 DAN `hours_since_post` <= 15 (aturan universal 15 jam — `campaign-rules.md` §2.4) | Di bawah 1.500 views sebelum 15 jam = jangan submit dulu; 15 jam lewat tanpa nyentuh 1.500 = JANGAN submit otomatis, laporkan ke pemilik repo. Tanpa `views_now`/`hours_since_post` → **WARN** (periksa manual) |
+| C1 | Footage from official folder | `footage_from_official_folder` = true | Source outside the folder = rejected |
+| C2 | Unique title per clip | `title` filled and `title_unique` = true | Empty/duplicate title = may be rejected |
+| C3 | Minimum duration | `duration_sec` >= 8 | Below the 8-second minimum |
+| C4 | Watermark allowed by campaign | `watermark` is in that campaign's allowed list — **Mumford: `none` only; Ella: `none` or `clip-ship`; Slash: `none` only** (brief locked, strict default) | Watermark outside that campaign's allowed list. Previously (bug §1.1.1 UPGRADE-PLAN) every watermark besides `none` was FAILed including `clip-ship` on Ella — fixed in v2.1.0 + regression test |
+| C5 | Real-file probe (ffprobe) | `file_path` filled AND file duration ≈ declared (tolerance max 2 sec / 5%) AND file has an audio stream AND vertical resolution (height > width) | File not found / file duration ≠ declared / no audio stream / not vertical. Without `file_path` or if ffprobe is missing → **WARN** (check manually), not FAIL |
+| C6 | Accounts connected (Whop + Content Rewards) | `accounts_connected` states Whop AND Content Rewards connected | One not yet connected. Without the field → **WARN** (check manually in both Settings — the lists are SEPARATE) |
+| C7 | Duplicate submission (tracker) | `submission_id`/`url` not yet in `references/submission-tracker.csv` | Already in tracker = resubmission → FAIL. Without `submission_id`/`url` or tracker not found → **WARN** |
+| C8 | Daily posting limit | `posts_today` (if filled) < 3 | Already 3 clips today on this platform. Without the field, this item is skipped |
+| C9 | Non-lyric text present (MANUAL CHECK) | Producer watches the clip and confirms clear NON-LYRIC text (hook/comment/narration) — **not only karaoke lyrics** `[tested]` (rejection 6 Dec 2026: lyrics do not count as on-screen text) | Clip whose text is ONLY karaoke lyrics = REJECTED. **This item is NOT checked by the script** (the script only checks `on_screen_text` metadata, not text content) — must be checked manually before submit |
+| C10 | 15-hour submit window (v2.3.0) | `views_now` >= 1.500 AND `hours_since_post` <= 15 (universal 15-hour rule — `campaign-rules.md` §2.4) | Below 1.500 views before 15 hours = do not submit yet; 15 hours passed without reaching 1.500 = do NOT auto-submit, report to the repo owner. Without `views_now`/`hours_since_post` → **WARN** (check manually) |
 
-**Catatan C9:** `on_screen_text: true` di `clip.json` hanya menyatakan ADA teks
-di layar — script tidak bisa membedakan lirik karaoke dengan teks non-lirik.
-Karena itu C9 selalu dicek manual: tonton klip sampai habis, baca semua teks
-yang tampil, dan pastikan minimal satu teks hook/komentar/narasi yang jelas
-(mis. "how is Kameron Marlowe not bigger??"). Bila semua teks yang tampil
-adalah lirik lagu, JANGAN submit — tambah teks non-lirik dulu.
+**C9 note:** `on_screen_text: true` in `clip.json` only states that text
+exists on screen — the script cannot distinguish karaoke lyrics from
+non-lyric text.
+So C9 is always checked manually: watch the clip to the end, read all text
+shown, and confirm at least one clear hook/comment/narration text
+(e.g. "how is Kameron Marlowe not bigger??"). If all text shown is song
+lyrics, do NOT submit — add non-lyric text first.
 
 ---
 
-## 3. Item khusus Mumford & Sons / Chris Stapleton
+## 3. Mumford & Sons / Chris Stapleton-specific items
 
-| # | Item | Lolos bila | Gagal = |
+| # | Item | Passes if | Fail = |
 |---|---|---|---|
-| M1 | Audio live dipertahankan | `audio_live_kept` = true | Audio live ditutup/diganti musik — DILARANG |
-| M2 | On-screen text | `on_screen_text` = true — DAN teksnya NON-LIRIK (lihat C9). `hook_word_count` hanya informatif (koreksi 9 Des 2026: brief live TIDAK mensyaratkan jumlah kata hook — aturan lama "min 5 kata" SALAH dan dihapus) | Tanpa teks / teks HANYA lirik karaoke |
-| M3 | Format Overlays dipakai | `overlay_format_used` = true | Format Overlays WAJIB di campaign ini |
-| M4 | Hashtag wajib | `#mumfordandsons #chrisstapleton #cmas #performance` semua ada | Hashtag wajib hilang |
-| M5 | Lintas platform | Klip yang sama BOLEH 1x per platform (tidak dibatasi preflight) | — |
+| M1 | Live audio kept | `audio_live_kept` = true | Live audio covered/replaced by music — PROHIBITED |
+| M2 | On-screen text | `on_screen_text` = true — AND the text is NON-LYRIC (see C9). `hook_word_count` is informational only (correction 9 Dec 2026: the live brief does NOT require a hook word count — the old "min 5 kata" rule was WRONG and removed) | No text / text ONLY karaoke lyrics |
+| M3 | Overlays format used | `overlay_format_used` = true | Overlays format is REQUIRED in this campaign |
+| M4 | Required hashtags | `#mumfordandsons #chrisstapleton #cmas #performance` all present | Required hashtag missing |
+| M5 | Cross-platform | Same clip MAY go 1x per platform (not limited by preflight) | — |
 
-**Potensi benturan (catat):** campaign ini mewajibkan format Overlays (M3),
-sementara sebagian campaign menulis "posting di halaman sendiri: hapus layer
-Clip Ship, tanpa watermark". **Brief campaign ini yang menang** — bila brief
-Mumford terbaru mengubah aturan overlay/watermark, perbarui checklist ini
-dan jangan memakai aturan campaign lain.
+**Potential conflict (note):** this campaign requires the Overlays format
+(M3), while some campaigns say "posting di halaman sendiri: hapus layer
+Clip Ship, tanpa watermark". **This campaign's brief wins** — if the latest
+Mumford brief changes the overlay/watermark rules, update this checklist
+and do not use another campaign's rules.
 
 ---
 
-## 4. Item khusus Ella Langley x Kameron Marlowe
+## 4. Ella Langley x Kameron Marlowe-specific items
 
-| # | Item | Lolos bila | Gagal = |
+| # | Item | Passes if | Fail = |
 |---|---|---|---|
-| E1 | On-screen text WAJIB | `on_screen_text` = true — DAN teksnya NON-LIRIK (lihat C9) | Tanpa teks = TIDAK DIBAYAR; teks HANYA lirik karaoke = DITOLAK (6 Des 2026) |
-| E2 | Hashtag wajib | `#kameronmarlowe #country #ellalangley` semua ada | Hashtag wajib hilang |
-| E3 | Kata wajib di judul/caption | Kata `Strangers` ada di judul atau caption | Kata wajib hilang |
-| E4 | 1 klip = 1 platform | `platforms` berisi tepat 1 platform | Lintas platform DILARANG |
-| E5 | Durasi tabel posting | 15 dtk – 2 mnt (di luar itu tapi >= 8 dtk = lolos dengan catatan cek brief) | Di bawah min 8 dtk (gagal di C3) |
+| E1 | On-screen text REQUIRED | `on_screen_text` = true — AND the text is NON-LYRIC (see C9) | No text = NOT PAID; text ONLY karaoke lyrics = REJECTED (6 Dec 2026) |
+| E2 | Required hashtags | `#kameronmarlowe #country #ellalangley` all present | Required hashtag missing |
+| E3 | Required word in title/caption | The word `Strangers` is in the title or caption | Required word missing |
+| E4 | 1 clip = 1 platform | `platforms` contains exactly 1 platform | Cross-platform PROHIBITED |
+| E5 | Posting-table duration | 15 sec – 2 min (outside that but >= 8 sec = passes with a check-the-brief note) | Below the 8-sec minimum (fails at C3) |
 
-**Catatan ambang views:** brief menyatakan klip harus mencapai **2.000 views**
-sebelum mulai menghasilkan, sementara perhitungan min payout $4,50 pada rate
-$3/1K = 1.500 views. Kedua angka sama-sama tertulis di brief — **patuhi
-2.000 views**. Preflight tidak memeriksa views (baru diketahui setelah
-posting); catat ambang ini di tracker.
+**Views-threshold note:** the brief states a clip must reach **2.000 views**
+before it starts earning, while the $4,50 minimum-payout calculation at a
+$3/1K rate = 1.500 views. Both numbers are written in the brief — **obey
+2.000 views**. Preflight does not check views (only known after posting);
+record this threshold in the tracker.
 
 ---
 
-## 5. Item khusus Slash
+## 5. Slash-specific items
 
-| # | Item | Lolos bila | Gagal = |
+| # | Item | Passes if | Fail = |
 |---|---|---|---|
-| S1 | Aturan campaign diketahui | Brief terbuka (aplikasi disetujui) | Brief TERKUNCI — preflight selalu GAGAL |
+| S1 | Campaign rules known | Brief open (application approved) | Brief LOCKED — preflight always FAILS |
 
-Slash adalah campaign apply-only `[perlu-verifikasi]`: rules, folder asset,
-hashtag, durasi, dan batas posting **terkunci sampai aplikasi disetujui**.
-Tidak ada checklist yang bisa diperiksa sebelum itu. Jangan submit klip Slash
-sebelum approved dan brief dibaca.
+Slash is an apply-only campaign `[needs-verification]`: rules, asset folder,
+hashtags, duration, and posting limits are **locked until the application is
+approved**.
+No checklist can be checked before that. Do not submit Slash clips before
+approval and reading the brief.
 
 ---
 
-## 6. Menjalankan preflight
+## 6. Running preflight
 
 ```bash
 # Dari folder skill whop-clip-ship:
@@ -154,26 +156,26 @@ python3 scripts/preflight.py clip.json --no-probe  # lewati probe file nyata
 # WARN tidak menggagalkan — tapi wajib diperiksa manual sebelum submit.
 ```
 
-**Contoh lolos** (Mumford, 10 item + 3 WARN bila tanpa `file_path` /
-`accounts_connected` / `submission_id`): lihat contoh JSON di §1 dengan
-`audio_live_kept: true`, `hook_word_count: 6`, keempat hashtag wajib,
-`overlay_format_used: true`, `watermark: "none"`, durasi 36 dtk.
+**Passing example** (Mumford, 10 items + 3 WARN without `file_path` /
+`accounts_connected` / `submission_id`): see the JSON example in §1 with
+`audio_live_kept: true`, `hook_word_count: 6`, all four required hashtags,
+`overlay_format_used: true`, `watermark: "none"`, duration 36 sec.
 
-**Contoh lolos Ella dengan watermark** (regression test bug §1.1.1):
-`campaign: "ella"`, `watermark: "clip-ship"`, hashtag Ella lengkap,
-judul mengandung "Strangers", `platforms: ["tiktok"]` (tepat 1),
-durasi 36 dtk → LOLOS. Watermark yang sama di Mumford → FAIL (C4).
+**Passing Ella example with watermark** (regression test for bug §1.1.1):
+`campaign: "ella"`, `watermark: "clip-ship"`, complete Ella hashtags,
+title containing "Strangers", `platforms: ["tiktok"]` (exactly 1),
+duration 36 sec → PASSES. The same watermark on Mumford → FAIL (C4).
 
-**Contoh gagal** (Ella, 2/8 item lolos): `on_screen_text: false`,
-`duration_sec: 5`, `watermark: "other"`, hashtag hanya `#country`,
-`title_unique: false`, `platforms: ["youtube", "tiktok"]` — 6 item FAIL,
-submit DITOLAK.
+**Failing example** (Ella, 2/8 items pass): `on_screen_text: false`,
+`duration_sec: 5`, `watermark: "other"`, hashtag only `#country`,
+`title_unique: false`, `platforms: ["youtube", "tiktok"]` — 6 items FAIL,
+submission REJECTED.
 
 ---
 
-## 7. Referensi
+## 7. References
 
-- Script pemeriksa: `../scripts/preflight.py`
-- Aturan detail per campaign: `../campaign-rules.md`
-- Workflow submit: `../SKILL.md` Langkah 5–6
-- Tracker submission: `submission-tracker.csv`
+- Checker script: `../scripts/preflight.py`
+- Detailed per-campaign rules: `../campaign-rules.md`
+- Submit workflow: `../SKILL.md` Steps 5–6
+- Submission tracker: `submission-tracker.csv`

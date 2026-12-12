@@ -1,43 +1,43 @@
 #!/usr/bin/env python3
-"""reframe.py — deteksi wajah YuNet + tracking pembicara aktif + layout.
+"""reframe.py — YuNet face detection + active-speaker tracking + layouts.
 
-Masalah (UPGRADE-PLAN G4, TERTUTUP-SEBAGIAN): deteksi facecam YuNet
-hanya cuplikan kode di layouts.md; tidak ada tracking pembicara
-aktif; smoothing hanya prosedur [perlu-verifikasi]; split-bagi-dua
-masih [draft]. Skrip ini:
+Problem (UPGRADE-PLAN G4, PARTIALLY-CLOSED): YuNet facecam detection
+was only a code snippet in layouts.md; no active-speaker tracking;
+smoothing was only a [perlu-verifikasi] procedure; split-bagi-dua
+still [draft]. This script:
 
-  1. Deteksi wajah dengan YuNet (OpenCV FaceDetectorYN, model
-     face_detection_yunet_2023mar.onnx, lisensi MIT).
-     PERANGKAP: di cv2 5.1.0 confidence ada di elemen TERAKHIR baris
-     hasil (indeks 14) — membaca f[4] memberi koordinat landmark
-     (271,6 pada uji Lena), BUKAN skor [teruji].
-  2. Tracking pembicara aktif: sampel 1 fps, pilih wajah utama
-     (skor tertinggi x luas), haluskan dengan EMA (alpha 0,35) +
-     batasi kecepatan pan (maks 200 px/dtk di koordinat sumber)
-     supaya crop tidak goyang.
-  3. Render layout: vertical-crop (crop mengikuti track yang sudah
-     dihaluskan, per segmen 2-3 dtk), v3-split, blur-bg, pip, dan
-     split-bagi-dua (dua panel 1080x960 — D8 Opsi 1).
-  4. split-bagi-dua otomatis: 2 klaster wajah (kiri/kanan) -> satu
-     panel per pembicara; 1 wajah -> panel atas close-up pembicara,
-     panel bawah crop konteks/B-roll (aturan satu pembicara di
-     layouts.md §3.1). Bila tidak ada wajah -> fallback crop manual
-     (--top-crop/--bot-crop) atau error yang jelas.
+  1. Detects faces with YuNet (OpenCV FaceDetectorYN, model
+     face_detection_yunet_2023mar.onnx, MIT license).
+     TRAP: in cv2 5.1.0 confidence is the LAST element of the result
+     row (index 14) — reading f[4] gives a landmark coordinate
+     (271.6 in the Lena test), NOT the score [teruji].
+  2. Active-speaker tracking: sample 1 fps, pick the main face
+     (highest score x area), smooth with EMA (alpha 0.35) +
+     limit pan speed (max 200 px/s in source coordinates)
+     so the crop does not jitter.
+  3. Renders layouts: vertical-crop (crop follows the smoothed
+     track, per 2-3 s segment), v3-split, blur-bg, pip, and
+     split-bagi-dua (two 1080x960 panels — D8 Option 1).
+  4. Automatic split-bagi-dua: 2 face clusters (left/right) -> one
+     panel per speaker; 1 face -> top panel speaker close-up,
+     bottom panel context/B-roll crop (one-speaker rule in
+     layouts.md §3.1). No faces -> manual-crop fallback
+     (--top-crop/--bot-crop) or a clear error.
 
-Model YuNet TIDAK ada di repo (227 KB, unduh sekali):
+The YuNet model is NOT in the repo (227 KB, download once):
   curl -L -o face_detection_yunet_2023mar.onnx \\
     https://github.com/opencv/opencv_zoo/raw/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx
-  Letakkan di $YUNET_MODEL atau ~/.cache/clip-agent-skills/.
+  Put it at $YUNET_MODEL or ~/.cache/clip-agent-skills/.
 
-Status: [teruji] 4 Des 2026 — Lena 512x512: 1 wajah skor 0,909;
-  B1 Speed GTA 6 (frame t=5): facecam kiri-bawah x=224 y=663 w=114
-  h=156 skor 0,937 (konsisten dengan fallback layouts.md §1.2);
-  A3 Robyn Grant t=60-75 & 285-330: 1 wajah tengah skor 0,92-0,95.
-  Uji split-bagi-dua klip podcast nyata (A3): lihat
-  references/hook-pacing-reframe.md §4 — label [draft] tetap
-  menunggu persetujuan reviewer.
+Status: [teruji] 4 Dec 2026 — Lena 512x512: 1 face, score 0.909;
+  B1 Speed GTA 6 (frame t=5): bottom-left facecam x=224 y=663 w=114
+  h=156 score 0.937 (consistent with the layouts.md §1.2 fallback);
+  A3 Robyn Grant t=60-75 & 285-330: 1 center face, score 0.92-0.95.
+  Real podcast-clip split-bagi-dua test (A3): see
+  references/hook-pacing-reframe.md §4 — the [draft] label still
+  awaits reviewer approval.
 
-Pakai:
+Usage:
   python3 reframe.py --input clip.mp4 --mode v3-split --out v3.mp4
   python3 reframe.py --input clip.mp4 --mode split-bagi-dua \\
       --top-crop 1215:1080:366:0 --bot-crop 1215:1080:0:0 --out s2.mp4
@@ -58,7 +58,7 @@ MAX_PAN_PX_PER_S = 200.0
 
 
 def find_model(explicit=None):
-    """Cari model YuNet: argumen -> $YUNET_MODEL -> cache -> None."""
+    """Find the YuNet model: argument -> $YUNET_MODEL -> cache -> None."""
     cands = []
     if explicit:
         cands.append(explicit)
@@ -78,14 +78,14 @@ def load_detector(model_path):
     import cv2
     if not model_path or not os.path.exists(model_path):
         raise FileNotFoundError(
-            f"Model YuNet tidak ditemukan: {model_path or '(tidak ada)'}. "
-            f"Unduh dulu: curl -L -o face_detection_yunet_2023mar.onnx "
+            f"YuNet model not found: {model_path or '(none)'}. "
+            f"Download first: curl -L -o face_detection_yunet_2023mar.onnx "
             f"{MODEL_URL}")
     return cv2
 
 
 def detect_faces(cv2, image, model_path, score_thresh=0.7):
-    """[(x, y, w, h, score)] — score = elemen TERAKHIR baris (indeks 14)."""
+    """[(x, y, w, h, score)] — score = LAST row element (index 14)."""
     h, w = image.shape[:2]
     det = cv2.FaceDetectorYN_create(model_path, "", (w, h),
                                     score_thresh, 0.3, 5000)
@@ -95,21 +95,21 @@ def detect_faces(cv2, image, model_path, score_thresh=0.7):
         return out
     for row in faces:
         x, y, fw, fh = (float(v) for v in row[:4])
-        score = float(row[-1])  # PERANGKAP: indeks 14 di cv2 5.1.0
+        score = float(row[-1])  # TRAP: index 14 in cv2 5.1.0
         out.append({"x": x, "y": y, "w": fw, "h": fh, "score": score})
     return out
 
 
 def pick_main_face(faces):
-    """Wajah utama: skor tertinggi, seri -> luas terbesar."""
+    """Main face: highest score, tie -> largest area."""
     if not faces:
         return None
     return max(faces, key=lambda f: (f["score"], f["w"] * f["h"]))
 
 
 def pick_facecam(faces, frame_h):
-    """Facecam v3: wajah terbesar di paruh bawah frame; bila tidak ada,
-    wajah terbesar keseluruhan (fallback)."""
+    """v3 facecam: largest face in the lower frame half; if none,
+    the largest face overall (fallback)."""
     if not faces:
         return None
     lower = [f for f in faces if f["y"] + f["h"] / 2 > frame_h * 0.4]
@@ -118,8 +118,8 @@ def pick_facecam(faces, frame_h):
 
 
 def ema_smooth(points, alpha=EMA_ALPHA):
-    """Haluskan [(t, x, y)] dengan EMA; None (tidak terdeteksi) membawa
-    nilai terakhir ke depan. Mengembalikan [(t, x, y)] yang dihaluskan."""
+    """Smooth [(t, x, y)] with EMA; None (not detected) carries the
+    last value forward. Returns the smoothed [(t, x, y)]."""
     out, cur = [], None
     for t, x, y in points:
         if x is None:
@@ -135,8 +135,8 @@ def ema_smooth(points, alpha=EMA_ALPHA):
 
 
 def limit_pan_speed(points, max_px_per_s=MAX_PAN_PX_PER_S):
-    """Batasi kecepatan pan: pergerakan antar sampel tidak boleh
-    melebihi max_px_per_s * dt. Mengembalikan [(t, x, y)] yang dibatasi."""
+    """Limit pan speed: movement between samples must not
+    exceed max_px_per_s * dt. Returns the limited [(t, x, y)]."""
     out, prev = [], None
     for t, x, y in points:
         if x is None or prev is None:
@@ -157,10 +157,10 @@ def limit_pan_speed(points, max_px_per_s=MAX_PAN_PX_PER_S):
 
 
 def face_crop(face, frame_w, frame_h, out_w, out_h, pad=2.2):
-    """Crop W:H:X:Y (format 'w:h:x:y') di sekitar wajah, aspek = out.
+    """Crop W:H:X:Y ('w:h:x:y' format) around the face, aspect = out.
 
-    Lebar crop = lebar wajah * pad, tinggi mengikuti aspek out;
-    dipusatkan di wajah, dijepit ke dalam frame.
+    Crop width = face width * pad, height follows the out aspect;
+    centered on the face, clamped inside the frame.
     """
     aspect = out_w / out_h
     cw = int(face["w"] * pad)
@@ -175,10 +175,10 @@ def face_crop(face, frame_w, frame_h, out_w, out_h, pad=2.2):
 
 
 def cluster_speakers(faces_by_time, x_gap=300):
-    """Kelompokkan wajah per posisi-x (pembicara kiri vs kanan).
+    """Group faces by x position (left vs right speaker).
 
-    Mengembalikan list klaster, tiap klaster = {"cx": rata-rata x tengah,
-    "faces": [...]}. 1 klaster = 1 pembicara; 2+ = multi-pembicara.
+    Returns a cluster list, each cluster = {"cx": mean center x,
+    "faces": [...]}. 1 cluster = 1 speaker; 2+ = multi-speaker.
     """
     clusters = []
     for f in faces_by_time:
@@ -197,11 +197,11 @@ def cluster_speakers(faces_by_time, x_gap=300):
 
 
 def sample_track(video_path, model_path, sample_fps=1.0):
-    """Track wajah utama per sampel: [(t, x, y, w, h, score) | None]."""
+    """Main-face track per sample: [(t, x, y, w, h, score) | None]."""
     import cv2
     cap = cv2.VideoCapture(video_path)
     if not cap.isOpened():
-        raise RuntimeError(f"tidak bisa membuka video: {video_path}")
+        raise RuntimeError(f"cannot open video: {video_path}")
     fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
     step = max(1, int(round(fps / sample_fps)))
     track, idx = [], 0
@@ -279,12 +279,12 @@ def render_single_filter(input_path, filt, out_path):
 
 def render_vertical_crop_tracked(input_path, track, info, out_path,
                                  seg_len=2.5):
-    """Vertical-crop mengikuti track yang sudah dihaluskan.
+    """Vertical-crop following the smoothed track.
 
-    Klip dipotong per segmen `seg_len` dtk; tiap segmen memakai crop-x
-    dari median posisi wajah terhalus di segmen itu (prosedur
-    layouts.md §2.1 — tanpa ini, x lompat-lompat dan video bergetar).
-    Segmen dirangkai concat (hard cut di batas segmen).
+    The clip is cut into `seg_len` s segments; each uses the crop-x
+    from the median smoothed face position in that segment (procedure
+    layouts.md §2.1 — without this, x jumps around and video jitters).
+    Segments are concat-joined (hard cut at segment boundaries).
     """
     duration, frame_w, frame_h = info["duration"], info["w"], info["h"]
     crop_w, crop_h = 608, 1080
@@ -326,15 +326,15 @@ def main() -> int:
     ap.add_argument("--mode", required=True,
                     choices=["vertical-crop", "v3-split", "blur-bg", "pip",
                              "split-bagi-dua"])
-    ap.add_argument("--model", default=None, help="Path model YuNet .onnx")
+    ap.add_argument("--model", default=None, help="YuNet .onnx model path")
     ap.add_argument("--face-crop", default=None,
-                    help="Crop facecam manual W:H:X:Y (v3-split/pip)")
+                    help="Manual facecam crop W:H:X:Y (v3-split/pip)")
     ap.add_argument("--crop-x", type=int, default=None,
-                    help="Crop-x manual (vertical-crop tanpa tracking)")
-    ap.add_argument("--top-crop", default=None, help="Crop panel atas W:H:X:Y")
-    ap.add_argument("--bot-crop", default=None, help="Crop panel bawah W:H:X:Y")
+                    help="Manual crop-x (vertical-crop without tracking)")
+    ap.add_argument("--top-crop", default=None, help="Top panel crop W:H:X:Y")
+    ap.add_argument("--bot-crop", default=None, help="Bottom panel crop W:H:X:Y")
     ap.add_argument("--sample-fps", type=float, default=1.0)
-    ap.add_argument("--track-out", default=None, help="JSON track wajah")
+    ap.add_argument("--track-out", default=None, help="Face track JSON")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 
@@ -348,8 +348,8 @@ def main() -> int:
                         not (args.top_crop and args.bot_crop)))
         if need_detect:
             if not model:
-                print("GAGAL: mode ini butuh deteksi wajah tapi model YuNet "
-                      "tidak ditemukan. " + (f"Unduh: curl -L -o "
+                print("FAILED: this mode needs face detection but the YuNet model "
+                      "was not found. " + (f"Download: curl -L -o "
                       "face_detection_yunet_2023mar.onnx " + MODEL_URL),
                       file=sys.stderr)
                 return 2
@@ -360,8 +360,8 @@ def main() -> int:
                     json.dump({"model": model, "track": track,
                                "info": info}, f, ensure_ascii=False, indent=2,
                               default=str)
-            print(f"track: {len(track)} sampel, "
-                  f"{sum(1 for p in track if p['face'])} berwajah",
+            print(f"track: {len(track)} samples, "
+                  f"{sum(1 for p in track if p['face'])} with faces",
                   file=sys.stderr)
 
     if args.mode == "blur-bg":
@@ -371,18 +371,18 @@ def main() -> int:
             fc = args.face_crop
         else:
             faces = [p["face"] for p in track if p["face"]]
-            # Facecam = posisi median wajah di paruh bawah (statis).
+            # Facecam = median face position in the lower half (static).
             lower = [f for f in faces
                      if f["y"] + f["h"] / 2 > info["h"] * 0.4]
             pool = lower if lower else faces
             if not pool:
-                print("GAGAL: tidak ada wajah terdeteksi — pakai "
-                      "--face-crop manual (lihat layouts.md §1.2)",
+                print("FAILED: no face detected — use a manual "
+                      "--face-crop (see layouts.md §1.2)",
                       file=sys.stderr)
                 return 2
             med = sorted(pool, key=lambda f: f["x"])[len(pool) // 2]
             fc = face_crop(med, info["w"], info["h"], 858, 540)
-            print(f"facecam terdeteksi: {med} -> crop {fc}", file=sys.stderr)
+            print(f"facecam detected: {med} -> crop {fc}", file=sys.stderr)
         render_single_filter(args.input, v3_filter(fc), args.out)
     elif args.mode == "pip":
         if args.face_crop:
@@ -390,8 +390,8 @@ def main() -> int:
         else:
             faces = [p["face"] for p in track if p["face"]]
             if not faces:
-                print("GAGAL: tidak ada wajah terdeteksi — pakai "
-                      "--face-crop manual", file=sys.stderr)
+                print("FAILED: no face detected — use a manual "
+                      "--face-crop", file=sys.stderr)
                 return 2
             med = sorted(faces, key=lambda f: f["x"])[len(faces) // 2]
             fc = face_crop(med, info["w"], info["h"], 858, 540)
@@ -409,27 +409,27 @@ def main() -> int:
                             key=lambda f: f["score"])
                 top = face_crop(top_f, info["w"], info["h"], 1080, 960)
                 bot = face_crop(bot_f, info["w"], info["h"], 1080, 960)
-                print(f"split-bagi-dua: 2 pembicara "
+                print(f"split-bagi-dua: 2 speakers "
                       f"(cx {clusters[0]['cx']:.0f} / {clusters[1]['cx']:.0f})",
                       file=sys.stderr)
             elif len(clusters) == 1:
                 f1 = max(clusters[0]["faces"], key=lambda f: f["score"])
                 top = face_crop(f1, info["w"], info["h"], 1080, 960)
-                # Panel bawah: crop konteks — geser horizontal dari wajah
-                # (B-roll / tangan / objek), aspek sama.
+                # Bottom panel: context crop — shifted horizontally from the face
+                # (B-roll / hands / objects), same aspect.
                 cx = f1["x"] + f1["w"] / 2
                 bw, bh = 1215, 1080
                 bx = int(max(0, min(info["w"] - bw,
                                     cx + 500 - bw / 2)))
-                if abs(bx + bw / 2 - cx) < 200:  # terlalu dekat: geser kiri
+                if abs(bx + bw / 2 - cx) < 200:  # too close: shift left
                     bx = int(max(0, cx - 500 - bw / 2))
                 bot = f"{bw}:{bh}:{bx}:0"
-                print(f"split-bagi-dua: 1 pembicara (cx {cx:.0f}) — "
-                      f"atas close-up, bawah crop konteks {bot}",
+                print(f"split-bagi-dua: 1 speaker (cx {cx:.0f}) — "
+                      f"top close-up, bottom context crop {bot}",
                       file=sys.stderr)
             else:
-                print("GAGAL: tidak ada wajah — pakai --top-crop/--bot-crop "
-                      "manual", file=sys.stderr)
+                print("FAILED: no faces — use manual --top-crop/--bot-crop",
+                      file=sys.stderr)
                 return 2
         render_single_filter(args.input,
                              split_bagi_dua_filter(top, bot), args.out)
@@ -441,7 +441,7 @@ def main() -> int:
         else:
             _, segments = render_vertical_crop_tracked(
                 args.input, track, info, args.out)
-            print(f"vertical-crop tracked: {len(segments)} segmen",
+            print(f"vertical-crop tracked: {len(segments)} segments",
                   file=sys.stderr)
     print(f"OK: {args.out} (mode={args.mode})", file=sys.stderr)
     return 0

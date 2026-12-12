@@ -1,4 +1,4 @@
-//! loudness + qa + enhance: bungkus ffmpeg/ffprobe, vonis ringkas.
+//! loudness + qa + enhance: ffmpeg/ffprobe wrappers, compact verdicts.
 
 use crate::util::{fmt_bytes, need_file, need_tool, Report};
 use serde_json::json;
@@ -20,12 +20,12 @@ impl Loud {
     }
 }
 
-/// Parse blok JSON terakhir dari stderr ffmpeg loudnorm print_format=json.
+/// Parse the last JSON block from ffmpeg loudnorm print_format=json stderr.
 pub fn parse_loudnorm(stderr: &str) -> Result<Loud, String> {
     let start = stderr
         .rfind('{')
         .ok_or("ERROR: loudnorm output has no JSON.")?;
-    // mundur ke awal blok yang memuat input_i
+    // walk back to the start of the block containing input_i
     let mut s = start;
     loop {
         let cand = &stderr[s..];
@@ -156,7 +156,7 @@ pub fn qa(file: &str, min_duration: Option<f64>) -> Result<Report, String> {
     })
 }
 
-/// Preset penjernih video-enhancement.md: (filter chain, crf).
+/// video-enhancement.md enhancement presets: (filter chain, crf).
 pub fn enhance_preset(p: &str) -> Option<(&'static str, u32)> {
     Some(match p {
         "a" => ("scale=1080:1920:flags=lanczos,cas=0.3,setsar=1,format=yuv420p", 19),

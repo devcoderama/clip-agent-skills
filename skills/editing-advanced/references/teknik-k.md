@@ -1,114 +1,114 @@
-# (k) Grow effect — objek scale masuk ke frame
+# (k) Grow effect — object scales into frame
 
-> Induk: [`../SKILL.md`](../SKILL.md) (prinsip, matriks keputusan, indeks).
-> Label fakta: `[teruji]` = dijalankan/diukur sendiri; `[dari-repo]` = klaim
-> lama, belum diuji ulang; `[perlu-verifikasi]` = belum bisa dipastikan.
+> Parent: [`../SKILL.md`](../SKILL.md) (principles, decision matrix, index).
+> Fact labels: `[tested]` = run/measured ourselves; `[from-repo]` = old
+> claim, not re-tested; `[needs-verification]` = not yet confirmable.
 
-## Tujuan
+## Goal
 
-Ambil objek dari satu klip (rotoscope), lalu scale-kan masuk ke
-dalam frame lain yang tadinya kosong (clean plate). Objek "tumbuh" ke dalam
-adegan.
+Take an object from one clip (rotoscope), then scale it into
+another frame that was empty (clean plate). The object "grows" into the
+scene.
 
-## Kapan dipakai
+## When to use
 
-Reveal objek/karakter, atau saat ingin satu elemen muncul secara
-dramatis di tengah adegan yang tenang.
+Object/character reveal, or when one element should appear
+dramatically in the middle of a calm scene.
 
-## Kapan TIDAK dipakai
+## When NOT to use
 
-- Tanpa clean plate (frame kosong yang cocok) — objek "tumbuh" di atas
-  adegan yang ramai terlihat seperti tempelan.
-- Rotoscope penuh (mask animasi per frame) — butuh After Effects; di sini
-  pakai PNG cutout siap-pakai (`../SKILL.md` §7).
-- Objek muncul berulang kali dengan grow yang sama — reveal kehilangan
-  efek kejutnya.
+- Without a clean plate (matching empty frame) — an object "growing" over
+  a busy scene looks pasted on.
+- Full rotoscope (per-frame animated mask) — needs After Effects; here
+  use a ready-made PNG cutout (`../SKILL.md` §7).
+- Object reappears repeatedly with the same grow — the reveal loses
+  its surprise effect.
 
-## Input yang dibutuhkan
+## Required input
 
-- Objek: PNG cutout siap-pakai (rotoscope penuh TIDAK bisa di ffmpeg).
-- Clean plate: background polos/foto kosong yang cocok dengan objek.
+- Object: ready-made PNG cutout (full rotoscope is NOT possible in ffmpeg).
+- Clean plate: plain background/empty photo matching the object.
 
-## Langkah
+## Steps
 
-### APA
+### WHAT
 
-Ambil objek dari satu klip (rotoscope), lalu scale-kan masuk ke
-dalam frame lain yang tadinya kosong (clean plate). Objek "tumbuh" ke dalam
-adegan.
+Take an object from one clip (rotoscope), then scale it into
+another frame that was empty (clean plate). The object "grows" into the
+scene.
 
-### CONTOH (dari video referensi)
+### EXAMPLE (from reference video)
 
-Ref 4 (Gaku Lange) — tren #2 "GROW EFFECT": dua klip (satu
-dengan objek di frame, satu clean plate kosong); rotoscope objeknya lalu
-scale masuk.
+Ref 4 (Gaku Lange) — trend #2 "GROW EFFECT": two clips (one
+with the object in frame, one empty clean plate); rotoscope the object then
+scale it in.
 
 ### Remotion
 
-Objek = PNG cutout; clean plate = background polos/foto
-kosong; scale 0→1 dengan `spring` (overshoot sedikit = terasa "tumbuh",
-`damping: 14, stiffness: 160`). [dari-repo]
+Object = PNG cutout; clean plate = plain background/empty
+photo; scale 0→1 with `spring` (slight overshoot = feels like "growing",
+`damping: 14, stiffness: 160`). [from-repo]
 
 ### ffmpeg
 
-Overlay objek PNG dengan scale beranimasi (`scale` expression
-dengan `t`) di atas clean plate. Rotoscope penuh (mask animasi per frame)
-butuh After Effects — di sini pakai PNG cutout siap-pakai.
+Overlay the PNG object with animated scale (`scale` expression
+with `t`) over the clean plate. Full rotoscope (per-frame animated mask)
+needs After Effects — here use a ready-made PNG cutout.
 
-> **Koreksi resep lama [teruji]:** resep lama memakai `-loop 1` hanya pada
-> background + `shortest=1` pada overlay — diuji 4 Des 2026 (ffmpeg 8.1.2)
-> dan GAGAL: output hanya 1 frame (0,04 detik), karena `shortest=1`
-> memotong di input terpendek (objek PNG = 1 frame). Perbaikan teruji:
-> beri `-loop 1` pada KEDUA input dan HAPUS `shortest=1`; durasi diatur
-> `-t`. Jangan pakai resep lama.
+> **Old recipe correction [tested]:** the old recipe used `-loop 1` only on
+> the background + `shortest=1` on the overlay — tested 4 Dec 2026 (ffmpeg 8.1.2)
+> and FAILED: output was only 1 frame (0,04 seconds), because `shortest=1`
+> cuts at the shortest input (object PNG = 1 frame). Tested fix:
+> put `-loop 1` on BOTH inputs and REMOVE `shortest=1`; duration set by
+> `-t`. Don't use the old recipe.
 
-Status resep (versi perbaikan): [teruji] — dijalankan 4 Des 2026 pada input
-sintetis (gambar 1080x1920 + PNG objek, ffmpeg 8.1.2); output 3,0 detik /
-75 frame, scale objek tumbuh sesuai `t`.
+Recipe status (fixed version): [tested] — run 4 Dec 2026 on synthetic
+input (1080x1920 image + object PNG, ffmpeg 8.1.2); output 3,0 seconds /
+75 frames, object scale grows with `t`.
 
 ```bash
 ffmpeg -y -loop 1 -t 3 -i bg.jpg -loop 1 -t 3 -i object.png -filter_complex "[1:v]scale=w='800*min(1,0.1+0.9*t/1)':h=-1:eval=frame[obj];[0:v][obj]overlay=(W-w)/2:(H-h)/2[v]" -map "[v]" -t 3 -c:a copy out.mp4
 ```
 
-Catatan: `eval=frame` WAJIB pada `scale` bila ekspresi memakai `t` — tanpa
-itu ffmpeg menolak ("Expressions with frame variables 'n', 't', 'pos' are
-not valid in init eval_mode") [teruji].
+Note: `eval=frame` is MANDATORY on `scale` when the expression uses `t` — without
+it ffmpeg rejects it ("Expressions with frame variables 'n', 't', 'pos' are
+not valid in init eval_mode") [tested].
 
-## Biaya / efort
+## Cost / effort
 
-- Sedang — menyiapkan PNG cutout + clean plate yang cocok adalah pekerjaan
-  utamanya; filternya rendah.
-- Tinggi bila cutout harus dibuat dari footage bergerak (rotoscope) — itu
-  pekerjaan After Effects, bukan ffmpeg.
+- Medium — preparing the PNG cutout + matching clean plate is the main
+  work; the filter is low.
+- High if the cutout must be made from moving footage (rotoscope) — that's
+  After Effects work, not ffmpeg.
 
-## Risiko visual
+## Visual risks
 
-- Objek tumbuh terlalu cepat (<0,5 detik) → penonton tidak sempat
-  mengenali objeknya; terlalu lambat (>2 detik) → terasa lemas.
-- Clean plate tidak cocok (pencahayaan/arah bayangan beda dari objek) →
-  objek terlihat "melayang", tidak menyatu dengan adegan.
-- Scale tanpa overshoot spring (di Remotion) → tumbuh terasa kaku/mekanis.
+- Object grows too fast (<0,5 seconds) → viewers can't
+  recognize the object in time; too slow (>2 seconds) → feels limp.
+- Clean plate doesn't match (lighting/shadow direction differs from object) →
+  object looks like it's "floating", not integrated into the scene.
+- Scale without spring overshoot (in Remotion) → growth feels stiff/mechanical.
 
-## Output & kriteria lulus
+## Output & pass criteria
 
-- Objek scale 0→1 dalam ~1 detik, mendarat di posisi yang menyatu dengan
-  clean plate (cek frame akhir: bayangan/skala masuk akal).
-- Durasi output sesuai `-t` (bukan 1 frame — verifikasi dengan `ffprobe`).
+- Object scales 0→1 in ~1 second, lands in a position integrated with the
+  clean plate (check final frame: shadow/scale plausible).
+- Output duration matches `-t` (not 1 frame — verify with `ffprobe`).
 
-## Perangkap
+## Traps
 
-- Menyalin resep lama (`shortest=1` + satu `-loop 1`) — output 1 frame.
-  Selalu verifikasi durasi output dengan `ffprobe` setelah render.
+- Copying the old recipe (`shortest=1` + one `-loop 1`) — 1-frame output.
+  Always verify output duration with `ffprobe` after render.
 
-## Versi yang berjalan
+## Working versions
 
-- ffmpeg 8.1.2 [teruji] — versi perbaikan di atas (input sintetis,
-  4 Des 2026). Resep lama (dengan `shortest=1`) [teruji] GAGAL — jangan
-  dipakai.
-- Remotion 4.0.548 [teruji] — komponen `GrowEffect.tsx` ter-render contoh 4 Des 2026 (demo 540p, frame diperiksa; spring damping 14, stiffness 160).
+- ffmpeg 8.1.2 [tested] — fixed version above (synthetic input,
+  4 Dec 2026). Old recipe (with `shortest=1`) [tested] FAILED — don't
+  use it.
+- Remotion 4.0.548 [tested] — `GrowEffect.tsx` component rendered as an example 4 Dec 2026 (540p demo, frames checked; spring damping 14, stiffness 160).
 
-## Referensi
+## References
 
-- Induk: `../SKILL.md` §2 (prinsip), §3 (matriks keputusan), §7 (batasan
-  rotoscope).
-- Referensi video: Ref 4 (`../SKILL.md` §9).
+- Parent: `../SKILL.md` §2 (principles), §3 (decision matrix), §7 (rotoscope
+  limits).
+- Reference video: Ref 4 (`../SKILL.md` §9).

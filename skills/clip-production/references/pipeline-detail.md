@@ -1,111 +1,110 @@
-# Pipeline Detail — Download, Transkripsi, Seeking, Render
+# Pipeline Detail — Download, Transcription, Seeking, Render
 
-> Detail Langkah 1, 3, 5, dan 6 dari
-> [`SKILL.md`](../SKILL.md). Dipindah ke sini 4 Des 2026 supaya
-> `SKILL.md` tetap ≤300 baris — isinya TIDAK berubah, hanya alamatnya.
+> Detail for Steps 1, 3, 5, and 6 from
+> [`SKILL.md`](../SKILL.md). Moved here 4 Dec 2026 so `SKILL.md` stays
+> ≤300 lines — content unchanged, only its location.
 >
-> Label fakta: `[teruji]` = dijalankan/diukur sendiri;
-> `[dari-repo]` = klaim lama, belum diuji ulang;
-> `[perlu-verifikasi]` = belum bisa dipastikan.
+> Fact labels: `[tested]` = run/measured ourselves;
+> `[from-repo]` = older claim, not re-tested;
+> `[needs-verification]` = not yet confirmable.
 
-## 1. Download sumber `[dari-repo]`
+## 1. Source download `[from-repo]`
 
-Jalankan `scripts/fetch_source.sh` (yt-dlp + fallback terdokumentasi).
-Aturan dasar:
+Run `scripts/fetch_source.sh` (yt-dlp + documented fallbacks).
+Basic rules:
 
-- **ffmpeg TIDAK BISA langsung buka URL Google Video** (proxy gagal).
-  Selalu download dulu dengan yt-dlp; kalau `--download-sections`
-  gagal, download media penuh lalu potong lokal.
-- Video produksi panjang bisa 30 fps dan format `299` mungkin TIDAK
-  ada. Format default bisa resolve ke SABR itag 616 (ffmpeg HLS jalan
-  0,001x = mustahil — kill saja) atau macet di AV1. Paksa H.264 DASH
-  `[dari-repo]`:
+- **ffmpeg CANNOT open Google Video URLs directly** (proxy fails).
+  Always download with yt-dlp first; if `--download-sections` fails,
+  download the full media and cut locally.
+- Long production videos may be 30 fps and format `299` may NOT exist.
+  The default format can resolve to SABR itag 616 (ffmpeg HLS runs at
+  0,001x = impossible — just kill it) or stall on AV1. Force H.264 DASH
+  `[from-repo]`:
 
 ```bash
 yt-dlp -f "bestvideo[height<=1080][vcodec^=avc1]+bestaudio" <url>
 ```
 
-- **JANGAN `--concurrent-fragments`** — me-reset `.part` ke 0
-  `[dari-repo]`.
-- Format audio punya sufiks bahasa (contoh: `249-22` / `251-22`).
-  Periksa daftar format dulu sebelum memilih `[dari-repo]`.
-- Section download mendarat **+10 dtk terlambat** (keyframe) — minta
-  section 10 dtk lebih awal + verifikasi start via transkripsi
-  sebelum render (perangkap (a) di
-  [`perangkap.md`](perangkap.md)).
+- **NEVER `--concurrent-fragments`** — resets `.part` to 0
+  `[from-repo]`.
+- Audio formats carry language suffixes (e.g. `249-22` / `251-22`).
+  Check the format list before choosing `[from-repo]`.
+- Section downloads land **+10 s late** (keyframe) — request the
+  section 10 s early + verify the start via transcription before
+  rendering (trap (a) in [`perangkap.md`](perangkap.md)).
 
-## 2. Pilih window — aturan busur `[dari-repo]`
+## 2. Window selection — arc rule `[from-repo]`
 
-Window harus memuat busur lengkap (hook → isi → penutup) dan berakhir
-di payoff/punchline — hindari outro panjang dan "terima kasih sudah
-menonton". Akhir yang menyambung ke awal (loop) meningkatkan peluang
-rewatch — lihat [`hook-pacing-reframe.md`](hook-pacing-reframe.md) §5.
+The window must contain a complete arc (hook → body → close) and end
+at the payoff/punchline — avoid long outros and "terima kasih sudah
+menonton". An ending that connects back to the start (loop) raises
+rewatch odds — see [`hook-pacing-reframe.md`](hook-pacing-reframe.md) §5.
 
-## 3. Transkripsi word-level (acuan timing)
+## 3. Word-level transcription (timing reference)
 
-Jalankan `scripts/transcribe_words.py` (faster-whisper,
-`word_timestamps=True`, resample 16 kHz, input numpy via `wave`).
-Model:
+Run `scripts/transcribe_words.py` (faster-whisper,
+`word_timestamps=True`, resample 16 kHz, numpy input via `wave`).
+Models:
 
-- `"small"` = subtitle akurat — **timing-nya yang jadi acuan**.
-  `"base"` = cari momen saja.
-- **PERINGATAN:** timing model `base` bisa meleset ~4,5 detik
-  (terbukti pada satu transkrip video challenge) `[dari-repo]`.
-  Selalu verifikasi timing dengan model `small` sebelum render.
-- **PyAV rusak — jangan pakai jalur PyAV** `[dari-repo]`: beri
-  faster-whisper numpy array yang di-decode via modul `wave`
-  Python, bukan path file. (Teruji 4 Des 2026: path file gagal
-  `av.open() ... metadata_errors` pada `av` lama; jalur numpy
-  berhasil — word timestamp 1,04–18,36 dtk pada sampel 19 dtk.)
+- `"small"` = accurate subtitles — **its timing is the reference**.
+  `"base"` = moment-finding only.
+- **WARNING:** `base` model timing can be off by ~4,5 seconds
+  (proven on one challenge-video transcript) `[from-repo]`.
+  Always verify timing with `small` before rendering.
+- **PyAV is broken — never use the PyAV path** `[from-repo]`: give
+  faster-whisper a numpy array decoded via Python's `wave` module,
+  not a file path. (Tested 4 Dec 2026: file path failed with
+  `av.open() ... metadata_errors` on old `av`; the numpy path worked —
+  word timestamps 1,04–18,36 s on a 19 s sample.)
 
-Ekstrak segmen audio untuk transkripsi — decode, **JANGAN `-c copy`**
-`[dari-repo]`:
+Extract the audio segment for transcription — decode, **NEVER `-c copy`**
+`[from-repo]`:
 
 ```bash
 ffmpeg -ss <start> -t <dur> -i <opus> -ac 1 -ar 16000 <out.wav>
 ```
 
-## 4. Auto-reframe — ringkas
+## 4. Auto-reframe — summary
 
-Detail layout + template ffmpeg ada di [`../layouts.md`](../layouts.md);
-deteksi wajah + tracking + smoothing ada di
+Layout detail + ffmpeg templates: [`../layouts.md`](../layouts.md);
+face detection + tracking + smoothing:
 [`hook-pacing-reframe.md`](hook-pacing-reframe.md) §4.
 
-## 5. Seeking & subtitle — SATU prosedur teruji `[dari-repo]`
+## 5. Seeking & subtitles — ONE tested procedure `[from-repo]`
 
-Jangan pakai output seeking (`-ss` setelah `-i`) saat render dengan
-filter `subtitles`/`ass` — timestamp tidak ter-reset dan subtitle
-bergeser. Prosedur yang benar (dua langkah):
+Never use output seeking (`-ss` after `-i`) when rendering with the
+`subtitles`/`ass` filter — timestamps do not reset and subtitles shift.
+Correct procedure (two steps):
 
-1. Pre-trim sumber ke file bersih (tanpa filter subtitle).
-2. Render dari file bersih itu **TANPA seeking**, dengan ASS
-   berbasis waktu 0 (kata pertama di t=0 klip).
+1. Pre-trim the source to a clean file (no subtitle filter).
+2. Render from that clean file **WITHOUT seeking**, with zero-based
+   ASS (time 0; first word at clip t=0).
 
-Bukti: render ASS PlayRes eksplisit pada file pre-trim teruji
-4 Des 2026 — teks muncul di frame t=2 dtk (window dialog 1–4 dtk),
-tinggi cap 42 px pada FontSize=88 (setara quirk lama FontSize=13
-tanpa PlayRes: 42 px), tepi bawah y≈1546 (preset Shorts-only).
-Lihat `../../references/caption-preset.md` §4.
+Evidence: explicit-PlayRes ASS render on a pre-trimmed file tested
+4 Dec 2026 — text appears in frame t=2 s (dialog window 1–4 s),
+cap height 42 px at FontSize=88 (equal to the old FontSize=13 quirk
+without PlayRes: 42 px), bottom edge y≈1546 (Shorts-only preset).
+See `../../references/caption-preset.md` §4.
 
-## 6. Render — aturan keandalan `[dari-repo]`
+## 6. Render — reliability rules `[from-repo]`
 
-Jalankan `scripts/render_clip.sh` (parameterized: input, layout,
-preset caption, output). Aturan keandalan:
+Run `scripts/render_clip.sh` (parameterized: input, layout, caption
+preset, output). Reliability rules:
 
-- **Jalankan render ffmpeg DETACHED (`nohup`)** — service restart
-  bisa membunuh/merusak render yang sedang jalan.
-- **Optimasi v3:** preset `fast` + blur di resolusi seperempat
-  (540x620) lalu scale up.
-- **JANGAN `pkill -f <pattern>`** bila pattern-nya ada di command
-  line sendiri — itu membunuh shell sendiri. Kill by PID.
-- Audio: normalisasi dua-pass ke **-14 LUFS, true peak ≤ -1 dBTP**
-  dengan `scripts/loudnorm.sh` (`[perlu-verifikasi]` sebagai target
-  resmi; lihat `platform-specs.md` §3). Teruji 4 Des 2026:
-  -35,76 LUFS → -14,03 LUFS, true peak -9,52 dBTP. Ducking dialog
-  atas SFX/musik — lihat `transitions.md` §SFX.
-- Transisi (zoom punch-in, whip pan, flash, speed ramp, dsb.):
-  [`../transitions.md`](../transitions.md). Semua resep berlabel
-  status; yang berlabel `[teruji]` sudah diukur di input sintetis.
-- Encoding profesional (bitrate resmi YouTube, AAC 384 kbps,
-  faststart, bt709, hwaccel fallback): lihat
+- **Run ffmpeg renders DETACHED (`nohup`)** — a service restart can
+  kill/corrupt a running render.
+- **v3 optimization:** `fast` preset + blur at quarter resolution
+  (540x620), then scale up.
+- **NEVER `pkill -f <pattern>`** when the pattern is in your own
+  command line — that kills your own shell. Kill by PID.
+- Audio: two-pass normalize to **-14 LUFS, true peak ≤ -1 dBTP**
+  with `scripts/loudnorm.sh` (`[needs-verification]` as an official
+  target; see `platform-specs.md` §3). Tested 4 Dec 2026:
+  -35,76 LUFS → -14,03 LUFS, true peak -9,52 dBTP. Dialog ducking
+  over SFX/music — see `transitions.md` §SFX.
+- Transitions (zoom punch-in, whip pan, flash, speed ramp, etc.):
+  [`../transitions.md`](../transitions.md). Every recipe is
+  status-labeled; `[tested]` ones were measured on synthetic input.
+- Professional encoding (official YouTube bitrate, AAC 384 kbps,
+  faststart, bt709, hwaccel fallback): see
   [`encoding.md`](encoding.md).

@@ -1,35 +1,35 @@
 import React from "react";
 import {spring, useCurrentFrame, useVideoConfig} from "remotion";
 
-// (j) Freeze frame — bekukan + overlay panah/lingkaran.
-// Satu frame beku (hasil ekstrak ffmpeg `select`, lihat teknik-j.md)
-// tampil sebagai gambar di atas video yang jalan, dengan panah atau
-// lingkaran menunjuk detailnya. Tampil 1-3 detik saja — lebih lama dari
-// itu penonton mengira video macet. Syarat Ref 4: frame beku harus dari
-// sudut yang SAMA persis dengan klip di bawahnya.
+// (j) Freeze frame — freeze + arrow/circle overlay.
+// One frozen frame (extracted with ffmpeg `select`, see teknik-j.md)
+// shown as an image over the playing video, with an arrow or circle
+// pointing at the detail. Show 1-3 seconds only — longer and viewers
+// think the video froze. Ref 4 requirement: the frozen frame must be
+// from the EXACT SAME angle as the clip below it.
 //
-// Contoh pakai [teruji — render contoh 4 Des 2026, lihat laporan §5.3]:
+// Example usage [tested — sample render 4 Dec 2026, see report §5.3]:
 //   <FreezeFrame
 //     src={staticFile("freeze.jpg")}
 //     arrow={{fromX: 700, fromY: 300, toX: 540, toY: 900}}
-//     caption="LIHAT TANGANNYA"
+//     caption="LOOK AT HIS HANDS"
 //   />
 //   <FreezeFrame src={staticFile("freeze.jpg")} circle={{x: 540, y: 900, r: 130}} />
 
 export const FreezeFrame: React.FC<{
-	/** Path frame beku (mis. staticFile("freeze.jpg")). */
+	/** Frozen frame path (e.g. staticFile("freeze.jpg")). */
 	src: string;
-	/** Panah penunjuk: dari (fromX, fromY) ke titik detail (toX, toY). */
+	/** Pointer arrow: from (fromX, fromY) to the detail point (toX, toY). */
 	arrow?: {fromX: number; fromY: number; toX: number; toY: number};
-	/** Lingkaran penunjuk di sekitar detail (pusat x,y + radius). */
+	/** Pointer circle around the detail (center x,y + radius). */
 	circle?: {x: number; y: number; r: number};
-	/** Caption kecil di bawah frame beku. */
+	/** Small caption below the frozen frame. */
 	caption?: string;
-	/** Lebar frame beku (px). Default 864 (80% lebar frame). */
+	/** Frozen frame width (px). Default 864 (80% of frame width). */
 	width?: number;
-	/** Tinggi frame beku (px). Default 1536. */
+	/** Frozen frame height (px). Default 1536. */
 	height?: number;
-	/** Warna panah/lingkaran. Default #FFD60A. */
+	/** Arrow/circle color. Default #FFD60A. */
 	accent?: string;
 }> = ({src, arrow, circle, caption, width = 864, height = 1536, accent = "#FFD60A"}) => {
 	const frame = useCurrentFrame();
@@ -42,7 +42,7 @@ export const FreezeFrame: React.FC<{
 		to: 1,
 	});
 
-	// Kepala panah: segitiga di ujung (toX, toY) mengikuti arah panah.
+	// Arrowhead: triangle at the tip (toX, toY) following the arrow direction.
 	const arrowHead = arrow
 		? (() => {
 				const dx = arrow.toX - arrow.fromX;

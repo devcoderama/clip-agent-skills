@@ -1,85 +1,85 @@
-# Katalog Gaya Subtitle — Ala CapCut, Dipetakan ke libass
+# Subtitle Style Catalog — CapCut-Style, Mapped to libass
 
-> Riset 12 Des 2026 (karyawan DeepSeek + uji render kepala peneliti).
-> Angka dasar (PlayRes, FontSize, MarginV, outline) TIDAK didefinisikan
-> ulang di sini — satu sumber kebenaran tetap
+> Research 12 Dec 2026 (DeepSeek worker + lead researcher's render tests).
+> Base numbers (PlayRes, FontSize, MarginV, outline) are NOT redefined
+> here — the single source of truth stays
 > [`../../../references/caption-preset.md`](../../../references/caption-preset.md).
-> File ini hanya memilih gaya di atas preset itu.
+> This file only picks styles on top of that preset.
 >
-> Label fakta: `[teruji]` = dirender/diukur sendiri 12 Des 2026;
-> `[perlu-verifikasi]` = belum diuji di klip nyata.
+> Fact labels: `[tested]` = rendered/measured ourselves 12 Dec 2026;
+> `[needs-verification]` = not yet tested on a real clip.
 
-## 1. Fondasi teknis (tidak bisa ditawar)
+## 1. Technical foundations (non-negotiable)
 
-- **Tag `\t` DILARANG.** Di libass pipeline ini `\t` rusak (sticky:
-  mewarnai semua kata sesudah tag, bertahan melewati waktunya)
-  `[teruji]` di produksi. Semua animasi = event Dialogue terpisah
-  per langkah, atau override statis per event.
-- **Arsitektur karaoke:** satu event Dialogue per kata, baris penuh
-  tampil di tiap event, hanya kata aktif berubah warna via
-  `{\1c&H0000FFFF&}` (kuning; format ASS `&HAABBGGRR` — hati-hati,
-  `&H00E1FFFF` itu kuning pucat nyaris putih, BUKAN kuning).
-  Tepat satu kata kuning per frame — aturan pemilik, diverifikasi
-  frame. Untuk musik boleh chunk 2–3 kata per event (kata aktif =
-  kata terakhir chunk), tetap satu kata kuning.
-- **Pop kata aktif tanpa `\t` `[teruji]`:** tambahkan
-  `\fscx112\fscy112` hanya pada kata aktif di event-nya, reset
-  `\fscx100\fscy100` sesudahnya. Uji render 12 Des 2026 (ffmpeg
-  8.1.2, frame t=0,5/1,5): tepat satu kata kuning, membesar,
-  tanpa sticky ke kata lain. Biaya 0 event tambahan.
-- **Kotak highlight (BorderStyle=3) `[teruji]`:** kotak opak
-  mengikuti SELURUH teks event. Karena event karaoke berisi baris
-  penuh, kotak akan menutupi sebaris penuh — BUKAN satu kata.
-  Kotak per kata hanya benar bila event hanya berisi kata/chunk
-  aktif (gaya chunk musik, atau event kata tunggal dengan `\pos`
-  terhitung). Jangan pasang BorderStyle=3 di style baris penuh.
-- **Emoji DILARANG di ASS.** Risiko tofu/kotak kosong di libass
-  tanpa font emoji yang cocok. Ganti kata/tanda baca.
-- **Posisi:** ikut preset — MarginV 360 (Shorts-only, tepi bawah
-  glyph ~y1535) atau 672 (cross-post, ≤y1248). Usulan riset
-  MarginV 420–500 ditolak: angka preset sudah diukur `[teruji]`,
-  angka riset konsensus kreator tanpa pengukuran.
-- **Font gratis yang tersedia di VM:** Montserrat ExtraBold/Black,
+- **The `\t` tag is PROHIBITED.** In this libass pipeline `\t` is broken
+  (sticky: colors every word after the tag, persists past its time)
+  `[tested]` in production. All animation = separate Dialogue events per
+  step, or static overrides per event.
+- **Karaoke architecture:** one Dialogue event per word, full line shown in
+  each event, only the active word changes color via
+  `{\1c&H0000FFFF&}` (yellow; ASS format `&HAABBGGRR` — careful,
+  `&H00E1FFFF` is pale near-white yellow, NOT yellow).
+  Exactly one yellow word per frame — owner rule, frame-verified. For music,
+  chunks of 2–3 words per event are allowed (active word = last word of the
+  chunk), still one yellow word.
+- **Active-word pop without `\t` `[tested]`:** add
+  `\fscx112\fscy112` only to the active word in its event, reset
+  `\fscx100\fscy100` after it. Render test 12 Dec 2026 (ffmpeg
+  8.1.2, frames t=0,5/1,5): exactly one yellow word, enlarged,
+  no sticky color on other words. Cost: 0 extra events.
+- **Highlight box (BorderStyle=3) `[tested]`:** the opaque box follows the
+  ENTIRE event text. Since karaoke events contain the full line, the box
+  covers a full line — NOT one word.
+  A per-word box is only correct if the event contains only the active
+  word/chunk (music chunk style, or single-word events with computed
+  `\pos`). Do not put BorderStyle=3 on a full-line style.
+- **Emoji PROHIBITED in ASS.** Tofu/empty-box risk in libass without a
+  matching emoji font. Use words/punctuation instead.
+- **Position:** follow the preset — MarginV 360 (Shorts-only, glyph bottom
+  edge ~y1535) or 672 (cross-post, ≤y1248). The research suggestion of
+  MarginV 420–500 was rejected: preset numbers were measured `[tested]`,
+  research numbers are unmeasured creator consensus.
+- **Free fonts available on the VM:** Montserrat ExtraBold/Black,
   Anton, Poppins ExtraBold/Black, Archivo Black, Bangers, Bebas
   Neue, Lilita One, Luckiest Guy, Permanent Marker, Righteous,
-  Titan One (semua OFL/gratis). Jangan usulkan font berbayar.
+  Titan One (all OFL/free). Do not propose paid fonts.
 
-## 2. Katalog gaya
+## 2. Style catalog
 
-Style di bawah memakai format V4+ lengkap sesuai caption-preset
-(FontSize 88, outline 12, alignment 2, MarginL/R 40). Ganti MarginV
-360↔672 mengikuti preset platform.
+Styles below use the full V4+ format from caption-preset
+(FontSize 88, outline 12, alignment 2, MarginL/R 40). Swap MarginV
+360↔672 per platform preset.
 
-### Gaya 1 — Kuning Klasik (default jualan viral)
+### Style 1 — Classic Yellow (viral-sales default)
 
-Untuk: Karomah, Milkow, Teh Pucuk, Secret Clean. Gaya klip
-25 rb views — baseline, jangan diganti tanpa data A/B.
+For: Karomah, Milkow, Teh Pucuk, Secret Clean. The 25 rb views clip style —
+baseline, do not change without A/B data.
 
 ```text
 Style: Default,Montserrat ExtraBold,88,&H00FFFFFF,&H0000FFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,12,0,2,40,40,360,1
 Dialogue: 0,0:00:03.00,0:00:03.40,Default,,0,0,0,,SUSU {\1c&H0000FFFF&}KAMBING{\1c&H00FFFFFF&} VIRAL
 ```
 
-Varian pop (uji A/B dulu, `[perlu-verifikasi]` di klip nyata):
-kata aktif `{\1c&H0000FFFF&\fscx112\fscy112}KAMBING{\1c&H00FFFFFF&\fscx100\fscy100}`.
+Pop variant (A/B test first, `[needs-verification]` on a real clip):
+active word `{\1c&H0000FFFF&\fscx112\fscy112}KAMBING{\1c&H00FFFFFF&\fscx100\fscy100}`.
 
-### Gaya 2 — Anton Tegas (event keramaian, footage terang/ramai)
+### Style 2 — Firm Anton (crowd events, bright/busy footage)
 
-Untuk: Miranda Color Corner, event. Anton sempit-tebal terbaca di
-atas keramaian; kata aktif tetap kuning (aturan pemilik).
+For: Miranda Color Corner, events. Narrow-bold Anton stays readable over
+crowds; active word stays yellow (owner rule).
 
 ```text
 Style: Default,Anton,92,&H00FFFFFF,&H0000FFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,12,0,2,40,40,360,1
 ```
 
-Kotak hitam per chunk (hanya mode chunk, bukan baris penuh):
-style sama dengan BorderStyle 3, Outline 10 — event hanya berisi
-chunk aktif, isi kuning di dalam kotak hitam `[teruji]` render.
+Black box per chunk (chunk mode only, not full line):
+same style with BorderStyle 3, Outline 10 — event contains only the active
+chunk, yellow fill inside a black box `[tested]` render.
 
-### Gaya 3 — Hook ALL CAPS (1–2 detik pertama, semua channel)
+### Style 3 — ALL CAPS Hook (first 1–2 seconds, all channels)
 
-Montserrat ExtraBold Italic ALL CAPS, 4–7 kata, tampil penuh di
-frame 1 (tanpa fade-in). Dua event = pop-in lalu settle:
+Montserrat ExtraBold Italic ALL CAPS, 4–7 words, fully shown on frame 1
+(no fade-in). Two events = pop-in then settle:
 
 ```text
 Style: Hook,Montserrat ExtraBold,100,&H00FFFFFF,&H0000FFFF,&H00000000,&H00000000,-1,1,0,0,100,100,0,0,1,12,0,8,40,40,300,1
@@ -87,52 +87,52 @@ Dialogue: 0,0:00:00.00,0:00:00.30,Hook,,0,0,0,,{\fscx108\fscy108}BELI SUSU MENAN
 Dialogue: 0,0:00:00.30,0:00:01.60,Hook,,0,0,0,,BELI SUSU MENANG EMAS
 ```
 
-Alignment 8 (atas-tengah) + MarginV 300 menaruh hook di zona atas
-aman; jangan di tengah layar bila menutupi wajah/produk. Cek frame.
+Alignment 8 (top-center) + MarginV 300 puts the hook in the safe top zone;
+do not center it on screen if it covers face/product. Check frames.
 
-### Gaya 4 — Chunk Musik (Nada Doaku + ClipRush English)
+### Style 4 — Music Chunk (Nada Doaku + ClipRush English)
 
-Lirik per kata terasa lambat untuk musik: chunk 2–3 kata per
-event mengikuti ketukan vokal, kata terakhir chunk kuning.
-Tanpa pop untuk religi (fade antar chunk cukup); ClipRush boleh
-pop halus gaya 1.
+Word-by-word lyrics feel slow for music: chunks of 2–3 words per event
+following the vocal beat, last word of the chunk yellow.
+No pop for religious content (fade between chunks is enough); ClipRush may
+use a soft Style 1 pop.
 
 ```text
 Style: Default,Poppins ExtraBold,88,&H00FFFFFF,&H0000FFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,12,0,2,40,40,360,1
 Dialogue: 0,0:00:05.00,0:00:05.90,Default,,0,0,0,,KU {\1c&H0000FFFF&}BERSYUKUR
 ```
 
-ClipRush (English country): Bebas Neue 96 memberi rasa poster
-country; tetap satu kata kuning. `[perlu-verifikasi]` keterbacaan
-lirik Inggris cepat di Bebas — uji 1 klip sebelum adopsi.
+ClipRush (English country): Bebas Neue 96 gives a country-poster feel;
+still one yellow word. `[needs-verification]` readability of fast English
+lyrics in Bebas — test 1 clip before adopting.
 
-### Gaya 5 — Beauty Outline Warna (Miranda/Secret Clean)
+### Style 5 — Color-Outline Beauty (Miranda/Secret Clean)
 
-Kata aktif TETAP kuning (aturan pemilik). Aksen beauty dari warna
-outline, bukan warna kata aktif:
+Active word STAYS yellow (owner rule). Beauty accent comes from outline
+color, not active-word color:
 
 ```text
 Style: Default,Archivo Black,86,&H00FFFFFF,&H0000FFFF,&H00964FE1,&H00000000,-1,0,0,0,100,100,0,0,1,12,0,2,40,40,360,1
 ```
 
-Outline pink (`&H00964FE1` = BBGGRR untuk RGB 225,79,150).
-QA wajib: outline pink di atas footage/produk pink tabrakan —
-fallback outline hitam. Warna kata aktif selain kuning (pink/
-cyan/hijau) = mengubah aturan pemilik, butuh keputusan pemilik
-dulu, jangan eksekusi dari skill ini.
+Pink outline (`&H00964FE1` = BBGGRR for RGB 225,79,150).
+Mandatory QA: pink outline over pink footage/product collides —
+fall back to black outline. Active-word colors other than yellow (pink/
+cyan/green) = changing the owner rule; needs an owner decision first,
+do not execute from this skill.
 
-## 3. Yang ditolak
+## 3. Rejected
 
-- Bounce/skew multi-langkah (3+ event/kata): ratusan event/klip,
-  risiko flicker, QA manual meledak; manfaat `[perlu-verifikasi]`.
-- Rotasi `\frz` per kata: terlihat seperti bug di pola viral kini.
-- BorderStyle=3 di style baris penuh: kotak sebaris, bukan per kata.
-- Emoji, `\t`, warna aktif selain kuning tanpa keputusan pemilik.
+- Multi-step bounce/skew (3+ events/word): hundreds of events/clip,
+  flicker risk, manual QA explodes; benefit `[needs-verification]`.
+- Per-word `\frz` rotation: looks like a bug in current viral patterns.
+- BorderStyle=3 on a full-line style: full-line box, not per word.
+- Emoji, `\t`, non-yellow active colors without an owner decision.
 
-## 4. QA frame (wajib tiap klip)
+## 4. Frame QA (mandatory every clip)
 
-Pause di frame tengah 3 event acak + frame pertama/terakhir:
-tepat satu kata kuning; tidak ada warna sticky; caption tidak
-menutupi wajah/produk; tidak masuk zona UI kanan-bawah; terbaca
-di preview ukuran HP (zoom out). Gaya baru pertama kali dipakai:
-render 1 klip uji + cek frame sebelum masuk produksi harian.
+Pause on the middle frame of 3 random events + first/last frames:
+exactly one yellow word; no sticky color; caption does not cover
+face/product; does not enter the bottom-right UI zone; readable at phone-size
+preview (zoomed out). First use of a new style:
+render 1 test clip + check frames before it enters daily production.

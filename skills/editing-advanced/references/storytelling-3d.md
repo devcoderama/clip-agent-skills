@@ -1,26 +1,26 @@
-# Storytelling 3D — Format Problem → Solusi (Referensi: WarStoriesID "Markas Bawah Tanah")
+# Storytelling 3D — Problem → Solution Format (Reference: WarStoriesID "Markas Bawah Tanah")
 
-> Dipindah lengkap dari `../SKILL.md` §7–§8 (versi lama). Induk:
+> Moved in full from `../SKILL.md` §7–§8 (old version). Parent:
 > [`../SKILL.md`](../SKILL.md).
-> Label fakta: `[teruji]` = dijalankan/diukur sendiri; `[dari-repo]` = klaim
-> lama, belum diuji ulang; `[perlu-verifikasi]` = belum bisa dipastikan.
+> Fact labels: `[tested]` = run/measured first-hand; `[from-repo]` = old
+> claim, not re-tested; `[needs-verification]` = not yet confirmable.
 
-## Gambaran video referensi
+## Reference video overview
 
-Video 51,5 detik, Bahasa Indonesia, tentang membangun markas bawah tanah
-yang tidak bisa dimasuki tentara. Ceritanya: menggali lubang → banjir →
-lorong naik-turun → granat → belokan tajam → gas beracun → kolam air →
-penyusup → jebakan bambu runcing → kehabisan udara → pipa bambu → anjing
-pelacak → mandi sabun musuh → pintu masuk dari bawah sungai → markas terus
-membesar. https://youtube.com/shorts/OUWMR938jVs
+A 51,5-second Indonesian video about building an underground base that
+soldiers cannot enter. Story: digging a hole → flooding → up-down corridor
+→ grenade → sharp turn → poison gas → water pool → infiltrator → sharpened
+bamboo trap → running out of air → bamboo pipe → tracker dog → enemy soap
+bath → entrance from under the river → base keeps growing.
+https://youtube.com/shorts/OUWMR938jVs
 
-Delapan teknik di bawah dianalisis dari 8 frame video itu (detik 02, 09, 16,
-25, 31, 38, 45, 50).
+The eight techniques below were analyzed from 8 frames of that video
+(seconds 02, 09, 16, 25, 31, 38, 45, 50).
 
-## Indeks (file dipecah 12 Des 2026)
+## Index (file split 12 Dec 2026)
 
-- 7.1 dunia konsisten, 7.2 cross-section, 7.3 caption tengah,
-  7.4 karaoke ganti warna: [`storytelling-3d-visual.md`](storytelling-3d-visual.md)
-- 7.5 struktur problem → solusi, 7.6 progressive reveal, 7.7 teks
-  minimal, 7.8 satu shot per ide, §8 resep:
+- 7.1 consistent world, 7.2 cross-section, 7.3 center caption,
+  7.4 color-changing karaoke: [`storytelling-3d-visual.md`](storytelling-3d-visual.md)
+- 7.5 problem → solution structure, 7.6 progressive reveal, 7.7 minimal
+  text, 7.8 one shot per idea, §8 recipe:
   [`storytelling-3d-struktur.md`](storytelling-3d-struktur.md)

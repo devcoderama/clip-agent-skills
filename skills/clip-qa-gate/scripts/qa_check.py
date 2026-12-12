@@ -1,83 +1,85 @@
 #!/usr/bin/env python3
-"""qa_check.py — Gerbang QA otomatis sebelum upload klip short-form.
+"""qa_check.py — automatic QA gate before uploading a short-form clip.
 
-Memeriksa SATU file video hasil render + (opsional) file caption ASS dan
-moments.json, lalu menulis laporan PASS/FAIL (teks + JSON + Markdown) dan
-contact sheet (frame detik 0, 1, 3, tengah, akhir) di folder yang sama
-dengan video. Sejak v0.2.0 ditambah contact sheet ber-overlay UI platform
-(`*_contact_sheet_ui.png`).
+Checks ONE rendered video file + (optionally) an ASS caption file and
+moments.json, then writes a PASS/FAIL report (text + JSON + Markdown)
+and a contact sheet (frames at seconds 0, 1, 3, middle, end) in the same
+folder as the video. Since v0.2.0 there is also a platform-UI-overlay
+contact sheet (`*_contact_sheet_ui.png`).
 
-DEFINISI HITUNG CEK (resmi v0.2.0 — menutup temuan Fase 0 §1.1.3):
-  Satu cek = satu nama `check` di output JSON. `check_container`
-  mengeluarkan 5 nama (audio_codec, durasi, resolusi, codec_pixfmt, fps)
-  dan `check_true_peak_and_clipping` mengeluarkan 2 nama (true_peak,
-  clipping). Run lengkap v2 = 14 nama (bukan 16 seperti disebut prompt
-  v3 — diverifikasi empiris 4 Des 2026: 14 nama, PASS 14/14 di TESTING.md
-  §3.1; "14 cek" di prompt = hitungan nama ini). Run lengkap v3 = 20 nama
-  (14 lama + 6 baru: caption_pixels, caption_readability, ui_overlay,
-  hook_auto, pacing, compliance). Cek yang inputnya tidak diberikan tetap
-  dikeluarkan dengan status SKIP (bukan hilang), kecuali contact_sheet
-  bila --no-contact-sheet. `total_checks` di JSON = jumlah nama cek.
+CHECK COUNTING DEFINITION (official v0.2.0 — closes Phase 0 finding §1.1.3):
+  One check = one `check` name in the JSON output. `check_container`
+  emits 5 names (audio_codec, durasi, resolusi, codec_pixfmt, fps) and
+  `check_true_peak_and_clipping` emits 2 names (true_peak, clipping).
+  A full v2 run = 14 names (not 16 as the v3 prompt said — verified
+  empirically 4 Dec 2026: 14 names, PASS 14/14 in TESTING.md §3.1;
+  "14 checks" in the prompt = this name count). A full v3 run = 20 names
+  (14 old + 6 new: caption_pixels, caption_readability, ui_overlay,
+  hook_auto, pacing, compliance). Checks whose input is not given are
+  still emitted with SKIP status (not dropped), except contact_sheet
+  with --no-contact-sheet. `total_checks` in JSON = number of check names.
 
-Cek otomatis [teruji — ffmpeg 8.1.2, 4 Des 2026] (lama):
+Automatic checks [teruji — ffmpeg 8.1.2, 4 Dec 2026] (old):
   durasi, resolusi 1080x1920, codec H.264 + yuv420p, fps, audio AAC,
   blackdetect, freezedetect, silencedetect, loudness (ebur128),
   true peak + clipping (loudnorm stats / volumedetect),
-  caption di dalam safe zone (estimasi dari file ASS — lihat check_ass()),
-  struktur moments.json (bila diberikan).
+  caption inside the safe zone (estimated from the ASS file — see
+  check_ass()), moments.json structure (if given).
 
-Cek baru v0.2.0 [teruji — ffmpeg 8.1.2 + PIL/numpy, 4 Des 2026]:
-  caption_pixels — ukur piksel caption SEBENARNYA di frame render
-    (threshold warna, BUKAN OCR — tesseract tidak ada di VM ini);
-    tepi bawah glyph terukur vs batas preset; jumlah baris terukur.
-  caption_readability — ukuran font minimum (dari ASS: tinggi cap
-    ≈ FontSize x 0,49 [teruji — caption-preset.md §4]), kontras caption
-    terhadap latar (dari piksel), maks 2 baris.
-  ui_overlay — tabrakan bbox caption/hook terukur dengan zona UI platform
-    (mock TikTok/Reels/Shorts, RESEARCH-2026-12 §1.2) + contact sheet
-    ber-overlay untuk cek visual.
-  hook_auto — heuristik hook (gerak 1 dtk pertama, teks hook, onset audio
-    <1 dtk, bukan frame hitam): hasilnya WARN, bukan FAIL — nilai akhir
-    tetap manual lewat rubrik SKILL.md §5.
-  pacing — memanggil skills/editing-advanced/scripts/pacing_report.py
-    --video (scene detection): shot diam >3 dtk, dead air (via
-    silencedetect, sudah FAIL di cek lama), kepadatan transisi.
-    Hasilnya WARN, bukan FAIL (ambang scene 0,4 [perlu-verifikasi] di
-    footage nyata — jangan jadikan FAIL keras).
-  compliance — kepatuhan campaign dari preflight-checklist.md (C3/C4/M1/
-    E1/E3/E4/E5): durasi minimum campaign, watermark per-campaign
-    (Mumford: none saja; Ella: none/clip-ship), teks wajib, audio live,
-    1 klip = 1 platform (Ella). Perlu --campaign (+ --clip-json bila ada).
+New v0.2.0 checks [teruji — ffmpeg 8.1.2 + PIL/numpy, 4 Dec 2026]:
+  caption_pixels — measure the ACTUAL caption pixels in rendered frames
+    (color threshold, NOT OCR — tesseract is not on this VM); measured
+    glyph bottom edge vs the preset limit; measured line count.
+  caption_readability — minimum font size (from ASS: cap height
+    ≈ FontSize x 0,49 [teruji — caption-preset.md §4]), caption contrast
+    against the background (from pixels), max 2 lines.
+  ui_overlay — measured caption/hook bbox collisions with platform UI
+    zones (TikTok/Reels/Shorts mocks, RESEARCH-2026-12 §1.2) + an overlay
+    contact sheet for visual checking.
+  hook_auto — hook heuristic (motion in the first 1s, hook text, audio
+    onset <1s, not a black frame): result is WARN, not FAIL — the final
+    score stays manual via the SKILL.md §5 rubric.
+  pacing — calls skills/editing-advanced/scripts/pacing_report.py
+    --video (scene detection): static shots >3s, dead air (via
+    silencedetect, already FAIL in the old check), transition density.
+    Result is WARN, not FAIL (scene threshold 0,4 [perlu-verifikasi] on
+    real footage — do not make it a hard FAIL).
+  compliance — campaign compliance from preflight-checklist.md (C3/C4/M1/
+    E1/E3/E4/E5): campaign minimum duration, per-campaign watermark
+    (Mumford: none only; Ella: none/clip-ship), required text, live
+    audio, 1 clip = 1 platform (Ella). Needs --campaign (+ --clip-json
+    if available).
 
-Frame hook "terbaca tanpa suara" TIDAK bisa dinilai penuh otomatis —
-hook_auto hanya heuristik; penilaian akhir tetap manual lewat contact
-sheet + rubrik di skills/clip-qa-gate/SKILL.md.
+A "muted-readable" hook frame CANNOT be fully judged automatically —
+hook_auto is only a heuristic; final judgment stays manual via the
+contact sheet + rubric in skills/clip-qa-gate/SKILL.md.
 
-Kontrak preset caption (D6 — IDENTIK dengan make_ass.py, jangan ubah
-sepihak): --platform {shorts,tiktok,reels,auto} (default auto) memilih
-preset: shorts -> shorts-only, tiktok/reels -> cross-post, auto ->
-cross-post. --caption-preset eksplisit MENANG atas --platform.
-Default --caption-preset kini None (dulu cross-post) supaya eksplisit
-vs turunan platform bisa dibedakan; hasil akhirnya sama (cross-post).
+Caption preset contract (D6 — IDENTICAL to make_ass.py, do not change
+one side only): --platform {shorts,tiktok,reels,auto} (default auto)
+selects the preset: shorts -> shorts-only, tiktok/reels -> cross-post,
+auto -> cross-post. An explicit --caption-preset WINS over --platform.
+The --caption-preset default is now None (was cross-post) so explicit
+vs platform-derived can be told apart; the end result is the same
+(cross-post).
 
-Dependensi: Python 3.10+ (stdlib) + ffmpeg/ffprobe di PATH. PIL + numpy
-OPSIONAL (bila tidak ada, caption_pixels/ui_overlay/kontras jadi SKIP
-dengan alasan jelas — cek ASS + contact sheet tetap jalan). pacing
-membutuhkan pacing_report.py di repo ini (bila tidak ada -> SKIP).
+Dependencies: Python 3.10+ (stdlib) + ffmpeg/ffprobe on PATH. PIL +
+numpy OPTIONAL (without them, caption_pixels/ui_overlay/contrast become
+SKIP with a clear reason — ASS checks + contact sheet still run). pacing
+needs pacing_report.py in this repo (missing -> SKIP).
 
-Penggunaan:
+Usage:
   python3 qa_check.py klip.mp4 [--ass caption.ass] [--moments moments.json]
       [--caption-preset cross-post|shorts-only] [--platform auto]
       [--campaign mumford|ella|slash] [--clip-json clip.json]
       [--required-text STRANGERS] [--out-dir DIR]
 
-Keluar: 0 = PASS (boleh ada WARN), 1 = FAIL (kembali ke edit), 2 = error
-(file tidak ada / ffmpeg tidak ditemukan / probe gagal).
+Exit: 0 = PASS (WARN allowed), 1 = FAIL (back to editing), 2 = error
+(file missing / ffmpeg not found / probe failed).
 
-Standar yang dipakai (lihat ../../references/platform-specs.md):
+Standards used (see ../../references/platform-specs.md):
   video 1080x1920 H.264 yuv420p AAC; loudness target -14 LUFS, true peak
-  <= -1 dBTP; preset caption Shorts-only tepi bawah y1500-1560 (PASS s.d.
-  1600) / cross-post <=1248.
+  <= -1 dBTP; Shorts-only caption preset bottom edge y1500-1560 (PASS up
+  to 1600) / cross-post <=1248.
 """
 
 import argparse
@@ -89,26 +91,26 @@ import subprocess
 import sys
 import tempfile
 
-# --- Ambang default (bisa diubah lewat flag; semua [dari-repo] kecuali
-# --- yang ditandai [teruji] di bawah) ---
-TARGET_LUFS = -14.0        # target loudness [dari-repo — praktik umum, bukan spek resmi]
-LOUDNESS_TOL = 2.0         # toleransi +/- LUFS [dari-repo]
+# --- Default thresholds (changeable via flags; all [dari-repo] except
+# --- those marked [teruji] below) ---
+TARGET_LUFS = -14.0        # loudness target [dari-repo — common practice, not an official spec]
+LOUDNESS_TOL = 2.0         # +/- LUFS tolerance [dari-repo]
 MAX_TRUE_PEAK = -1.0       # dBTP [dari-repo]
-MAX_VOLUME = -1.0          # dB — volumedetect max_volume, ambang WARN mendekati clipping [dari-repo]
-CLIP_FAIL_DB = -0.5        # dB — max_volume >= ini = FAIL (sampel di ambang full-scale) [dari-repo]
-MIN_DURATION = 8.0         # detik — minimum campaign Whop [dari-repo]
-MAX_BLACK = 0.5            # detik — interval hitam terpanjang yang ditoleransi [dari-repo]
-MAX_FREEZE = 1.0           # detik — interval beku terpanjang yang ditoleransi [dari-repo]
-MAX_SILENCE_GAP = 3.0      # detik — jeda hening tunggal terpanjang [dari-repo]
-MAX_SILENCE_FRAC = 0.30    # fraksi durasi yang boleh hening [dari-repo]
+MAX_VOLUME = -1.0          # dB — volumedetect max_volume, WARN threshold near clipping [dari-repo]
+CLIP_FAIL_DB = -0.5        # dB — max_volume >= this = FAIL (samples at full-scale threshold) [dari-repo]
+MIN_DURATION = 8.0         # seconds — Whop campaign minimum [dari-repo]
+MAX_BLACK = 0.5            # seconds — longest tolerated black interval [dari-repo]
+MAX_FREEZE = 1.0           # seconds — longest tolerated freeze interval [dari-repo]
+MAX_SILENCE_GAP = 3.0      # seconds — longest single silence gap [dari-repo]
+MAX_SILENCE_FRAC = 0.30    # fraction of duration allowed silent [dari-repo]
 FPS_MIN, FPS_MAX = 24, 60  # [dari-repo]
 
 PRESETS = {
-    # tepi bawah caption maksimum (y) — lihat platform-specs.md §2.4
-    "cross-post": 1248,    # tayang di >1 platform [dari-repo]
-    "shorts-only": 1600,   # HANYA YouTube Shorts [dari-repo]
+    # maximum caption bottom edge (y) — see platform-specs.md §2.4
+    "cross-post": 1248,    # publishes on >1 platform [dari-repo]
+    "shorts-only": 1600,   # YouTube Shorts ONLY [dari-repo]
 }
-# Pemilihan preset dari target platform (D6 — IDENTIK dengan make_ass.py):
+# Preset selection from target platform (D6 — IDENTICAL to make_ass.py):
 # shorts -> shorts-only; tiktok/reels -> cross-post; auto -> cross-post.
 PLATFORM_PRESETS = {
     "shorts": "shorts-only",
@@ -116,63 +118,63 @@ PLATFORM_PRESETS = {
     "reels": "cross-post",
     "auto": "cross-post",
 }
-LINE_SPACING = 1.2  # pengali tinggi baris vs FontSize (estimasi libass) [dari-repo]
+LINE_SPACING = 1.2  # line-height multiplier vs FontSize (libass estimate) [dari-repo]
 
-# --- Ambang cek baru v0.2.0 ---
-PIXEL_ROW_MIN = 25      # piksel kandidat minimum per baris (skala penuh 1080x1920) [teruji]
-PIXEL_DILATE_R = 6      # radius dilasi mask gelap (px) — outline ~12 px [teruji]
-PIXEL_OUTLINE = 12      # tebal outline caption (px) [teruji — caption-preset.md §4]
-CAP_MIN_HEIGHT = 30     # tinggi cap minimum (px, 1920-space) [teruji: FontSize 48 -> 26 px "terlalu kecil"]
-CAP_WARN_HEIGHT = 38    # tinggi cap di bawah ini = WARN [teruji: FontSize 88 -> 43 px]
-CAP_HEIGHT_RATIO = 0.49  # tinggi cap ≈ FontSize x 0,49 [teruji — caption-preset.md §4: 88 -> 43 px]
-CONTRAST_PASS = 3.0     # rasio kontras (WCAG teks besar 3:1) [dari-repo]
-CONTRAST_WARN = 2.0     # di bawah ini = FAIL
-MOTION_MIN = 2.0        # beda luma rata-rata antar frame 0/0,5/1 dtk [teruji]
-HOOK_LUMA_MIN = 16      # luma rata-rata frame 0,5 dtk di bawah ini = hitam [teruji]
-AUDIO_ONSET_DB = -60.0  # max_volume 1 dtk pertama di atas ini = ada onset audio [teruji]
+# --- New v0.2.0 check thresholds ---
+PIXEL_ROW_MIN = 25      # minimum candidate pixels per row (full 1080x1920 scale) [teruji]
+PIXEL_DILATE_R = 6      # dark-mask dilation radius (px) — outline ~12 px [teruji]
+PIXEL_OUTLINE = 12      # caption outline thickness (px) [teruji — caption-preset.md §4]
+CAP_MIN_HEIGHT = 30     # minimum cap height (px, 1920-space) [teruji: FontSize 48 -> 26 px "too small"]
+CAP_WARN_HEIGHT = 38    # cap height below this = WARN [teruji: FontSize 88 -> 43 px]
+CAP_HEIGHT_RATIO = 0.49  # cap height ≈ FontSize x 0,49 [teruji — caption-preset.md §4: 88 -> 43 px]
+CONTRAST_PASS = 3.0     # contrast ratio (WCAG large text 3:1) [dari-repo]
+CONTRAST_WARN = 2.0     # below this = FAIL
+MOTION_MIN = 2.0        # mean luma difference between frames 0/0,5/1s [teruji]
+HOOK_LUMA_MIN = 16      # mean luma of the 0,5s frame below this = black [teruji]
+AUDIO_ONSET_DB = -60.0  # first-1s max_volume above this = audio onset present [teruji]
 
-# Zona UI platform (1080x1920) untuk mock overlay + cek tabrakan
-# [dari-repo — RESEARCH-2026-12 §1.2: template iklan + pengukuran organik
-# Shorts Nov 2026 (Fernya); Reels bawah [perlu-verifikasi]].
+# Platform UI zones (1080x1920) for the overlay mock + collision check
+# [dari-repo — RESEARCH-2026-12 §1.2: ad templates + organic Shorts
+# measurements Nov 2026 (Fernya); Reels bottom [perlu-verifikasi]].
 UI_ZONES = {
-    # Kolom tombol memakai pengukuran ORGANIK (bukan template iklan):
-    # TikTok kanan ~140 px (adchecklab 2026), Shorts kanan ~135 px
-    # (Fernya, iOS Nov 2026). Template iklan TikTok lebih ketat
-    # (kolom x780-960) — chunk caption standar repo (4 kata, FontSize 88,
-    # berakhir ~x881) menyentuh kolom template itu tapi TIDAK menabrak
-    # tombol organik; karena gerbang ini memeriksa postingan organik,
-    # yang dipakai angka organik. Caption yang melewati x940 tetap FAIL.
+    # Button columns use ORGANIC measurements (not ad templates):
+    # TikTok right ~140 px (adchecklab 2026), Shorts right ~135 px
+    # (Fernya, iOS Nov 2026). The TikTok ad template is stricter
+    # (column x780-960) — the repo's standard caption chunk (4 words,
+    # FontSize 88, ending ~x881) touches that template column but does
+    # NOT hit the organic buttons; since this gate checks organic posts,
+    # the organic numbers are used. Captions past x940 still FAIL.
     "shorts": [
-        {"label": "atas", "x": 0, "y": 0, "w": 1080, "h": 221},
-        {"label": "tombol kanan", "x": 945, "y": 600, "w": 135, "h": 1020},
-        {"label": "judul+channel", "x": 48, "y": 1603, "w": 900, "h": 173},
+        {"label": "top", "x": 0, "y": 0, "w": 1080, "h": 221},
+        {"label": "right buttons", "x": 945, "y": 600, "w": 135, "h": 1020},
+        {"label": "title+channel", "x": 48, "y": 1603, "w": 900, "h": 173},
         {"label": "tab bar", "x": 0, "y": 1824, "w": 1080, "h": 96},
     ],
     "tiktok": [
-        {"label": "atas", "x": 0, "y": 0, "w": 1080, "h": 240},
-        {"label": "tombol kanan", "x": 940, "y": 840, "w": 140, "h": 720},
-        {"label": "caption bawah", "x": 48, "y": 1260, "w": 732, "h": 326},
-        {"label": "nav bawah", "x": 0, "y": 1800, "w": 1080, "h": 120},
+        {"label": "top", "x": 0, "y": 0, "w": 1080, "h": 240},
+        {"label": "right buttons", "x": 940, "y": 840, "w": 140, "h": 720},
+        {"label": "bottom caption", "x": 48, "y": 1260, "w": 732, "h": 326},
+        {"label": "bottom nav", "x": 0, "y": 1800, "w": 1080, "h": 120},
     ],
     "reels": [
-        {"label": "atas", "x": 0, "y": 0, "w": 1080, "h": 269},
-        {"label": "tombol kanan", "x": 960, "y": 900, "w": 120, "h": 700},
-        {"label": "bawah", "x": 0, "y": 1500, "w": 1080, "h": 420},
+        {"label": "top", "x": 0, "y": 0, "w": 1080, "h": 269},
+        {"label": "right buttons", "x": 960, "y": 900, "w": 120, "h": 700},
+        {"label": "bottom", "x": 0, "y": 1500, "w": 1080, "h": 420},
     ],
 }
-# Platform overlay bila --platform auto: TikTok (paling ketat — kolom tombol
-# x780 + caption bawah y1260 mengikat cross-post; Reels/Shorts lebih longgar).
+# Overlay platform when --platform auto: TikTok (strictest — button column
+# x780 + bottom caption y1260 bind cross-post; Reels/Shorts are looser).
 OVERLAY_DEFAULT_PLATFORM = "tiktok"
 
-# Aturan kepatuhan campaign (preflight-checklist.md §2-§5 [dari-repo]).
-# Watermark per-campaign (C4): Mumford none saja; Ella none/clip-ship.
-# CATATAN: bug §1.1.1 UPGRADE-PLAN (preflight.py menolak 'clip-ship')
-# sudah diperbaiki di Wave B (whop-clip-ship v2.1.0); cek ini tetap
-# mengimplementasikan C4 langsung dari checklist, dan sinkron dengan
-# preflight.py dijaga oleh tests/test_cross_skill_consistency.py.
+# Campaign compliance rules (preflight-checklist.md §2-§5 [dari-repo]).
+# Per-campaign watermark (C4): Mumford none only; Ella none/clip-ship.
+# NOTE: the §1.1.1 UPGRADE-PLAN bug (preflight.py rejecting 'clip-ship')
+# was fixed in Wave B (whop-clip-ship v2.1.0); this check still implements
+# C4 directly from the checklist, and sync with preflight.py is guarded by
+# tests/test_cross_skill_consistency.py.
 CAMPAIGNS = ("mumford", "ella", "slash")
 CAMPAIGN_MIN_DUR = {"mumford": 8.0, "ella": 8.0, "slash": 8.0}
-CAMPAIGN_RECOMMENDED_MIN_DUR = {"ella": 15.0}  # E5: tabel posting 15 dtk-2 mnt
+CAMPAIGN_RECOMMENDED_MIN_DUR = {"ella": 15.0}  # E5: posting table 15s-2min
 CAMPAIGN_REQUIRED_WORDS = {"ella": {"strangers"}, "mumford": set(), "slash": set()}
 CAMPAIGN_WATERMARK_OK = {
     "mumford": {"none"},
@@ -180,41 +182,40 @@ CAMPAIGN_WATERMARK_OK = {
     "slash": {"none"},
 }
 
-# Rubrik manual (SKILL.md §5) — dicantumkan di JSON supaya tracker tahu
-# skor ini TIDAK diisi mesin. Ambang mengikat: total <18/30 atau ada item
-# 0 -> kembali ke edit.
+# Manual rubric (SKILL.md §5) — included in JSON so trackers know this
+# score is NOT machine-filled. Binding threshold: total <18/30 or any
+# item 0 -> back to editing.
 RUBRIC_ITEMS = [
-    "Hook (1-3 dtk)", "Retention", "Caption", "Audio",
-    "Orisinalitas", "Kepatuhan campaign",
+    "Hook (1-3s)", "Retention", "Caption", "Audio",
+    "Originality", "Campaign compliance",
 ]
 
 
 def run(cmd, timeout=600):
-    """Jalankan perintah, kembalikan (returncode, stdout+stderr)."""
+    """Run a command, return (returncode, stdout+stderr)."""
     try:
         p = subprocess.run(cmd, capture_output=True, text=True,
                            timeout=timeout, errors="replace")
         return p.returncode, p.stdout + p.stderr
     except FileNotFoundError:
-        return 127, f"perintah tidak ditemukan: {cmd[0]}"
+        return 127, f"command not found: {cmd[0]}"
     except subprocess.TimeoutExpired:
-        return 124, f"timeout setelah {timeout} dtk: {' '.join(cmd)}"
+        return 124, f"timeout after {timeout}s: {' '.join(cmd)}"
 
 
 def resolve_preset(preset, platform="auto"):
-    """Pilih preset akhir: --caption-preset eksplisit menang atas --platform.
+    """Pick the final preset: explicit --caption-preset wins over --platform.
 
-    IDENTIK dengan make_ass.resolve_preset (kontrak D6 — jangan ubah
-    sepihak): preset=None (tidak diberi) -> preset dari platform
-    (default auto -> cross-post). preset eksplisit yang valid -> dipakai
-    apa adanya.
+    IDENTICAL to make_ass.resolve_preset (D6 contract — do not change one
+    side only): preset=None (not given) -> preset from platform (default
+    auto -> cross-post). A valid explicit preset -> used as-is.
     """
     if preset is not None:
         if preset not in PRESETS:
-            raise ValueError(f"preset tidak dikenal: {preset}")
+            raise ValueError(f"unknown preset: {preset}")
         return preset
     if platform not in PLATFORM_PRESETS:
-        raise ValueError(f"platform tidak dikenal: {platform}")
+        raise ValueError(f"unknown platform: {platform}")
     return PLATFORM_PRESETS[platform]
 
 
@@ -234,11 +235,11 @@ def probe(video):
     rc, out = run(["ffprobe", "-v", "quiet", "-print_format", "json",
                    "-show_format", "-show_streams", video])
     if rc != 0:
-        return None, f"ffprobe gagal (rc={rc}): {out.strip()[:300]}"
+        return None, f"ffprobe failed (rc={rc}): {out.strip()[:300]}"
     try:
         return json.loads(out), ""
     except json.JSONDecodeError as e:
-        return None, f"ffprobe mengeluarkan JSON tidak valid: {e}"
+        return None, f"ffprobe emitted invalid JSON: {e}"
 
 
 def check_container(info):
@@ -248,47 +249,47 @@ def check_container(info):
     audio = next((s for s in streams if s.get("codec_type") == "audio"), None)
     checks = []
     if video is None:
-        return [Check("video_stream", "FAIL", "tidak ada video stream",
-                      "render ulang — file ini bukan video")], 0.0
+        return [Check("video_stream", "FAIL", "no video stream",
+                      "re-render — this file is not a video")], 0.0
     if audio is None:
-        checks.append(Check("audio_stream", "FAIL", "tidak ada audio stream",
-                            "render ulang dengan audio; klip tanpa audio "
-                            "tidak lolos QA"))
+        checks.append(Check("audio_stream", "FAIL", "no audio stream",
+                            "re-render with audio; a clip without audio "
+                            "does not pass QA"))
     else:
         codec = audio.get("codec_name", "?")
         if codec == "aac":
             checks.append(Check("audio_codec", "PASS", f"audio codec: {codec}"))
         else:
             checks.append(Check("audio_codec", "FAIL",
-                                f"audio codec: {codec} (harus AAC)",
-                                "encode ulang audio ke AAC "
+                                f"audio codec: {codec} (must be AAC)",
+                                "re-encode audio to AAC "
                                 "(-c:a aac -b:a 128k)"))
     dur = float(fmt.get("duration", 0) or 0)
     if dur <= 0:
-        checks.append(Check("durasi", "FAIL", "durasi tidak terbaca dari ffprobe",
-                            "periksa file — kemungkinan render rusak"))
+        checks.append(Check("durasi", "FAIL", "duration unreadable from ffprobe",
+                            "check the file — possibly a broken render"))
     elif dur < MIN_DURATION:
         checks.append(Check("durasi", "FAIL",
-                            f"durasi {dur:.2f} dtk < minimum {MIN_DURATION:.0f} dtk",
-                            "perpanjang klip atau pilih window momen yang "
-                            "lebih panjang (minimum campaign 8 detik)"))
+                            f"duration {dur:.2f}s < minimum {MIN_DURATION:.0f}s",
+                            "lengthen the clip or pick a longer moment "
+                            "window (campaign minimum 8 seconds)"))
     else:
-        checks.append(Check("durasi", "PASS", f"durasi {dur:.2f} dtk"))
+        checks.append(Check("durasi", "PASS", f"duration {dur:.2f}s"))
     w, h = video.get("width"), video.get("height")
     if (w, h) == (1080, 1920):
         checks.append(Check("resolusi", "PASS", "1080x1920 (9:16)"))
     else:
-        checks.append(Check("resolusi", "FAIL", f"resolusi {w}x{h} (harus 1080x1920)",
-                            "render ulang dengan scale=1080:1920 + crop/pad "
-                            "ke 9:16 — jangan stretch"))
+        checks.append(Check("resolusi", "FAIL", f"resolution {w}x{h} (must be 1080x1920)",
+                            "re-render with scale=1080:1920 + crop/pad "
+                            "to 9:16 — do not stretch"))
     codec = video.get("codec_name", "?")
     pix = video.get("pix_fmt", "?")
     if codec == "h264" and pix == "yuv420p":
         checks.append(Check("codec_pixfmt", "PASS", f"{codec} + {pix}"))
     else:
         checks.append(Check("codec_pixfmt", "FAIL",
-                            f"codec {codec} + pix_fmt {pix} (harus H.264 + yuv420p)",
-                            "encode ulang: -c:v libx264 -pix_fmt yuv420p "
+                            f"codec {codec} + pix_fmt {pix} (must be H.264 + yuv420p)",
+                            "re-encode: -c:v libx264 -pix_fmt yuv420p "
                             "-movflags +faststart"))
     fps_s = video.get("avg_frame_rate", "0/1")
     try:
@@ -297,30 +298,31 @@ def check_container(info):
     except (ValueError, ZeroDivisionError):
         fps = 0.0
     if fps <= 0:
-        checks.append(Check("fps", "FAIL", "fps tidak terbaca",
-                            "periksa file — kemungkinan render rusak"))
+        checks.append(Check("fps", "FAIL", "fps unreadable",
+                            "check the file — possibly a broken render"))
     elif FPS_MIN <= fps <= FPS_MAX:
         checks.append(Check("fps", "PASS", f"{fps:.2f} fps"))
     else:
         checks.append(Check("fps", "WARN",
-                            f"{fps:.2f} fps di luar {FPS_MIN}-{FPS_MAX}",
-                            "pertahankan fps sumber bila memungkinkan; "
-                            "fps <24 terlihat patah, >60 boros ukuran"))
+                            f"{fps:.2f} fps outside {FPS_MIN}-{FPS_MAX}",
+                            "keep the source fps if possible; "
+                            "fps <24 looks choppy, >60 wastes size"))
     return checks, dur
 
 
 def _parse_intervals(out, prefix, dur):
-    """Ambil [(start, end, duration)] dari log filter deteksi ffmpeg.
+    """Extract [(start, end, duration)] from ffmpeg detection filter logs.
 
-    Dua jebakan format log [teruji — ffmpeg 8.1.2]:
-    1. Nilai start/end/duration TIDAK selalu satu baris: silencedetect
-       menulis silence_start di baris sendiri, lalu silence_end |
-       silence_duration di baris berikut (dengan prefix filter di antaranya).
-    2. freezedetect TIDAK menulis freeze_end/freeze_duration bila beku
-       berlangsung sampai akhir stream — hanya freeze_start yang tercatat.
-       Interval tanpa end ditutup di durasi klip (dur - start).
-    Karena itu token di-parse berurutan (start/end/duration), bukan lewat
-    satu pola tiga field.
+    Two log-format traps [teruji — ffmpeg 8.1.2]:
+    1. start/end/duration values are NOT always on one line: silencedetect
+       writes silence_start on its own line, then silence_end |
+       silence_duration on the next line (with a filter prefix between).
+    2. freezedetect does NOT write freeze_end/freeze_duration when the
+       freeze lasts to the end of the stream — only freeze_start is
+       recorded. An interval without end closes at clip duration
+       (dur - start).
+    Tokens are therefore parsed sequentially (start/end/duration), not
+    via a single three-field pattern.
     """
     tokens = re.findall(rf"{prefix}_(start|end|duration):\s*([\d.]+)", out)
     intervals = []
@@ -353,21 +355,21 @@ def check_black(video, dur):
                    "-an", "-f", "null", "-"])
     iv = _parse_intervals(out, "black", dur)
     if rc != 0 and not iv:
-        return Check("blackdetect", "SKIP", f"filter gagal jalan (rc={rc})",
-                     "cek ffmpeg mendukung blackdetect; cek frame manual")
+        return Check("blackdetect", "SKIP", f"filter failed to run (rc={rc})",
+                     "check ffmpeg supports blackdetect; check frames manually")
     if not iv:
-        return Check("blackdetect", "PASS", "tidak ada frame hitam >=0,5 dtk")
+        return Check("blackdetect", "PASS", "no black frames >=0,5s")
     longest = max(d for _, _, d in iv)
-    detail = f"{len(iv)} interval hitam, terpanjang {longest:.2f} dtk " \
-             f"(awal {iv[0][0]:.2f} dtk)"
+    detail = f"{len(iv)} black intervals, longest {longest:.2f}s " \
+             f"(first at {iv[0][0]:.2f}s)"
     if longest > MAX_BLACK:
         return Check("blackdetect", "FAIL", detail,
-                     "potong segmen hitam / perbaiki fade atau transisi "
-                     "yang salah (lihat transitions.md — fade in+out "
-                     "yang berurutan membuat layar hitam/putih)")
+                     "cut the black segment / fix the wrong fade or "
+                     "transition (see transitions.md — consecutive fade "
+                     "in+out makes a black/white screen)")
     return Check("blackdetect", "WARN", detail,
-                 "periksa apakah hitam itu disengaja (dip to black); "
-                 "bila tidak, potong")
+                 "check whether the black is intentional (dip to black); "
+                 "if not, cut it")
 
 
 def check_freeze(video, dur):
@@ -376,19 +378,19 @@ def check_freeze(video, dur):
                    "-an", "-f", "null", "-"])
     iv = _parse_intervals(out, "freeze", dur)
     if rc != 0 and not iv:
-        return Check("freezedetect", "SKIP", f"filter gagal jalan (rc={rc})",
-                     "cek ffmpeg mendukung freezedetect; cek frame manual")
+        return Check("freezedetect", "SKIP", f"filter failed to run (rc={rc})",
+                     "check ffmpeg supports freezedetect; check frames manually")
     if not iv:
-        return Check("freezedetect", "PASS", "tidak ada frame beku >=0,5 dtk")
+        return Check("freezedetect", "PASS", "no frozen frames >=0,5s")
     longest = max(d for _, _, d in iv)
-    detail = f"{len(iv)} interval beku, terpanjang {longest:.2f} dtk"
+    detail = f"{len(iv)} freeze intervals, longest {longest:.2f}s"
     if longest > MAX_FREEZE:
         return Check("freezedetect", "FAIL", detail,
-                     "ganti segmen beku dengan footage bergerak / potong; "
-                     "frame diam >1 dtk dibaca penonton sebagai video macet")
+                     "replace the frozen segment with moving footage / cut; "
+                     "a static frame >1s reads to viewers as a stuck video")
     return Check("freezedetect", "WARN", detail,
-                 "periksa apakah diam itu disengaja (freeze frame); "
-                 "bila tidak, potong")
+                 "check whether the stillness is intentional (freeze frame); "
+                 "if not, cut it")
 
 
 def check_silence(video, dur):
@@ -397,86 +399,86 @@ def check_silence(video, dur):
                    "-vn", "-f", "null", "-"])
     iv = _parse_intervals(out, "silence", dur)
     if rc != 0 and not iv:
-        return Check("silencedetect", "SKIP", f"filter gagal jalan (rc={rc})",
-                     "cek ffmpeg mendukung silencedetect; dengarkan manual")
+        return Check("silencedetect", "SKIP", f"filter failed to run (rc={rc})",
+                     "check ffmpeg supports silencedetect; listen manually")
     total = sum(d for _, _, d in iv)
     frac = total / dur if dur > 0 else 0
     longest = max((d for _, _, d in iv), default=0.0)
-    detail = f"hening total {total:.2f} dtk ({frac:.0%} durasi), " \
-             f"terpanjang {longest:.2f} dtk"
+    detail = f"total silence {total:.2f}s ({frac:.0%} of duration), " \
+             f"longest {longest:.2f}s"
     if frac > MAX_SILENCE_FRAC or longest > MAX_SILENCE_GAP:
         return Check("silencedetect", "FAIL", detail,
-                     "potong dead air (silencedetect) — pertahankan hanya "
-                     "jeda dramatis yang disengaja; cek audio sumber "
-                     "tidak hilang saat render")
+                     "cut the dead air (silencedetect) — keep only "
+                     "intentional dramatic pauses; check source audio "
+                     "was not lost in the render")
     if iv:
         return Check("silencedetect", "WARN", detail,
-                     "dengarkan jeda heningnya — bila bukan jeda dramatis, "
-                     "potong")
-    return Check("silencedetect", "PASS", "tidak ada hening >=0,5 dtk")
+                     "listen to the silent gaps — if not dramatic pauses, "
+                     "cut them")
+    return Check("silencedetect", "PASS", "no silence >=0,5s")
 
 
 def check_loudness(video):
-    # ebur128: filter EBU R128 bawaan ffmpeg [teruji — ada di ffmpeg 8.1.2].
-    # Ringkasannya memberi Integrated loudness (I) + LRA, tapi TIDAK memberi
-    # True Peak di ffmpeg 8.1.2 — True Peak diambil dari loudnorm di bawah.
+    # ebur128: ffmpeg's built-in EBU R128 filter [teruji — in ffmpeg 8.1.2].
+    # Its summary gives Integrated loudness (I) + LRA, but NOT True Peak
+    # in ffmpeg 8.1.2 — True Peak comes from loudnorm below.
     rc, out = run(["ffmpeg", "-hide_banner", "-i", video, "-vn",
                    "-af", "ebur128=framelog=verbose", "-f", "null", "-"])
     m = re.search(r"Integrated loudness:\s*\n\s*I:\s*(-?[\d.]+)\s*LUFS", out)
     integrated = float(m.group(1)) if m else None
     if integrated is None:
-        # Fallback: loudnorm single-pass, baca input_i (pengukuran sumber).
+        # Fallback: single-pass loudnorm, read input_i (source measurement).
         rc2, out2 = run(["ffmpeg", "-hide_banner", "-i", video, "-vn",
                          "-af", "loudnorm=print_format=json", "-f", "null", "-"])
         m2 = re.search(r'"input_i"\s*:\s*"(-?[\d.]+)"', out2)
         integrated = float(m2.group(1)) if m2 else None
-        source = "loudnorm input_i (fallback — ebur128 tidak memberi angka)"
+        source = "loudnorm input_i (fallback — ebur128 gave no number)"
     else:
         source = "ebur128"
     if integrated is None:
         return (Check("loudness", "SKIP",
-                      "tidak bisa mengukur loudness (ebur128 + loudnorm gagal)",
-                      "ukur manual dengan ffmpeg ebur128; jangan upload "
-                      "tanpa angka loudness"), None)
+                      "cannot measure loudness (ebur128 + loudnorm failed)",
+                      "measure manually with ffmpeg ebur128; do not upload "
+                      "without a loudness number"), None)
     lo, hi = TARGET_LUFS - LOUDNESS_TOL, TARGET_LUFS + LOUDNESS_TOL
     detail = f"integrated {integrated:.1f} LUFS (target {TARGET_LUFS:.0f} " \
              f"+/-{LOUDNESS_TOL:.0f}, via {source})"
     if lo <= integrated <= hi:
         return Check("loudness", "PASS", detail), integrated
     return (Check("loudness", "FAIL", detail,
-                  "normalisasi ulang dua-pass loudnorm ke -14 LUFS "
-                  "(lihat loudnorm.sh di clip-production) lalu cek lagi"), integrated)
+                  "re-normalize with two-pass loudnorm to -14 LUFS "
+                  "(see loudnorm.sh in clip-production), then re-check"), integrated)
 
 
 def check_true_peak_and_clipping(video):
-    # loudnorm print_format=json memberi input_tp (true peak sumber, dBTP)
-    # [teruji — ffmpeg 8.1.2 mencetak JSON input_tp].
+    # loudnorm print_format=json gives input_tp (source true peak, dBTP)
+    # [teruji — ffmpeg 8.1.2 prints input_tp JSON].
     rc, out = run(["ffmpeg", "-hide_banner", "-i", video, "-vn",
                    "-af", "loudnorm=print_format=json", "-f", "null", "-"])
     m = re.search(r'"input_tp"\s*:\s*"(-?[\d.]+)"', out)
     checks = []
     if m is None:
         checks.append(Check("true_peak", "SKIP",
-                            "loudnorm tidak memberi input_tp",
-                            "cek manual dengan loudnorm print_format=json; "
-                            "jangan upload tanpa angka true peak"))
+                            "loudnorm gave no input_tp",
+                            "check manually with loudnorm print_format=json; "
+                            "do not upload without a true-peak number"))
     else:
         tp = float(m.group(1))
-        detail = f"true peak {tp:.1f} dBTP (maks {MAX_TRUE_PEAK:.0f} dBTP)"
+        detail = f"true peak {tp:.1f} dBTP (max {MAX_TRUE_PEAK:.0f} dBTP)"
         if tp <= MAX_TRUE_PEAK:
             checks.append(Check("true_peak", "PASS", detail))
         else:
             checks.append(Check("true_peak", "FAIL", detail,
-                                "turunkan gain / normalisasi ulang dengan "
+                                "lower the gain / re-normalize with "
                                 "true peak <= -1 dBTP (loudnorm TP=-1)"))
-    # volumedetect: max_volume mendekati 0 dB = clipping digital.
+    # volumedetect: max_volume near 0 dB = digital clipping.
     rc, out = run(["ffmpeg", "-hide_banner", "-i", video, "-vn",
                    "-af", "volumedetect", "-f", "null", "-"])
     m = re.search(r"max_volume:\s*(-?[\d.]+)\s*dB", out)
     if m is None:
         checks.append(Check("clipping", "SKIP",
-                            "volumedetect tidak memberi max_volume",
-                            "cek manual dengan volumedetect"))
+                            "volumedetect gave no max_volume",
+                            "check manually with volumedetect"))
     else:
         mv = float(m.group(1))
         detail = f"max_volume {mv:.1f} dB (WARN >= {MAX_VOLUME:.0f} dB, " \
@@ -485,12 +487,12 @@ def check_true_peak_and_clipping(video):
             checks.append(Check("clipping", "PASS", detail))
         elif mv < CLIP_FAIL_DB:
             checks.append(Check("clipping", "WARN",
-                                detail + " — mendekati clipping",
-                                "turunkan gain dialog/SFX sedikit dan ukur lagi"))
+                                detail + " — approaching clipping",
+                                "lower dialogue/SFX gain slightly and re-measure"))
         else:
             checks.append(Check("clipping", "FAIL", detail,
-                                "audio clipping — turunkan gain, periksa "
-                                "ducking SFX/musik terhadap dialog, ukur lagi"))
+                                "audio clipping — lower gain, check SFX/music "
+                                "ducking against dialogue, re-measure"))
     return checks
 
 def _ass_sections(text):
@@ -507,7 +509,7 @@ def _ass_sections(text):
 
 
 def _ass_time_to_sec(s):
-    """Waktu ASS 'H:MM:SS.cc' -> detik (float); None bila tidak bisa diparse."""
+    """ASS time 'H:MM:SS.cc' -> seconds (float); None if unparseable."""
     m = re.match(r"(\d+):(\d{2}):(\d{2})[.,](\d+)$", s.strip())
     if not m:
         return None
@@ -516,25 +518,25 @@ def _ass_time_to_sec(s):
 
 
 def _load_ass(ass_path):
-    """Parse file ASS -> (data, error_check).
+    """Parse an ASS file -> (data, error_check).
 
-    data = {"playres": (1080, 1920), "styles": {nama: (fs, mv, al)},
+    data = {"playres": (1080, 1920), "styles": {name: (fs, mv, al)},
             "events": [{"start","end","style","text","lines",
                         "has_pos_override","fontsize","marginv",
                         "alignment"}]}.
-    error_check = Check FAIL bila file hilang / tidak terbaca / PlayRes
-    salah / tanpa Style — sama seperti v2 (check_ass mengembalikan ini).
+    error_check = FAIL Check if the file is missing / unreadable / wrong
+    PlayRes / no Style — same as v2 (check_ass returns this).
     """
     if not os.path.exists(ass_path):
-        return None, Check("caption_ass", "FAIL", f"file ASS tidak ditemukan: {ass_path}",
-                           "hasilkan caption ASS dulu (make_ass.py) atau hapus "
-                           "flag --ass bila klip memang tanpa caption")
+        return None, Check("caption_ass", "FAIL", f"ASS file not found: {ass_path}",
+                           "generate ASS captions first (make_ass.py) or drop "
+                           "the --ass flag if the clip truly has no captions")
     try:
         with open(ass_path, encoding="utf-8-sig") as f:
             text = f.read()
     except (OSError, UnicodeDecodeError) as e:
-        return None, Check("caption_ass", "FAIL", f"file ASS tidak bisa dibaca: {e}",
-                           "periksa encoding file (harus UTF-8) dan isi file")
+        return None, Check("caption_ass", "FAIL", f"ASS file unreadable: {e}",
+                           "check the file encoding (must be UTF-8) and content")
     sec = _ass_sections(text)
     info = {}
     for line in sec.get("Script Info", []):
@@ -547,9 +549,9 @@ def _load_ass(ass_path):
         prx = pry = 0
     if (prx, pry) != (1080, 1920):
         return None, Check("caption_ass", "FAIL",
-                           f"PlayResX/Y = {prx}/{pry} (harus 1080/1920 eksplisit)",
-                           "hasilkan ulang ASS dengan PlayResX=1080, PlayResY=1920 "
-                           "— tanpa ini FontSize bukan piksel nyata (quirk libass)")
+                           f"PlayResX/Y = {prx}/{pry} (must be explicit 1080/1920)",
+                           "regenerate the ASS with PlayResX=1080, PlayResY=1920 "
+                           "— without this FontSize is not real pixels (libass quirk)")
     styles = {}
     fmt = None
     for line in sec.get("V4+ Styles", []) or sec.get("V4 Styles", []):
@@ -567,9 +569,9 @@ def _load_ass(ass_path):
                 continue
     if not styles:
         return None, Check("caption_ass", "FAIL",
-                           "tidak ada Style yang bisa diparse di file ASS",
-                           "periksa bagian [V4+ Styles] — butuh Format + Style "
-                           "dengan FontSize dan MarginV")
+                           "no parseable Style in the ASS file",
+                           "check the [V4+ Styles] section — needs Format + Style "
+                           "with FontSize and MarginV")
     fmt_e = None
     events = []
     for line in sec.get("Events", []):
@@ -599,8 +601,8 @@ def _load_ass(ass_path):
 
 
 def _ass_event_bottom(ev, pry=1920):
-    """Tepi bawah estimasi satu event ASS (logika v2 — dipakai check_ass
-    dan sebagai band pencarian ukur piksel)."""
+    """Estimated bottom edge of one ASS event (v2 logic — used by
+    check_ass and as the pixel-measurement search band)."""
     block_h = ev["lines"] * ev["fontsize"] * LINE_SPACING
     al = ev["alignment"]
     if al in (7, 8, 9):
@@ -611,24 +613,25 @@ def _ass_event_bottom(ev, pry=1920):
 
 
 def check_ass(ass_path, preset):
-    """Cek caption ASS terhadap preset safe zone.
+    """Check ASS captions against the safe-zone preset.
 
-    CARA JUJUR (baca ini): cek ini adalah ESTIMASI dari file ASS
+    HONEST METHOD (read this): this check is an ESTIMATE from the ASS file
     [dari-repo]:
-      rata bawah (Alignment 1/2/3): tepi bawah = PlayResY - MarginV
-      rata atas (Alignment 7/8/9): tepi bawah = MarginV + tinggi blok
-      rata tengah (Alignment 4/5/6): tepi bawah = PlayResY/2 + tinggi/2
-      tinggi blok = jumlah baris x FontSize x 1,2 (line spacing libass)
-    Hanya event RATA BAWAH yang dihitung ke batas preset caption
-    (shorts-only y1560 / cross-post y1248) — event rata atas (mis. teks
-    hook) dilaporkan terpisah dan di-WARN bila tepi bawahnya > y600
-    (heuristik [dari-repo]: hook terlalu rendah, bisa menabrak subjek).
-    Estimasi ini benar bila PlayResX/Y eksplisit 1080/1920 dan style
-    dipakai apa adanya (tanpa override \\pos/\\move/\\fs di tiap baris).
-    Bila ada override posisi, estimasi bisa salah — kepastian dari UKUR
-    PIKSEL (cek caption_pixels) + cek frame (contact sheet + tonton di HP).
-    Override \\pos/\\move pada Dialogue membuat cek ini SKIP baris
-    tersebut dengan alasan jelas.
+      bottom-aligned (Alignment 1/2/3): bottom edge = PlayResY - MarginV
+      top-aligned (Alignment 7/8/9): bottom edge = MarginV + block height
+      center-aligned (Alignment 4/5/6): bottom edge = PlayResY/2 + height/2
+      block height = line count x FontSize x 1,2 (libass line spacing)
+    Only BOTTOM-aligned events count toward the caption preset limit
+    (shorts-only y1560 / cross-post y1248) — top-aligned events (e.g. hook
+    text) are reported separately and WARNed if their bottom edge > y600
+    (heuristic [dari-repo]: hook too low, may hit the subject).
+    This estimate is right when PlayResX/Y is explicit 1080/1920 and the
+    style is used as-is (no \\pos/\\move/\\fs override per line).
+    With position overrides, the estimate can be wrong — certainty comes
+    from PIXEL MEASUREMENT (caption_pixels check) + frame checks (contact
+    sheet + watch on a phone).
+    A \\pos/\\move override on a Dialogue makes this check SKIP that
+    line with a clear reason.
     """
     data, err = _load_ass(ass_path)
     if err is not None:
@@ -650,61 +653,62 @@ def check_ass(ass_path, preset):
             worst_bottom = max(worst_bottom, bottom)
         worst_lines = max(worst_lines, ev["lines"])
     if n_events == 0:
-        return Check("caption_ass", "FAIL", "file ASS tidak berisi Dialogue",
-                     "hasilkan caption dari transkrip (make_ass.py) — "
-                     "klip tanpa caption tidak lolos QA")
+        return Check("caption_ass", "FAIL", "ASS file contains no Dialogue",
+                     "generate captions from the transcript (make_ass.py) — "
+                     "a clip without captions does not pass QA")
     limit = PRESETS[preset]
-    detail = (f"{n_events} Dialogue, tepi bawah caption (rata bawah) estimasi "
-              f"y{worst_bottom:.0f} (batas preset {preset}: y{limit}), "
-              f"maks {worst_lines} baris/event")
+    detail = (f"{n_events} Dialogue, estimated caption bottom edge "
+              f"(bottom-aligned) y{worst_bottom:.0f} (preset {preset} limit: "
+              f"y{limit}), max {worst_lines} lines/event")
     if n_top:
-        detail += (f"; {n_top} event rata atas (hook) — tepi bawah estimasi "
-                   f"y{worst_top_bottom:.0f} (tidak dihitung ke batas caption)")
+        detail += (f"; {n_top} top-aligned events (hook) — estimated bottom "
+                   f"edge y{worst_top_bottom:.0f} (not counted toward the "
+                   f"caption limit)")
     if n_pos_override:
-        detail += f"; {n_pos_override} baris punya override \\pos/\\move " \
-                  f"(tidak ikut estimasi — cek frame manual)"
+        detail += f"; {n_pos_override} lines have \\pos/\\move overrides " \
+                  f"(excluded from the estimate — check frames manually)"
     if worst_lines > 2:
         return Check("caption_ass", "FAIL",
-                     detail + " — ada event >2 baris",
-                     "pecah caption jadi maks 2 baris / 3-5 kata per chunk "
-                     "(chunking ulang di make_ass.py)")
+                     detail + " — an event has >2 lines",
+                     "split captions to max 2 lines / 3-5 words per chunk "
+                     "(re-chunk in make_ass.py)")
     if worst_bottom > limit:
         return Check("caption_ass", "FAIL", detail,
-                     f"caption keluar safe zone preset {preset} — naikkan "
-                     f"MarginV style (tepi bawah = 1920 - MarginV) atau "
-                     f"pakai preset shorts-only bila klip HANYA tayang "
-                     f"di Shorts; lalu cek frame di contact sheet")
+                     f"caption outside the {preset} preset safe zone — raise "
+                     f"the style MarginV (bottom edge = 1920 - MarginV) or "
+                     f"use the shorts-only preset if the clip publishes "
+                     f"ONLY on Shorts; then check frames in the contact sheet")
     warn_top = worst_top_bottom > 600
     status = "WARN" if (n_pos_override or warn_top) else "PASS"
     fix = ""
     if n_pos_override:
-        fix += ("cek frame contact sheet untuk baris ber-override posisi. ")
+        fix += ("check contact-sheet frames for position-override lines. ")
     if warn_top:
-        fix += ("teks hook rata atas terlalu rendah (tepi bawah "
-                f"y{worst_top_bottom:.0f} > y600) — naikkan posisinya "
-                "(MarginV lebih kecil) agar tidak menabrak subjek.")
+        fix += ("top-aligned hook text too low (bottom edge "
+                f"y{worst_top_bottom:.0f} > y600) — raise its position "
+                "(smaller MarginV) so it does not hit the subject.")
     return Check("caption_ass", status,
-                 detail + " — ESTIMASI dari file ASS, bukan pengukuran "
-                 "piksel; kepastian dari cek caption_pixels", fix)
+                 detail + " — ESTIMATE from the ASS file, not a pixel "
+                 "measurement; certainty from the caption_pixels check", fix)
 
 
 def check_moments(path, dur):
     if not os.path.exists(path):
-        return Check("moments_json", "FAIL", f"file tidak ditemukan: {path}",
-                     "hasilkan moments.json dari youtube-clipping atau "
-                     "hapus flag --moments")
+        return Check("moments_json", "FAIL", f"file not found: {path}",
+                     "generate moments.json from youtube-clipping or "
+                     "drop the --moments flag")
     try:
         with open(path, encoding="utf-8") as f:
             data = json.load(f)
     except (OSError, json.JSONDecodeError) as e:
-        return Check("moments_json", "FAIL", f"moments.json tidak valid: {e}",
-                     "perbaiki JSON — butuh list/dict dengan start, end, "
+        return Check("moments_json", "FAIL", f"invalid moments.json: {e}",
+                     "fix the JSON — needs a list/dict with start, end, "
                      "score, alasan, hook, layout, risiko_hak_cipta")
     items = data if isinstance(data, list) else data.get("moments", data.get("candidates", []))
     if not isinstance(items, list) or not items:
         return Check("moments_json", "FAIL",
-                     "moments.json tidak berisi daftar kandidat momen",
-                     "isi dengan 5-10 kandidat terurut (start, end, score, "
+                     "moments.json contains no moment candidate list",
+                     "fill with 5-10 ranked candidates (start, end, score, "
                      "alasan, hook, layout, risiko_hak_cipta)")
     required = ("start", "end", "score", "alasan", "hook", "layout", "risiko_hak_cipta")
     bad = [i for i, it in enumerate(items)
@@ -715,26 +719,26 @@ def check_moments(path, dur):
            and (it["start"] < 0 or it["end"] > dur + 0.5 or it["end"] <= it["start"])]
     if bad:
         return Check("moments_json", "FAIL",
-                     f"{len(bad)} dari {len(items)} kandidat kekurangan field "
-                     f"wajib {required}",
-                     "lengkapi field tiap kandidat (lihat youtube-clipping)")
+                     f"{len(bad)} of {len(items)} candidates lack required "
+                     f"fields {required}",
+                     "complete each candidate's fields (see youtube-clipping)")
     if oob:
         return Check("moments_json", "WARN",
-                     f"{len(oob)} kandidat start/end di luar durasi klip "
-                     f"({dur:.1f} dtk) — klip mungkin dipotong dari window lain",
-                     "cocokkan window klip dengan kandidat yang dipilih")
+                     f"{len(oob)} candidates have start/end outside the clip "
+                     f"duration ({dur:.1f}s) — the clip may be cut from another window",
+                     "match the clip window to the chosen candidate")
     return Check("moments_json", "PASS",
-                 f"{len(items)} kandidat, semua punya field wajib; "
-                 f"tidak ada start/end di luar durasi")
+                 f"{len(items)} candidates, all have the required fields; "
+                 f"no start/end outside the duration")
 
 
 def probe_video_duration(video):
-    """Durasi stream video (detik) — BUKAN durasi container.
+    """Video stream duration (seconds) — NOT container duration.
 
-    Durasi format (container, ikut audio) bisa lebih panjang dari video:
-    frame terakhir terpotong kuantisasi frame (contoh [teruji — e2e
-    4 Des 2026]: format 9,80 dtk vs video 9,667 dtk). Pakai durasi video
-    untuk waktu frame agar ekstraksi frame akhir tidak gagal.
+    Format duration (container, includes audio) can be longer than the
+    video: the last frame is cut by frame quantization (example [teruji
+    — e2e 4 Dec 2026]: format 9,80s vs video 9,667s). Use video duration
+    for frame times so end-frame extraction does not fail.
     """
     rc, out = run(["ffprobe", "-v", "error", "-select_streams", "v:0",
                    "-show_entries", "stream=duration",
@@ -746,17 +750,18 @@ def probe_video_duration(video):
 
 
 def _contact_times(dur, video):
-    """Waktu 5 frame contact sheet: 0, 1, 3, tengah, akhir."""
+    """Times of the 5 contact-sheet frames: 0, 1, 3, middle, end."""
     vdur = probe_video_duration(video)
     base = min(dur, vdur) if vdur > 0 else dur
     return sorted({0.0, 1.0, 3.0, base / 2, max(base - 0.15, 0.0)})
 
 
 def make_contact_sheet(video, dur, out_png):
-    """Ekstrak frame detik 0, 1, 3, tengah, akhir lalu gabung tile 5x1.
+    """Extract frames at seconds 0, 1, 3, middle, end, join into a 5x1 tile.
 
-    Frame hook (0/1/3 dtk) ada di sheet ini — nilai manual apakah hook
-    terbaca tanpa suara (rubrik SKILL.md), jangan andalkan cek otomatis.
+    Hook frames (0/1/3s) are on this sheet — judge manually whether the
+    hook is muted-readable (SKILL.md rubric); do not rely on automatic
+    checks.
     """
     times = _contact_times(dur, video)
     tmpdir = out_png + ".frames"
@@ -768,37 +773,37 @@ def make_contact_sheet(video, dur, out_png):
             rc, out = run(["ffmpeg", "-hide_banner", "-y", "-ss", f"{t:.3f}",
                            "-i", video, "-frames:v", "1", fp])
             if rc != 0 or not os.path.exists(fp):
-                return None, f"ekstrak frame t={t:.2f} dtk gagal (rc={rc})"
+                return None, f"frame extraction at t={t:.2f}s failed (rc={rc})"
             frames.append(fp)
         inputs = []
         for fp in frames:
             inputs += ["-i", fp]
-        # JANGAN pakai filter `tile=5x1` tanpa label input: tile tanpa label
-        # hanya membaca input PERTAMA (1 frame + 4 slot hitam) [teruji —
-        # e2e 4 Des 2026: sheet 5400x1920 tapi hanya tile pertama berisi
-        # frame]. Pakai hstack dengan label eksplisit per input.
+        # Do NOT use the `tile=5x1` filter without input labels: unlabeled
+        # tile reads only the FIRST input (1 frame + 4 black slots)
+        # [teruji — e2e 4 Dec 2026: a 5400x1920 sheet but only the first
+        # tile held a frame]. Use hstack with explicit labels per input.
         filt = "".join(f"[{i}:v]" for i in range(len(frames))) + \
             f"hstack=inputs={len(frames)}"
         rc, out = run(["ffmpeg", "-hide_banner", "-y", *inputs,
                        "-filter_complex", filt,
                        "-frames:v", "1", out_png])
         if rc != 0 or not os.path.exists(out_png):
-            return None, f"gabung tile gagal (rc={rc}): {out.strip()[-200:]}"
-        return out_png, f"frame pada detik {', '.join(f'{t:.1f}' for t in times)}"
+            return None, f"tile join failed (rc={rc}): {out.strip()[-200:]}"
+        return out_png, f"frames at seconds {', '.join(f'{t:.1f}' for t in times)}"
     finally:
         shutil.rmtree(tmpdir, ignore_errors=True)
 
 
 # ===========================================================================
-# Cek baru v0.2.0 — ukur piksel, keterbacaan, hook, pacing, overlay, patuh
+# New v0.2.0 checks — pixel measurement, readability, hook, pacing, overlay, compliance
 # ===========================================================================
 
 def _pil_numpy():
-    """Import PIL + numpy bila ada; kembalikan (Image, np) atau (None, None).
+    """Import PIL + numpy if present; return (Image, np) or (None, None).
 
-    BUKAN OCR: tesseract tidak ada di VM ini (dicek 4 Des 2026) — metode
-    ukur piksel di bawah memakai threshold luma + kedekatan outline,
-    bukan pengenalan huruf. Jangan klaim OCR di mana pun.
+    NOT OCR: tesseract is not on this VM (checked 4 Dec 2026) — the pixel
+    measurement below uses luma threshold + outline proximity, not letter
+    recognition. Do not claim OCR anywhere.
     """
     try:
         from PIL import Image
@@ -809,10 +814,11 @@ def _pil_numpy():
 
 
 def _extract_frame_gray(video, t, tmpdir, width=None):
-    """Ekstrak satu frame -> array luma numpy (atau None bila gagal).
+    """Extract one frame -> numpy luma array (or None on failure).
 
-    width: bila diisi, frame di-scale ke lebar itu (hemat RAM untuk cek
-    gerak hook); bila None, resolusi asli (untuk ukur piksel caption).
+    width: if set, the frame is scaled to that width (saves RAM for the
+    hook motion check); if None, native resolution (for caption pixel
+    measurement).
     """
     Image, np = _pil_numpy()
     if Image is None:
@@ -833,8 +839,8 @@ def _extract_frame_gray(video, t, tmpdir, width=None):
 
 
 def _dilate(mask, np, r):
-    """Dilasi biner radius r TANPA wrap tepi (np.roll membungkus tepi —
-    jangan dipakai: piksel tepi kanan akan 'bocor' ke tepi kiri)."""
+    """Binary dilation radius r WITHOUT edge wrap (np.roll wraps edges —
+    do not use it: right-edge pixels would 'leak' to the left edge)."""
     h, w = mask.shape
     padded = np.pad(mask, r, mode="constant", constant_values=False)
     out = np.zeros_like(mask)
@@ -845,25 +851,25 @@ def _dilate(mask, np, r):
 
 
 def _glyph_x_range(cand, groups, y0, x0, np):
-    """Rentang-x glyph dari mask kandidat (DEFECT-2, Des 2026).
+    """Glyph x-range from the candidate mask (DEFECT-2, Dec 2026).
 
-    `cand`: mask kandidat (terang dekat gelap) di pita band; `groups`:
-    daftar (atas, bawah) baris glyph yang dipertahankan (koordinat
-    frame); `y0`/`x0`: offset pita. Kembalikan (xmin, xmax) koordinat
-    frame atau None bila tidak ada kolom yang lolos.
+    `cand`: candidate mask (bright near dark) in the band; `groups`: list
+    of kept glyph-row (top, bottom) pairs (frame coordinates);
+    `y0`/`x0`: band offsets. Return frame-coordinate (xmin, xmax), or
+    None if no column passes.
 
-    Hanya kolom yang mengandung glyph: per grup, kolom lolos bila
-    punya >= max(5, 15% tinggi grup) piksel kandidat di baris grup
-    itu. Ambang 15% + lantai 5 px: kolom tepi huruf melengkung
-    ('s'/'y' di frame A3 220-230, t=1,69) punya 4-8 px/kolom — tepi
-    sejati (x300: 8 px, x780: 6 px) lolos, sedangkan kolom bulu hewan
-    di frame yang sama hanya <= 4 px/kolom (x920-1023) sehingga
-    terbuang. Lalu diambil klaster kolom terpadat (celah <= 32 px =
-    spasi antar kata ~17 px + tepi huruf melengkung) — gumpalan latar
-    yang kebetulan lolos ambang tapi terpisah jauh dari teks tetap
-    dibuang. Tanpa langkah ini x_range frame itu (300,1023) padahal
-    teks berakhir x~781 (prediksi PIL x299-781) -> FAIL ui_overlay
-    palsu; sesudah perbaikan (300,780).
+    Only glyph-bearing columns: per group, a column passes if it has
+    >= max(5, 15% of group height) candidate pixels in that group's rows.
+    The 15% threshold + 5 px floor: curved letter-edge columns ('s'/'y'
+    in frame A3 220-230, t=1,69) have 4-8 px/column — true edges (x300:
+    8 px, x780: 6 px) pass, while animal-fur columns in the same frame
+    have only <= 4 px/column (x920-1023) and are dropped. Then the
+    densest column cluster is taken (gap <= 32 px = ~17 px word spacing
+    + curved letter edges) — background clumps that happen to pass the
+    threshold but sit far from the text are still dropped. Without this
+    step that frame's x_range was (300,1023) though the text ends at
+    x~781 (PIL prediction x299-781) -> false ui_overlay FAIL; after the
+    fix (300,780).
     """
     supported = np.zeros(cand.shape[1], dtype=bool)
     for a, b in groups:
@@ -883,8 +889,8 @@ def _glyph_x_range(cand, groups, y0, x0, np):
             clusters.append((start, prev))
             start = prev = v
     clusters.append((start, prev))
-    # Klaster terpadat (kolom pendukung terbanyak) — teks jauh lebih
-    # padat daripada gumpalan latar yang tersebar.
+    # Densest cluster (most supporting columns) — text is far denser
+    # than scattered background clumps.
     def _support(a, b):
         return int(supported[a:b + 1].sum())
     a, b = max(clusters, key=lambda c: (_support(*c), c[1] - c[0]))
@@ -892,50 +898,50 @@ def _glyph_x_range(cand, groups, y0, x0, np):
 
 
 def analyze_caption_band(gray, y0, y1, np, x0=40, x1=1040):
-    """Deteksi baris teks di satu band frame (array luma, piksel frame).
+    """Detect text rows in one frame band (luma array, frame pixels).
 
-    Metode [teruji — 4 Des 2026, caption 'Halo semua ini momen' di atas
-    testsrc 1080x1920 vs kontrol tanpa caption]:
-    caption = glyph PUTIH (luma >200) ber-outline HITAM (luma <60, ~12 px).
-    Piksel kandidat = piksel terang yang punya piksel gelap dalam radius
-    6 px (outline). Baris dengan >=25 kandidat/ baris dikelompokkan
-    (jeda <=3 baris); grup yang total pikselnya <25% grup terbesar
-    dibuang (artefak halo outline di latar ramai). Band dipersempit dari
-    estimasi ASS (bukan seluruh frame) supaya objek terang lain tidak
-    ikut terhitung. Tepi bawah yang dilaporkan = baris glyph terbawah,
-    TERMASUK descender (huruf g/j/p/q/y) — teruji: 'oke lanjut lagi gas'
-    terukur y1240 vs y1222 tanpa descender; keduanya <= batas cross-post
-    y1248.
-    Kembalikan dict {groups, bottom, lines, core_height, glyph_luma,
-    outline_luma, bg_luma, contrast} atau None bila tidak ada grup.
-    Semua y dalam piksel frame.
+    Method [teruji — 4 Dec 2026, caption 'Halo semua ini momen' over
+    1080x1920 testsrc vs a no-caption control]:
+    caption = WHITE glyphs (luma >200) with a BLACK outline (luma <60,
+    ~12 px). Candidate pixels = bright pixels with a dark pixel within a
+    6 px radius (the outline). Rows with >=25 candidates/row are grouped
+    (gap <=3 rows); groups whose pixel total is <25% of the largest group
+    are dropped (outline-halo artifacts on busy backgrounds). The band is
+    narrowed from the ASS estimate (not the whole frame) so other bright
+    objects are not counted. The reported bottom edge = the lowest glyph
+    row, INCLUDING descenders (letters g/j/p/q/y) — tested: 'oke lanjut
+    lagi gas' measured y1240 vs y1222 without descenders; both <= the
+    cross-post limit y1248.
+    Return dict {groups, bottom, lines, core_height, glyph_luma,
+    outline_luma, bg_luma, contrast}, or None if there are no groups.
+    All y in frame pixels.
 
-    x_range (DEFECT-2, Des 2026): HANYA kolom yang mengandung glyph —
-    kolom lolos bila punya >= max(5, 15% tinggi grup) piksel kandidat
-    di baris grup itu, lalu diambil klaster kolom terpadat (celah
-    <= 32 px = spasi antar kata). Piksel terang latar (bulu hewan)
-    yang sebaris dengan teks tapi tersebar (frame A3 220-230, t=1,69:
-    teks 'so it's very, very' berakhir x~781 tapi kolom bulu di
-    x920-1023 ikut terhitung -> x_range (300,1023) -> FAIL ui_overlay
-    palsu) tidak ikut: kolom bulu itu <= 4 px/kolom, dan gumpalannya
-    terpisah 140 px dari teks. Cara lama (semua kolom kandidat di
-    rentang grup pertama-terakhir) menghitung bulu itu.
+    x_range (DEFECT-2, Dec 2026): ONLY glyph-bearing columns — a column
+    passes if it has >= max(5, 15% of group height) candidate pixels in
+    that group's rows, then the densest column cluster is taken (gap
+    <= 32 px = word spacing). Bright background pixels (animal fur) on
+    the same rows as the text but scattered (frame A3 220-230, t=1,69:
+    the text 'so it's very, very' ends at x~781 but fur columns at
+    x920-1023 were counted -> x_range (300,1023) -> false ui_overlay
+    FAIL) are excluded: those fur columns are <= 4 px/column, and their
+    clump is 140 px from the text. The old way (all candidate columns in
+    the first-to-last group span) counted that fur.
     """
     h, w = gray.shape
     y0, y1 = max(0, int(y0)), min(h, int(y1))
     x0, x1 = max(0, int(x0)), min(w, int(x1))
     if y1 - y0 < 5 or x1 - x0 < 20:
         return None
-    sx = w / 1080.0  # skala lebar vs frame acuan 1080x1920
+    sx = w / 1080.0  # width scale vs the 1080x1920 reference frame
     row_min = max(10, int(round(PIXEL_ROW_MIN * sx)))
     band = gray[y0:y1, x0:x1]
     bright = band > 200
     dark = band < 60
-    # Tepi glyph: piksel terang yang punya piksel gelap dalam radius 6 px
-    # (outline). Sengaja TANPA langkah isi (fill): mengisi dari tepi juga
-    # memperluas artefak halo outline di bawah glyph (teruji: event
-    # ber-descender 'g' terukur y1255, bukan y1240 yang benar) — tepi
-    # saja sudah tepat di semua event nyata yang diuji.
+    # Glyph edges: bright pixels with a dark pixel within a 6 px radius
+    # (the outline). Deliberately NO fill step: filling from the edges
+    # also expands outline-halo artifacts below glyphs (tested: a 'g'
+    # descender event measured y1255, not the correct y1240) — edges
+    # alone were exact on every real event tested.
     cand = bright & _dilate(dark, np, max(1, int(round(PIXEL_DILATE_R * sx))))
     rows = cand.sum(axis=1)
     nz = np.where(rows >= row_min)[0]
@@ -950,7 +956,7 @@ def analyze_caption_band(gray, y0, y1, np, x0=40, x1=1040):
             groups.append((s + y0, p + y0))
             s = p = v
     groups.append((s + y0, p + y0))
-    # Total piksel kandidat per grup; buang grup kecil (halo outline).
+    # Candidate-pixel total per group; drop small groups (outline halo).
     scored = []
     for a, b in groups:
         total = int(cand[a - y0:b - y0 + 1].sum())
@@ -960,15 +966,16 @@ def analyze_caption_band(gray, y0, y1, np, x0=40, x1=1040):
     if not kept:
         return None
     a0, b1 = kept[0][0], kept[-1][1]
-    # Tinggi inti: baris padat (>=50% puncak baris grup terbesar) —
-    # bukti pendukung keterbacaan (bukan penentu verdict).
+    # Core height: dense rows (>=50% of the largest group's row peak) —
+    # supporting readability evidence (not a verdict decider).
     peak = int(rows.max())
     core_rows = np.where(rows >= 0.5 * peak)[0]
     core_height = int(core_rows.max() - core_rows.min() + 1) if len(core_rows) else 0
-    # Kontras: glyph (persentil 90 luma di bbox) vs latar (median cincin
-    # 30 px di luar bbox) vs outline (persentil 10). Skor = max(rasio
-    # glyph/latar, rasio latar/outline) — teks terbaca bila glyph ATAU
-    # outline-nya menonjol dari latar (outline hitam memang fungsinya).
+    # Contrast: glyph (90th-percentile luma in bbox) vs background (median
+    # of a 30 px ring outside the bbox) vs outline (10th percentile).
+    # Score = max(glyph/background ratio, background/outline ratio) —
+    # text is readable if the glyph OR its outline stands out from the
+    # background (that is the black outline's job).
     sub = gray[a0:b1 + 1, x0:x1]
     flat = np.sort(sub.flatten())
     glyph_luma = float(flat[int(0.90 * (len(flat) - 1))]) / 255.0
@@ -996,25 +1003,25 @@ def analyze_caption_band(gray, y0, y1, np, x0=40, x1=1040):
 
 
 def measure_caption_pixels(video, ass_data, preset, dur):
-    """Ukur piksel caption sebenarnya di frame render.
+    """Measure the actual caption pixels in rendered frames.
 
-    Sampel maks 3 event rata bawah (awal/tengah/akhir) + 1 event hook
-    (bila ada): ekstrak frame di tengah event, deteksi band di sekitar
-    estimasi ASS, ukur tepi bawah glyph. Semua y dikembalikan dalam
-    ruang 1080x1920 (diskalakan bila video bukan 1080x1920).
-    Kembalikan (measurement, error) — measurement None bila PIL/numpy
-    tidak ada atau tidak ada event yang bisa diukur; error = alasan.
+    Sample max 3 bottom-aligned events (first/middle/last) + 1 hook event
+    (if any): extract a frame mid-event, detect the band around the ASS
+    estimate, measure the glyph bottom edge. All y returned in
+    1080x1920 space (scaled if the video is not 1080x1920).
+    Return (measurement, error) — measurement None if PIL/numpy is
+    missing or no event can be measured; error = the reason.
     """
     Image, np = _pil_numpy()
     if Image is None:
-        return None, "PIL/numpy tidak terpasang — ukur piksel dilewati"
+        return None, "PIL/numpy not installed — pixel measurement skipped"
     events = [e for e in ass_data["events"]
               if e["start"] is not None and e["end"] is not None
               and not e["has_pos_override"]]
     bottom_events = [e for e in events if e["alignment"] not in (7, 8, 9)]
     hook_events = [e for e in events if e["alignment"] in (7, 8, 9)]
     if not bottom_events and not hook_events:
-        return None, "tidak ada event ASS tanpa override posisi untuk diukur"
+        return None, "no ASS events without position overrides to measure"
     sampled = []
     if bottom_events:
         idx = sorted({0, len(bottom_events) // 2, len(bottom_events) - 1})
@@ -1023,11 +1030,11 @@ def measure_caption_pixels(video, ass_data, preset, dur):
     try:
         frame0 = _extract_frame_gray(video, 0.0, tmpdir)
         if frame0 is None:
-            return None, "ekstrak frame gagal (ffmpeg tidak bisa membaca video)"
+            return None, "frame extraction failed (ffmpeg cannot read the video)"
         fh, fw = frame0.shape
-        # Skala koordinat: estimasi ASS dalam ruang 1080x1920; frame bisa
-        # lebih kecil (mis. 540x960 di tes). ke_frame = fh/1920 (bukan
-        # 1920/fh — kebalikannya membuat band di luar frame!).
+        # Coordinate scaling: ASS estimates are in 1080x1920 space; frames
+        # can be smaller (e.g. 540x960 in tests). to_frame = fh/1920 (not
+        # 1920/fh — the inverse puts the band outside the frame!).
         to_frame_y, to_frame_x = fh / 1920.0, fw / 1080.0
         to_1920_y, to_1920_x = 1920.0 / fh, 1080.0 / fw
         results, hook_result = [], None
@@ -1066,10 +1073,11 @@ def measure_caption_pixels(video, ass_data, preset, dur):
                     res["top_1920"] = int(round(res["top"] * to_1920_y))
                     hook_result = res
         if not results and hook_result is None:
-            return None, ("tidak ada teks terdeteksi di piksel pada frame "
-                          "sampel — pastikan caption sudah di-burn ke video "
-                          "(render_clip membakar ASS); bila klip memang tanpa "
-                          "caption bakar, nilai manual di contact sheet")
+            return None, ("no text detected in pixels on the sampled "
+                          "frames — make sure captions are burned into the "
+                          "video (render_clip burns the ASS); if the clip "
+                          "truly has no burned captions, judge manually "
+                          "from the contact sheet")
         bottom_1920 = max((r["bottom_1920"] for r in results), default=None)
         lines_max = max([r["lines"] for r in results] +
                         ([hook_result["lines"]] if hook_result else [0]))
@@ -1078,94 +1086,93 @@ def measure_caption_pixels(video, ass_data, preset, dur):
             "events": results, "hook": hook_result,
             "bottom_1920": bottom_1920,
             "lines_max": lines_max, "contrast": contrast,
-            "method": ("threshold luma (terang >200 dekat gelap <60, radius "
-                       "6 px) di band estimasi ASS — BUKAN OCR"),
+            "method": ("luma threshold (bright >200 near dark <60, radius "
+                       "6 px) in the ASS-estimated band — NOT OCR"),
         }, None
     finally:
         shutil.rmtree(tmpdir, ignore_errors=True)
 
 
 def check_caption_pixels(measurement, preset, error=None):
-    """Cek caption_pixels dari hasil ukur piksel (atau SKIP/WARN)."""
+    """caption_pixels check from pixel-measurement results (or SKIP/WARN)."""
     limit = PRESETS[preset]
     if measurement is None:
-        if error and "tidak terpasang" in error:
+        if error and "not installed" in error:
             return Check("caption_pixels", "SKIP", error,
-                         "pasang PIL + numpy, atau andalkan estimasi ASS "
-                         "(caption_ass) + cek frame manual")
+                         "install PIL + numpy, or rely on the ASS estimate "
+                         "(caption_ass) + manual frame checks")
         return Check("caption_pixels", "WARN",
-                     error or "pengukuran piksel tidak menghasilkan data",
-                     "cek frame contact sheet manual — pastikan caption "
-                     "sudah di-burn ke video (bukan hanya file ASS)")
+                     error or "pixel measurement produced no data",
+                     "check contact-sheet frames manually — make sure "
+                     "captions are burned into the video (not just an ASS file)")
     bottom = measurement["bottom_1920"]
     if bottom is None:
         return Check("caption_pixels", "WARN",
-                     "hanya teks hook terdeteksi di piksel; caption rata "
-                     "bawah tidak terdeteksi — cek frame manual",
-                     "pastikan ada event caption rata bawah di rentang klip "
-                     "dan caption sudah di-burn")
-    detail = (f"tepi bawah glyph terukur y{bottom} (batas preset {preset}: "
-              f"y{limit}), {measurement['lines_max']} baris terukur, "
-              f"kontras {measurement['contrast']} — {measurement['method']}")
+                     "only hook text detected in pixels; bottom-aligned "
+                     "captions not detected — check frames manually",
+                     "make sure bottom-aligned caption events exist in the "
+                     "clip range and captions are burned in")
+    detail = (f"measured glyph bottom edge y{bottom} (preset {preset} "
+              f"limit: y{limit}), {measurement['lines_max']} measured lines, "
+              f"contrast {measurement['contrast']} — {measurement['method']}")
     if measurement["lines_max"] > 2:
         return Check("caption_pixels", "FAIL",
-                     detail + " — ada baris teks >2 terukur di piksel",
-                     "pecah caption jadi maks 2 baris (chunking ulang "
-                     "di make_ass.py)")
+                     detail + " — >2 text lines measured in pixels",
+                     "split captions to max 2 lines (re-chunk "
+                     "in make_ass.py)")
     if bottom > limit:
         return Check("caption_pixels", "FAIL", detail,
-                     f"caption terukur keluar safe zone preset {preset} — "
-                     f"naikkan MarginV (tepi bawah = 1920 - MarginV) atau "
-                     f"pakai preset shorts-only bila klip HANYA tayang di "
-                     f"Shorts; lalu ukur ulang")
+                     f"measured caption outside the {preset} preset safe "
+                     f"zone — raise MarginV (bottom edge = 1920 - MarginV) "
+                     f"or use the shorts-only preset if the clip publishes "
+                     f"ONLY on Shorts; then re-measure")
     return Check("caption_pixels", "PASS", detail)
 
 
 def check_readability(ass_data, measurement):
-    """Cek keterbacaan: ukuran font minimum, kontras, maks 2 baris.
+    """Readability check: minimum font size, contrast, max 2 lines.
 
-    Ukuran dari ASS (tinggi cap ≈ FontSize x 0,49 — eksak bila PlayRes
-    eksplisit, sama seperti yang dirender); kontras dari piksel bila
-    ada pengukuran (bila tidak ada, kontras dilewati dengan catatan —
-    status dari ukuran + baris saja).
+    Size from ASS (cap height ≈ FontSize x 0,49 — exact with explicit
+    PlayRes, same as rendered); contrast from pixels if measured (if
+    not, contrast is skipped with a note — status from size + lines only).
     """
     events = [e for e in ass_data["events"] if not e["has_pos_override"]]
     if not events:
         return Check("caption_readability", "SKIP",
-                     "tidak ada event ASS tanpa override posisi",
-                     "nilai keterbacaan manual di contact sheet")
+                     "no ASS events without position overrides",
+                     "judge readability manually from the contact sheet")
     max_lines = max(e["lines"] for e in events)
     min_fs = min(e["fontsize"] for e in events)
     cap_h = min_fs * CAP_HEIGHT_RATIO
-    parts = [f"tinggi cap estimasi {cap_h:.0f} px (FontSize {min_fs:.0f} "
+    parts = [f"estimated cap height {cap_h:.0f} px (FontSize {min_fs:.0f} "
              f"x 0,49; minimum {CAP_MIN_HEIGHT} px)",
-             f"maks {max_lines} baris/event"]
+             f"max {max_lines} lines/event"]
     contrast = measurement.get("contrast") if measurement else None
     if contrast is not None:
-        parts.append(f"kontras terukur {contrast} (lolos >= {CONTRAST_PASS})")
+        parts.append(f"measured contrast {contrast} (pass >= {CONTRAST_PASS})")
     else:
-        parts.append("kontras tidak terukur di piksel (caption belum "
-                     "di-burn / PIL tidak ada) — cek visual di HP")
+        parts.append("contrast not measured in pixels (captions not "
+                     "burned in / no PIL) — check visually on a phone")
     detail = "; ".join(parts)
     fails, warns, fixes = [], [], []
     if max_lines > 2:
-        fails.append("ada event >2 baris")
-        fixes.append("pecah caption jadi maks 2 baris / 3-5 kata per chunk")
+        fails.append("an event has >2 lines")
+        fixes.append("split captions to max 2 lines / 3-5 words per chunk")
     if cap_h < CAP_MIN_HEIGHT:
-        fails.append(f"tinggi cap {cap_h:.0f} px < {CAP_MIN_HEIGHT} px")
-        fixes.append(f"naikkan FontSize (saat ini {min_fs:.0f}; FontSize 88 "
+        fails.append(f"cap height {cap_h:.0f} px < {CAP_MIN_HEIGHT} px")
+        fixes.append(f"raise FontSize (currently {min_fs:.0f}; FontSize 88 "
                      f"-> cap ~43 px [teruji])")
     elif cap_h < CAP_WARN_HEIGHT:
-        warns.append(f"tinggi cap {cap_h:.0f} px di bawah {CAP_WARN_HEIGHT} px")
-        fixes.append("pertimbangkan FontSize lebih besar untuk HP kecil")
+        warns.append(f"cap height {cap_h:.0f} px below {CAP_WARN_HEIGHT} px")
+        fixes.append("consider a larger FontSize for small phones")
     if contrast is not None:
         if contrast < CONTRAST_WARN:
-            fails.append(f"kontras {contrast} < {CONTRAST_WARN}")
-            fixes.append("pakai outline hitam lebih tebal / pindahkan caption "
-                         "ke area latar gelap / ganti warna teks")
+            fails.append(f"contrast {contrast} < {CONTRAST_WARN}")
+            fixes.append("use a thicker black outline / move captions to a "
+                         "dark background area / change the text color")
         elif contrast < CONTRAST_PASS:
-            warns.append(f"kontras {contrast} di bawah {CONTRAST_PASS}")
-            fixes.append("cek keterbacaan di HP kecil di atas footage ramai")
+            warns.append(f"contrast {contrast} below {CONTRAST_PASS}")
+            fixes.append("check readability on a small phone over busy footage")
     if fails:
         return Check("caption_readability", "FAIL", detail + " — " + "; ".join(fails),
                      "; ".join(fixes))
@@ -1176,14 +1183,14 @@ def check_readability(ass_data, measurement):
 
 
 def _mean_abs_diff(a, b, np):
-    """Beda luma rata-rata dua frame (array numpy) — ukuran gerak."""
+    """Mean luma difference of two frames (numpy arrays) — motion measure."""
     if a is None or b is None or a.shape != b.shape:
         return None
     return float(np.abs(a.astype(np.float32) - b.astype(np.float32)).mean())
 
 
 def _audio_onset_db(video):
-    """max_volume 1 dtk pertama (dB); None bila tidak terukur."""
+    """First-1s max_volume (dB); None if unmeasurable."""
     rc, out = run(["ffmpeg", "-hide_banner", "-i", video, "-t", "1", "-vn",
                    "-af", "volumedetect", "-f", "null", "-"])
     m = re.search(r"max_volume:\s*(-?[\d.]+|-\s*inf)\s*dB", out)
@@ -1196,16 +1203,16 @@ def _audio_onset_db(video):
 
 
 def check_hook_auto(video, ass_data, moments_path, dur, measurement):
-    """Cek hook otomatis (HEURISTIK — hasilnya WARN, bukan FAIL).
+    """Automatic hook check (HEURISTIC — result is WARN, not FAIL).
 
-    4 sub-sinyal di 1 dtk pertama: (1) gerak/perubahan visual antar
-    frame 0/0,5/1 dtk; (2) ada teks hook (ASS 0-3 dtk / moments.json /
-    terdeteksi di piksel); (3) onset audio <1 dtk; (4) bukan frame
-    hitam/logo (luma frame 0,5 dtk + ada gerak — logo statis gagal di
-    sinyal gerak). PASS bila keempatnya ada; bila tidak, WARN dengan
-    daftar sinyal yang hilang. Nilai akhir hook TETAP manual (rubrik
-    SKILL.md §5 — heuristik tidak bisa menilai apakah hook itu menarik,
-    hanya apakah ada sesuatu di detik pertama).
+    4 sub-signals in the first 1s: (1) motion/visual change between
+    frames 0/0,5/1s; (2) hook text present (ASS 0-3s / moments.json /
+    detected in pixels); (3) audio onset <1s; (4) not a black/logo frame
+    (0,5s frame luma + motion present — a static logo fails the motion
+    signal). PASS if all four are present; otherwise WARN with the list
+    of missing signals. The final hook score STAYS manual (SKILL.md §5
+    rubric — the heuristic cannot judge whether the hook is interesting,
+    only whether something is there in the first second).
     """
     Image, np = _pil_numpy()
     signals = {}
@@ -1218,23 +1225,23 @@ def check_hook_auto(video, ass_data, moments_path, dur, measurement):
             d1 = _mean_abs_diff(f0, f05, np)
             d2 = _mean_abs_diff(f05, f1, np)
             diffs = [d for d in (d1, d2) if d is not None]
-            signals["gerak"] = (max(diffs) > MOTION_MIN) if diffs else None
-            signals["gerak_detail"] = (
-                f"beda luma antar frame {max(diffs):.1f} (ambang {MOTION_MIN})"
-                if diffs else "frame tidak bisa diekstrak")
+            signals["motion"] = (max(diffs) > MOTION_MIN) if diffs else None
+            signals["motion_detail"] = (
+                f"frame-to-frame luma difference {max(diffs):.1f} (threshold {MOTION_MIN})"
+                if diffs else "frames could not be extracted")
             signals["luma05"] = float(f05.mean()) if f05 is not None else None
         else:
-            signals["gerak"] = None
-            signals["gerak_detail"] = "PIL/numpy tidak ada — gerak tidak diukur"
+            signals["motion"] = None
+            signals["motion_detail"] = "no PIL/numpy — motion not measured"
             signals["luma05"] = None
     finally:
         shutil.rmtree(tmpdir, ignore_errors=True)
-    # (2) teks hook: ASS event 0-3 dtk, atau moments.json, atau piksel.
+    # (2) hook text: ASS event 0-3s, or moments.json, or pixels.
     hook_text_sources = []
     if ass_data is not None:
         if any(e["start"] is not None and e["start"] < 3.0 and e["text"]
                for e in ass_data["events"]):
-            hook_text_sources.append("ASS 0-3 dtk")
+            hook_text_sources.append("ASS 0-3s")
     if moments_path and os.path.exists(moments_path):
         try:
             with open(moments_path, encoding="utf-8") as f:
@@ -1245,41 +1252,41 @@ def check_hook_auto(video, ass_data, moments_path, dur, measurement):
         except (OSError, json.JSONDecodeError):
             pass
     if measurement and measurement.get("hook"):
-        hook_text_sources.append("piksel (terdeteksi di frame 1 dtk)")
-    signals["teks_hook"] = bool(hook_text_sources)
-    # (3) onset audio <1 dtk.
+        hook_text_sources.append("pixels (detected in the 1s frame)")
+    signals["hook_text"] = bool(hook_text_sources)
+    # (3) audio onset <1s.
     onset = _audio_onset_db(video)
     signals["onset_audio"] = (onset is not None and onset > AUDIO_ONSET_DB)
-    signals["onset_detail"] = (f"max_volume 1 dtk pertama {onset:.1f} dB"
-                               if onset is not None else "audio 1 dtk pertama tidak terukur")
-    # (4) bukan frame hitam (logo statis sudah gagal di sinyal gerak).
+    signals["onset_detail"] = (f"first-1s max_volume {onset:.1f} dB"
+                               if onset is not None else "first-1s audio unmeasurable")
+    # (4) not a black frame (a static logo already fails the motion signal).
     luma05 = signals["luma05"]
-    signals["bukan_hitam"] = (luma05 is not None and luma05 >= HOOK_LUMA_MIN)
-    got = [k for k in ("gerak", "teks_hook", "onset_audio", "bukan_hitam")
+    signals["not_black"] = (luma05 is not None and luma05 >= HOOK_LUMA_MIN)
+    got = [k for k in ("motion", "hook_text", "onset_audio", "not_black")
            if signals.get(k) is True]
-    missing = [k for k in ("gerak", "teks_hook", "onset_audio", "bukan_hitam")
+    missing = [k for k in ("motion", "hook_text", "onset_audio", "not_black")
                if signals.get(k) is not True]
-    detail = (f"sinyal hook {len(got)}/4: gerak={'ya' if signals.get('gerak') else 'tidak'} "
-              f"({signals['gerak_detail']}); "
-              f"teks hook={'ya (' + ', '.join(hook_text_sources) + ')' if hook_text_sources else 'tidak'}; "
-              f"onset audio={'ya' if signals.get('onset_audio') else 'tidak'} ({signals['onset_detail']}); "
-              f"frame 0,5 dtk luma {luma05:.0f}" if luma05 is not None else
-              f"sinyal hook {len(got)}/4: gerak={'ya' if signals.get('gerak') else 'tidak'} "
-              f"({signals['gerak_detail']}); "
-              f"teks hook={'ya (' + ', '.join(hook_text_sources) + ')' if hook_text_sources else 'tidak'}; "
-              f"onset audio={'ya' if signals.get('onset_audio') else 'tidak'} ({signals['onset_detail']}); "
-              f"frame 0,5 dtk tidak terukur")
+    detail = (f"hook signals {len(got)}/4: motion={'yes' if signals.get('motion') else 'no'} "
+              f"({signals['motion_detail']}); "
+              f"hook text={'yes (' + ', '.join(hook_text_sources) + ')' if hook_text_sources else 'no'}; "
+              f"audio onset={'yes' if signals.get('onset_audio') else 'no'} ({signals['onset_detail']}); "
+              f"0,5s frame luma {luma05:.0f}" if luma05 is not None else
+              f"hook signals {len(got)}/4: motion={'yes' if signals.get('motion') else 'no'} "
+              f"({signals['motion_detail']}); "
+              f"hook text={'yes (' + ', '.join(hook_text_sources) + ')' if hook_text_sources else 'no'}; "
+              f"audio onset={'yes' if signals.get('onset_audio') else 'no'} ({signals['onset_detail']}); "
+              f"0,5s frame unmeasurable")
     if len(got) == 4:
-        return Check("hook_auto", "PASS", detail + " — heuristik saja; nilai akhir tetap manual (rubrik)")
+        return Check("hook_auto", "PASS", detail + " — heuristic only; final score stays manual (rubric)")
     return Check("hook_auto", "WARN",
-                 detail + f" — sinyal hilang: {', '.join(missing)}",
-                 "perbaiki sinyal yang hilang (mulai dari momen terkuat di "
-                 "detik pertama + teks hook terbaca tanpa suara), lalu nilai "
-                 "ulang manual di rubrik — hook_auto tidak pernah FAIL")
+                 detail + f" — missing signals: {', '.join(missing)}",
+                 "fix the missing signals (start from the strongest moment "
+                 "in the first second + muted-readable hook text), then "
+                 "re-score manually in the rubric — hook_auto never FAILs")
 
 
 def _pacing_script_path():
-    """Lokasi mengikat pacing_report.py (UPGRADE-PLAN G3/G9)."""
+    """Binding location of pacing_report.py (UPGRADE-PLAN G3/G9)."""
     here = os.path.dirname(os.path.abspath(__file__))
     repo_root = os.path.dirname(os.path.dirname(os.path.dirname(here)))
     return os.path.join(repo_root, "skills", "editing-advanced",
@@ -1287,18 +1294,18 @@ def _pacing_script_path():
 
 
 def check_pacing(video):
-    """Cek pacing via pacing_report.py --video (lokasi mengikat).
+    """Pacing check via pacing_report.py --video (binding location).
 
-    WARN (bukan FAIL) bila ada peringatan pacing — ambang scene detection
-    0,4 [perlu-verifikasi] di footage nyata, jadi jangan jadikan FAIL
-    keras. Dead air yang sebenarnya sudah FAIL di silencedetect.
+    WARN (not FAIL) on pacing warnings — the 0,4 scene-detection
+    threshold is [perlu-verifikasi] on real footage, so do not make it a
+    hard FAIL. Real dead air already FAILs in silencedetect.
     """
     script = _pacing_script_path()
     if not os.path.exists(script):
         return Check("pacing", "SKIP",
-                     f"pacing_report.py tidak ditemukan di {script}",
-                     "pulihkan file pacing_report.py (editing-advanced) "
-                     "atau nilai pacing manual dari contact sheet")
+                     f"pacing_report.py not found at {script}",
+                     "restore the pacing_report.py file (editing-advanced) "
+                     "or judge pacing manually from the contact sheet")
     tmpdir = tempfile.mkdtemp(prefix="qa_pacing_")
     try:
         out_json = os.path.join(tmpdir, "pacing.json")
@@ -1306,32 +1313,32 @@ def check_pacing(video):
                        "--json", out_json], timeout=600)
         if rc != 0 or not os.path.exists(out_json):
             return Check("pacing", "SKIP",
-                         f"pacing_report.py gagal jalan (rc={rc}): {out.strip()[-200:]}",
-                         "jalankan pacing_report.py manual; nilai pacing "
-                         "dari contact sheet sementara itu")
+                         f"pacing_report.py failed to run (rc={rc}): {out.strip()[-200:]}",
+                         "run pacing_report.py manually; judge pacing from "
+                         "the contact sheet meanwhile")
         with open(out_json, encoding="utf-8") as f:
             rep = json.load(f)
     except (OSError, json.JSONDecodeError) as e:
-        return Check("pacing", "SKIP", f"laporan pacing tidak terbaca: {e}",
-                     "jalankan pacing_report.py manual")
+        return Check("pacing", "SKIP", f"pacing report unreadable: {e}",
+                     "run pacing_report.py manually")
     finally:
         shutil.rmtree(tmpdir, ignore_errors=True)
-    detail = (f"{rep.get('num_shots')} shot, {rep.get('cuts_per_minute')} cut/menit, "
-              f"shot terpanjang {rep.get('longest_shot_sec')} dtk, interval tanpa "
-              f"perubahan visual terpanjang {rep.get('longest_gap_no_visual_change_sec')} dtk "
-              f"(scene-detection ambang 0,4 [perlu-verifikasi])")
+    detail = (f"{rep.get('num_shots')} shots, {rep.get('cuts_per_minute')} cuts/minute, "
+              f"longest shot {rep.get('longest_shot_sec')}s, longest interval "
+              f"without visual change {rep.get('longest_gap_no_visual_change_sec')}s "
+              f"(scene detection threshold 0,4 [perlu-verifikasi])")
     warnings = rep.get("warnings", [])
     if not warnings:
-        return Check("pacing", "PASS", detail + " — tidak ada peringatan pacing")
+        return Check("pacing", "PASS", detail + " — no pacing warnings")
     codes = ", ".join(w.get("code", "?") for w in warnings)
     return Check("pacing", "WARN",
-                 detail + f" — {len(warnings)} peringatan: {codes}",
-                 "potong shot diam >3 dtk / tambah perubahan visual tiap "
-                 "1-3 dtk (cut, punch-in, teks) — lihat pacing_report.py")
+                 detail + f" — {len(warnings)} warnings: {codes}",
+                 "cut static shots >3s / add a visual change every "
+                 "1-3s (cut, punch-in, text) — see pacing_report.py")
 
 
 def _bbox_overlaps(bbox, zone):
-    """Apakah bbox (x0,y0,x1,y1) bersinggungan dengan zona UI dict."""
+    """Whether bbox (x0,y0,x1,y1) intersects a UI zone dict."""
     x0, y0, x1, y1 = bbox
     zx0, zy0 = zone["x"], zone["y"]
     zx1, zy1 = zone["x"] + zone["w"], zone["y"] + zone["h"]
@@ -1339,34 +1346,34 @@ def _bbox_overlaps(bbox, zone):
 
 
 def check_ui_overlay(measurement, ass_data, platform):
-    """Cek tabrakan caption/hook dengan zona UI platform.
+    """Check caption/hook collisions with platform UI zones.
 
-    Bbox dari ukur piksel bila ada (tepat); bila tidak ada, dari estimasi
-    ASS (lebar penuh area caption x40-1040 — konservatif) dan status
-    maksimal WARN (estimasi, bukan kepastian). Platform auto memakai
-    overlay TikTok (paling ketat).
+    Bbox from pixel measurement if present (exact); otherwise from the
+    ASS estimate (full caption-area width x40-1040 — conservative) with
+    status capped at WARN (an estimate, not certainty). Platform auto
+    uses the TikTok overlay (strictest).
     """
     overlay_platform = platform if platform in UI_ZONES else OVERLAY_DEFAULT_PLATFORM
     zones = UI_ZONES[overlay_platform]
-    boxes = []  # (nama, bbox, sumber)
+    boxes = []  # (name, bbox, source)
     if measurement is not None:
         for r in measurement.get("events", []):
             xs = r.get("x_range")
             if xs:
                 boxes.append(("caption", (xs[0], r["top_1920"], xs[1],
-                                         r["bottom_1920"] + PIXEL_OUTLINE), "piksel"))
+                                         r["bottom_1920"] + PIXEL_OUTLINE), "pixels"))
         if measurement.get("hook"):
             h = measurement["hook"]
             xs = h.get("x_range")
             if xs:
                 boxes.append(("hook", (xs[0], h["top_1920"], xs[1],
-                                      h["bottom_1920"] + PIXEL_OUTLINE), "piksel"))
+                                      h["bottom_1920"] + PIXEL_OUTLINE), "pixels"))
     if not boxes and ass_data is not None:
-        # Fallback estimasi ASS: ASS menentukan posisi VERTIKAL dengan
-        # tepat (MarginV) tapi TIDAK memberi lebar teks — pakai lebar zona
-        # aman x120-888 (platform-specs §2.3) supaya fallback memeriksa
-        # penempatan vertikal saja. Lebar sebenarnya hanya terukur dari
-        # piksel (kolom tombol hanya dicek penuh bila ada measurement).
+        # ASS-estimate fallback: ASS fixes the VERTICAL position exactly
+        # (MarginV) but does NOT give text width — use the safe-zone width
+        # x120-888 (platform-specs §2.3) so the fallback checks vertical
+        # placement only. True width is only measurable from pixels (the
+        # button column is only fully checked when a measurement exists).
         for ev in ass_data["events"]:
             if ev["has_pos_override"]:
                 continue
@@ -1378,43 +1385,43 @@ def check_ui_overlay(measurement, ass_data, platform):
             else:
                 top = bottom - block_h
             name = "hook" if ev["alignment"] in (7, 8, 9) else "caption"
-            boxes.append((name, (120, int(top), 888, int(bottom)), "estimasi ASS"))
+            boxes.append((name, (120, int(top), 888, int(bottom)), "ASS estimate"))
     if not boxes:
         return Check("ui_overlay", "SKIP",
-                     "tidak ada bbox caption/hook (tanpa ASS dan tanpa ukur piksel)",
-                     "beri --ass agar tabrakan UI bisa diperiksa, atau cek "
-                     "visual di contact sheet ber-overlay")
+                     "no caption/hook bbox (no ASS and no pixel measurement)",
+                     "pass --ass so UI collisions can be checked, or check "
+                     "visually in the overlay contact sheet")
     hits = []
     for name, bbox, src in boxes:
         for z in zones:
             if _bbox_overlaps(bbox, z):
-                hit = (f"{name} menabrak zona UI {overlay_platform} "
+                hit = (f"{name} hits {overlay_platform} UI zone "
                        f"'{z['label']}' (y{z['y']}-{z['y'] + z['h']}) [{src}]")
                 if hit not in hits:
                     hits.append(hit)
-    src_note = "piksel" if measurement is not None else "estimasi ASS"
+    src_note = "pixels" if measurement is not None else "ASS estimate"
     if hits:
-        detail = "; ".join(hits) + f" — sumber bbox: {src_note}"
-        if src_note == "piksel":
+        detail = "; ".join(hits) + f" — bbox source: {src_note}"
+        if src_note == "pixels":
             return Check("ui_overlay", "FAIL", detail,
-                         "geser caption/hook keluar zona UI (naikkan MarginV "
-                         "caption / naikkan posisi hook) atau ganti preset "
-                         "ke cross-post")
+                         "move the caption/hook out of the UI zone (raise "
+                         "caption MarginV / raise the hook position) or "
+                         "switch the preset to cross-post")
         return Check("ui_overlay", "WARN", detail,
-                     "konfirmasi di contact sheet ber-overlay — bbox masih "
-                     "estimasi ASS, bukan ukur piksel")
+                     "confirm in the overlay contact sheet — the bbox is "
+                     "still an ASS estimate, not a pixel measurement")
     return Check("ui_overlay", "PASS",
-                 f"tidak ada tabrakan bbox caption/hook dengan zona UI "
-                 f"{overlay_platform} (sumber bbox: {src_note})")
+                 f"no caption/hook bbox collision with {overlay_platform} "
+                 f"UI zones (bbox source: {src_note})")
 
 
 def make_overlay_sheet(video, dur, out_png, platform):
-    """Contact sheet yang sama dengan make_contact_sheet, tapi tiap frame
-    diberi kotak mock UI platform (drawbox tembus pandang + label).
+    """Same contact sheet as make_contact_sheet, but each frame gets
+    platform UI mock boxes (translucent drawbox + label).
 
-    Platform auto -> TikTok (paling ketat). Kembalikan (path, detail) atau
-    (None, alasan). Zona: UI_ZONES[platform] (RESEARCH-2026-12 §1.2),
-    diskalakan ke ukuran frame video (zona dalam ruang 1080x1920).
+    Platform auto -> TikTok (strictest). Return (path, detail) or
+    (None, reason). Zones: UI_ZONES[platform] (RESEARCH-2026-12 §1.2),
+    scaled to the video frame size (zones are in 1080x1920 space).
     """
     overlay_platform = platform if platform in UI_ZONES else OVERLAY_DEFAULT_PLATFORM
     zones = UI_ZONES[overlay_platform]
@@ -1428,11 +1435,11 @@ def make_overlay_sheet(video, dur, out_png, platform):
             rc, _ = run(["ffmpeg", "-hide_banner", "-y", "-ss", f"{t:.3f}",
                          "-i", video, "-frames:v", "1", fp])
             if rc != 0 or not os.path.exists(fp):
-                return None, f"ekstrak frame t={t:.2f} dtk gagal (rc={rc})"
+                return None, f"frame extraction at t={t:.2f}s failed (rc={rc})"
             frames.append(fp)
-        # Zona UI_ZONES dalam ruang 1080x1920 — SKALAKAN ke ukuran frame
-        # video (video tes 540x960: kotak x940-1080 jatuh DI LUAR frame
-        # bila tidak diskala — bug yang membuat overlay 540p kosong).
+        # UI_ZONES zones are in 1080x1920 space — SCALE them to the video
+        # frame size (540x960 test video: the x940-1080 box falls OUTSIDE
+        # the frame if unscaled — the bug that emptied the 540p overlay).
         fw, fh = 1080, 1920
         info, _ = probe(video)
         if info is not None:
@@ -1442,11 +1449,11 @@ def make_overlay_sheet(video, dur, out_png, platform):
                 fw = int(vstream.get("width") or 1080)
                 fh = int(vstream.get("height") or 1920)
         sx, sy = fw / 1080.0, fh / 1920.0
-        # Filter per tile: gambar zona UI di atas frame (koordinat tile),
-        # lalu hstack 5 tile. Hanya drawbox (isi tembus pandang + garis
-        # tepi) — TANPA drawtext: path font mengandung ':' yang merusak
-        # parsing filter_complex, dan label zona sudah ada di laporan
-        # teks/Markdown + JSON. Kotak merah = zona UI platform.
+        # Per-tile filter: draw UI zones over the frame (tile coordinates),
+        # then hstack 5 tiles. drawbox only (translucent fill + edge
+        # lines) — NO drawtext: font paths contain ':' which breaks
+        # filter_complex parsing, and zone labels are already in the
+        # text/Markdown report + JSON. Red boxes = platform UI zones.
         tile_filters = []
         for i in range(len(frames)):
             chain = []
@@ -1467,80 +1474,80 @@ def make_overlay_sheet(video, dur, out_png, platform):
         rc, out = run(["ffmpeg", "-hide_banner", "-y", *inputs,
                        "-filter_complex", filt, "-frames:v", "1", out_png])
         if rc != 0 or not os.path.exists(out_png):
-            return None, f"gabung overlay gagal (rc={rc}): {out.strip()[-200:]}"
-        detail = (f"mock UI {overlay_platform} (kotak merah: "
-                  f"{', '.join(z['label'] for z in zones)}; nama zona ada "
-                  f"di laporan, bukan di gambar)")
+            return None, f"overlay join failed (rc={rc}): {out.strip()[-200:]}"
+        detail = (f"{overlay_platform} UI mock (red boxes: "
+                  f"{', '.join(z['label'] for z in zones)}; zone names are "
+                  f"in the report, not in the image)")
         return out_png, detail
     finally:
         shutil.rmtree(tmpdir, ignore_errors=True)
 
 
 def evaluate_compliance(dur, campaign, clip, required_words_extra, ass_text):
-    """Inti murni cek kepatuhan (bisa diuji tanpa video).
+    """Pure core of the compliance check (testable without video).
 
-    clip: dict clip.json (boleh None). required_words_extra: set kata
-    tambahan dari --required-text. ass_text: gabungan teks ASS (untuk
-    cek kata wajib) atau "".
-    Kembalikan (status, detail, fix).
-    Aturan: preflight-checklist.md §2-§5 [dari-repo]; C4 per-campaign.
+    clip: clip.json dict (may be None). required_words_extra: set of
+    extra words from --required-text. ass_text: joined ASS text (for the
+    required-word check) or "".
+    Return (status, detail, fix).
+    Rules: preflight-checklist.md §2-§5 [dari-repo]; C4 per campaign.
     """
     fails, warns, notes = [], [], []
     if campaign == "slash":
         return ("FAIL",
-                "campaign slash: brief TERKUNCI sampai aplikasi disetujui "
-                "(S1) — tidak ada checklist yang bisa diperiksa",
-                "jangan submit klip Slash sebelum approved dan brief dibaca")
+                "slash campaign: brief LOCKED until the application is "
+                "approved (S1) — no checklist can be verified",
+                "do not submit Slash clips before approval and reading the brief")
     min_dur = CAMPAIGN_MIN_DUR[campaign]
     if dur < min_dur:
-        fails.append(f"durasi {dur:.1f} dtk < minimum campaign {min_dur:.0f} dtk (C3)")
+        fails.append(f"duration {dur:.1f}s < campaign minimum {min_dur:.0f}s (C3)")
     elif campaign in CAMPAIGN_RECOMMENDED_MIN_DUR and dur < CAMPAIGN_RECOMMENDED_MIN_DUR[campaign]:
-        warns.append(f"durasi {dur:.1f} dtk di bawah rentang tabel posting "
-                     f"{CAMPAIGN_RECOMMENDED_MIN_DUR[campaign]:.0f} dtk-2 mnt (E5) — "
-                     f"lolos dengan catatan cek brief")
+        warns.append(f"duration {dur:.1f}s below the posting-table range "
+                     f"{CAMPAIGN_RECOMMENDED_MIN_DUR[campaign]:.0f}s-2min (E5) — "
+                     f"passes with a note to check the brief")
     else:
-        notes.append(f"durasi {dur:.1f} dtk >= minimum {min_dur:.0f} dtk (C3)")
+        notes.append(f"duration {dur:.1f}s >= minimum {min_dur:.0f}s (C3)")
     if clip is None:
-        warns.append("tanpa --clip-json: watermark / audio live / teks "
-                     "wajib dari metadata tidak bisa diperiksa (C4/M1/E1/E3/E4)")
+        warns.append("without --clip-json: watermark / live audio / required "
+                     "text from metadata cannot be checked (C4/M1/E1/E3/E4)")
     else:
         wm = str(clip.get("watermark", "none")).lower()
         if wm in CAMPAIGN_WATERMARK_OK[campaign]:
-            notes.append(f"watermark '{wm}' diizinkan campaign {campaign} (C4)")
+            notes.append(f"watermark '{wm}' allowed for campaign {campaign} (C4)")
         else:
-            fails.append(f"watermark '{wm}' TIDAK diizinkan campaign {campaign} "
-                         f"(C4: izin {sorted(CAMPAIGN_WATERMARK_OK[campaign])}) — "
-                         f"watermark platform lain / tidak dikenal")
+            fails.append(f"watermark '{wm}' NOT allowed for campaign {campaign} "
+                         f"(C4: allowed {sorted(CAMPAIGN_WATERMARK_OK[campaign])}) — "
+                         f"another platform's watermark / unknown")
         if campaign == "mumford":
             if clip.get("audio_live_kept") is False:
-                fails.append("audio live ditutup/diganti musik — DILARANG di Mumford (M1)")
+                fails.append("live audio muted/replaced with music — PROHIBITED for Mumford (M1)")
             elif clip.get("audio_live_kept") is True:
-                notes.append("audio live dipertahankan (M1)")
-            # KOREKSI 9 Des 2026: brief live TIDAK mensyaratkan jumlah
-            # kata hook — aturan lama "hook >= 5 kata" SALAH dan dihapus.
-            # hook_word_count hanya informatif; teks NON-LIRIK dicek
-            # manual (C9).
+                notes.append("live audio kept (M1)")
+            # CORRECTION 9 Dec 2026: the live brief does NOT require a
+            # hook word count — the old "hook >= 5 words" rule was WRONG
+            # and removed. hook_word_count is informational only;
+            # NON-LYRIC text is checked manually (C9).
             if clip.get("on_screen_text") is True:
                 hw = clip.get("hook_word_count")
                 if isinstance(hw, (int, float)):
-                    notes.append(f"on-screen text ada; hook {hw} kata "
-                                 f"(informatif, M2)")
+                    notes.append(f"on-screen text present; hook {hw} words "
+                                 f"(informational, M2)")
                 else:
-                    notes.append("on-screen text ada (M2)")
+                    notes.append("on-screen text present (M2)")
             else:
-                fails.append("tanpa on-screen text (M2)")
+                fails.append("no on-screen text (M2)")
         if campaign == "ella":
             if clip.get("on_screen_text") is False:
-                fails.append("tanpa on-screen text = TIDAK DIBAYAR (E1)")
+                fails.append("no on-screen text = NOT PAID (E1)")
             elif clip.get("on_screen_text") is True:
-                notes.append("on-screen text ada (E1)")
+                notes.append("on-screen text present (E1)")
             plats = clip.get("platforms")
             if isinstance(plats, list):
                 if len(plats) == 1:
-                    notes.append(f"1 klip = 1 platform ({plats[0]}) (E4)")
+                    notes.append(f"1 clip = 1 platform ({plats[0]}) (E4)")
                 else:
-                    fails.append(f"klip dipakai di {len(plats)} platform — "
-                                 f"lintas platform DILARANG di Ella (E4)")
+                    fails.append(f"clip used on {len(plats)} platforms — "
+                                 f"cross-platform PROHIBITED for Ella (E4)")
     words = set(CAMPAIGN_REQUIRED_WORDS.get(campaign, set()))
     words |= {w.strip().lower() for w in required_words_extra if w.strip()}
     if words:
@@ -1549,26 +1556,26 @@ def evaluate_compliance(dur, campaign, clip, required_words_extra, ass_text):
             haystack += " " + str(clip.get("title", "")) + " " + str(clip.get("caption", ""))
         missing = sorted(w for w in words if w.lower() not in haystack.lower())
         if missing:
-            fails.append(f"teks wajib hilang: {', '.join(missing)} (E3)")
+            fails.append(f"required text missing: {', '.join(missing)} (E3)")
         else:
-            notes.append(f"teks wajib ada: {', '.join(sorted(words))} (E3)")
+            notes.append(f"required text present: {', '.join(sorted(words))} (E3)")
     detail = "; ".join(notes + warns + fails)
     fix = ""
     if fails:
-        fix = "perbaiki item FAIL di atas sebelum submit (brief campaign menang atas gerbang ini)"
+        fix = "fix the FAIL items above before submitting (the campaign brief wins over this gate)"
     elif warns:
-        fix = "periksa item WARN manual sebelum submit"
+        fix = "check the WARN items manually before submitting"
     status = "FAIL" if fails else ("WARN" if warns else "PASS")
     return status, f"campaign {campaign}: {detail}", fix
 
 
 def check_compliance(dur, campaign, clip_json_path, required_text, ass_text):
-    """Cek kepatuhan campaign (perlu --campaign; --clip-json bila ada)."""
+    """Campaign compliance check (needs --campaign; --clip-json if any)."""
     if not campaign:
         return Check("compliance", "SKIP",
-                     "tidak ada --campaign — kepatuhan campaign tidak diperiksa",
-                     "beri --campaign mumford|ella|slash (+ --clip-json "
-                     "dari preflight) bila klip untuk submit Whop")
+                     "no --campaign — campaign compliance not checked",
+                     "pass --campaign mumford|ella|slash (+ --clip-json "
+                     "from preflight) if the clip is for a Whop submission")
     clip = None
     clip_err = ""
     if clip_json_path:
@@ -1576,7 +1583,7 @@ def check_compliance(dur, campaign, clip_json_path, required_text, ass_text):
             with open(clip_json_path, encoding="utf-8") as f:
                 clip = json.load(f)
         except (OSError, json.JSONDecodeError) as e:
-            clip_err = f"clip.json tidak terbaca ({e}) — cek metadata dilewati"
+            clip_err = f"clip.json unreadable ({e}) — metadata check skipped"
     extra = {w.strip() for w in (required_text or "").split(",") if w.strip()}
     status, detail, fix = evaluate_compliance(dur, campaign, clip, extra, ass_text)
     if clip_err:
@@ -1586,9 +1593,10 @@ def check_compliance(dur, campaign, clip_json_path, required_text, ass_text):
     return Check("compliance", status, detail, fix)
 
 def _auto_score(checks):
-    """Skor otomatis: PASS=1, WARN=0,5, FAIL=0, SKIP tidak dihitung.
+    """Auto score: PASS=1, WARN=0,5, FAIL=0, SKIP not counted.
 
-    Ini BUKAN rubrik manual 0-30 (SKILL.md §5) — hanya ringkasan mesin.
+    This is NOT the manual 0-30 rubric (SKILL.md §5) — just a machine
+    summary.
     """
     scored = [c for c in checks if c.status != "SKIP"]
     if not scored:
@@ -1600,8 +1608,8 @@ def _auto_score(checks):
 
 def write_md_report(path, video, verdict, preset, platform, preset_source,
                     campaign, checks, score, score_max, sheet_png, ui_png):
-    """Laporan Markdown ringkas: verdict + tabel cek + saran perbaikan
-    konkret per FAIL/WARN + rubrik manual (diisi manusia)."""
+    """Concise Markdown report: verdict + check table + concrete fix
+    suggestions per FAIL/WARN + manual rubric (human-filled)."""
     n_fail = sum(1 for c in checks if c.status == "FAIL")
     n_warn = sum(1 for c in checks if c.status == "WARN")
     n_skip = sum(1 for c in checks if c.status == "SKIP")
@@ -1609,53 +1617,53 @@ def write_md_report(path, video, verdict, preset, platform, preset_source,
     lines = [f"# QA Gate — {os.path.basename(video)}",
              "",
              f"**Verdict: {verdict}** — {n_pass} PASS, "
-             f"{n_warn} WARN, {n_fail} FAIL, {n_skip} SKIP dari {len(checks)} cek "
-             f"(definisi hitung: 1 cek = 1 nama `check` di JSON).",
-             f"Skor otomatis: **{score:g}/{score_max}** (PASS=1, WARN=0,5, "
-             f"FAIL=0, SKIP tidak dihitung) — bukan rubrik manual.",
-             f"Preset caption: `{preset}` (sumber: {preset_source}); "
-             f"platform overlay: `{platform}`"
-             + (f"; campaign: `{campaign}`" if campaign else "; tanpa campaign") + ".",
+             f"{n_warn} WARN, {n_fail} FAIL, {n_skip} SKIP of {len(checks)} checks "
+             f"(counting definition: 1 check = 1 `check` name in JSON).",
+             f"Auto score: **{score:g}/{score_max}** (PASS=1, WARN=0,5, "
+             f"FAIL=0, SKIP not counted) — not the manual rubric.",
+             f"Caption preset: `{preset}` (source: {preset_source}); "
+             f"overlay platform: `{platform}`"
+             + (f"; campaign: `{campaign}`" if campaign else "; no campaign") + ".",
              "",
-             "## Hasil per cek",
+             "## Results per check",
              "",
-             "| Cek | Status | Detail |",
+             "| Check | Status | Detail |",
              "|---|---|---|"]
     for c in checks:
         detail = c.detail.replace("|", "/").replace("\n", " ")
         lines.append(f"| {c.name} | {c.status} | {detail} |")
     bad = [c for c in checks if c.status in ("FAIL", "WARN")]
     lines += ["",
-              "## Saran perbaikan",
+              "## Suggested fixes",
               ""]
     if not bad:
-        lines.append("Tidak ada FAIL/WARN — lanjut ke rubrik manual di bawah.")
+        lines.append("No FAIL/WARN — continue to the manual rubric below.")
     for c in bad:
         lines.append(f"- **[{c.status}] {c.name}**: {c.detail}")
         if c.fix:
-            lines.append(f"  - Perbaiki: {c.fix}")
+            lines.append(f"  - Fix: {c.fix}")
     lines += ["",
-              "## Rubrik manual (diisi manusia — SKILL.md §5)",
+              "## Manual rubric (human-filled — SKILL.md §5)",
               "",
-              "Nilai sambil menonton klip dengan suara mati DAN dengan suara. "
-              "Skor 0-5 per item + alasan. **Total <18/30 atau ada item 0 → "
-              "kembali ke edit.** Total ≥24 DAN qa_check PASS → boleh upload.",
+              "Score while watching the clip muted AND with sound. "
+              "Score 0-5 per item + reason. **Total <18/30 or any item 0 → "
+              "back to editing.** Total ≥24 AND qa_check PASS → may upload.",
               "",
-              "| # | Item | Skor (0-5) | Alasan |",
+              "| # | Item | Score (0-5) | Reason |",
               "|---|---|---|---|"]
     for i, item in enumerate(RUBRIC_ITEMS, 1):
         lines.append(f"| {i} | {item} |  |  |")
     lines += ["",
-              "**Total rubrik: __/30**",
+              "**Rubric total: __/30**",
               "",
-              "## File",
+              "## Files",
               "",
-              f"- Laporan teks: `{os.path.basename(path.replace('_qa_report.md', '_qa_report.txt'))}`",
-              f"- Laporan JSON: `{os.path.basename(path.replace('_qa_report.md', '_qa_report.json'))}`"]
+              f"- Text report: `{os.path.basename(path.replace('_qa_report.md', '_qa_report.txt'))}`",
+              f"- JSON report: `{os.path.basename(path.replace('_qa_report.md', '_qa_report.json'))}`"]
     if sheet_png and os.path.exists(sheet_png):
         lines.append(f"- Contact sheet: `{os.path.basename(sheet_png)}`")
     if ui_png and os.path.exists(ui_png):
-        lines.append(f"- Contact sheet ber-overlay UI: `{os.path.basename(ui_png)}`")
+        lines.append(f"- UI-overlay contact sheet: `{os.path.basename(ui_png)}`")
     lines.append("")
     with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines))
@@ -1665,35 +1673,35 @@ def write_md_report(path, video, verdict, preset, platform, preset_source,
 def main(argv=None):
     global MIN_DURATION, TARGET_LUFS, LOUDNESS_TOL
     ap = argparse.ArgumentParser(
-        description="Gerbang QA otomatis sebelum upload klip short-form.")
-    ap.add_argument("video", help="file video hasil render (mp4)")
-    ap.add_argument("--ass", default=None, help="file caption ASS")
-    ap.add_argument("--moments", default=None, help="file moments.json")
+        description="Automatic QA gate before uploading a short-form clip.")
+    ap.add_argument("video", help="rendered video file (mp4)")
+    ap.add_argument("--ass", default=None, help="ASS caption file")
+    ap.add_argument("--moments", default=None, help="moments.json file")
     ap.add_argument("--caption-preset", choices=list(PRESETS), default=None,
-                    help="preset safe zone caption (eksplisit menang atas "
-                    "--platform; bila tidak diberi, preset dipilih dari "
+                    help="caption safe-zone preset (explicit wins over "
+                    "--platform; if not given, the preset is chosen from "
                     "--platform, default: cross-post)")
     ap.add_argument("--platform", choices=list(PLATFORM_PRESETS), default="auto",
-                    help="target platform untuk pemilihan preset otomatis "
-                    "(D6, sama seperti make_ass.py): shorts -> shorts-only, "
+                    help="target platform for automatic preset selection "
+                    "(D6, same as make_ass.py): shorts -> shorts-only, "
                     "tiktok/reels -> cross-post, auto -> cross-post "
                     "(default: auto)")
     ap.add_argument("--campaign", choices=list(CAMPAIGNS), default=None,
-                    help="campaign Whop untuk cek kepatuhan "
+                    help="Whop campaign for the compliance check "
                     "(mumford|ella|slash)")
     ap.add_argument("--clip-json", default=None,
-                    help="clip.json preflight (metadata campaign: watermark, "
-                    "audio live, teks wajib, platform)")
+                    help="preflight clip.json (campaign metadata: watermark, "
+                    "live audio, required text, platforms)")
     ap.add_argument("--required-text", default="",
-                    help="teks wajib tambahan (dipisah koma, cth: STRANGERS) "
-                    "yang harus ada di ASS/judul/caption")
+                    help="extra required text (comma-separated, e.g. STRANGERS) "
+                    "that must appear in the ASS/title/caption")
     ap.add_argument("--out-dir", default=None,
-                    help="folder laporan (default: folder video)")
+                    help="report folder (default: the video's folder)")
     ap.add_argument("--no-contact-sheet", action="store_true")
     ap.add_argument("--no-pacing", action="store_true",
-                    help="lewati cek pacing (pacing_report.py)")
+                    help="skip the pacing check (pacing_report.py)")
     ap.add_argument("--no-pixel", action="store_true",
-                    help="lewati ukur piksel caption (hanya estimasi ASS)")
+                    help="skip caption pixel measurement (ASS estimate only)")
     ap.add_argument("--min-duration", type=float, default=MIN_DURATION)
     ap.add_argument("--loudness-target", type=float, default=TARGET_LUFS)
     ap.add_argument("--loudness-tol", type=float, default=LOUDNESS_TOL)
@@ -1709,7 +1717,7 @@ def main(argv=None):
         print(f"ERROR: {e}", file=sys.stderr)
         return 2
     if args.caption_preset is not None:
-        preset_source = "--caption-preset (eksplisit)"
+        preset_source = "--caption-preset (explicit)"
     elif args.platform != "auto":
         preset_source = f"--platform {args.platform}"
     else:
@@ -1717,10 +1725,10 @@ def main(argv=None):
 
     for tool in ("ffmpeg", "ffprobe"):
         if shutil.which(tool) is None:
-            print(f"ERROR: {tool} tidak ditemukan di PATH", file=sys.stderr)
+            print(f"ERROR: {tool} not found on PATH", file=sys.stderr)
             return 2
     if not os.path.exists(args.video):
-        print(f"ERROR: file video tidak ditemukan: {args.video}", file=sys.stderr)
+        print(f"ERROR: video file not found: {args.video}", file=sys.stderr)
         return 2
 
     out_dir = args.out_dir or os.path.dirname(os.path.abspath(args.video))
@@ -1745,7 +1753,7 @@ def main(argv=None):
     loud, _ = check_loudness(args.video)
     checks.append(loud)
     checks.extend(check_true_peak_and_clipping(args.video))
-    # ASS: parse sekali, pakai ulang di semua cek caption/hook/patuh.
+    # ASS: parse once, reuse in all caption/hook/compliance checks.
     ass_data, ass_err = (None, None)
     ass_text = ""
     if args.ass:
@@ -1755,10 +1763,10 @@ def main(argv=None):
             ass_text = " ".join(e["text"] for e in ass_data["events"])
     else:
         checks.append(Check("caption_ass", "SKIP",
-                            "tidak ada file ASS (--ass tidak diberikan)",
-                            "sertakan --ass agar caption dicek; bila klip "
-                            "memang tanpa caption, nilai manual di rubrik"))
-    # Ukur piksel + keterbacaan (butuh ASS; --no-pixel -> SKIP).
+                            "no ASS file (--ass not given)",
+                            "include --ass so captions are checked; if the "
+                            "clip truly has no captions, judge manually in the rubric"))
+    # Pixel measurement + readability (needs ASS; --no-pixel -> SKIP).
     measurement, px_error = None, None
     if args.ass and not args.no_pixel:
         if ass_data is not None:
@@ -1768,44 +1776,44 @@ def main(argv=None):
         checks.append(check_readability(ass_data, measurement))
     elif args.ass:
         checks.append(Check("caption_pixels", "SKIP",
-                            "dilewati (--no-pixel)",
-                            "hapus --no-pixel agar caption diukur di piksel"))
+                            "skipped (--no-pixel)",
+                            "drop --no-pixel so captions are measured in pixels"))
         checks.append(check_readability(ass_data, measurement))
     else:
         checks.append(Check("caption_pixels", "SKIP",
-                            "tidak ada file ASS (--ass tidak diberikan)",
-                            "sertakan --ass + pastikan caption di-burn ke video"))
+                            "no ASS file (--ass not given)",
+                            "include --ass + make sure captions are burned into the video"))
         checks.append(Check("caption_readability", "SKIP",
-                            "tidak ada file ASS (--ass tidak diberikan)",
-                            "sertakan --ass agar keterbacaan dicek"))
+                            "no ASS file (--ass not given)",
+                            "include --ass so readability is checked"))
     if args.moments:
         checks.append(check_moments(args.moments, dur))
     else:
         checks.append(Check("moments_json", "SKIP",
-                            "tidak ada moments.json (--moments tidak diberikan)",
-                            "sertakan --moments bila klip berasal dari "
+                            "no moments.json (--moments not given)",
+                            "include --moments if the clip comes from "
                             "youtube-clipping"))
     ui_sheet_path, ui_sheet_detail = "", ""
     if not args.no_contact_sheet:
         path, detail = make_contact_sheet(args.video, dur, sheet_png)
         if path:
             checks.append(Check("contact_sheet", "PASS",
-                                f"tersimpan: {path} ({detail})"))
+                                f"saved: {path} ({detail})"))
         else:
             checks.append(Check("contact_sheet", "FAIL",
-                                f"contact sheet gagal dibuat: {detail}",
-                                "cek ffmpeg bisa ekstrak frame (coba manual: "
+                                f"contact sheet creation failed: {detail}",
+                                "check ffmpeg can extract frames (try manually: "
                                 "ffmpeg -ss 1 -i klip.mp4 -frames:v 1 tes.png)"))
-        # Overlay UI di atas contact sheet yang sama.
+        # UI overlay on top of the same contact sheet.
         ui_path, ui_detail = make_overlay_sheet(args.video, dur, ui_png,
                                                 args.platform)
         if ui_path:
             ui_sheet_path, ui_sheet_detail = ui_path, ui_detail
         else:
-            ui_sheet_detail = f"overlay sheet gagal: {ui_detail}"
+            ui_sheet_detail = f"overlay sheet failed: {ui_detail}"
     else:
         sheet_png = ""
-        ui_sheet_detail = "overlay dilewati (--no-contact-sheet)"
+        ui_sheet_detail = "overlay skipped (--no-contact-sheet)"
     overlay_check = check_ui_overlay(measurement, ass_data, args.platform)
     if ui_sheet_detail:
         overlay_check.detail += f"; {ui_sheet_detail}"
@@ -1813,8 +1821,8 @@ def main(argv=None):
     checks.append(check_hook_auto(args.video, ass_data, args.moments, dur,
                                   measurement))
     if args.no_pacing:
-        checks.append(Check("pacing", "SKIP", "dilewati (--no-pacing)",
-                            "hapus --no-pacing agar pacing diperiksa"))
+        checks.append(Check("pacing", "SKIP", "skipped (--no-pacing)",
+                            "drop --no-pacing so pacing is checked"))
     else:
         checks.append(check_pacing(args.video))
     checks.append(check_compliance(dur, args.campaign, args.clip_json,
@@ -1828,31 +1836,31 @@ def main(argv=None):
 
     lines = [f"QA GATE — {os.path.basename(args.video)}",
              f"Verdict: {verdict}  ({len(checks) - n_fail - n_warn - n_skip} PASS, "
-             f"{n_warn} WARN, {n_fail} FAIL, {n_skip} SKIP — {len(checks)} cek)",
-             f"Skor otomatis: {score:g}/{score_max} (bukan rubrik manual 0-30)",
-             f"Preset caption: {preset} ({preset_source}; "
-             f"tepi bawah maks y{PRESETS[preset]})",
-             f"Platform overlay: {args.platform}"
+             f"{n_warn} WARN, {n_fail} FAIL, {n_skip} SKIP — {len(checks)} checks)",
+             f"Auto score: {score:g}/{score_max} (not the manual 0-30 rubric)",
+             f"Caption preset: {preset} ({preset_source}; "
+             f"max bottom edge y{PRESETS[preset]})",
+             f"Overlay platform: {args.platform}"
              + (f"; campaign: {args.campaign}" if args.campaign else ""),
              ""]
     for c in checks:
         lines.append(f"[{c.status}] {c.name}: {c.detail}")
         if c.fix:
-            lines.append(f"        Perbaiki: {c.fix}")
+            lines.append(f"        Fix: {c.fix}")
     if verdict == "FAIL":
         lines += ["",
-                  "KEPUTUSAN: kembali ke edit, JANGAN upload. Perbaiki semua "
-                  "item FAIL di atas, render ulang, jalankan qa_check.py lagi."]
+                  "DECISION: back to editing, do NOT upload. Fix all "
+                  "FAIL items above, re-render, run qa_check.py again."]
     else:
         lines += ["",
-                  "KEPUTUSAN: cek otomatis lolos. Lanjut ke rubrik manual "
-                  "(SKILL.md §5) + lihat contact sheet sebelum upload — "
-                  "cek otomatis TIDAK menilai hook, retention, dan "
-                  "orisinalitas."]
+                  "DECISION: automatic checks pass. Continue to the manual "
+                  "rubric (SKILL.md §5) + view the contact sheet before "
+                  "uploading — automatic checks do NOT judge hook, "
+                  "retention, or originality."]
     if sheet_png and os.path.exists(sheet_png):
         lines.append(f"Contact sheet: {sheet_png}")
     if ui_sheet_path and os.path.exists(ui_sheet_path):
-        lines.append(f"Contact sheet ber-overlay UI: {ui_sheet_path}")
+        lines.append(f"UI-overlay contact sheet: {ui_sheet_path}")
     text = "\n".join(lines) + "\n"
     with open(report_txt, "w", encoding="utf-8") as f:
         f.write(text)
@@ -1866,9 +1874,9 @@ def main(argv=None):
                    "WARN": n_warn, "FAIL": n_fail, "SKIP": n_skip},
                "auto_score": {"score": score, "max": score_max},
                "rubric_manual": {
-                   "note": "Diisi manusia (SKILL.md §5) — mesin tidak menilai "
-                           "rubrik ini. Ambang: total <18/30 atau ada item 0 "
-                           "-> kembali ke edit; >=24 DAN qa_check PASS -> upload.",
+                   "note": "Human-filled (SKILL.md §5) — the machine does not "
+                           "score this rubric. Threshold: total <18/30 or any "
+                           "item 0 -> back to editing; >=24 AND qa_check PASS -> upload.",
                    "items": [{"item": item, "score": None, "alasan": ""}
                              for item in RUBRIC_ITEMS]},
                "contact_sheet": sheet_png if os.path.exists(sheet_png or "") else "",
@@ -1881,9 +1889,9 @@ def main(argv=None):
                     preset_source, args.campaign, checks, score, score_max,
                     sheet_png, ui_sheet_path)
     print(text)
-    print(f"Laporan teks: {report_txt}")
-    print(f"Laporan JSON: {report_json}")
-    print(f"Laporan Markdown: {report_md}")
+    print(f"Text report: {report_txt}")
+    print(f"JSON report: {report_json}")
+    print(f"Markdown report: {report_md}")
     return 0 if verdict != "FAIL" else 1
 
 

@@ -1,101 +1,101 @@
-# (d) Overlay grafik — notifikasi, emoji, ikon, panah, pin
+# (d) Graphic overlay — notifications, emoji, icons, arrows, pins
 
-> Induk: [`../SKILL.md`](../SKILL.md) (prinsip, matriks keputusan, indeks).
-> Label fakta: `[teruji]` = dijalankan/diukur sendiri; `[dari-repo]` = klaim
-> lama, belum diuji ulang; `[perlu-verifikasi]` = belum bisa dipastikan.
+> Parent: [`../SKILL.md`](../SKILL.md) (principles, decision matrix, index).
+> Fact labels: `[tested]` = run/measured firsthand; `[from-repo]` = older
+> claim, not retested; `[needs-verification]` = not yet confirmable.
 
-## Tujuan
+## Purpose
 
-Elemen grafik kecil yang muncul di atas video untuk menegaskan satu
-momen: notifikasi (hati/like), emoji, ikon (kaca pembesar, kubus, crop),
-panah, pin lokasi. Muncul dengan pop-in (spring), hilang setelah 1–2 detik.
+Small graphic elements appearing over the video to underline one
+moment: notifications (heart/like), emoji, icons (magnifying glass, cube, crop),
+arrows, location pins. Appear with pop-in (spring), disappear after 1–2 seconds.
 
-## Kapan dipakai
+## When to use
 
-Saat narasi menyebut angka/reaksi ("banyak yang like", "ini
-lokasinya", "perhatikan ini"). Jangan lebih dari 1–2 overlay dalam satu
-scene — layar cepat penuh.
+When narration mentions a number/reaction ("banyak yang like", "ini
+lokasinya", "perhatikan ini"). No more than 1–2 overlays in one
+scene — the screen fills fast.
 
-## Kapan TIDAK dipakai
+## When NOT to use
 
-- Lebih dari 1–2 overlay per scene — layar penuh dan penonton tidak tahu
-  harus melihat yang mana.
-- Overlay menutupi wajah, caption, atau on-screen text wajib campaign.
-- Emoji sebagai `drawtext` di ffmpeg bila butuh emoji BERWARNA — di banyak
-  build, `drawtext` tidak merender emoji berwarna (lihat Perangkap).
+- More than 1–2 overlays per scene — screen full and viewers do not know
+  where to look.
+- Overlay covers face, captions, or mandatory campaign on-screen text.
+- Emoji as ffmpeg `drawtext` when COLORED emoji are needed — in many
+  builds, `drawtext` does not render colored emoji (see Traps).
 
-## Input yang dibutuhkan
+## Required inputs
 
-- Ikon PNG (hati, pin, panah, kaca pembesar, dsb.) — transparan, lisensi jelas.
-- Emoji sebagai PNG (bukan teks) bila dibuat di ffmpeg.
+- PNG icons (heart, pin, arrow, magnifying glass, etc.) — transparent, clear license.
+- Emoji as PNG (not text) when made in ffmpeg.
 
-## Langkah
+## Steps
 
-### APA
+### WHAT
 
-Elemen grafik kecil yang muncul di atas video untuk menegaskan satu
-momen: notifikasi (hati/like), emoji, ikon (kaca pembesar, kubus, crop),
-panah, pin lokasi. Muncul dengan pop-in (spring), hilang setelah 1–2 detik.
+Small graphic elements appearing over the video to underline one
+moment: notifications (heart/like), emoji, icons (magnifying glass, cube, crop),
+arrows, location pins. Appear with pop-in (spring), disappear after 1–2 seconds.
 
-### CONTOH (dari video referensi)
+### EXAMPLE (from reference videos)
 
-Ref 1 (podcast): pin lokasi + ikon orang + panah putus-putus di
-atas peta. Ref 2 (marksoy): notifikasi hati MERAH (ala notifikasi like
-Instagram) muncul bersamaan dengan caption "CHASING LIKES". Ref 4 (Gaku
-Lange): ikon lingkaran melayang — kaca pembesar, kubus 3D, crop — sebagai
-metafora visual; piringan vinyl berputar sebagai overlay lingkaran.
+Ref 1 (podcast): location pin + person icon + dashed arrow over
+a map. Ref 2 (marksoy): RED heart notification (Instagram-like
+like notification) appears together with caption "CHASING LIKES". Ref 4 (Gaku
+Lange): floating circle icons — magnifying glass, 3D cube, crop — as
+visual metaphors; spinning vinyl record as a circle overlay.
 
 ### Remotion
 
-Elemen absolut + pop-in `spring` + goyang sinus kecil
-(`rotate(sin(frame*0.2)*3)`); ikon melayang = `translateY` sinus naik-turun
-terus; vinyl = div lingkaran dengan `rotate(frame*2)` (putar terus).
-[dari-repo]
+Absolute elements + `spring` pop-in + small sine wobble
+(`rotate(sin(frame*0.2)*3)`); floating icons = continuous sine `translateY`
+up-down; vinyl = circle div with `rotate(frame*2)` (continuous spin).
+[from-repo]
 
 ### ffmpeg
 
-Overlay PNG ikon di rentang waktu tertentu. Emoji sebagai teks:
-`drawtext` butuh font emoji (Noto Color Emoji) dan di banyak build TIDAK
-merender emoji berwarna — lebih aman pakai PNG emoji.
+PNG icon overlay over a set time range. Emoji as text:
+`drawtext` needs an emoji font (Noto Color Emoji) and in many builds does NOT
+render colored emoji — PNG emoji is safer.
 
-Status resep: [teruji] — perintah di bawah dijalankan 4 Des 2026 pada input
-sintetis (testsrc 270x480, ffmpeg 8.1.2) dengan JPG sebagai pengganti PNG
-ikon; pola `scale` + `overlay` + `enable='between(...)'` render sukses.
+Recipe status: [tested] — the command below was run 4 Dec 2026 on synthetic
+input (testsrc 270x480, ffmpeg 8.1.2) with a JPG standing in for the PNG
+icon; the `scale` + `overlay` + `enable='between(...)'` pattern rendered successfully.
 
 ```bash
 ffmpeg -i in.mp4 -i heart.png -filter_complex "[1:v]scale=160:160[icon];[0:v][icon]overlay=W-200:200:enable='between(t,3,5)'[v]" -map "[v]" -c:a copy out.mp4
 ```
 
-## Biaya / efort
+## Cost / effort
 
-- Rendah — satu overlay PNG per momen; menyiapkan set ikon PNG adalah
-  pekerjaan satu kali (pakai ulang di semua video).
+- Low — one PNG overlay per moment; preparing a PNG icon set is
+  one-time work (reused in all videos).
 
-## Risiko visual
+## Visual risks
 
-- Ikon terlalu besar (>~200px di frame 1080 lebar) → mendominasi layar.
-- Ikon menutupi caption atau wajah — posisikan di zona kosong frame.
-- Emoji teks di ffmpeg tampil kotak/hitam-putih (font emoji tidak ada) —
-  pakai PNG emoji.
+- Icon too large (>~200px in a 1080-wide frame) → dominates the screen.
+- Icon covers captions or face — position in an empty frame zone.
+- Text emoji in ffmpeg shows as boxes/black-and-white (no emoji font) —
+  use PNG emoji.
 
-## Output & kriteria lulus
+## Output & pass criteria
 
-- Overlay muncul tepat saat narasi menyebut momennya, hilang setelah 1–2
-  detik, maks 1–2 per scene.
-- Tidak ada overlay yang menutupi wajah/caption/teks wajib.
+- Overlay appears exactly when narration mentions the moment, disappears after 1–2
+  seconds, max 1–2 per scene.
+- No overlay covers face/captions/mandatory text.
 
-## Perangkap
+## Traps
 
-- `drawtext` emoji berwarna di ffmpeg: jangan andalkan; uji dulu di segmen
-  pendek bila tetap mau mencoba.
+- Colored emoji `drawtext` in ffmpeg: do not rely on it; test first on a short
+  segment if you still want to try.
 
-## Versi yang berjalan
+## Working versions
 
-- ffmpeg 8.1.2 [teruji] — pola overlay di atas (input sintetis, 4 Des 2026).
-- Remotion 4.0.548 [teruji] — komponen `OverlayGraphic.tsx` ter-render contoh 4 Des 2026 (demo 540p, frame diperiksa; ikon SVG inline, bukan emoji).
+- ffmpeg 8.1.2 [tested] — overlay pattern above (synthetic input, 4 Dec 2026).
+- Remotion 4.0.548 [tested] — `OverlayGraphic.tsx` component example rendered 4 Dec 2026 (540p demo, frames checked; inline SVG icons, not emoji).
 
-## Referensi
+## References
 
-- Induk: `../SKILL.md` §2 (prinsip), §3 (matriks keputusan).
-- Resep pemakaian: `../recipes/musik-perform.md` (overlay grafik lingkaran).
-- Referensi video: Ref 1, Ref 2, Ref 4 (`../SKILL.md` §9).
+- Parent: `../SKILL.md` §2 (principles), §3 (decision matrix).
+- Usage recipe: `../recipes/musik-perform.md` (circle graphic overlay).
+- Reference videos: Ref 1, Ref 2, Ref 4 (`../SKILL.md` §9).

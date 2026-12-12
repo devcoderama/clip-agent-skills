@@ -1,28 +1,28 @@
 import React from "react";
 import {spring, useCurrentFrame, useVideoConfig} from "remotion";
 
-// (k) Grow effect — objek scale masuk ke frame.
-// PNG cutout siap-pakai "tumbuh" ke dalam clean plate (background kosong
-// yang cocok). Rotoscope penuh TIDAK bisa di Remotion — pakai PNG cutout
-// siap-pakai (remove.bg / Photoshop / green screen + chromakey).
-// Scale 0 -> 1 dalam ~1 detik dengan overshoot spring (damping 14,
-// stiffness 160) supaya terasa "tumbuh", bukan kaku (lihat teknik-k.md).
+// (k) Grow effect — object scales into the frame.
+// A ready-made PNG cutout "grows" into a clean plate (matching empty
+// background). Full rotoscoping is NOT possible in Remotion — use a
+// ready-made PNG cutout (remove.bg / Photoshop / green screen + chromakey).
+// Scale 0 -> 1 in ~1 second with spring overshoot (damping 14,
+// stiffness 160) so it feels like "growing", not stiff (see teknik-k.md).
 //
-// Contoh pakai [teruji — render contoh 4 Des 2026, lihat laporan §5.3]:
-//   <GrowEffect src={staticFile("object.png")} label="UBUR-UBUR ABADI">
+// Example usage [tested — sample render 4 Dec 2026, see report §5.3]:
+//   <GrowEffect src={staticFile("object.png")} label="IMMORTAL JELLYFISH">
 //     <div style={{flex: 1, background: "linear-gradient(180deg,#0B3D66,#04121F)"}} />
 //   </GrowEffect>
 
 export const GrowEffect: React.FC<{
-	/** Path PNG cutout objek (mis. staticFile("object.png")). */
+	/** Object PNG cutout path (e.g. staticFile("object.png")). */
 	src: string;
-	/** Clean plate: background kosong di belakang objek. */
+	/** Clean plate: empty background behind the object. */
 	children: React.ReactNode;
-	/** Lebar akhir objek (px). Default 800. */
+	/** Final object width (px). Default 800. */
 	width?: number;
-	/** Label kecil di bawah objek (opsional). */
+	/** Small label below the object (optional). */
 	label?: string;
-	/** Posisi vertikal objek: "center" | "bottom". Default "center". */
+	/** Object vertical position: "center" | "bottom". Default "center". */
 	position?: "center" | "bottom";
 }> = ({src, children, width = 800, label, position = "center"}) => {
 	const frame = useCurrentFrame();

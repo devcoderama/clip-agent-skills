@@ -1,101 +1,100 @@
-# (h) Mockup UI — klip di dalam HP / YouTube / Pinterest
+# (h) UI mockup — clip inside a phone / YouTube / Pinterest
 
-> Induk: [`../SKILL.md`](../SKILL.md) (prinsip, matriks keputusan, indeks).
-> Label fakta: `[teruji]` = dijalankan/diukur sendiri; `[dari-repo]` = klaim
-> lama, belum diuji ulang; `[perlu-verifikasi]` = belum bisa dipastikan.
+> Parent: [`../SKILL.md`](../SKILL.md) (principles, decision matrix, index).
+> Fact labels: `[tested]` = run/measured ourselves; `[from-repo]` = old claim,
+> not retested; `[needs-verification]` = not yet confirmable.
 
-## Tujuan
+## Purpose
 
-Klip ditampilkan di dalam UI PALSU: layar HP (iOS photo viewer),
-halaman YouTube (dengan judul + tombol like), atau pin Pinterest — lengkap
-dengan tombol back/pause/share/heart/delete dan filmstrip thumbnail di bawah.
+Show the clip inside a FAKE UI: a phone screen (iOS photo viewer), a YouTube
+page (with title + like button), or a Pinterest pin — complete with
+back/pause/share/heart/delete buttons and a thumbnail filmstrip below.
 
-## Kapan dipakai
+## When to use
 
-Saat ingin penonton merasa "ini konten yang sedang dilihat di
-aplikasi", atau saat membandingkan tampilan di platform yang berbeda.
+When viewers should feel "this is content being viewed in an app", or when
+comparing how it looks on different platforms.
 
-## Kapan TIDAK dipakai
+## When NOT to use
 
-- Mockup UI menutupi isi klip yang justru harus terlihat (wajah, teks
-  kunci, aksi) — UI adalah bingkai, bukan isi.
-- UI palsu yang meniru tombol/platform secara menyesatkan (mis. jumlah like
-  palsu yang diklaim asli) — lihat larangan etika di `../SKILL.md` dan
+- The UI mockup covers clip content that must stay visible (face, key text,
+  action) — the UI is the frame, not the content.
+- Fake UI that misleadingly imitates buttons/platforms (e.g. a fake like
+  count claimed as real) — see the ethics prohibitions in `../SKILL.md` and
   `../../../references/policies.md` §5.
-- Di campaign Whop bila UI palsu menutupi on-screen text wajib.
+- In Whop campaigns if the fake UI covers required on-screen text.
 
-## Input yang dibutuhkan
+## Required input
 
-- Klip yang akan dimasukkan ke dalam mockup.
-- Desain UI: di Remotion dibangun dari div; di ffmpeg butuh PNG frame UI
-  siap-pakai (digambar dulu).
+- The clip to place inside the mockup.
+- UI design: in Remotion built from divs; in ffmpeg needs a ready-made UI
+  frame PNG (drawn first).
 
-## Langkah
+## Steps
 
-### APA
+### WHAT
 
-Klip ditampilkan di dalam UI PALSU: layar HP (iOS photo viewer),
-halaman YouTube (dengan judul + tombol like), atau pin Pinterest — lengkap
-dengan tombol back/pause/share/heart/delete dan filmstrip thumbnail di bawah.
+Show the clip inside a FAKE UI: a phone screen (iOS photo viewer), a YouTube
+page (with title + like button), or a Pinterest pin — complete with
+back/pause/share/heart/delete buttons and a thumbnail filmstrip below.
 
-### CONTOH (dari video referensi)
+### EXAMPLE (from reference videos)
 
-Ref 4 (Gaku Lange): klip di dalam UI iOS photo viewer, halaman
-YouTube, dan pin Pinterest — lengkap dengan tombol + filmstrip thumbnail.
+Ref 4 (Gaku Lange): clip inside an iOS photo viewer UI, a YouTube page, and
+a Pinterest pin — complete with buttons + thumbnail filmstrip.
 
 ### Remotion
 
-Bangun chrome UI dari div — bar atas (tombol back, judul),
-area video, bar bawah (heart, share, delete), filmstrip (baris thumbnail
-kecil, `display: flex, gap: 8`, tiap thumb 90x120 `borderRadius: 8`).
-Semua elemen UI adalah div/emoji — mudah dan presisi. [dari-repo]
+Build the UI chrome from divs — top bar (back button, title), video area,
+bottom bar (heart, share, delete), filmstrip (row of small thumbnails,
+`display: flex, gap: 8`, each thumb 90x120 `borderRadius: 8`).
+All UI elements are divs/emoji — easy and precise. [from-repo]
 
 ### ffmpeg
 
-Overlay PNG frame UI siap-pakai di atas video (UI-nya harus
-digambar dulu sebagai PNG — jauh lebih mudah dibuat sebagai div di Remotion).
+Overlay a ready-made UI frame PNG over the video (the UI must be drawn
+first as a PNG — far easier to build as divs in Remotion).
 
-Status resep: [teruji] — pola `scale` + `overlay` full-screen di bawah sama
-dengan pola overlay yang diuji 4 Des 2026 pada input sintetis (ffmpeg 8.1.2,
-render sukses). File `ui-frame.png` adalah input pengguna (harus digambar
-dulu) — hasil dengan UI nyata [perlu-verifikasi].
+Recipe status: [tested] — the full-screen `scale` + `overlay` pattern below
+is the same overlay pattern tested 4 Dec 2026 on synthetic input (ffmpeg 8.1.2,
+render succeeded). The `ui-frame.png` file is user input (must be drawn
+first) — result with a real UI [needs-verification].
 
 ```bash
 ffmpeg -i clip.mp4 -i ui-frame.png -filter_complex "[1:v]scale=1080:1920[ui];[0:v][ui]overlay=0:0[v]" -map "[v]" -c:a copy out.mp4
 ```
 
-## Biaya / efort
+## Cost / effort
 
-- Remotion: sedang — membangun chrome UI dari div (satu kali, pakai ulang).
-- ffmpeg: tinggi — UI harus digambar sebagai PNG dulu; overlay-nya sendiri
-  rendah.
+- Remotion: medium — build the UI chrome from divs (once, reuse).
+- ffmpeg: high — UI must be drawn as a PNG first; the overlay itself is low.
 
-## Risiko visual
+## Visual risks
 
-- UI palsu terlalu ramai → klip di dalamnya jadi kecil dan tidak terbaca.
-- Tombol UI palsu dikira tombol asli oleh penonton (mis. tombol like palsu
-  dikira jumlah like asli) — beri konteks yang jelas, jangan menyesatkan.
-- Filmstrip thumbnail memakai gambar berlisensi tidak jelas — cek lisensi.
+- Fake UI too busy → the clip inside becomes small and unreadable.
+- Viewers mistake fake UI buttons for real ones (e.g. a fake like button
+  taken as a real like count) — give clear context, do not mislead.
+- Thumbnail filmstrip uses images with unclear licensing — check licenses.
 
-## Output & kriteria lulus
+## Output & pass criteria
 
-- Klip di dalam mockup tetap terbaca (wajah + caption tidak ketutup chrome UI).
-- UI konsisten dengan platform yang ditiru (tombol di tempat yang wajar).
+- Clip inside the mockup stays readable (face + caption not covered by UI chrome).
+- UI consistent with the imitated platform (buttons in plausible places).
 
-## Perangkap
+## Pitfalls
 
-- Membuat mockup UI di ffmpeg dari nol — buang waktu; Remotion adalah
-  jalur yang disarankan untuk teknik ini.
+- Building a UI mockup in ffmpeg from scratch — a waste of time; Remotion is
+  the recommended path for this technique.
 
-## Versi yang berjalan
+## Working versions
 
-- ffmpeg 8.1.2 [teruji] — pola overlay (input sintetis, 4 Des 2026);
-  hasil dengan `ui-frame.png` nyata [perlu-verifikasi].
-- Remotion 4.0.548 [dari-repo] — contoh div chrome UI di atas belum
-  di-render ulang di refactor ini [perlu-verifikasi].
+- ffmpeg 8.1.2 [tested] — overlay pattern (synthetic input, 4 Dec 2026);
+  result with a real `ui-frame.png` [needs-verification].
+- Remotion 4.0.548 [from-repo] — the div UI chrome example above was not
+  re-rendered in this refactor [needs-verification].
 
-## Referensi
+## References
 
-- Induk: `../SKILL.md` §2 (prinsip), §3 (matriks keputusan).
-- Resep pemakaian: `../recipes/fakta-listicle.md` (CTA mockup UI).
-- Referensi video: Ref 4 (`../SKILL.md` §9).
+- Parent: `../SKILL.md` §2 (principles), §3 (decision matrix).
+- Usage recipe: `../recipes/fakta-listicle.md` (UI mockup CTA).
+- Reference video: Ref 4 (`../SKILL.md` §9).

@@ -1,42 +1,42 @@
 #!/usr/bin/env python3
-"""find_moments.py — riset momen otomatis multi-sinyal (youtube-clipping).
+"""find_moments.py — automated multi-signal moment research (youtube-clipping).
 
-Menghasilkan `moments.json` (skema: skills/youtube-clipping/references/
-moments-schema.md) dari gabungan sinyal — BUKAN satu sinyal saja:
+Produces `moments.json` (schema: skills/youtube-clipping/references/
+moments-schema.md) from combined signals — NOT just one signal:
 
-  1. heatmap yt-dlp [teruji] — puncak tontonan ulang penonton.
-  2. energi audio / lonjakan loudness (RMS per detik, z-score lokal).
-  3. tawa / teriakan / jeda-lalu-ledakan (penanda transkrip + lonjakan energi
-     setelah jeda hening).
-  4. kepadatan kata & perubahan intonasi dari transkrip (kata/detik,
-     kata seru, tanda tanya/seru, variasi durasi kata — proxy intonasi,
-     BUKAN pitch tracking).
-  5. scene change (scenedetect ContentDetector) — dinamika visual.
-  6. komentar bertimestamp (bila tersedia) — kepadatan komentar unik.
+  1. yt-dlp heatmap [teruji] — viewer rewatch peaks.
+  2. audio energy / loudness spikes (RMS per second, local z-score).
+  3. laughter / shouts / pause-then-burst (transcript markers + energy
+     spike after a quiet pause).
+  4. word density & intonation change from transcript (words/second,
+     interjections, question/exclamation marks, word-duration variation —
+     intonation proxy, NOT pitch tracking).
+  5. scene change (scenedetect ContentDetector) — visual dynamics.
+  6. timestamped comments (if available) — unique-comment density.
 
-Setiap sinyal berbobot; bobot dibaca dari `config.yaml` bagian
-`find_moments.weights` (lihat references/find-moments.md untuk format).
-Bobot bawaan di bawah ini adalah TITIK AWAL YANG BELUM DIKALIBRASI —
-prosedur kalibrasinya ada di references/calibration.md; JANGAN mengarang
-bobot baru tanpa data performance-loop.
+Each signal is weighted; weights are read from `config.yaml` section
+`find_moments.weights` (see references/find-moments.md for format).
+Default weights below are an UNCALIBRATED STARTING POINT — calibration
+procedure is in references/calibration.md; do NOT invent new weights
+without performance-loop data.
 
-Perangkap yang dipertahankan (lihat UPGRADE-PLAN.md §1.3):
-  - faster-whisper: JANGAN beri path file (PyAV rusak di env ini) —
-    decode via ffmpeg ke numpy 16 kHz mono, lalu transcribe(ndarray).
-  - Timing Whisper `base` bisa meleset ~4,5 dtk — window final selalu
-    diverifikasi dengan timing `small` (atau SRT/transkrip yang ada).
-  - Heatmap `value` itu relatif per video (0-1), BUKAN jumlah penonton.
+Traps kept (see UPGRADE-PLAN.md §1.3):
+  - faster-whisper: do NOT pass a file path (PyAV broken in this env) —
+    decode via ffmpeg to 16 kHz mono numpy, then transcribe(ndarray).
+  - Whisper `base` timing can be off by ~4,5 dtk — final windows are
+    always verified with `small` timing (or existing SRT/transcript).
+  - Heatmap `value` is relative per video (0-1), NOT a viewer count.
 
-Status: [teruji] 2026-12-04 pada 3 video lokal (lihat laporan agen §5.1):
-  sinyal sintetis + skoring diuji pytest; jalan end-to-end di video nyata
-  lokal dengan transkrip SRT + audio + scenedetect.
+Status: [teruji] 2026-12-04 on 3 local videos (see agent report §5.1):
+  synthetic signals + scoring tested with pytest; ran end-to-end on real
+  local video with SRT transcript + audio + scenedetect.
 
-Pakai:
-  python3 find_moments.py --url "https://www.youtube.com/watch?v=<ID>" \\
+Usage:
+  python3 find_moments.py --url "https://www.youtube.com/watch?v=<ID>" \
       --transcript words.json --out moments.json
-  python3 find_moments.py --input clip.mp4 --transcript clip.srt \\
+  python3 find_moments.py --input clip.mp4 --transcript clip.srt \
       --layout v3-split --out moments.json
-  python3 find_moments.py --input clip.mp4 --transcribe --model tiny \\
+  python3 find_moments.py --input clip.mp4 --transcribe --model tiny \
       --language id --out moments.json
 """
 import argparse
@@ -54,11 +54,11 @@ from datetime import date
 VERSION = "1.0.0"
 
 # ---------------------------------------------------------------------------
-# Bobot default — TITIK AWAL BELUM DIKALIBRASI (lihat references/calibration.md).
-# Alasan prosedural (bukan angka dari data): heatmap satu-satunya sinyal yang
-# diukur dari perilaku penonton nyata (rewatch); audio + transkrip sinyal isi
-# langsung; scene change & komentar bobotnya paling kecil karena perubahan
-# visual belum tentu momen, dan komentar rawan spam.
+# Default weights — UNCALIBRATED STARTING POINT (see references/calibration.md).
+# Procedural rationale (not numbers from data): heatmap is the only signal
+# measured from real viewer behavior (rewatch); audio + transcript are direct
+# content signals; scene change & comments weigh least because visual change
+# is not necessarily a moment, and comments are spam-prone.
 # ---------------------------------------------------------------------------
 DEFAULT_WEIGHTS = {
     "heatmap": 0.30,
@@ -70,8 +70,8 @@ DEFAULT_WEIGHTS = {
 }
 DEFAULT_WINDOW = {
     "target_seconds": 45.0,
-    "min_seconds": 8.0,     # minimum campaign (Whop min 8 dtk)
-    "max_seconds": 180.0,   # maksimum platform (Shorts 3 menit)
+    "min_seconds": 8.0,     # campaign minimum (Whop min 8 dtk)
+    "max_seconds": 180.0,   # platform maximum (Shorts 3 minutes)
     "preroll_seconds": 1.5,
 }
 LAYOUTS = ("v3-split", "vertical-crop", "split-bagi-dua", "blur-bg")
@@ -83,12 +83,12 @@ LAYOUT_BY_CONTENT = {
 }
 
 # ---------------------------------------------------------------------------
-# Leksikon heuristik (Indonesia + Inggris). Ini HEURISTIK kata kunci —
-# bukan model bahasa; skor yang dihasilkannya wajib dibaca reviewer manusia
-# (lihat rubrik di references/find-moments.md). Daftar ini sengaja kecil
-# dan transparan supaya tiap skor bisa dilacak ke kata pemicunya.
+# Heuristic lexicons (Indonesian + English). These are keyword HEURISTICS —
+# not a language model; scores they produce must be read by a human reviewer
+# (see rubric in references/find-moments.md). Lists are deliberately small
+# and transparent so each score can be traced to its trigger words.
 # ---------------------------------------------------------------------------
-# Kata seru / emosi tinggi (ID slang + EN).
+# Interjections / high emotion (ID slang + EN).
 EMOTION_WORDS = {
     "gila", "anjir", "anjay", "astaga", "waduh", "gokil", "kocak", "ngakak",
     "parah", "sumpah", "demi", "wkwk", "hahaha", "haha", "wow", "omg",
@@ -99,7 +99,7 @@ EMOTION_WORDS = {
     "amazing", "insane", "crazy", "unbelievable", "impossible", "won",
     "lost", "died", "dead", "happy", "angry", "shocked",
 }
-# Kata penanda hook: pertanyaan, taruhan/angka, kontradiksi, janji.
+# Hook marker words: questions, stakes/numbers, contradictions, promises.
 HOOK_WORDS = {
     "kenapa", "mengapa", "bagaimana", "apa", "siapa", "kapan", "berapa",
     "rahasia", "ternyata", "fakta", "jangan", "stop", "tunggu", "lihat",
@@ -108,7 +108,7 @@ HOOK_WORDS = {
     "million", "billion", "win", "lose", "bet", "challenge", "must",
     "watch", "imagine", "first", "last", "only",
 }
-# Kata penanda konflik / penasaran.
+# Conflict / curiosity marker words.
 CONFLICT_WORDS = {
     "tapi", "namun", "padahal", "ternyata", "justru", "malah", "sayangnya",
     "masalahnya", "bahaya", "risiko", "gagal", "salah", "bohong", "penipuan",
@@ -116,23 +116,23 @@ CONFLICT_WORDS = {
     "but", "however", "actually", "failed", "wrong", "secret", "mystery",
     "danger", "risk", "problem", "impossible", "never", "versus", "vs",
 }
-# Kata penanda payoff / penutup.
+# Payoff / closing marker words.
 PAYOFF_WORDS = {
     "akhirnya", "menang", "berhasil", "selesai", "terjawab", "ketemu",
     "dapat", "jadi", "terbukti", "menang!", "yes", "yes!", "akhirnya!",
     "finally", "won", "done", "finished", "solved", "found", "proved",
     "yes", "completed", "success",
 }
-# Filler (ID + EN) — kepadatan filler tinggi menurunkan skor kerapian.
+# Filler (ID + EN) — high filler density lowers tidiness score.
 FILLER_WORDS = {
     "anu", "eee", "ehm", "eh", "gitu", "kayak", "sih", "dong", "deh",
     "loh", "kan", "ya", "um", "uh", "like", "you", "know", "bro",
 }
-# Penanda tawa / teriakan di transkrip.
+# Laughter / shout markers in transcript.
 LAUGH_MARKERS = {"hahaha", "haha", "wkwk", "wkwkwk", "ngakak", "lol", "lmao",
                  "[tawa]", "[laughter]", "[teriakan]", "[shout]"}
 SHOUT_MARKERS = {"[teriakan]", "[shout]", "[scream]"}
-# Penanda risiko hak cipta: musik / film / nyanyian di latar.
+# Copyright-risk markers: music / film / singing in background.
 RISK_MUSIC_WORDS = {
     "lagu", "musik", "nyanyi", "bernyanyi", "soundtrack", "konser",
     "[musik]", "[music]", "song", "singing", "sings", "concert", "lirik",
@@ -141,18 +141,18 @@ RISK_MUSIC_WORDS = {
 RISK_FILM_WORDS = {
     "film", "movie", "cuplikan", "trailer", "clip", "adegan", "scene",
 }
-# Bahasa kasar — HANYA dipakai sebagai penanda flag "bahasa kasar" untuk
-# reviewer; tidak mengubah skor hak cipta.
+# Profanity — ONLY used as a "bahasa kasar" flag marker for the
+# reviewer; does not change the copyright score.
 PROFANITY_WORDS = {
     "fuck", "shit", "damn", "bitch", "anjing", "bangsat", "goblok",
     "tolol", "kampret", "bajingan",
 }
-# Kata yang memicu cek kebijakan (bukan vonis — flag untuk reviewer).
+# Words triggering a policy check (not a verdict — flag for reviewer).
 POLICY_WORDS = {
     "penipuan", "scam", "hoax", "bohong", "judi", "taruhan", "giveaway",
     "gratis", "klik", "link", "diskon",
 }
-# Pronomina awal-kalimat tanpa anteseden = butuh konteks (standalone turun).
+# Sentence-initial pronouns without antecedent = needs context (standalone drops).
 NEEDS_CONTEXT_STARTERS = {
     "dia", "mereka", "itu", "ini", "yang", "tadi", "seperti", "begitu",
     "he", "she", "they", "it", "that", "this",
@@ -162,7 +162,7 @@ _WORD_RE = re.compile(r"[a-z0-9']+", re.IGNORECASE)
 
 
 def _tokens(text):
-    """Token kata huruf kecil dari teks (ID + EN, tanpa tanda baca)."""
+    """Lowercase word tokens from text (ID + EN, no punctuation)."""
     return _WORD_RE.findall(text.lower())
 
 
@@ -175,18 +175,18 @@ def _has_any(tokens, lexicon):
 # ---------------------------------------------------------------------------
 
 def load_config(path):
-    """Baca config.yaml bagian find_moments; gabung di atas default.
+    """Read config.yaml find_moments section; merge over defaults.
 
-    Format (lihat references/find-moments.md):
+    Format (see references/find-moments.md):
       find_moments:
         weights: {heatmap: 0.30, audio_energy: 0.20, ...}
         window: {target_seconds: 45, min_seconds: 8, max_seconds: 180,
                  preroll_seconds: 1.5}
         layout_default: v3-split
         content_type: stream
-        yt_dlp: /path/ke/yt-dlp
-    Bila file tidak ada / tanpa PyYAML / tanpa bagian itu -> default.
-    Bobot yang diberikan dinormalisasi agar jumlahnya 1.0.
+        yt_dlp: /path/to/yt-dlp
+    If file missing / no PyYAML / no such section -> defaults.
+    Given weights are normalized to sum to 1.0.
     """
     cfg = {"weights": dict(DEFAULT_WEIGHTS),
            "window": dict(DEFAULT_WINDOW),
@@ -196,7 +196,7 @@ def load_config(path):
     try:
         import yaml
     except ImportError:
-        print("peringatan: PyYAML tidak ada — pakai bobot default", file=sys.stderr)
+        print("warning: PyYAML missing — using default weights", file=sys.stderr)
         return cfg
     with open(path, encoding="utf-8") as f:
         data = yaml.safe_load(f) or {}
@@ -218,14 +218,14 @@ def load_config(path):
         cfg["content_type"] = fm["content_type"]
     if fm.get("yt_dlp"):
         cfg["yt_dlp"] = fm["yt_dlp"]
-    # paths.yt_dlp di config.example.yaml juga dihormati.
+    # paths.yt_dlp in config.example.yaml is also honored.
     if not cfg["yt_dlp"] and isinstance(data.get("paths"), dict):
         cfg["yt_dlp"] = data["paths"].get("yt_dlp")
     return cfg
 
 
 def find_yt_dlp(configured):
-    """Cari binary yt-dlp: config -> env YT_DLP -> PATH -> lokasi standar VM."""
+    """Find yt-dlp binary: config -> env YT_DLP -> PATH -> standard VM location."""
     for cand in (configured, os.environ.get("YT_DLP"), shutil.which("yt-dlp")):
         if cand and (shutil.which(cand) or os.path.exists(cand)):
             return cand
@@ -236,14 +236,14 @@ def find_yt_dlp(configured):
 
 
 # ---------------------------------------------------------------------------
-# Input: heatmap, transkrip (words.json / SRT), komentar
+# Input: heatmap, transcript (words.json / SRT), comments
 # ---------------------------------------------------------------------------
 
 def fetch_heatmap(yt_dlp, url):
-    """Jalankan yt-dlp --dump-json; kembalikan (metadata, heatmap).
+    """Run yt-dlp --dump-json; return (metadata, heatmap).
 
-    Prosedur [teruji] (SKILL.md §4.2): field `heatmap` = list segmen
-    {start_time, end_time, value 0-1}. Bila tidak ada -> ([], metadata).
+    [teruji] procedure (SKILL.md §4.2): `heatmap` field = list of segments
+    {start_time, end_time, value 0-1}. If absent -> ([], metadata).
     """
     raw = subprocess.check_output(
         [yt_dlp, "--dump-json", "--no-download", url],
@@ -259,7 +259,7 @@ def fetch_heatmap(yt_dlp, url):
 
 
 def parse_srt(path):
-    """Parse SRT -> list segmen {start, end, text} (detik float)."""
+    """Parse SRT -> list of segments {start, end, text} (float seconds)."""
     text = open(path, encoding="utf-8", errors="replace").read()
     blocks = re.split(r"\n\s*\n", text.strip())
     segs = []
@@ -282,11 +282,11 @@ def parse_srt(path):
 
 
 def srt_to_words(segments):
-    """SRT -> kata-kata {word, start, end}; waktu kata dibagi rata di segmen.
+    """SRT -> words {word, start, end}; word times split evenly in segment.
 
-    Ini PERKIRAAN (SRT tidak punya timing per kata) — cukup untuk skoring
-    dan titik potong kalimat; timing final tetap dari Whisper `small`
-    (transcribe_words.py) atau SRT yang sudah dicek manual.
+    This is an ESTIMATE (SRT has no per-word timing) — enough for scoring
+    and sentence cut points; final timing still from Whisper `small`
+    (transcribe_words.py) or manually checked SRT.
     """
     words = []
     for seg in segments:
@@ -296,16 +296,16 @@ def srt_to_words(segments):
         dur = max(seg["end"] - seg["start"], 0.01)
         step = dur / len(toks)
         for i, tok in enumerate(toks):
-            # Spasi akhir disamakan dengan format Whisper (transcribe_words.py):
-            # semua pemakai kata di bawah memakai "".join — tanpa spasi akhir,
-            # "Oh my god" jadi "Ohmygod" dan leksikon emosi gagal cocok.
+            # Trailing space matched to Whisper format (transcribe_words.py):
+            # all word consumers below use "".join — without trailing space,
+            # "Oh my god" becomes "Ohmygod" and the emotion lexicon fails.
             words.append({"word": tok + " ", "start": round(seg["start"] + i * step, 3),
                           "end": round(seg["start"] + (i + 1) * step, 3)})
     return words
 
 
 def load_words_json(path):
-    """Format transcribe_words.py: {"segments": [{"words": [...]}]}."""
+    """transcribe_words.py format: {"segments": [{"words": [...]}]}."""
     data = json.load(open(path, encoding="utf-8"))
     words = []
     for seg in data.get("segments", []):
@@ -316,12 +316,12 @@ def load_words_json(path):
 
 
 def load_transcript(path):
-    """Transkrip .json (words) atau .srt -> (words, segments-teks)."""
+    """Transcript .json (words) or .srt -> (words, text segments)."""
     if path.lower().endswith(".srt"):
         segs = parse_srt(path)
         return srt_to_words(segs), segs
     words = load_words_json(path)
-    # Bangun segmen teks kasar dari kata (jeda > 1 dtk = batas segmen).
+    # Build rough text segments from words (gap > 1 dtk = segment boundary).
     segs, cur = [], []
     for w in words:
         if cur and w["start"] - cur[-1]["end"] > 1.0:
@@ -336,9 +336,9 @@ def load_transcript(path):
 
 
 def load_comments(path):
-    """Komentar bertimestamp: JSON list [{time|start, text}] atau
-    dump yt-dlp --dump-json [{timestamp, text}]. Kembalikan list
-    {time, text} yang sudah dibersihkan dari duplikat persis (spam).
+    """Timestamped comments: JSON list [{time|start, text}] or
+    yt-dlp --dump-json dump [{timestamp, text}]. Return list
+    {time, text} cleaned of exact duplicates (spam).
     """
     data = json.load(open(path, encoding="utf-8"))
     if isinstance(data, dict):
@@ -350,18 +350,18 @@ def load_comments(path):
         if t is None or len(txt) < 3:
             continue
         key = re.sub(r"\s+", " ", txt.lower())
-        if key in seen:  # duplikat persis = spam / copy-paste — hitung sekali
+        if key in seen:  # exact duplicate = spam / copy-paste — count once
             continue
         seen.add(key)
         out.append({"time": float(t), "text": txt})
     return out
 
 # ---------------------------------------------------------------------------
-# Input: audio (energi) & video (scene change, durasi)
+# Input: audio (energy) & video (scene change, duration)
 # ---------------------------------------------------------------------------
 
 def ffprobe_duration(path):
-    """Durasi media (detik) via ffprobe; None bila gagal."""
+    """Media duration (seconds) via ffprobe; None on failure."""
     try:
         raw = subprocess.check_output(
             ["ffprobe", "-v", "error", "-show_entries", "format=duration",
@@ -372,27 +372,27 @@ def ffprobe_duration(path):
 
 
 def wav16k_to_numpy(wav_path):
-    """Decode WAV 16 kHz mono 16-bit via modul wave -> float32 [-1, 1].
+    """Decode 16 kHz mono 16-bit WAV via wave module -> float32 [-1, 1].
 
-    Pola yang sama dengan transcribe_words.wav_to_numpy (PyAV dihindari).
+    Same pattern as transcribe_words.wav_to_numpy (PyAV avoided).
     """
     with wave.open(wav_path, "rb") as w:
         if w.getnchannels() != 1 or w.getframerate() != 16000:
-            raise ValueError(f"{wav_path}: harus mono 16 kHz")
+            raise ValueError(f"{wav_path}: must be mono 16 kHz")
         if w.getsampwidth() != 2:
-            raise ValueError(f"{wav_path}: harus 16-bit PCM")
+            raise ValueError(f"{wav_path}: must be 16-bit PCM")
         raw = w.readframes(w.getnframes())
     import numpy as np
     return np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
 
 
 def audio_energy_series(src, window_s=1.0):
-    """RMS energi audio per jendela (detik) -> list (tengah_jendela, rms).
+    """Audio RMS energy per window (seconds) -> list (window_center, rms).
 
-    Decode via ffmpeg ke WAV 16 kHz mono (JANGAN -c copy), lalu baca WAV
-    PER CHUNK 10 detik (bukan dimuat utuh — video panjang bisa >500 MB
-    WAV, RAM VM ketat). Bila ffmpeg tidak ada / gagal -> [] (sinyal
-    audio = 0, skrip tetap jalan).
+    Decode via ffmpeg to 16 kHz mono WAV (do NOT -c copy), then read WAV
+    in 10-second CHUNKS (not loaded whole — long video can exceed 500 MB
+    WAV, VM RAM is tight). If ffmpeg missing / fails -> [] (audio
+    signal = 0, script keeps running).
     """
     import numpy as np
     try:
@@ -404,11 +404,11 @@ def audio_energy_series(src, window_s=1.0):
             out = []
             with wave.open(wav, "rb") as w:
                 if w.getnchannels() != 1 or w.getframerate() != 16000:
-                    raise ValueError(f"{wav}: harus mono 16 kHz")
+                    raise ValueError(f"{wav}: must be mono 16 kHz")
                 n_win = int(16000 * window_s)
                 chunk_n = 16000 * 10
                 buf = np.empty(0, dtype=np.float32)
-                t0 = 0.0  # detik awal buf
+                t0 = 0.0  # buf start second
                 while True:
                     raw = w.readframes(chunk_n)
                     if not raw:
@@ -422,21 +422,21 @@ def audio_energy_series(src, window_s=1.0):
                         out.append((round(t0 + window_s / 2, 2),
                                     float(np.sqrt(np.mean(win ** 2)))))
                         t0 += window_s
-                if len(buf) > 0:  # sisa < 1 jendela — tetap hitung
+                if len(buf) > 0:  # remainder < 1 window — still count
                     out.append((round(t0 + (len(buf) / 16000) / 2, 2),
                                 float(np.sqrt(np.mean(buf ** 2)))))
             return out
     except (subprocess.CalledProcessError, FileNotFoundError,
             ValueError, subprocess.TimeoutExpired) as e:
-        print(f"peringatan: energi audio dilewati ({e})", file=sys.stderr)
+        print(f"warning: audio energy skipped ({e})", file=sys.stderr)
         return []
 
 
 def energy_peaks(series, z_thresh=1.5, min_gap=10.0, top_n=10):
-    """Puncak energi: RMS z-score > ambang, dipisah min_gap detik.
+    """Energy peaks: RMS z-score > threshold, separated by min_gap seconds.
 
-    Kembalikan list (t, z) terurut z tertinggi dulu. z dihitung terhadap
-    median + MAD (tahan outlier) dari seluruh video.
+    Return list (t, z) sorted highest z first. z computed against
+    median + MAD (outlier-resistant) of the whole video.
     """
     if len(series) < 5:
         return []
@@ -460,11 +460,11 @@ def energy_peaks(series, z_thresh=1.5, min_gap=10.0, top_n=10):
 
 
 def pause_then_burst(series, quiet_s=0.8, burst_ratio=2.0, top_n=10):
-    """Jeda-lalu-ledakan: jendela hening (>= quiet_s, RMS < 0,5x median)
-    yang diikuti <= 2 dtk kemudian oleh energi >= burst_ratio x median.
+    """Pause-then-burst: quiet window (>= quiet_s, RMS < 0,5x median)
+    followed within <= 2 dtk by energy >= burst_ratio x median.
 
-    Kembalikan list waktu ledakan (t). Pola ini menandai punchline /
-    reaksi setelah jeda dramatis.
+    Return list of burst times (t). This pattern marks a punchline /
+    reaction after a dramatic pause.
     """
     if len(series) < 4:
         return []
@@ -481,16 +481,16 @@ def pause_then_burst(series, quiet_s=0.8, burst_ratio=2.0, top_n=10):
 
 
 def detect_scene_cuts(video_path, threshold=27.0):
-    """Scene cuts (detik) via scenedetect ContentDetector [teruji].
+    """Scene cuts (seconds) via scenedetect ContentDetector [teruji].
 
-    scenedetect 0.7.3 (BSD-3-Clause), uji sintetis 4 Des 2026: cut tepat
-    di 3,0 dtk (2 scene). Bila scenedetect tidak terpasang -> [] +
-    peringatan (sinyal visual = 0, skrip tetap jalan).
+    scenedetect 0.7.3 (BSD-3-Clause), synthetic test 4 Dec 2026: cut exactly
+    at 3,0 dtk (2 scenes). If scenedetect not installed -> [] +
+    warning (visual signal = 0, script keeps running).
     """
     try:
         from scenedetect import ContentDetector, SceneManager, open_video
     except ImportError:
-        print("peringatan: scenedetect tidak ada — sinyal scene change = 0",
+        print("warning: scenedetect missing — scene-change signal = 0",
               file=sys.stderr)
         return []
     try:
@@ -499,21 +499,21 @@ def detect_scene_cuts(video_path, threshold=27.0):
         manager.add_detector(ContentDetector(threshold=threshold))
         manager.detect_scenes(video, show_progress=False)
         scenes = manager.get_scene_list()
-        # Cut = awal tiap scene KECUALI scene pertama (t=0 bukan cut).
+        # Cut = start of each scene EXCEPT the first (t=0 is not a cut).
         return [round(s[0].seconds, 2) for s in scenes[1:]]
-    except Exception as e:  # video rusak / codec tak dikenal — jangan gagal
-        print(f"peringatan: scene detect gagal ({e})", file=sys.stderr)
+    except Exception as e:  # corrupt video / unknown codec — do not fail
+        print(f"warning: scene detection failed ({e})", file=sys.stderr)
         return []
 
 
 def transcribe_with_whisper(audio_src, model="tiny", language=None):
-    """Transkripsi via faster-whisper — JALUR NUMPY (bukan path file).
+    """Transcribe via faster-whisper — NUMPY PATH (not file path).
 
-    Perangkap [teruji]: transcribe(path_file) rusak di env ini (PyAV
-    `metadata_errors`); decode dulu ke numpy 16 kHz mono, lalu
-    model.transcribe(ndarray). Model `small` = acuan timing final;
-    `base`/`tiny` hanya untuk cari momen (timing bisa meleset).
-    Kembalikan (words, segments) seperti load_transcript.
+    [teruji] trap: transcribe(file_path) is broken in this env (PyAV
+    `metadata_errors`); decode to 16 kHz mono numpy first, then
+    model.transcribe(ndarray). `small` model = final timing reference;
+    `base`/`tiny` only for finding moments (timing may drift).
+    Return (words, segments) like load_transcript.
     """
     from faster_whisper import WhisperModel
     with tempfile.TemporaryDirectory() as tmp:
@@ -536,19 +536,19 @@ def transcribe_with_whisper(audio_src, model="tiny", language=None):
         words.extend(ws)
         segs.append({"start": round(s.start, 3), "end": round(s.end, 3),
                      "text": s.text.strip()})
-    print(f"transkrip: {len(segs)} segmen, {len(words)} kata, "
-          f"bahasa={info.language}", file=sys.stderr)
+    print(f"transcript: {len(segs)} segments, {len(words)} words, "
+          f"language={info.language}", file=sys.stderr)
     return words, segs
 
 
 # ---------------------------------------------------------------------------
-# Kalimat & jendela
+# Sentences & windows
 # ---------------------------------------------------------------------------
 
 def build_sentences(words):
-    """Kata-kata -> kalimat [(start, end, text)].
+    """Words -> sentences [(start, end, text)].
 
-    Batas kalimat: kata berakhiran . ! ? … atau jeda antar kata > 1,2 dtk.
+    Sentence boundary: word ending . ! ? … or inter-word gap > 1,2 dtk.
     """
     sentences, cur = [], []
     for i, w in enumerate(words):
@@ -562,9 +562,9 @@ def build_sentences(words):
     if cur:
         sentences.append((cur[0]["start"], cur[-1]["end"],
                           "".join(x["word"] for x in cur).strip()))
-    # Gabung fragmen pendek (< 3 kata, tanpa tanda baca akhir) ke kalimat
-    # berikut — mis. SRT "First" yang sebenarnya awal kalimat "First ones
-    # to discover the planet." (jeda antar segmen SRT memotong kalimat).
+    # Merge short fragments (< 3 words, no final punctuation) into the next
+    # sentence — e.g. SRT "First" that actually starts "First ones
+    # to discover the planet." (SRT inter-segment gap cuts the sentence).
     merged = []
     for s, e, t in sentences:
         if (merged and len(merged[-1][2].split()) < 3
@@ -581,14 +581,14 @@ def words_in_window(words, start, end):
 
 
 def smart_cut(words, peak_t, window_cfg, duration=None):
-    """Titik potong cerdas di sekitar peak_t.
+    """Smart cut points around peak_t.
 
-    - Mulai di AWAL kalimat/klaim yang memuat peak (bukan di tengah kata),
-      dikurangi pre-roll (default 1,5 dtk), tidak < 0.
-    - Akhir di AKHIR kalimat pertama sesudah peak + target durasi tercapai
-      (payoff tidak terpotong), dibatasi max_seconds.
-    - Bila tidak ada kalimat (tanpa transkrip): jendela simetris di peak.
-    Kembalikan (start, end, kalimat_awal, saran_cold_open|None).
+    - Start at the START of the sentence/claim containing the peak (not
+      mid-word), minus pre-roll (default 1,5 dtk), not < 0.
+    - End at the END of the first sentence after peak + target duration
+      reached (payoff not cut), capped by max_seconds.
+    - If no sentences (no transcript): symmetric window at peak.
+    Return (start, end, first_sentence, cold_open_suggestion|None).
     """
     target = window_cfg["target_seconds"]
     min_d = window_cfg["min_seconds"]
@@ -602,7 +602,7 @@ def smart_cut(words, peak_t, window_cfg, duration=None):
         if duration:
             end = min(end, duration)
         return round(start, 1), round(end, 1), "", None
-    # Kalimat yang memuat / paling dekat sebelum peak = kalimat hook.
+    # Sentence containing / nearest before peak = hook sentence.
     hook_idx = 0
     for i, (s, e, _t) in enumerate(sentences):
         if s <= peak_t <= e:
@@ -614,8 +614,8 @@ def smart_cut(words, peak_t, window_cfg, duration=None):
     else:
         hook_idx = len(sentences) - 1
     start = max(0.0, sentences[hook_idx][0] - preroll)
-    # Akhir: kalimat pertama yang berakhir >= peak + target/2, dengan
-    # durasi minimal min_d; jangan lewati max_d.
+    # End: first sentence ending >= peak + target/2, with
+    # minimum duration min_d; do not exceed max_d.
     end = None
     for i in range(hook_idx, len(sentences)):
         s, e, _t = sentences[i]
@@ -624,9 +624,9 @@ def smart_cut(words, peak_t, window_cfg, duration=None):
             break
     if end is None:
         end = sentences[-1][1]
-    # Bila kalimat penutup jauh melewati target (kalimat dari SRT kasar
-    # bisa 8+ dtk karena tanpa tanda baca), potong di AKHIR KATA terakhir
-    # sebelum start+target — tidak pernah di tengah kata.
+    # If the closing sentence far exceeds target (rough SRT sentences
+    # can be 8+ dtk without punctuation), cut at the END of the last WORD
+    # before start+target — never mid-word.
     if end - start > target and words:
         cap = start + target
         w_end = [w["end"] for w in words if start <= w["start"] < cap]
@@ -638,9 +638,9 @@ def smart_cut(words, peak_t, window_cfg, duration=None):
     if end - start < min_d and sentences:
         end = min(sentences[-1][1], start + max_d)
     start, end = round(start, 1), round(end, 1)
-    # Saran cold open: kalimat hook terkuat di DALAM window yang mulainya
-    # > 5 dtk setelah awal window — pindahkan ke depan (reorder, bukan
-    # potong isi). Hook terkuat = skor hook kalimat tertinggi.
+    # Cold-open suggestion: strongest hook sentence INSIDE the window starting
+    # > 5 dtk after window start — move it to the front (reorder, not
+    # cut content). Strongest hook = highest sentence hook score.
     cold_open = None
     inner = [(s, e, t) for (s, e, t) in sentences if s >= start and e <= end]
     if len(inner) >= 2:
@@ -649,15 +649,15 @@ def smart_cut(words, peak_t, window_cfg, duration=None):
             reverse=True)
         best_score, best_start, best_text = scored[0]
         if best_score >= 4 and best_start - start > 5.0:
-            cold_open = (f"Pindahkan kalimat hook '{best_text}' "
-                         f"(t={best_start:.1f}) ke awal klip — "
-                         f"hook saat ini baru muncul {best_start - start:.0f} "
-                         f"dtk setelah klip mulai.")
+            cold_open = (f"Move hook sentence '{best_text}' "
+                         f"(t={best_start:.1f}) to the clip start — "
+                         f"current hook only appears {best_start - start:.0f} "
+                         f"dtk after the clip starts.")
     return start, end, sentences[hook_idx][2], cold_open
 
 
 def sentence_hook_score(text):
-    """Skor hook satu kalimat (0-10, heuristik kata kunci + tanda)."""
+    """One sentence's hook score (0-10, keyword + punctuation heuristic)."""
     toks = _tokens(text)
     if not toks:
         return 0
@@ -676,18 +676,18 @@ def sentence_hook_score(text):
 
 
 # ---------------------------------------------------------------------------
-# Sinyal per jendela (masing-masing 0-1)
+# Per-window signals (each 0-1)
 # ---------------------------------------------------------------------------
 
 def _overlap_value(heatmap, start, end):
-    """Nilai heatmap maksimum dari segmen yang bersinggungan window."""
+    """Maximum heatmap value from segments overlapping the window."""
     vals = [s["value"] for s in heatmap
             if s["end"] > start and s["start"] < end]
     return max(vals) if vals else 0.0
 
 
 def _energy_norm(series, start, end):
-    """Energi rata-rata di window, dinormalisasi 0-1 terhadap maks video."""
+    """Mean energy in window, normalized 0-1 against video maximum."""
     if not series:
         return 0.0
     mx = max(v for _, v in series) or 1e-6
@@ -702,7 +702,7 @@ def _count_in(series_t, start, end):
 
 
 def signal_scores(window, ctx):
-    """Enam sinyal (0-1) untuk satu window. ctx membawa semua data video."""
+    """Six signals (0-1) for one window. ctx carries all video data."""
     start, end = window
     dur = max(end - start, 1.0)
     words = words_in_window(ctx["words"], start, end)
@@ -712,12 +712,12 @@ def signal_scores(window, ctx):
     s_heat = _overlap_value(ctx["heatmap"], start, end)
     # 2. energi audio
     s_energy = _energy_norm(ctx["energy"], start, end)
-    # 3. tawa / teriakan / jeda-lalu-ledakan
+    # 3. laughter / shouts / pause-then-burst
     laugh = len([t for t in toks if t in LAUGH_MARKERS])
     shout = len([t for t in toks if t in SHOUT_MARKERS])
     bursts = _count_in(ctx["bursts"], start, end)
     s_burst = min(1.0, 0.4 * laugh + 0.4 * shout + 0.5 * bursts)
-    # 4. transkrip: kepadatan kata + intonasi (proxy) + kata emosi
+    # 4. transcript: word density + intonation (proxy) + emotion words
     wps = len(words) / dur
     wps_norm = min(1.0, wps / max(ctx["median_wps"], 1.0)) if ctx["median_wps"] else 0.0
     emo = len(_has_any(toks, EMOTION_WORDS))
@@ -728,11 +728,11 @@ def signal_scores(window, ctx):
     s_transcript = max(0.0, min(1.0,
                                 0.45 * wps_norm + 0.35 * emo_norm
                                 + 0.20 * intonation - 0.30 * filler_ratio))
-    # 5. scene change: jumlah cut di window vs cut terbanyak di window
-    #    sepanjang itu di video ini (normalisasi relatif, bukan absolut).
+    # 5. scene change: cut count in window vs most cuts in a window
+    #    of that length in this video (relative, not absolute, normalization).
     cuts = _count_in(ctx["cuts"], start, end)
     s_scene = min(1.0, cuts / max(ctx["max_cuts_window"], 1))
-    # 6. komentar bertimestamp (unik, bukan spam).
+    # 6. timestamped comments (unique, not spam).
     n_com = _count_in([c["time"] for c in ctx["comments"]], start, end)
     s_comments = min(1.0, n_com / max(ctx["max_comments_window"], 1))
     return {"heatmap": round(s_heat, 3), "audio_energy": round(s_energy, 3),
@@ -746,23 +746,24 @@ def signal_scores(window, ctx):
 
 
 def weighted_signal(signals, weights):
-    """Skor sinyal gabungan 0-1 (jumlah sinyal x bobot)."""
+    """Combined signal score 0-1 (sum of signal x weight)."""
     return round(sum(signals[k] * weights.get(k, 0.0)
                      for k in weights if k in signals), 3)
 
 # ---------------------------------------------------------------------------
-# Rubrik transkrip (6 dimensi -> 7 kriteria SKILL.md §4.6) + risiko
+# Transcript rubric (6 dimensions -> 7 SKILL.md §4.6 criteria) + risk
 # ---------------------------------------------------------------------------
 
 def score_transcript_window(words, start, end, signals, has_transcript=True):
-    """Nilai window pada 6 dimensi rubrik transkrip (masing-masing 0-10),
-    lalu petakan ke 7 kriteria rubrik momen (total 0-100).
+    """Score a window on 6 transcript-rubric dimensions (each 0-10),
+    then map to the 7 moment-rubric criteria (total 0-100).
 
-    Dimensi: hook, konflik/penasaran, payoff, kelengkapan konteks, emosi,
-    standalone-ness. Pemetaan ke kriteria 1-5 SKILL.md §4.6; kriteria 6
-    (visual) dari sinyal scene change; kriteria 7 (hak cipta) dari risiko.
-    Tanpa transkrip: dimensi teks = 5 (netral) + flag tanpa_transkrip —
-    skor itu BUKAN bukti, reviewer wajib verifikasi manual.
+    Dimensions: hook, konflik/curiosity, payoff, context completeness,
+    emosi, standalone-ness. Mapping to criteria 1-5 SKILL.md §4.6;
+    criterion 6 (visual) from scene-change signal; criterion 7
+    (copyright) from risk. Without transcript: text dimensions = 5
+    (neutral) + tanpa_transkrip flag — that score is NOT evidence,
+    reviewer must verify manually.
     """
     win_words = words_in_window(words, start, end)
     text = " ".join(w["word"] for w in win_words).strip()
@@ -773,31 +774,31 @@ def score_transcript_window(words, start, end, signals, has_transcript=True):
     if not has_transcript or not toks:
         dims = {"hook": 5.0, "konflik": 5.0, "payoff": 5.0, "konteks": 5.0,
                 "emosi": 5.0, "standalone": 5.0}
-        reasons = ["tanpa transkrip — dimensi teks netral (5), "
-                   "verifikasi manual sebelum produksi"]
+        reasons = ["no transcript — text dimensions neutral (5), "
+                   "verify manually before production"]
         return dims, reasons, True
-    # 1. Hook potensial (kalimat pertama + sinyal awal window).
+    # 1. Hook potential (first sentence + early-window signals).
     hook = sentence_hook_score(first_text)
     hook = max(hook, 6.0 * signals["heatmap"] + 4.0 * signals["audio_energy"])
     hook = min(10.0, hook)
-    # 2. Konflik / penasaran (seluruh window).
+    # 2. Conflict / curiosity (whole window).
     konflik = min(10.0, 2.0 * len(_has_any(toks, CONFLICT_WORDS))
                   + (2.0 if "?" in text else 0.0)
                   + min(3.0, 1.0 * len(_has_any(toks, HOOK_WORDS))))
-    # 3. Payoff (kalimat akhir + kata payoff di window).
+    # 3. Payoff (final sentence + payoff words in window).
     payoff = min(10.0, 3.0 * len(_has_any(_tokens(last_text), PAYOFF_WORDS))
                  + 1.5 * len(_has_any(toks, PAYOFF_WORDS))
                  + (2.0 if last_text.strip().endswith((".", "!")) else 0.0))
-    # 4. Kelengkapan konteks (kalimat lengkap, bukan fragmen).
+    # 4. Context completeness (complete sentences, not fragments).
     complete = sum(1 for _s, _e, t in sentences
                    if t.strip().endswith((".", "!", "?")))
     konteks = min(10.0, 6.0 * (complete / max(len(sentences), 1))
                   + min(4.0, len(sentences) * 1.0))
-    # 5. Emosi (kata emosi + tawa/teriakan + energi).
+    # 5. Emotion (emotion words + laughter/shouts + energy).
     emosi = min(10.0, 2.0 * len(_has_any(toks, EMOTION_WORDS))
                 + 4.0 * signals["laugh_shout_burst"]
                 + 3.0 * signals["audio_energy"])
-    # 6. Standalone-ness (bisa dipahami tanpa video penuh).
+    # 6. Standalone-ness (understandable without the full video).
     standalone = konteks
     first_toks = _tokens(first_text)
     if first_toks and first_toks[0] in NEEDS_CONTEXT_STARTERS:
@@ -812,28 +813,28 @@ def score_transcript_window(words, start, end, signals, has_transcript=True):
             "emosi": round(emosi, 1), "standalone": round(standalone, 1)}
     reasons = []
     if hook >= 7:
-        reasons.append(f"hook kuat di kalimat pertama: '{first_text[:60]}'")
+        reasons.append(f"strong hook in first sentence: '{first_text[:60]}'")
     if konflik >= 6:
-        reasons.append("ada konflik/rasa penasaran yang belum terjawab di awal")
+        reasons.append("unresolved conflict/curiosity at the start")
     if payoff >= 6:
-        reasons.append("payoff jelas di akhir window")
+        reasons.append("clear payoff at window end")
     if emosi >= 6:
-        reasons.append("emosi puncak terasa (kata seru / tawa / lonjakan audio)")
+        reasons.append("peak emotion felt (interjections / laughter / audio spike)")
     if standalone <= 4:
-        reasons.append("butuh konteks video penuh — kalimat awal menggantung")
+        reasons.append("needs full-video context — opening sentence hangs")
     return dims, reasons, False
 
 
 def detect_risks(text, signals):
-    """Penanda risiko -> (level_hak_cipta, flags, alasan_singkat).
+    """Risk markers -> (copyright_level, flags, short_reason).
 
-    level: 'rendah' | 'sedang' | 'tinggi' (konsisten dengan kriteria 7
-    rubrik: rendah=10, sedang=5, tinggi=0). Flag lain (bahasa kasar,
-    kebijakan, butuh konteks) TIDAK mengubah skor hak cipta — dicatat
-    untuk reviewer.
+    level: 'rendah' | 'sedang' | 'tinggi' (consistent with rubric
+    criterion 7: rendah=10, sedang=5, tinggi=0). Other flags (bahasa kasar,
+    policy, needs context) do NOT change the copyright score — recorded
+    for the reviewer.
     """
-    # Negasi ("tanpa musik", "tidak ada lagu", "no music") BUKAN penanda
-    # risiko — hapus frasa itu sebelum mencocokkan leksikon risiko.
+    # Negations ("tanpa musik", "tidak ada lagu", "no music") are NOT risk
+    # markers — strip those phrases before matching the risk lexicon.
     negated = re.sub(r"\b(tanpa|tidak ada|tanpa ada|no|without)\s+\w+",
                      "", text.lower())
     toks = _tokens(negated)
@@ -857,21 +858,21 @@ def detect_risks(text, signals):
     else:
         level = "rendah"
     if level == "rendah":
-        reason = "reaksi/dialog orisinal kreator, tanpa musik/film latar terdeteksi"
+        reason = "original creator reaction/dialogue, no background music/film detected"
     elif level == "sedang":
-        reason = "ada penanda musik/film latar singkat — cek manual sebelum produksi"
+        reason = "brief background music/film markers present — check manually before production"
     else:
-        reason = "musik/film dominan di window — risiko klaim Content ID tinggi"
+        reason = "music/film dominant in window — high Content ID claim risk"
     return level, flags, reason
 
 
 def criteria_from_dims(dims, signals, risk_level):
-    """6 dimensi + sinyal visual + risiko -> 7 kriteria (total 0-100)."""
-    c1 = int(round(dims["hook"] * 2))                    # hook kuat 0-20
-    c2 = int(round(dims["emosi"] * 2))                   # puncak emosi 0-20
-    c3 = int(round(dims["standalone"] * 1.5))            # berdiri sendiri 0-15
-    c4 = int(round(dims["payoff"] * 1.5))                # payoff jelas 0-15
-    # Bisa dikutip: kalimat terpendek yang kuat (<= 12 kata, skor hook >= 5).
+    """6 dimensions + visual signal + risk -> 7 criteria (total 0-100)."""
+    c1 = int(round(dims["hook"] * 2))                    # hook_kuat 0-20
+    c2 = int(round(dims["emosi"] * 2))                   # puncak_emosi 0-20
+    c3 = int(round(dims["standalone"] * 1.5))            # berdiri_sendiri 0-15
+    c4 = int(round(dims["payoff"] * 1.5))                # payoff_jelas 0-15
+    # bisa_dikutip: shortest strong sentence (<= 12 words, hook score >= 5).
     c5 = 10 if dims["konflik"] >= 6 else (7 if dims["hook"] >= 6 else 4)
     c6 = int(round(min(10.0, 3.0 + 7.0 * signals["scene_change"])))
     c7 = {"rendah": 10, "sedang": 5, "tinggi": 0}[risk_level]
@@ -882,18 +883,18 @@ def criteria_from_dims(dims, signals, risk_level):
 
 
 # ---------------------------------------------------------------------------
-# Kandidat -> moments.json
+# Candidates -> moments.json
 # ---------------------------------------------------------------------------
 
 def build_candidates(ctx, window_cfg, top_n=8):
-    """Benih kandidat dari tiap sinyal, lalu smart_cut + skor + ranking.
+    """Candidate seeds from each signal, then smart_cut + score + ranking.
 
-    Benih: puncak heatmap, puncak energi, kalimat beremosi tinggi.
-    Benih yang berdekatan (< 15 dtk) digabung (prioritas: heatmap >
-    energi > transkrip). Overlap > 5 dtk antar kandidat akhir dibuang
-    (skor tertinggi menang) — sesuai aturan skema moments.json.
+    Seeds: heatmap peaks, energy peaks, high-emotion sentences.
+    Nearby seeds (< 15 dtk) merged (priority: heatmap > energy >
+    transcript). Overlap > 5 dtk between final candidates dropped
+    (highest score wins) — per moments.json schema rules.
     """
-    seeds = []  # (prioritas, t, sumber)
+    seeds = []  # (priority, t, source)
     for s in sorted(ctx["heatmap"], key=lambda x: -x["value"])[:10]:
         seeds.append((0, (s["start"] + s["end"]) / 2, "heatmap"))
     for t, _z in ctx["energy_peaks"]:
@@ -908,8 +909,8 @@ def build_candidates(ctx, window_cfg, top_n=8):
     for t in ctx["bursts"]:
         seeds.append((2, t, "laugh_shout_burst"))
     seeds.sort(key=lambda x: (x[1], x[0]))
-    # Jarak gabung benih mengikuti target window: video pendek (target
-    # kecil) butuh benih lebih rapat supaya tetap ada 5+ kandidat.
+    # Seed merge distance follows target window: short videos (small
+    # target) need denser seeds to still yield 5+ candidates.
     merge_gap = max(8.0, window_cfg["target_seconds"] * 0.4)
     merged = []
     for prio, t, src in sorted(seeds, key=lambda x: x[0]):
@@ -933,25 +934,25 @@ def build_candidates(ctx, window_cfg, top_n=8):
         criteria, total = criteria_from_dims(dims, sig, risk_level)
         hook_text = first_sent or (sentences[0][2] if sentences else "")
         if not hook_text:
-            # Tanpa transkrip tidak ada kalimat yang bisa dikutip — tulis
-            # itu apa adanya (bukan mengarang kutipan); hook diisi setelah
-            # transkripsi. Alasan tetap menyebut nilai heatmap window ini.
-            hook_text = ("Transkrip belum tersedia — tentukan hook dari "
-                         "kalimat pertama setelah transkripsi")
+            # Without transcript there is no sentence to quote — say so
+            # as-is (do not invent a quote); hook filled after
+            # transcription. Reason still cites this window's heatmap value.
+            hook_text = ("Transcript not available yet — determine hook from "
+                         "the first sentence after transcription")
         alasan = "; ".join(reasons) if reasons else (
-            "sinyal gabungan menandai momen ini "
-            f"(heatmap {sig['heatmap']}, energi {sig['audio_energy']})")
+            "combined signals mark this moment "
+            f"(heatmap {sig['heatmap']}, energy {sig['audio_energy']})")
         if risk_level != "rendah":
-            alasan += f"; RISIKO {risk_level}: {risk_reason}"
+            alasan += f"; RISK {risk_level}: {risk_reason}"
         if no_tr:
-            alasan += "; skor teks netral karena tanpa transkrip"
+            alasan += "; neutral text score due to no transcript"
         moment = {
             "start": start, "end": end, "score": int(total),
             "alasan": alasan,
             "hook": hook_text[:140],
             "layout": ctx["layout"],
             "risiko_hak_cipta": f"{risk_level} - {risk_reason}",
-            # --- field opsional (tidak merusak skema v2) ---
+            # --- optional fields (do not break schema v2) ---
             "signals": {k: v for k, v in sig.items() if not k.startswith("_")},
             "signal_score": weighted_signal(sig, ctx["weights"]),
             "sumber_sinyal": sorted({src}
@@ -963,11 +964,11 @@ def build_candidates(ctx, window_cfg, top_n=8):
             "risiko": {"level": risk_level, "flags": risk_flags},
         }
         moments.append(moment)
-    # Urut skor tertinggi dulu; bila skor sama, sinyal gabungan yang
-    # lebih kuat dulu (tanpa transkrip semua skor rubrik netral-identik,
-    # jadi tanpa tie-break ini puncak heatmap 1,0 bisa jatuh terakhir).
+    # Sort highest score first; on ties, stronger combined signal
+    # first (without transcript all rubric scores are neutral-identical,
+    # so without this tie-break a 1,0 heatmap peak could land last).
     moments.sort(key=lambda m: (-m["score"], -m["signal_score"]))
-    # Buang overlap > 5 dtk (skor tertinggi menang).
+    # Drop overlap > 5 dtk (highest score wins).
     kept = []
     for m in moments:
         if any(not (m["end"] <= k["start"] + 5 or m["start"] >= k["end"] - 5)
@@ -978,35 +979,35 @@ def build_candidates(ctx, window_cfg, top_n=8):
 
 
 def validate_moments(data):
-    """Validasi isi moments.json (aturan moments-schema.md §2.3).
+    """Validate moments.json contents (moments-schema.md §2.3 rules).
 
-    Kembalikan list error (kosong = valid). Dipakai CLI + test.
+    Return error list (empty = valid). Used by CLI + tests.
     """
     errs = []
     moments = data.get("moments", [])
     if not (1 <= len(moments) <= 10):
-        errs.append(f"moments: {len(moments)} item (harus 5-10 untuk serah "
-                    f"terima; <5 hanya bila video terlalu pendek)")
+        errs.append(f"moments: {len(moments)} items (must be 5-10 for "
+                    f"handoff; <5 only if video too short)")
     scores = [m.get("score", -1) for m in moments]
     if scores != sorted(scores, reverse=True):
-        errs.append("moments tidak terurut skor menurun")
+        errs.append("moments not sorted by descending score")
     for i, m in enumerate(moments):
         if not (m["start"] < m["end"]):
-            errs.append(f"momen {i}: start >= end")
+            errs.append(f"moment {i}: start >= end")
         if not (0 <= m.get("score", -1) <= 100):
-            errs.append(f"momen {i}: score di luar 0-100")
+            errs.append(f"moment {i}: score outside 0-100")
         if m.get("layout") not in LAYOUTS:
-            errs.append(f"momen {i}: layout tidak dikenal: {m.get('layout')}")
+            errs.append(f"moment {i}: unknown layout: {m.get('layout')}")
         if not str(m.get("risiko_hak_cipta", "")).split(" ")[0] in (
                 "rendah", "sedang", "tinggi"):
-            errs.append(f"momen {i}: risiko_hak_cipta tidak diawali "
+            errs.append(f"moment {i}: risiko_hak_cipta does not start with "
                         f"rendah/sedang/tinggi")
         if not m.get("alasan") or not m.get("hook"):
-            errs.append(f"momen {i}: alasan/hook kosong")
+            errs.append(f"moment {i}: alasan/hook empty")
         for j in range(i):
             ov = min(m["end"], moments[j]["end"]) - max(m["start"], moments[j]["start"])
             if ov > 5:
-                errs.append(f"momen {i} overlap {ov:.1f} dtk dengan momen {j}")
+                errs.append(f"moment {i} overlaps {ov:.1f} dtk with moment {j}")
     return errs
 
 
@@ -1016,38 +1017,38 @@ def validate_moments(data):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(
-        description="find_moments.py v%s — riset momen multi-sinyal "
+        description="find_moments.py v%s — multi-signal moment research "
                     "-> moments.json" % VERSION)
-    ap.add_argument("--url", help="URL video YouTube (heatmap + metadata)")
-    ap.add_argument("--video-id", help="ID video (bila tanpa --url)")
-    ap.add_argument("--title", default="", help="Judul video (bila tanpa --url)")
-    ap.add_argument("--input", help="File video/audio lokal (tanpa jaringan)")
-    ap.add_argument("--audio", help="File audio untuk sinyal energi "
+    ap.add_argument("--url", help="YouTube video URL (heatmap + metadata)")
+    ap.add_argument("--video-id", help="video ID (if no --url)")
+    ap.add_argument("--title", default="", help="video title (if no --url)")
+    ap.add_argument("--input", help="local video/audio file (no network)")
+    ap.add_argument("--audio", help="audio file for energy signal "
                     "(default: --input)")
     ap.add_argument("--transcript",
-                    help="Transkrip: words.json (transcribe_words.py) atau .srt")
+                    help="transcript: words.json (transcribe_words.py) or .srt")
     ap.add_argument("--transcribe", action="store_true",
-                    help="Transkripsi otomatis via faster-whisper (jalur numpy)")
+                    help="automatic transcription via faster-whisper (numpy path)")
     ap.add_argument("--model", default="tiny",
-                    help="Model Whisper untuk --transcribe (tiny=cari momen, "
-                    "small=timing final)")
+                    help="Whisper model for --transcribe (tiny=find moments, "
+                    "small=final timing)")
     ap.add_argument("--language", default=None,
-                    help="Kode bahasa transkrip (id/en/...) — kosong=otomatis")
-    ap.add_argument("--comments", help="JSON komentar bertimestamp")
-    ap.add_argument("--config", help="config.yaml (bagian find_moments)")
+                    help="transcript language code (id/en/...) — empty=automatic")
+    ap.add_argument("--comments", help="timestamped-comments JSON")
+    ap.add_argument("--config", help="config.yaml (find_moments section)")
     ap.add_argument("--layout", choices=list(LAYOUTS),
-                    help="Layout yang disarankan per momen")
+                    help="suggested layout per moment")
     ap.add_argument("--content-type", choices=list(LAYOUT_BY_CONTENT),
-                    help="Jenis konten -> layout default")
+                    help="content type -> default layout")
     ap.add_argument("--top-n", type=int, default=8,
-                    help="Jumlah kandidat (5-10, default 8)")
+                    help="candidate count (5-10, default 8)")
     ap.add_argument("--no-scenes", action="store_true",
-                    help="Lewati deteksi scene change")
-    ap.add_argument("--out", required=True, help="File moments.json output")
+                    help="skip scene-change detection")
+    ap.add_argument("--out", required=True, help="output moments.json file")
     args = ap.parse_args(argv)
 
     if not args.url and not args.input and not args.video_id:
-        ap.error("butuh salah satu: --url, --input, atau --video-id")
+        ap.error("need one of: --url, --input, or --video-id")
     cfg = load_config(args.config)
     weights = cfg["weights"]
     window_cfg = cfg["window"]
@@ -1059,27 +1060,27 @@ def main(argv=None):
         try:
             meta, heatmap = fetch_heatmap(yt_dlp, args.url)
         except Exception as e:
-            print(f"peringatan: heatmap gagal ({e}) — lanjut sinyal lain",
+            print(f"warning: heatmap failed ({e}) — continuing with other signals",
                   file=sys.stderr)
             meta, heatmap = {}, []
         video_id = meta.get("video_id") or video_id
         title = meta.get("title") or title
         duration = meta.get("duration")
-        print(f"heatmap: {len(heatmap)} segmen", file=sys.stderr)
+        print(f"heatmap: {len(heatmap)} segments", file=sys.stderr)
     if args.input and duration is None:
         duration = ffprobe_duration(args.input)
     if args.input and not video_id:
         video_id = os.path.splitext(os.path.basename(args.input))[0][:11] or "lokal"
 
-    # Sinyal audio.
+    # Audio signal.
     audio_src = args.audio or args.input
     energy = audio_energy_series(audio_src) if audio_src else []
-    # Jarak antar puncak energi mengikuti durasi (video pendek: rapat).
+    # Energy-peak spacing follows duration (short video: denser).
     peak_gap = 10.0 if not duration else max(5.0, min(10.0, duration / 12.0))
     peaks = energy_peaks(energy, min_gap=peak_gap)
     bursts = pause_then_burst(energy)
-    print(f"audio: {len(energy)} jendela energi, {len(peaks)} puncak, "
-          f"{len(bursts)} jeda-ledakan", file=sys.stderr)
+    print(f"audio: {len(energy)} energy windows, {len(peaks)} peaks, "
+          f"{len(bursts)} pause-bursts", file=sys.stderr)
 
     # Scene change.
     cuts = []
@@ -1089,21 +1090,21 @@ def main(argv=None):
         cuts = detect_scene_cuts(args.input)
         print(f"scene: {len(cuts)} cut", file=sys.stderr)
 
-    # Transkrip.
+    # Transcript.
     words, segs = [], []
     if args.transcript:
         words, segs = load_transcript(args.transcript)
     elif args.transcribe and audio_src:
         words, segs = transcribe_with_whisper(audio_src, args.model,
                                               args.language)
-    print(f"transkrip: {len(words)} kata, {len(segs)} segmen", file=sys.stderr)
+    print(f"transcript: {len(words)} words, {len(segs)} segments", file=sys.stderr)
 
-    # Komentar.
+    # Comments.
     comments = load_comments(args.comments) if args.comments else []
     if args.comments:
-        print(f"komentar: {len(comments)} unik bertimestamp", file=sys.stderr)
+        print(f"comments: {len(comments)} unique timestamped", file=sys.stderr)
 
-    # Normalisasi relatif untuk scene & komentar (maks per window).
+    # Relative normalization for scenes & comments (max per window).
     if duration:
         step = 5.0
         max_cuts = max(
@@ -1115,26 +1116,26 @@ def main(argv=None):
              for t in _frange(0, duration, step)), default=0)
     else:
         max_cuts, max_com = max(1, len(cuts)), max(1, len(comments))
-    # Kepadatan kata median (kata/detik) seluruh video.
+    # Median word density (words/second) for the whole video.
     if words and duration:
         median_wps = len(words) / duration
     else:
-        median_wps = 2.5  # perkiraan percakapan biasa — hanya untuk normalisasi
+        median_wps = 2.5  # typical-conversation estimate — normalization only
     layout = (args.layout or cfg["layout_default"])
     if args.content_type:
         layout = LAYOUT_BY_CONTENT[args.content_type]
     elif cfg["content_type"]:
         layout = LAYOUT_BY_CONTENT[cfg["content_type"]]
 
-    # Target window adaptif: video pendek (< 3x target) tidak bisa
-    # menampung window 45 dtk tanpa overlap besar — kecilkan target
-    # sampai durasi/3 (tetap >= minimum campaign).
+    # Adaptive target window: short videos (< 3x target) cannot fit
+    # 45 dtk windows without large overlap — shrink target to
+    # duration/3 (still >= campaign minimum).
     if duration and duration < 3 * window_cfg["target_seconds"]:
         window_cfg = dict(window_cfg)
         window_cfg["target_seconds"] = max(window_cfg["min_seconds"],
                                            duration / 3.0)
-        print(f"target window adaptif: {window_cfg['target_seconds']:.1f} dtk "
-              f"(durasi video {duration:.0f} dtk)", file=sys.stderr)
+        print(f"adaptive target window: {window_cfg['target_seconds']:.1f} dtk "
+              f"(video duration {duration:.0f} dtk)", file=sys.stderr)
 
     ctx = {"words": words, "heatmap": heatmap, "energy": energy,
            "energy_peaks": peaks, "bursts": bursts, "cuts": cuts,
@@ -1158,16 +1159,16 @@ def main(argv=None):
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
     for m in moments:
-        print(f"{m['start']:7.1f}-{m['end']:7.1f}  skor {m['score']:3d}  "
-              f"sinyal {m['signal_score']:.2f}  {m['hook'][:60]}")
-    print(f"OK: {args.out} — {len(moments)} kandidat")
+        print(f"{m['start']:7.1f}-{m['end']:7.1f}  score {m['score']:3d}  "
+              f"signal {m['signal_score']:.2f}  {m['hook'][:60]}")
+    print(f"OK: {args.out} — {len(moments)} candidates")
     if errs:
-        print("peringatan validasi:", file=sys.stderr)
+        print("validation warnings:", file=sys.stderr)
         for e in errs:
             print(f"  - {e}", file=sys.stderr)
-    # Gagal hanya bila NOL kandidat. <5 kandidat pada sumber pendek
-    # (mis. klip 47 dtk) itu sah — aturan 5-10 berlaku untuk serah terima
-    # dari video panjang; sumber pendek dicatat di peringatan di atas.
+    # Fail only on ZERO candidates. <5 candidates from a short source
+    # (e.g. 47 dtk clip) is valid — the 5-10 rule applies to handoff
+    # from long videos; short sources are noted in warnings above.
     return 1 if len(moments) == 0 else 0
 
 

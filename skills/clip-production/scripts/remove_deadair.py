@@ -1,36 +1,36 @@
 #!/usr/bin/env python3
-"""remove_deadair.py — potong jeda diam + filler, jaga A/V sync.
+"""remove_deadair.py — cut silent pauses + fillers, keep A/V sync.
 
-Masalah (UPGRADE-PLAN G3, TERTUTUP-SEBAGIAN): deteksi dead air hanya
-`silencedetect` (deteksi saja, [teruji]); tidak ada eksekusi potong.
-Skrip ini:
+Problem (UPGRADE-PLAN G3, PARTIALLY-CLOSED): dead-air detection was
+`silencedetect` only (detection, [teruji]); no cutting execution.
+This script:
 
-  1. Deteksi diam via ffmpeg `silencedetect` (noise=-40dB, d=0.5 —
-     resep [teruji]: jeda 2,0-4,0 dtk terdeteksi tepat).
-  2. Deteksi filler dari words.json: "eee", "anu", "um", "eh", "hmm"
-     (kata pengisi Indonesia/Inggris — rentang kata +/- margin).
-  3. Pertahankan jeda DRAMATIS: jeda yang masuk --keep START:END
-     atau field "keep_ranges"/"dramatic_pauses" di moments.json
-     TIDAK dipotong (flag dari skor momen).
-  4. Potong dengan rantai `xfade` (video) + `acrossfade` (audio)
-     durasi 20 ms di tiap sambungan — resep [teruji] transitions.md
-     §1. Keduanya memendekkan total dengan jumlah SAMA, jadi A/V
-     sync terjaga (syarat lulus: selisih durasi video vs audio
-     <=1 frame = 0,033 dtk @30fps). Jangan potong audio tanpa video
-     (bug lama speed ramp — lihat perangkap (m)).
+  1. Detects silence via ffmpeg `silencedetect` (noise=-40dB, d=0.5 —
+     [teruji] recipe: a 2.0-4.0 s pause detected exactly).
+  2. Detects fillers from words.json: "eee", "anu", "um", "eh", "hmm"
+     (Indonesian/English filler words — word range +/- margin).
+  3. Keeps DRAMATIC pauses: pauses in --keep START:END
+     or the "keep_ranges"/"dramatic_pauses" fields in moments.json
+     are NOT cut (flagged from the moment score).
+  4. Cuts with an `xfade` (video) + `acrossfade` (audio) chain,
+     20 ms at each join — [teruji] recipe transitions.md
+     §1. Both shorten the total by the SAME amount, so A/V
+     sync holds (pass condition: video vs audio duration difference
+     <=1 frame = 0.033 s @30fps). Do not cut audio without video
+     (old speed-ramp bug — see trap (m)).
 
-Status: [teruji] 4 Des 2026 — video sintetis 10 dtk (diam 3-5 dtk):
-  output 7,95 dtk (harapan 7,95 = 10 - 2,0 cut - 0,053 xfade+margin),
-  selisih durasi video vs audio 0,000 dtk; jeda dramatis di --keep
-  dipertahankan. Klip nyata B1 Speed 60fps 12 dtk: 2 potongan
-  (0,918-2,184 + 4,377-4,981 dtk), 12,00 -> 10,07 dtk (harapan
-  10,06), A/V selisih 0,011 dtk (<=1 frame).
-  BUG YANG DIPERBAIKI 4 Des 2026: rantai xfade TANPA margin 1 frame
-  membuang segmen pertama bila akhir transisi melewati durasi
-  frame-rounded-nya (B1: video 7,03 vs audio 10,09 dtk) — kini
-  offset = total - durasi - 1/fps (lihat build_filter).
+Status: [teruji] 4 Dec 2026 — synthetic 10 s video (silence 3-5 s):
+  output 7.95 s (expected 7.95 = 10 - 2.0 cut - 0.053 xfade+margin),
+  video vs audio duration difference 0.000 s; dramatic pause in --keep
+  kept. Real B1 Speed 60fps 12 s clip: 2 cuts
+  (0.918-2.184 + 4.377-4.981 s), 12.00 -> 10.07 s (expected
+  10.06), A/V difference 0.011 s (<=1 frame).
+  BUG FIXED 4 Dec 2026: an xfade chain WITHOUT a 1-frame margin
+  dropped the first segment if the transition end passed its
+  frame-rounded duration (B1: video 7.03 vs audio 10.09 s) — now
+  offset = total - duration - 1/fps (see build_filter).
 
-Pakai:
+Usage:
   python3 remove_deadair.py --input clip.mp4 --out clip_tight.mp4 \\
       --report-out report.json [--words words.json] \\
       [--moments moments.json --moment-index 0] [--keep 12.0:14.5]
@@ -43,7 +43,7 @@ import sys
 
 FILLERS = {"eee", "anu", "um", "eh", "hmm", "uh", "ehh", "umm", "ano",
            "emm", "ah", "oh"}
-XFADE_D = 0.02  # 20 ms — di atas syarat crossfade >=10 ms
+XFADE_D = 0.02  # 20 ms — above the crossfade >=10 ms requirement
 FRAME_TOL = 1 / 30.0  # 1 frame @30fps
 
 
@@ -61,7 +61,7 @@ def ffprobe_streams(path):
 
 
 def detect_silences(path, noise="-40dB", min_d=0.5):
-    """[(start, end)] jeda diam dari ffmpeg silencedetect."""
+    """[(start, end)] silent pauses from ffmpeg silencedetect."""
     proc = subprocess.run(
         ["ffmpeg", "-v", "info", "-i", path, "-af",
          f"silencedetect=noise={noise}:d={min_d}", "-f", "null", "-"],
@@ -75,7 +75,7 @@ def detect_silences(path, noise="-40dB", min_d=0.5):
         if m and start is not None:
             silences.append((start, float(m.group(1))))
             start = None
-    # Diam sampai akhir file (tanpa silence_end): tutup di durasi.
+    # Silence to end of file (no silence_end): close at the duration.
     if start is not None:
         dur = ffprobe_streams(path)["format"]
         silences.append((start, dur))
@@ -84,7 +84,7 @@ def detect_silences(path, noise="-40dB", min_d=0.5):
 
 
 def filler_ranges(words):
-    """Rentang filler dari words.json (kata +/- margin)."""
+    """Filler ranges from words.json (word +/- margin)."""
     ranges = []
     for w in words:
         txt = w["word"].strip().lower().strip(".,!?…")
@@ -110,16 +110,16 @@ def _kept_from_cuts(duration, cuts):
 
 
 def plan_cuts(duration, silences, fillers, keep_ranges, min_keep=0.15):
-    """Rencana potong -> (cuts, kept).
+    """Cut plan -> (cuts, kept).
 
-    cuts = gabungan diam + filler, minus yang bersentuhan keep_ranges
-    (jeda dramatis). Potongan yang menyisakan segmen kept < min_keep
-    dibatalkan satu per satu (segmen mikro merusak rantai xfade).
+    cuts = silence + fillers combined, minus those touching keep_ranges
+    (dramatic pauses). Cuts leaving a kept segment < min_keep are
+    cancelled one by one (micro segments break the xfade chain).
     """
     cuts = []
     for s, e in silences + fillers:
         if any(overlaps((s, e), k) for k in keep_ranges):
-            continue  # jeda dramatis / filler yang dijaga
+            continue  # dramatic pause / protected filler
         cuts.append((round(s, 3), round(e, 3)))
     cuts.sort()
     merged = []
@@ -129,15 +129,15 @@ def plan_cuts(duration, silences, fillers, keep_ranges, min_keep=0.15):
         else:
             merged.append((s, e))
     cuts = merged
-    # Batalkan cut yang menyisakan kept mikro: hapus cut di sebelah
-    # segmen kept terkecil, ulangi sampai semua kept >= min_keep.
+    # Cancel cuts leaving micro kept segments: remove the cut beside
+    # the smallest kept segment, repeat until all kept >= min_keep.
     while cuts:
         kept = _kept_from_cuts(duration, cuts)
         tiny = [k for k in kept if k[1] - k[0] < min_keep]
         if not tiny:
             break
         s, e = tiny[0]
-        # Cut sebelum segmen mungil berakhir di s; cut sesudah mulai di e.
+        # The cut before the tiny segment ends at s; the next starts at e.
         before = [c for c in cuts if abs(c[1] - s) < 0.01]
         after = [c for c in cuts if abs(c[0] - e) < 0.01]
         drop = before[0] if before else (after[0] if after else cuts[0])
@@ -146,17 +146,17 @@ def plan_cuts(duration, silences, fillers, keep_ranges, min_keep=0.15):
 
 
 def build_filter(segments, fps=30.0):
-    """Filter_complex: trim tiap segmen + rantai xfade/acrossfade.
+    """Filter_complex: trim each segment + xfade/acrossfade chain.
 
-    Crossfade video 20 ms (XFADE_D) + margin keamanan 1 frame:
-    `offset` = total_sebelumnya - 20 ms - 1/fps, dan acrossfade audio
-    d = 20 ms + 1/fps — keduanya memendekkan total dengan jumlah SAMA
-    (20 ms + 1 frame per sambungan), jadi A/V sync terjaga.
-    Margin 1 frame WAJIB: durasi nominal segmen (mis. 0,918 dtk)
-    dibulatkan ke grid frame oleh trim (55 frame @60fps = 0,9167 dtk);
-    bila akhir transisi (offset + durasi) melewati durasi AKTUAL
-    input pertama walau <1 frame, xfade MEMBUANG input pertama —
-    teruji di B1 60fps: video 7,03 dtk vs audio 10,09 dtk.
+    20 ms video crossfade (XFADE_D) + 1-frame safety margin:
+    `offset` = previous_total - 20 ms - 1/fps, and audio acrossfade
+    d = 20 ms + 1/fps — both shorten the total by the SAME amount
+    (20 ms + 1 frame per join), so A/V sync holds.
+    1-frame margin REQUIRED: a segment's nominal duration (e.g. 0.918 s)
+    is rounded to the frame grid by trim (55 frames @60fps = 0.9167 s);
+    if the transition end (offset + duration) passes the ACTUAL
+    first-input duration even by <1 frame, xfade DROPS the first input —
+    tested on B1 60fps: video 7.03 s vs audio 10.09 s.
     """
     n = len(segments)
     margin = 1.0 / fps
@@ -179,9 +179,9 @@ def build_filter(segments, fps=30.0):
                 f"[0:a]atrim=start={s}:end={e},asetpts=PTS-STARTPTS[ta0]")
     if n == 1:
         return ";".join(parts), "[t0]", "[ta0]", 0.0
-    # Rantai xfade/acrossfade: total setelah k sambungan =
-    # sum(dur segmen 0..k) - k*(fade+margin); offset sambungan ke-(k+1) =
-    # total_sebelumnya - fade - margin.
+    # xfade/acrossfade chain: total after k joins =
+    # sum(segment durations 0..k) - k*(fade+margin); join (k+1) offset =
+    # previous_total - fade - margin.
     total = segments[0][1] - segments[0][0]
     v_prev, a_prev = "[t0]", "[ta0]"
     for k in range(1, n):
@@ -214,7 +214,7 @@ def main() -> int:
                     help="moments.json (keep_ranges / dramatic_pauses)")
     ap.add_argument("--moment-index", type=int, default=0)
     ap.add_argument("--keep", action="append", default=[],
-                    help="Rentang jeda dramatis START:END (boleh diulang)")
+                    help="Dramatic-pause range START:END (repeatable)")
     ap.add_argument("--noise", default="-40dB")
     ap.add_argument("--min-silence", type=float, default=0.5)
     ap.add_argument("--report-out", default=None)
@@ -267,10 +267,10 @@ def main() -> int:
     if args.report_out:
         with open(args.report_out, "w", encoding="utf-8") as f:
             json.dump(report, f, ensure_ascii=False, indent=2)
-    print(f"OK: {args.out} — {len(cuts)} potongan, durasi "
-          f"{duration:.2f} -> {out_info['format']:.2f} dtk "
-          f"(harapan {expected:.2f}); A/V selisih {av_diff:.3f} dtk "
-          f"({'OK <=1 frame' if report['av_sync_ok'] else 'GAGAL >1 frame'})",
+    print(f"OK: {args.out} — {len(cuts)} cuts, duration "
+          f"{duration:.2f} -> {out_info['format']:.2f} s "
+          f"(expected {expected:.2f}); A/V difference {av_diff:.3f} s "
+          f"({'OK <=1 frame' if report['av_sync_ok'] else 'FAILED >1 frame'})",
           file=sys.stderr)
     return 0 if report["av_sync_ok"] else 1
 

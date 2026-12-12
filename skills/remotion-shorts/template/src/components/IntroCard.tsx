@@ -2,7 +2,7 @@ import React from "react";
 import {spring, useCurrentFrame, useVideoConfig} from "remotion";
 import type {Fact} from "../data/script";
 
-// Kartu intro per fakta — tampil 0,7 detik (21 frame @30fps).
+// Per-fact intro card — shown 0.7 seconds (21 frames @30fps).
 export const IntroCard: React.FC<{fact: Fact}> = ({fact}) => {
 	const frame = useCurrentFrame();
 	const {fps} = useVideoConfig();

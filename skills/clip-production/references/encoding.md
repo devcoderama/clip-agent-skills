@@ -1,77 +1,77 @@
-# Encoding Profesional — Preset Render Klip
+# Professional Encoding — Clip Render Presets
 
-> Satu sumber kebenaran angka encoding klip v3. Angka bitrate/resolusi
-> dari halaman resmi YouTube (dibaca Fase 1, 4 Des 2026); target
-> loudness adalah target kerja praktik umum, BUKAN spek resmi
-> TikTok/IG (lihat bawah).
+> Single source of truth for clip v3 encoding numbers. Bitrate/resolution
+> figures from YouTube's official page (read in Phase 1, 4 Dec 2026); the loudness
+> target is a common-practice working target, NOT an official
+> TikTok/IG spec (see below).
 >
-> Label fakta: `[teruji]` = dijalankan/diukur sendiri;
-> `[dari-repo]` = klaim lama, belum diuji ulang;
-> `[perlu-verifikasi]` = belum bisa dipastikan.
+> Fact labels: `[tested]` = run/measured firsthand;
+> `[from-repo]` = old claim, not retested;
+> `[needs-verification]` = not yet confirmable.
 
-## 1. Target resmi YouTube (upload) `[teruji]`
+## 1. Official YouTube targets (upload) `[tested]`
 
-Sumber: https://support.google.com/youtube/answer/1722171?hl=en —
+Source: https://support.google.com/youtube/answer/1722171?hl=en —
 `last_verified: 2026-12-04` (RESEARCH-2026-12 §1.7 #4).
 
-| Parameter | Nilai |
+| Parameter | Value |
 |---|---|
-| Container | MP4, `-movflags +faststart` (moov di depan — streaming langsung mulai) |
+| Container | MP4, `-movflags +faststart` (moov up front — streaming starts immediately) |
 | Video codec | H.264 High Profile, `yuv420p` |
-| Resolusi | 1080x1920 (9:16, Shorts maks 1080p) |
-| Bitrate video 1080p SDR | **8 Mbps @24–30 fps / 12 Mbps @48–60 fps** |
+| Resolution | 1080x1920 (9:16, Shorts max 1080p) |
+| Video bitrate 1080p SDR | **8 Mbps @24–30 fps / 12 Mbps @48–60 fps** |
 | Audio codec | AAC-LC, 48 kHz, stereo |
-| Bitrate audio | **384 kbps** |
-| Colorspace | bt709 konsisten (`-colorspace bt709` + `-x264-params colorprim=bt709:transfer=bt709:colormatrix=bt709`) |
-| Loudness | -14 LUFS integrated, true peak ≤ -1 dBTP (target kerja — lihat §2) |
+| Audio bitrate | **384 kbps** |
+| Colorspace | consistent bt709 (`-colorspace bt709` + `-x264-params colorprim=bt709:transfer=bt709:colormatrix=bt709`) |
+| Loudness | -14 LUFS integrated, true peak ≤ -1 dBTP (working target — see §2) |
 
-**Perangkap colorspace [teruji]:** flag CLI `-color_primaries` /
-`-color_trc` DIABAIKAN ffmpeg 8.1.2 (stream tetap `unknown` meski flag
-diberi — teruji di testsrc polos). Yang bekerja untuk libx264 adalah
+**Colorspace pitfall [tested]:** the CLI flags `-color_primaries` /
+`-color_trc` are IGNORED by ffmpeg 8.1.2 (the stream stays `unknown` even when the flags
+are given — tested on plain testsrc). What works for libx264 is
 `-x264-params colorprim=bt709:transfer=bt709:colormatrix=bt709`
-(teruji: `ffprobe` ketiganya `bt709`). `render_clip.sh` memakai
-jalur itu bila encoder = libx264.
+(tested: `ffprobe` shows all three as `bt709`). `render_clip.sh` uses
+that path when the encoder = libx264.
 
-TikTok/IG organik: TIDAK ada angka bitrate resmi yang dipublikasikan
-`[perlu-verifikasi]` — preset di atas dipakai untuk semua platform
-karena aman di YouTube (paling ketat terdokumentasi) dan diterima
+Organic TikTok/IG: NO official bitrate figures are published
+`[needs-verification]` — the preset above is used for all platforms
+because it is safe on YouTube (the strictest documented) and accepted by
 TikTok/Reels.
 
-## 2. Loudness — target kerja, bukan spek resmi `[teruji]`
+## 2. Loudness — working target, not an official spec `[tested]`
 
--14 LUFS adalah "preferred loudness level" YouTube; YouTube
-menurunkan video yang lebih keras, tidak menaikkan yang pelan.
-TikTok/IG: TIDAK ada spek publik — semua sumber menyebutnya
-"common practice". Jadi: **-14 LUFS / TP ≤ -1 dBTP tetap target
-kerja repo (praktik umum), BUKAN spek resmi TikTok/IG.** Jangan
-tulis "resmi" di skill. (RESEARCH-2026-12 §1.7 #10.)
+-14 LUFS is YouTube's "preferred loudness level"; YouTube
+turns down louder videos, it does not raise quiet ones.
+TikTok/IG: NO public spec — all sources call it
+"common practice". So: **-14 LUFS / TP ≤ -1 dBTP stays the repo
+working target (common practice), NOT an official TikTok/IG spec.** Do not
+write "official" in skills. (RESEARCH-2026-12 §1.7 #10.)
 
-Jalankan `scripts/loudnorm.sh` (dua-pass EBU R128). Catatan teruji
-`[teruji]` (Teh Pucuk clip 6 §7 + clip 7 §7, 8 Des 2026 — dibuktikan via
-FLAC pre-encode): codec **AAC 192k menaikkan true peak ~+1,5 dB** setelah
-loudnorm (bukan ~0,3 dB seperti perkiraan lama). Karena itu **JANGAN paksa
-loudness lewat cap TP yang makin rendah** — cap rendah merusak loudness
-dan memperparah ringing AAC. Untuk mix yang peaky, **jinakkan transien
-sumbernya dulu** (turunkan volume segmen yang transient-nya tajam) baru
-loudnorm. Selalu pakai `alimiter=limit=-1.5dB:level=false` + `aresample=48000`
-sesudah loudnorm (lihat contoh perintah di `../konten-com/SKILL.md` §4
-Langkah 3).
+Run `scripts/loudnorm.sh` (two-pass EBU R128). Tested note
+`[tested]` (Teh Pucuk clip 6 §7 + clip 7 §7, 8 Dec 2026 — proven via
+pre-encode FLAC): the **AAC 192k codec raises true peak by ~+1,5 dB** after
+loudnorm (not ~0,3 dB as previously estimated). Therefore **do NOT force
+loudness through an ever-lower TP cap** — a low cap wrecks loudness
+and worsens AAC ringing. For peaky mixes, **tame the source
+transients first** (lower the volume of sharp-transient segments), then
+loudnorm. Always use `alimiter=limit=-1.5dB:level=false` + `aresample=48000`
+after loudnorm (see the example command in `../konten-com/SKILL.md` §4
+Step 3).
 
-## 3. Preset `render_clip.sh`
+## 3. `render_clip.sh` presets
 
 `render_clip.sh --encoding {crf|bitrate} [--hwaccel {auto|none}]`
-`[teruji]`:
+`[tested]`:
 
-| `--encoding` | Video | Audio | Pakai saat |
+| `--encoding` | Video | Audio | Use when |
 |---|---|---|---|
-| `crf` (default) | CRF 18, preset `fast` (optimasi v3), `-profile:v high` | AAC 384k, 48 kHz | Default — kualitas visual per frame lebih stabil; ukuran file mengikuti kompleksitas |
-| `bitrate` | `-b:v 8M` (fps ≤30) / `12M` (fps >30), `-maxrate` = bitrate, `-bufsize` = 2× bitrate | AAC 384k, 48 kHz | Perlu ukuran file / bitrate terkontrol (sesuai angka resmi YouTube §1) |
+| `crf` (default) | CRF 18, preset `fast` (v3 optimization), `-profile:v high` | AAC 384k, 48 kHz | Default — per-frame visual quality is more stable; file size follows complexity |
+| `bitrate` | `-b:v 8M` (fps ≤30) / `12M` (fps >30), `-maxrate` = bitrate, `-bufsize` = 2× bitrate | AAC 384k, 48 kHz | Controlled file size / bitrate needed (per the official YouTube figures in §1) |
 
-Keduanya selalu memakai: `-pix_fmt yuv420p`, `-movflags +faststart`,
-flag colorspace bt709 (§1), dan **TANPA seeking** (ASS berbasis
-waktu 0 — lihat [`pipeline-detail.md`](pipeline-detail.md) §5).
+Both always use: `-pix_fmt yuv420p`, `-movflags +faststart`,
+bt709 colorspace flags (§1), and **NO seeking** (ASS is based on
+time 0 — see [`pipeline-detail.md`](pipeline-detail.md) §5).
 
-Contoh pemakaian `[teruji]`:
+Usage example `[tested]`:
 
 ```bash
 ./render_clip.sh --input clip_trim.mp4 --layout v3-split \
@@ -79,20 +79,20 @@ Contoh pemakaian `[teruji]`:
   --encoding bitrate --output clip_final.mp4
 ```
 
-## 4. HWAccel — opsional, dengan fallback `[teruji]`
+## 4. HWAccel — optional, with fallback `[tested]`
 
-VM ini CPU-only (tanpa GPU; `ffmpeg -hwaccels` hanya compile-in).
-`render_clip.sh --hwaccel auto` memeriksa encoder yang benar-benar
-ada (`ffmpeg -encoders`): bila `h264_nvenc` / `h264_vaapi` /
-`h264_qsv` tersedia, dipakai; bila tidak, jatuh kembali ke
-`libx264` dengan peringatan — render TIDAK gagal hanya karena
-hwaccel tidak ada. Jangan memaksa hwaccel di mesin tanpa GPU.
+This VM is CPU-only (no GPU; `ffmpeg -hwaccels` is compile-in only).
+`render_clip.sh --hwaccel auto` checks which encoders actually
+exist (`ffmpeg -encoders`): if `h264_nvenc` / `h264_vaapi` /
+`h264_qsv` is available, it is used; if not, it falls back to
+`libx264` with a warning — the render does NOT fail just because
+hwaccel is missing. Do not force hwaccel on a machine without a GPU.
 
-## 5. Verifikasi output `[teruji]`
+## 5. Output verification `[tested]`
 
-Setelah render, cek dengan `ffprobe` (resolusi 1080x1920, codec
-h264 + aac, `pix_fmt yuv420p`, colorspace bt709) + `loudnorm.sh`
-(verifikasi I ±2 LU, TP ≤ -1,0 dBTP) + `qa_check.py` sebelum upload.
-Bitrate video terukur harus mendekati target (mode `bitrate`:
-±15% dari 8/12 Mbps pada klip ≥10 dtk; klip sangat pendek boleh
-menyimpang karena header/container).
+After rendering, check with `ffprobe` (1080x1920 resolution,
+h264 + aac codecs, `pix_fmt yuv420p`, bt709 colorspace) + `loudnorm.sh`
+(verify I ±2 LU, TP ≤ -1,0 dBTP) + `qa_check.py` before upload.
+Measured video bitrate must approach the target (`bitrate` mode:
+±15% of 8/12 Mbps on clips ≥10 sec; very short clips may
+deviate due to header/container).

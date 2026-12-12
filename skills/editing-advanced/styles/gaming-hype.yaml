@@ -1,17 +1,17 @@
 name: gaming-hype
 version: 1
-description: "Gaming / stream reaction: padat, keras, momen clutch dibekukan + ditunjuk panah, overlay reaksi di tiap momen."
+description: "Gaming / stream reaction: dense, loud, clutch moments frozen + arrow-pointed, reaction overlay at every moment."
 content_type: gaming
 techniques:
   - id: a
     name: kinetic-typography
-    when: teriakan / clutch / skor — kata raksasa di hook 1-3 dtk
+    when: shout / clutch / score — giant word in the 1-3s hook
   - id: j
     name: freeze-frame
-    when: detail clutch yang harus dianalisis (kill, kesalahan, Easter egg)
+    when: clutch detail that needs analysis (kill, mistake, Easter egg)
   - id: d
     name: overlay-graphic
-    when: reaksi / angka (like, skor, lokasi) — maks 1-2 overlay per scene
+    when: reaction / numbers (likes, score, location) — max 1-2 overlays per scene
 caption:
   style: karaoke
   font: Montserrat ExtraBold
@@ -42,6 +42,6 @@ fonts:
   headline: Anton
   body: Montserrat ExtraBold
 notes:
-  - "Freeze frame maks 1x per video; lebih dari itu penonton mengira video macet."
-  - "Audio live stream/game JANGAN diganti musik — SFX hanya di bawah audio live."
-  - "Kata raksasa jangan menutupi facecam / HUD penting."
+  - "Freeze frame max 1x per video; more than that and viewers think the video froze."
+  - "NEVER replace live stream/game audio with music — SFX only under the live audio."
+  - "Giant words must not cover the facecam / important HUD."

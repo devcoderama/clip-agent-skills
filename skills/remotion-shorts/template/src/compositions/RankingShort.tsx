@@ -8,12 +8,12 @@ import {
 import {TiltCard} from "../components/TiltCard";
 import {ProgressBar} from "../components/ProgressBar";
 
-// RankingShort — daftar peringkat top-N, 60f header + 120f per item +
+// RankingShort — top-N ranking list, 60f header + 120f per item +
 // 60f CTA (@30fps). Props/JSON: title, items[] (rank, title, detail,
-// bigNumber, gradient), ctaText. Urutan tampil: dari peringkat TERBAWAH
-// ke #1 (open loop — #1 terakhir). Tiap item WAJIB punya bukti singkat
-// di `detail` (angka/nama/tahun) + sumber di sources.md; peringkat tanpa
-// kriteria yang jelas = klaim yang tidak bisa diverifikasi (SKILL.md §5.2).
+// bigNumber, gradient), ctaText. Display order: from the LOWEST rank
+// to #1 (open loop — #1 last). Each item MUST have brief evidence
+// in `detail` (number/name/year) + a source in sources.md; a ranking
+// without clear criteria = an unverifiable claim (SKILL.md §5.2).
 const HEADER_FRAMES = 60;
 const ITEM_FRAMES = 120;
 const CTA_FRAMES = 60;
@@ -88,7 +88,7 @@ export const RankingShort: React.FC<RankingShortProps> = ({
 							<AbsoluteFill style={{display: "flex"}}>
 								<TiltCard
 									background={`linear-gradient(160deg, ${item.gradient[0]}, ${item.gradient[1]})`}
-									label={`PERINGKAT #${item.rank}`}
+									label={`RANK #${item.rank}`}
 									rotateY={item.rank === 1 ? -6 : -12}
 								>
 									<div

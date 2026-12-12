@@ -3,9 +3,9 @@ import {interpolate, useCurrentFrame} from "remotion";
 import type {Fact} from "../data/script";
 import {Karaoke, type Word} from "./Karaoke";
 
-// Kartu fakta: latar gradien (PLACEHOLDER — ganti dengan foto asli
-// berlisensi, satu gambar berbeda per scene; lihat ../SKILL.md §5.3),
-// overlay angka besar, Ken Burns halus, karaoke di zona aman.
+// Fact card: gradient background (PLACEHOLDER — replace with a real
+// licensed photo, a different image per scene; see ../SKILL.md §5.3),
+// big-number overlay, gentle Ken Burns, karaoke in the safe zone.
 export const FactCard: React.FC<{
 	fact: Fact;
 	words: Word[];
@@ -13,7 +13,7 @@ export const FactCard: React.FC<{
 	durationInFrames: number;
 }> = ({fact, words, fps, durationInFrames}) => {
 	const frame = useCurrentFrame();
-	// Ken Burns: zoom halus 1 -> 1.08 selama scene.
+	// Ken Burns: gentle zoom 1 -> 1.08 during the scene.
 	const zoom = interpolate(frame, [0, durationInFrames], [1, 1.08]);
 
 	return (
@@ -83,7 +83,7 @@ export const FactCard: React.FC<{
 					{fact.pill}
 				</span>
 			</div>
-			{/* Karaoke: tepi bawah di zona aman cross-post (y<=1248). */}
+			{/* Karaoke: bottom edge in the cross-post safe zone (y<=1248). */}
 			<div
 				style={{
 					position: "absolute",

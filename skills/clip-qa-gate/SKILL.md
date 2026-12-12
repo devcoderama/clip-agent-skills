@@ -1,278 +1,279 @@
 ---
 name: clip-qa-gate
-description: "Gerbang QA otomatis sebelum upload klip short-form — jalankan qa_check.py setelah render dan loudnorm untuk memeriksa durasi, resolusi, codec, frame hitam/beku, hening, loudness, clipping, caption di safe zone (estimasi ASS + ukur piksel), keterbacaan, tabrakan UI platform, hook heuristik, pacing, dan kepatuhan campaign, lalu nilai rubrik 0-5 sebelum upload ke TikTok, Reels, atau Shorts."
-version: 0.2.2
+description: "Automated QA gate before uploading short-form clips — run qa_check.py after render and loudnorm to check duration, resolution, codec, black/frozen frames, silence, loudness, clipping, captions in the safe zone (ASS estimate + pixel measurement), readability, platform UI collisions, heuristic hook, pacing, and campaign compliance, then score a 0-5 rubric before uploading to TikTok, Reels, or Shorts."
+version: 0.2.3
 last_verified: 2026-12-09
 ---
+> Language: see [CONVENTIONS.md](../../CONVENTIONS.md).
 
-# Clip QA Gate — Gerbang QA Sebelum Upload
+# Clip QA Gate — Pre-Upload QA Gate
 
-> **Aturan tertinggi:** kebijakan campaign dan platform SELALU menang atas
-> taktik growth. Bila taktik bertentangan dengan aturan campaign atau
-> kebijakan platform, aturan campaign/platform yang dipakai.
-> Satu-satunya sumber angka platform: `../../references/platform-specs.md`.
-> Aturan hak cipta/etika: `../../references/policies.md`.
+> **Highest rule:** campaign and platform policy ALWAYS beat
+> growth tactics. If a tactic conflicts with campaign rules or
+> platform policy, the campaign/platform rule is used.
+> Single source for platform numbers: `../../references/platform-specs.md`.
+> Copyright/ethics rules: `../../references/policies.md`.
 >
-> **Kejujuran:** tidak ada skill atau teknik yang menjamin FYP/viral.
-> Gerbang ini hanya memastikan klip **layak upload secara teknis dan patuh
-> aturan** — distribusi tetap diukur setelah tayang, bukan dijanjikan di sini.
+> **Honesty:** no skill or technique guarantees FYP/viral.
+> This gate only ensures the clip is **technically upload-worthy and rule-
+> compliant** — distribution is measured after airing, not promised here.
 >
-> Label fakta: `[teruji]` = dijalankan/diukur sendiri; `[dari-repo]` = klaim
-> lama, belum diuji ulang; `[perlu-verifikasi]` = belum bisa dipastikan.
+> Fact labels: `[tested]` = run/measured ourselves; `[from-repo]` = old
+> claim, not re-tested; `[needs-verification]` = not yet confirmable.
 
-## Tujuan
+## Goal
 
-Menahan klip cacat sebelum sampai ke penonton: satu perintah
-(`qa_check.py`) memeriksa semua yang bisa diperiksa mesin, lalu rubrik
-manual menilai yang hanya bisa dinilai manusia (hook, retention,
-orisinalitas). Klip yang FAIL di gerbang ini **kembali ke edit, bukan
-upload** — tanpa pengecualian "sekali ini saja".
+Stop defective clips before they reach viewers: one command
+(`qa_check.py`) checks everything a machine can check, then a manual
+rubric scores what only humans can judge (hook, retention,
+originality). A clip that FAILs this gate **goes back to editing, not
+upload** — no "just this once" exceptions.
 
-## Kapan dipakai
+## When to use
 
-- **Setelah render + loudnorm, SEBELUM upload apa pun** (Shorts, Reels,
-  TikTok, submit Whop). Urutan pipeline:
-  `youtube-clipping` (moments.json) → `clip-production` (render + caption
-  ASS + loudnorm) → **clip-qa-gate (skill ini)** → upload.
-- Setiap render ulang (perbaikan edit, ganti preset caption, ganti audio)
-  = jalankan gerbang ini lagi dari awal. Jangan pakai laporan QA dari
-  render lama untuk file baru.
-- Dipakai untuk SEMUA klip, termasuk klip yang "cuma ganti satu kata
-  caption" — satu baris ASS yang salah bisa menggeser semua caption.
+- **After render + loudnorm, BEFORE any upload** (Shorts, Reels,
+  TikTok, Whop submit). Pipeline order:
+  `youtube-clipping` (moments.json) → `clip-production` (render + ASS
+  captions + loudnorm) → **clip-qa-gate (this skill)** → upload.
+- Every re-render (edit fix, caption preset change, audio change)
+  = run this gate again from the start. Don't use a QA report from an
+  old render for a new file.
+- Used for ALL clips, including clips that "only changed one caption
+  word" — one wrong ASS line can shift every caption.
 
-## Input yang dibutuhkan
+## Required input
 
-| Input | Wajib? | Keterangan |
+| Input | Required? | Notes |
 |---|---|---|
-| File video hasil render (`.mp4`) | Ya | 1080x1920, H.264, yuv420p, AAC — lihat `platform-specs.md` §4 `[dari-repo]` |
-| File caption (`.ass`) | Ya bila klip pakai caption | Harus `PlayResX=1080`, `PlayResY=1920` eksplisit; preset di `config.example.yaml` (`shorts_only` tepi bawah y1500–1560, `cross_post` y≤1248) `[dari-repo]` |
-| `moments.json` | Bila klip dari `youtube-clipping` | Berisi `start`/`end`/`score`/`alasan`/`hook`/`layout`/`risiko_hak_cipta` |
-| Preset caption | Ya | `--caption-preset cross-post` (default, tayang di >1 platform) atau `shorts-only` (HANYA Shorts); atau `--platform shorts|tiktok|reels|auto` (default `auto`) — `shorts` → `shorts-only`, lainnya → `cross-post`; `--caption-preset` eksplisit menang atas `--platform` (kontrak D6, sama seperti `make_ass.py`) |
-| Aturan campaign aktif | Ya bila submit Whop | `--campaign mumford|ella|slash` + `--clip-json clip.json` (preflight) + `--required-text` bila ada teks wajib tambahan; audio live, teks wajib, durasi minimum, larangan watermark — brief campaign menang atas gerbang ini |
+| Rendered video file (`.mp4`) | Yes | 1080x1920, H.264, yuv420p, AAC — see `platform-specs.md` §4 `[from-repo]` |
+| Caption file (`.ass`) | Yes if the clip uses captions | Must have explicit `PlayResX=1080`, `PlayResY=1920`; presets in `config.example.yaml` (`shorts_only` bottom edge y1500–1560, `cross_post` y≤1248) `[from-repo]` |
+| `moments.json` | If the clip is from `youtube-clipping` | Contains `start`/`end`/`score`/`alasan`/`hook`/`layout`/`risiko_hak_cipta` |
+| Caption preset | Yes | `--caption-preset cross-post` (default, airs on >1 platform) or `shorts-only` (Shorts ONLY); or `--platform shorts|tiktok|reels|auto` (default `auto`) — `shorts` → `shorts-only`, others → `cross-post`; explicit `--caption-preset` beats `--platform` (contract D6, same as `make_ass.py`) |
+| Active campaign rules | Yes if submitting to Whop | `--campaign mumford|ella|slash` + `--clip-json clip.json` (preflight) + `--required-text` if there is extra mandatory text; live audio, mandatory text, minimum duration, watermark ban — campaign brief beats this gate |
 
-## Langkah
+## Steps
 
-### 1. Siapkan file
+### 1. Prepare files
 
-Perintah di bawah `[teruji]` — dijalankan 4 Des 2026 (ffmpeg 8.1.2):
+Commands below `[tested]` — run 4 Dec 2026 (ffmpeg 8.1.2):
 
 ```bash
 ls -la klip_final.mp4 caption.ass moments.json
 ```
 
-Pastikan nama file final (bukan `render_v7_coba.mp4`) — laporan QA
-mencatat nama file apa adanya; nama yang ambigu bikin laporan salah klip.
+Ensure the final filename (not `render_v7_coba.mp4`) — the QA report
+records the filename as-is; an ambiguous name makes the report wrong-clip.
 
-### 2. Jalankan gerbang otomatis
+### 2. Run the automated gate
 
 ```bash
-# [teruji]
+# [tested]
 python3 scripts/qa_check.py klip_final.mp4 \
   --ass caption.ass --moments moments.json \
   --platform auto --campaign mumford --clip-json clip.json
 ```
 
-Keluar: `0` = PASS, `1` = FAIL, `2` = error (file hilang / ffmpeg tidak
-ada). Laporan tersimpan berdampingan dengan video:
+Exit: `0` = PASS, `1` = FAIL, `2` = error (missing file / no ffmpeg).
+Reports saved beside the video:
 `klip_final_qa_report.txt`, `klip_final_qa_report.json`,
-`klip_final_qa_report.md`, `klip_final_contact_sheet.png`, dan
-`klip_final_contact_sheet_ui.png` (contact sheet ber-overlay UI platform).
+`klip_final_qa_report.md`, `klip_final_contact_sheet.png`, and
+`klip_final_contact_sheet_ui.png` (contact sheet with platform UI overlay).
 
-### 3. Baca laporan — perbaiki SEMUA FAIL
+### 3. Read the report — fix ALL FAILs
 
-Cek otomatis yang dijalankan `qa_check.py` `[teruji — ffmpeg 8.1.2]`:
+Automated checks run by `qa_check.py` `[tested — ffmpeg 8.1.2]`:
 
-**Definisi hitung cek (resmi v0.2.0):** satu cek = satu nama `check` di
-output JSON — run lengkap v2 = **14 nama**, v3 = **20 nama** (14 lama +
-6 baru). Cek tanpa input tetap `SKIP`, bukan hilang. Detail lengkap +
-pengelompokan: [`references/qa-checks-detail.md`](references/qa-checks-detail.md) §1.
+**Check-count definition (official v0.2.0):** one check = one `check` name in
+the JSON output — full v2 run = **14 names**, v3 = **20 names** (14 old +
+6 new). Checks without input stay `SKIP`, not missing. Full details +
+grouping: [`references/qa-checks-detail.md`](references/qa-checks-detail.md) §1.
 
-| Cek | Lolos bila | Bila FAIL |
+| Check | Passes if | If FAIL |
 |---|---|---|
-| Durasi | ≥8 dtk (minimum campaign Whop) `[dari-repo]` | Perpanjang klip / pilih window lebih panjang |
-| Resolusi | 1080x1920 | Render ulang `scale`+`crop` ke 9:16, jangan stretch |
-| Codec + pix_fmt | H.264 + `yuv420p` | Encode ulang `-c:v libx264 -pix_fmt yuv420p -movflags +faststart` |
-| fps | 24–60 (di luar itu WARN) `[dari-repo]` | Pertahankan fps sumber |
-| Audio | Ada + codec AAC | Render ulang dengan audio (`-c:a aac -b:a 128k`) |
-| `blackdetect` | Tidak ada hitam >0,5 dtk | Potong segmen hitam / perbaiki fade yang salah |
-| `freezedetect` | Tidak ada beku >1 dtk | Ganti/potong segmen beku |
-| `silencedetect` | Hening total ≤30% durasi dan jeda tunggal ≤3 dtk | Potong dead air, pertahankan hanya jeda dramatis |
-| Loudness (`ebur128`) | Integrated −14 LUFS ±2 | Normalisasi ulang dua-pass `loudnorm` ke −14 LUFS `[dari-repo]` |
-| True peak (`loudnorm` stats) | ≤ −1 dBTP `[dari-repo]` | Turunkan gain / `loudnorm TP=-1` |
-| Clipping (`volumedetect`) | `max_volume` ≤ −1 dB (WARN −1 s.d. −0,5 dB, FAIL ≥ −0,5 dB) | Turunkan gain, periksa ducking SFX/musik |
-| Caption ASS | PlayRes 1080/1920, tepi bawah estimasi ≤ batas preset, maks 2 baris/event | Naikkan `MarginV` / pecah chunk caption |
-| Caption piksel (`caption_pixels`) | Tepi bawah glyph TERUKUR di frame ≤ batas preset, maks 2 baris terukur | Sama seperti di atas — tapi ini bukti piksel, bukan estimasi |
-| Keterbacaan (`caption_readability`) | Tinggi cap ≥30 px, kontras ≥3,0, maks 2 baris | Naikkan `FontSize` (88 → cap ~43 px) / tebalkan outline / pindah ke latar gelap |
-| Overlay UI (`ui_overlay`) | Bbox caption/hook terukur tidak menabrak zona UI platform — `x_range` hanya kolom glyph (kolom lolos bila ≥ max(5, 15% tinggi baris) piksel kandidat; piksel terang latar tersebar, mis. bulu hewan, tidak dihitung) | Geser caption/hook keluar zona UI atau ganti preset ke `cross-post` |
-| Hook otomatis (`hook_auto`) | 4/4 sinyal (gerak, teks hook, onset audio <1 dtk, bukan hitam) — WARN bila kurang, TIDAK PERNAH FAIL | Mulai dari momen terkuat + teks hook; nilai akhir tetap rubrik langkah 5 |
-| Pacing (`pacing`) | Tanpa peringatan `pacing_report.py` (shot diam >3 dtk, transisi) — WARN bila ada, TIDAK PERNAH FAIL | Potong shot diam / tambah perubahan visual tiap 1–3 dtk |
-| Kepatuhan (`compliance`) | Durasi minimum + watermark diizinkan + teks wajib campaign (perlu `--campaign`) | Perbaiki sesuai brief — brief menang atas gerbang ini |
-| `moments.json` | Field wajib lengkap, `start`/`end` di dalam durasi | Lengkapi di `youtube-clipping` |
-| Contact sheet | Frame 0, 1, 3, tengah, akhir berhasil diekstrak | Cek ffmpeg bisa ekstrak frame |
+| Duration | ≥8 s (Whop campaign minimum) `[from-repo]` | Lengthen the clip / pick a longer window |
+| Resolution | 1080x1920 | Re-render `scale`+`crop` to 9:16, don't stretch |
+| Codec + pix_fmt | H.264 + `yuv420p` | Re-encode `-c:v libx264 -pix_fmt yuv420p -movflags +faststart` |
+| fps | 24–60 (outside that WARN) `[from-repo]` | Keep source fps |
+| Audio | Present + AAC codec | Re-render with audio (`-c:a aac -b:a 128k`) |
+| `blackdetect` | No black >0,5 s | Cut the black segment / fix the wrong fade |
+| `freezedetect` | No freeze >1 s | Replace/cut the frozen segment |
+| `silencedetect` | Total silence ≤30% of duration and single gap ≤3 s | Cut dead air, keep only dramatic pauses |
+| Loudness (`ebur128`) | Integrated −14 LUFS ±2 | Re-normalize two-pass `loudnorm` to −14 LUFS `[from-repo]` |
+| True peak (`loudnorm` stats) | ≤ −1 dBTP `[from-repo]` | Lower gain / `loudnorm TP=-1` |
+| Clipping (`volumedetect`) | `max_volume` ≤ −1 dB (WARN −1 to −0,5 dB, FAIL ≥ −0,5 dB) | Lower gain, check SFX/music ducking |
+| ASS captions | PlayRes 1080/1920, estimated bottom edge ≤ preset limit, max 2 lines/event | Raise `MarginV` / split caption chunks |
+| Caption pixels (`caption_pixels`) | MEASURED glyph bottom edge in frame ≤ preset limit, max 2 measured lines | Same as above — but this is pixel evidence, not an estimate |
+| Readability (`caption_readability`) | Cap height ≥30 px, contrast ≥3,0, max 2 lines | Raise `FontSize` (88 → cap ~43 px) / thicken outline / move to a dark background |
+| UI overlay (`ui_overlay`) | Measured caption/hook bbox doesn't hit platform UI zones — `x_range` only glyph columns (a column counts if ≥ max(5, 15% of line height) candidate pixels; scattered bright background pixels, e.g. animal fur, don't count) | Move caption/hook out of the UI zone or switch preset to `cross-post` |
+| Automated hook (`hook_auto`) | 4/4 signals (motion, hook text, audio onset <1 s, not black) — WARN if fewer, NEVER FAIL | Start from the strongest moment + hook text; final score stays with the step 5 rubric |
+| Pacing (`pacing`) | No `pacing_report.py` warnings (static shot >3 s, transitions) — WARN if any, NEVER FAIL | Cut static shots / add a visual change every 1–3 s |
+| Compliance (`compliance`) | Minimum duration + watermark allowed + campaign mandatory text (needs `--campaign`) | Fix per the brief — brief beats this gate |
+| `moments.json` | Mandatory fields complete, `start`/`end` within duration | Complete it in `youtube-clipping` |
+| Contact sheet | Frames 0, 1, 3, middle, end extracted successfully | Check ffmpeg can extract frames |
 
-**Cara jujur cek caption [teruji — 4 Des 2026]:** script kini mengukur
-piksel teks di frame render (bukan hanya estimasi ASS): ambang luma —
-glyph putih (luma >200) ber-outline hitam (luma <60) dalam radius
-6 px, di band sekitar estimasi ASS. **BUKAN OCR** — tesseract tidak
-ada di VM ini, jadi huruf tidak dibaca; yang diukur adalah posisi
-tepi bawah, jumlah baris, dan kontras. Teruji: cross-post y1220–1240
-(batas y1248; descender `g` mencapai y1240), shorts-only y1544.
-Metode lengkap + angka validasi:
+**Honest caption-check method [tested — 4 Dec 2026]:** the script now measures
+text pixels in the render frame (not just the ASS estimate): luma threshold —
+white glyphs (luma >200) with black outline (luma <60) within a
+6 px radius, in the band around the ASS estimate. **NOT OCR** — tesseract isn't
+on this VM, so letters aren't read; what's measured is bottom-edge
+position, line count, and contrast. Tested: cross-post y1220–1240
+(limit y1248; `g` descender reaches y1240), shorts-only y1544.
+Full method + validation numbers:
 [`references/qa-checks-detail.md`](references/qa-checks-detail.md) §2.
-Syarat: caption harus sudah **di-burn ke video** — bila belum,
-`caption_pixels` = WARN dan hanya estimasi ASS yang berlaku. Bila
-estimasi dan piksel bertentangan, percayai piksel + tonton di HP.
+Requirement: captions must already be **burned into the video** — if not,
+`caption_pixels` = WARN and only the ASS estimate applies. If
+estimate and pixels conflict, trust the pixels + watch on a phone.
 
-**Yang TIDAK bisa dinilai penuh otomatis:** apakah hook itu menarik,
-apakah retention bertahan, apakah klip terasa orisinal. `hook_auto` dan
-`pacing` hanya memberi sinyal heuristik (WARN bila lemah) — itu tugas
-rubrik langkah 5. Jangan klaim "QA lolos" hanya dari laporan mesin.
+**What can't be fully judged automatically:** whether the hook is interesting,
+whether retention holds, whether the clip feels original. `hook_auto` and
+`pacing` only give heuristic signals (WARN if weak) — that's the
+step 5 rubric's job. Don't claim "QA passed" from the machine report alone.
 
-### 4. Lihat contact sheet (wajib, 60 detik)
+### 4. View the contact sheet (mandatory, 60 seconds)
 
-Buka `klip_final_contact_sheet.png` — 5 frame: detik **0, 1, 3, tengah,
-akhir**. Lalu buka `klip_final_contact_sheet_ui.png` — frame yang sama
-dengan kotak merah mock UI platform (`--platform` yang dipakai; `auto`
-memakai TikTok, yang paling ketat). Kotak merah = tombol/judul/nav/
-caption platform; bila caption/hook masuk ke kotak merah, itulah yang
-dilaporkan `ui_overlay` — geser teksnya keluar zona itu. Tanyakan pada
-tiap frame:
+Open `klip_final_contact_sheet.png` — 5 frames: seconds **0, 1, 3, middle,
+end**. Then open `klip_final_contact_sheet_ui.png` — the same frames
+with red platform-UI mock boxes (`--platform` used; `auto`
+uses TikTok, the strictest). Red boxes = platform buttons/title/nav/
+caption; if caption/hook enters a red box, that's what
+`ui_overlay` reports — move the text out of that zone. Ask of
+each frame:
 
-1. **Detik 0–1:** apakah hook terbaca TANPA suara? (teks hook jelas,
-   wajah/subjek dalam safe zone, bukan frame hitam/blur).
-2. **Detik 3:** apakah penonton sudah tahu "ini video tentang apa"?
-3. **Tengah:** apakah caption masih di dalam safe zone (tidak ketutup UI)?
-   Bandingkan dengan overlay panduan safe zone di `platform-specs.md` §2.
-4. **Akhir:** apakah ending mendorong replay/loop, bukan outro panjang?
-5. Semua frame: adakah teks terpotong, wajah terpotong, atau artefak render?
+1. **Seconds 0–1:** is the hook readable WITHOUT sound? (clear hook text,
+   face/subject in the safe zone, not a black/blurry frame).
+2. **Second 3:** does the viewer already know "what is this video about"?
+3. **Middle:** are captions still inside the safe zone (not covered by UI)?
+   Compare with the safe-zone guide overlay in `platform-specs.md` §2.
+4. **End:** does the ending drive replay/loop, not a long outro?
+5. All frames: any clipped text, clipped faces, or render artifacts?
 
-Bila satu jawaban "tidak" — kembali ke edit, meski laporan mesin PASS.
+If one answer is "no" — back to editing, even if the machine report PASSes.
 
-### 5. Nilai rubrik manual (0–5 per item)
+### 5. Score the manual rubric (0–5 per item)
 
-Nilai sendiri (atau minta reviewer kedua) **sambil menonton klip dengan
-suara mati DAN dengan suara**. Skor 0 = gagal total, 3 = cukup, 5 = kuat.
+Score it yourself (or ask a second reviewer) **while watching the clip with
+sound off AND with sound**. Score 0 = total failure, 3 = adequate, 5 = strong.
 
-| # | Item | 0 berarti | 5 berarti |
+| # | Item | 0 means | 5 means |
 |---|---|---|---|
-| 1 | Hook (1–3 dtk) | Tidak jelas apa videonya | Momen terkuat di depan, terbaca tanpa suara |
-| 2 | Retention | Ingin skip sebelum detik 5 | Pattern interrupt tiap ±2–4 dtk mengikuti isi, tanpa dead air |
-| 3 | Caption | Tidak terbaca / keluar safe zone / >2 baris | Terbaca di HP kecil, ≤2 baris, 3–5 kata/chunk, di safe zone |
-| 4 | Audio | Dialog tenggelam / clipping / hening panjang | Dialog jelas, SFX/musik di-ducking, loudness −14 LUFS |
-| 5 | Orisinalitas | Repost mentah / template repetitif tanpa nilai tambah | Edit transformatif: reframing, pacing, konteks baru |
-| 6 | Kepatuhan campaign | Melanggar brief (audio diganti, teks wajib hilang, watermark) | Semua checklist brief terpenuhi; brief menang atas taktik |
+| 1 | Hook (1–3 s) | Unclear what the video is | Strongest moment up front, readable without sound |
+| 2 | Retention | Want to skip before second 5 | Pattern interrupt every ±2–4 s following content, no dead air |
+| 3 | Captions | Unreadable / outside safe zone / >2 lines | Readable on a small phone, ≤2 lines, 3–5 words/chunk, in safe zone |
+| 4 | Audio | Dialogue buried / clipping / long silence | Clear dialogue, SFX/music ducked, loudness −14 LUFS |
+| 5 | Originality | Raw repost / repetitive template with no added value | Transformative edit: reframing, pacing, new context |
+| 6 | Campaign compliance | Violates the brief (audio replaced, mandatory text missing, watermark) | All brief checklist items met; brief beats tactics |
 
-**Ambang (mengikat):**
+**Thresholds (binding):**
 
-- **Total <18 dari 30 → kembali ke edit, bukan upload.**
-- **Item mana pun = 0 → kembali ke edit, bukan upload** (berapa pun totalnya).
-- Total 18–23 → perbaiki item terlemah dulu, lalu nilai ulang.
-- Total ≥24 DAN `qa_check.py` PASS → boleh upload.
+- **Total <18 of 30 → back to editing, not upload.**
+- **Any item = 0 → back to editing, not upload** (whatever the total).
+- Total 18–23 → fix the weakest item first, then re-score.
+- Total ≥24 AND `qa_check.py` PASS → may upload.
 
-Catat skor + alasan tiap item di laporan (lihat § Output). Skor tanpa
-alasan = tidak dihitung; "feeling bagus" bukan skor.
+Record the score + reason for each item in the report (see § Output). A score without
+a reason = doesn't count; "feels good" is not a score.
 
-### 6. Keputusan akhir + catat
+### 6. Final decision + record
 
-- **PASS + rubrik ≥24 → upload.** Simpan laporan QA + skor rubrik
-  bersama file final (jangan hapus — dipakai loop belajar).
-- **FAIL / rubrik <18 / ada item 0 → kembali ke edit.** Catat kegagalan
-  (cek apa yang FAIL + skor rubrik) ke
+- **PASS + rubric ≥24 → upload.** Save the QA report + rubric scores
+  with the final file (don't delete — used by the learning loop).
+- **FAIL / rubric <18 / an item is 0 → back to editing.** Record the failure
+  (which check FAILed + rubric scores) in
   [`../clip-performance-loop/SKILL.md`](../clip-performance-loop/SKILL.md)
-  agar pola kegagalan berulang terlihat di analisis mingguan.
-- Jangan upload "dulu, perbaiki nanti" — klip yang sudah tayang dengan
-  cacat teknis merusak sinyal retention yang dipakai loop belajar.
+  so repeated failure patterns show in the weekly analysis.
+- Don't upload "upload first, fix later" — a clip already aired with a
+  technical defect damages the retention signals the learning loop uses.
 
-## Output & kriteria lulus
+## Output & pass criteria
 
-- `klip_final_qa_report.txt` — verdict PASS/FAIL + hasil per cek + alasan
-  tiap FAIL + saran perbaikan. Verdict FAIL bila ADA SATU cek FAIL.
-- `klip_final_qa_report.json` — hasil yang sama, machine-readable
-  (untuk tracker/loop belajar), plus `total_checks`,
-  `checks_by_status`, `auto_score` (PASS=1, WARN=0,5, FAIL=0 — BUKAN
-  rubrik manual), dan kerangka `rubric_manual` (6 item, skor `null` —
-  diisi manusia).
-- `klip_final_qa_report.md` — ringkasan Markdown: tabel cek + saran
-  perbaikan per FAIL/WARN + tabel rubrik untuk diisi.
-- `klip_final_contact_sheet.png` — 5 frame (0, 1, 3, tengah, akhir).
-- `klip_final_contact_sheet_ui.png` — 5 frame yang sama + kotak merah
-  mock UI platform (`--platform`; `auto` → TikTok).
-- Skor rubrik 0–5 × 6 item + alasan per item (di laporan / tracker).
+- `klip_final_qa_report.txt` — PASS/FAIL verdict + per-check results + reason
+  for each FAIL + fix suggestions. Verdict FAIL if ANY ONE check FAILs.
+- `klip_final_qa_report.json` — same results, machine-readable
+  (for tracker/learning loop), plus `total_checks`,
+  `checks_by_status`, `auto_score` (PASS=1, WARN=0,5, FAIL=0 — NOT the
+  manual rubric), and a `rubric_manual` skeleton (6 items, score `null` —
+  filled in by a human).
+- `klip_final_qa_report.md` — Markdown summary: check table + fix
+  suggestions per FAIL/WARN + rubric table to fill in.
+- `klip_final_contact_sheet.png` — 5 frames (0, 1, 3, middle, end).
+- `klip_final_contact_sheet_ui.png` — same 5 frames + red platform-UI
+  mock boxes (`--platform`; `auto` → TikTok).
+- Rubric scores 0–5 × 6 items + reason per item (in the report / tracker).
 
-**Kriteria lulus gerbang ini:** `qa_check.py` verdict PASS (boleh ada WARN
-yang sudah dibaca dan diterima sadar) DAN rubrik total ≥24 DAN tidak ada
-item rubrik = 0. Satu syarat tidak terpenuhi = belum lulus.
+**This gate's pass criteria:** `qa_check.py` verdict PASS (WARNs allowed if
+read and consciously accepted) AND rubric total ≥24 AND no
+rubric item = 0. One unmet requirement = not passed yet.
 
-## Perangkap
+## Traps
 
-- **Laporan QA dari render lama dipakai untuk file baru.** Nama file sama,
-  isi beda. Selalu jalankan ulang setelah render ulang.
-- **Caption "kelihatan aman" di editor tapi FAIL di HP.** Editor pakai
-  PlayRes default libass (384x288) bila ASS tidak eksplisit 1080/1920 —
-  `FontSize` diskala ±6,67x `[dari-repo]`. Selalu cek PlayRes + contact sheet.
-- **Preset caption salah.** Klip cross-post dicek dengan preset
-  `shorts-only` (lolos palsu di TikTok/Reels) atau sebaliknya. Default =
-  `cross-post` bila ragu.
-- **Loudness diukur dari file SEBELUM loudnorm.** Urutan: render →
-  loudnorm → QA. QA atas file pra-loudnorm mengukur angka yang salah.
-- **Blackdetect/false positive pada dip-to-black disengaja.** Hitam
-  0,15–0,3 dtk (transisi) itu WARN, bukan FAIL — ambang FAIL >0,5 dtk.
-  Sebaliknya, fade in+out yang salah bikin video hitam/putih hampir
-  penuh — itu FAIL dan harus diperbaiki, bukan diterima.
-- **Suara "kedengaran oke" di speaker laptop.** Clipping dan dialog
-  tenggelam baru terdengar di HP / earphone. Percaya angka
-  (`volumedetect`, `ebur128`), bukan telinga di satu perangkat.
-- **Contact sheet tidak dibuka.** Gerbang otomatis TIDAK menilai hook.
-  Skip langkah 4 = skip setengah gerbang.
-- **Rubrik dinilai sambil membaca naskah, bukan menonton.** Nilai sambil
-  menonton klip bisu + bersuara, seperti penonton pertama kali.
-- **Ukur piksel dijalankan pada video yang captionnya belum di-burn.**
-  `caption_pixels` jadi WARN (bukan FAIL) dan `ui_overlay` jatuh ke
-  estimasi ASS — gerbang terlihat lolos padahal tidak ada bukti piksel.
-  Selalu QA pada file hasil render `clip-production` (ASS sudah dibakar).
-- **`hook_auto`/`pacing` WARN dibaca sebagai "lolos".** Keduanya memang
-  tidak pernah FAIL (heuristik), tapi WARN di sana artinya "sinyal lemah,
-  periksa manual" — bukan "aman". Baca detail sinyalnya sebelum upload.
-- **Preset caption salah.** Klip cross-post dicek dengan preset
-  `shorts-only` (lolos palsu di TikTok/Reels) atau sebaliknya. Default =
-  `cross-post` bila ragu — pakai `--platform` agar preset mengikuti
-  target tayang, dan `--caption-preset` eksplisit bila sudah yakin.
+- **QA report from an old render used for a new file.** Same filename,
+  different content. Always re-run after re-rendering.
+- **Captions "look safe" in the editor but FAIL on a phone.** The editor uses
+  libass's default PlayRes (384x288) if the ASS isn't explicitly 1080/1920 —
+  `FontSize` scaled ±6,67x `[from-repo]`. Always check PlayRes + contact sheet.
+- **Wrong caption preset.** Cross-post clip checked with the
+  `shorts-only` preset (false pass on TikTok/Reels) or vice versa. Default =
+  `cross-post` if unsure.
+- **Loudness measured from the file BEFORE loudnorm.** Order: render →
+  loudnorm → QA. QA on a pre-loudnorm file measures the wrong numbers.
+- **Blackdetect false positive on deliberate dip-to-black.** Black
+  0,15–0,3 s (transition) is WARN, not FAIL — FAIL threshold >0,5 s.
+  Conversely, a wrong fade in+out makes the video almost fully black/white
+  — that's FAIL and must be fixed, not accepted.
+- **Sound "sounds fine" on laptop speakers.** Clipping and buried dialogue
+  only become audible on a phone / earphones. Trust the numbers
+  (`volumedetect`, `ebur128`), not ears on one device.
+- **Contact sheet not opened.** The automated gate does NOT judge the hook.
+  Skipping step 4 = skipping half the gate.
+- **Rubric scored while reading the script, not watching.** Score while
+  watching the clip muted + with sound, like a first-time viewer.
+- **Pixel measurement run on a video whose captions aren't burned yet.**
+  `caption_pixels` becomes WARN (not FAIL) and `ui_overlay` falls back to the
+  ASS estimate — the gate looks passed with no pixel evidence.
+  Always QA the `clip-production` render output (ASS already burned).
+- **`hook_auto`/`pacing` WARN read as "passed".** They indeed
+  never FAIL (heuristic), but WARN there means "weak signal,
+  check manually" — not "safe". Read the signal details before uploading.
+- **Wrong caption preset.** Cross-post clip checked with the
+  `shorts-only` preset (false pass on TikTok/Reels) or vice versa. Default =
+  `cross-post` if unsure — use `--platform` so the preset follows the
+  airing target, and explicit `--caption-preset` once sure.
 
-## Larangan etika (eksplisit — berlaku untuk skill ini)
+## Ethics prohibitions (explicit — apply to this skill)
 
-- TIDAK ADA fake engagement / fake views — QA tidak boleh dipakai untuk
-  memoles klip yang views-nya dibeli.
-- TIDAK ADA judul/thumbnail menyesatkan — hook di rubrik dinilai dari isi
-  klip yang sebenarnya, bukan janji yang tidak ditepati.
-- TIDAK ADA repost video orang lain tanpa transformasi (rubrik item 5 = 0).
-- TIDAK ADA musik berhak cipta tanpa izin.
-- TIDAK ADA konten AI "slop" massal (template repetitif tanpa nilai tambah).
-- TIDAK ADA klaim palsu di formulir campaign.
-- TIDAK ADA penyimpanan / penebakan / pengiriman ulang kode login / OTP.
-  Login selalu dilakukan pemilik akun sendiri; gerbang ini tidak pernah
-  meminta atau memakai kredensial.
-- Jangan tulis "pasti FYP/viral" di laporan QA atau di mana pun.
+- NO fake engagement / fake views — QA must not be used to
+  polish clips whose views were bought.
+- NO misleading titles/thumbnails — the rubric hook is judged from the clip's
+  actual content, not unkept promises.
+- NO reposting others' videos without transformation (rubric item 5 = 0).
+- NO copyrighted music without permission.
+- NO mass AI "slop" content (repetitive templates with no added value).
+- NO false claims on campaign forms.
+- NO storing / guessing / resending login codes / OTPs.
+  Login is always done by the account owner; this gate never
+  asks for or uses credentials.
+- Don't write "guaranteed FYP/viral" in QA reports or anywhere.
 
-## Referensi
+## References
 
-- Angka platform + safe zone + loudness:
+- Platform numbers + safe zone + loudness:
   [`../../references/platform-specs.md`](../../references/platform-specs.md)
-- Hak cipta, orisinalitas, etika:
+- Copyright, originality, ethics:
   [`../../references/policies.md`](../../references/policies.md)
-- Preset caption + konfigurasi:
-  [`../../config.example.yaml`](../../config.example.yaml) dan preset caption
+- Caption presets + configuration:
+  [`../../config.example.yaml`](../../config.example.yaml) and caption presets
   [`../clip-production/references/caption-preset.md`](../clip-production/references/caption-preset.md).
-- Script gerbang: [`scripts/qa_check.py`](scripts/qa_check.py)
-  (stdlib + ffmpeg/ffprobe; PIL + numpy opsional untuk ukur piksel;
-  memanggil `pacing_report.py` untuk cek pacing).
+- Gate script: [`scripts/qa_check.py`](scripts/qa_check.py)
+  (stdlib + ffmpeg/ffprobe; PIL + numpy optional for pixel measurement;
+  calls `pacing_report.py` for the pacing check).
 - Pacing: [`../editing-advanced/scripts/pacing_report.py`](../editing-advanced/scripts/pacing_report.py)
-  (lokasi mengikat — dipanggil `qa_check.py` dengan `--video`).
-- Zona UI platform (mock overlay): `../../docs/RESEARCH-2026-12.md` §1.2
-  (template iklan + pengukuran organik Shorts Nov 2026).
-- Aturan campaign (cek `compliance`):
+  (binding location — called by `qa_check.py` with `--video`).
+- Platform UI zones (mock overlay): `../../docs/RESEARCH-2026-12.md` §1.2
+  (ad templates + organic Shorts measurements Nov 2026).
+- Campaign rules (`compliance` check):
   [`../whop-clip-ship/references/preflight-checklist.md`](../whop-clip-ship/references/preflight-checklist.md)
   §2–§5 (C3/C4/M1/E1/E3/E4/E5).
-- Riset momen + `moments.json`: `../youtube-clipping/SKILL.md`
-- Render + caption ASS + loudnorm: `../clip-production/SKILL.md`
-- Pencatatan kegagalan QA + analisis mingguan:
+- Moment research + `moments.json`: `../youtube-clipping/SKILL.md`
+- Render + ASS captions + loudnorm: `../clip-production/SKILL.md`
+- QA failure recording + weekly analysis:
   [`../clip-performance-loop/SKILL.md`](../clip-performance-loop/SKILL.md).
