@@ -10,6 +10,27 @@ git clone https://github.com/devcoderama/clip-agent-skills.git
 
 > **Kejujuran status:** setiap resep teknis di repo ini berlabel `[teruji]` (dijalankan + diukur sendiri), `[dari-repo]` (klaim lama, belum diuji ulang), atau `[perlu-verifikasi]`. Tidak ada yang menjamin FYP/viral — yang ada adalah sinyal terukur + loop pengukuran. Bukti uji lengkap ada di [`docs/TESTING.md`](docs/TESTING.md); audit fase 1 ada di [`docs/AUDIT.md`](docs/AUDIT.md); audit fase 2 (v3.0.0) sebagai addendum di akhir `docs/AUDIT.md`. Versi Inggris ringkas: [`README.en.md`](README.en.md).
 
+## clipcore — install first (Rust core)
+
+Deterministic work (karaoke ASS, loudness, QA, preflight, enhance) runs in
+one small Rust binary so the agent model spends tokens on decisions, not
+arithmetic. Skill files are written in English to save tokens; **always reply
+to the user in the user's language**. Clip content (titles, hooks, comments,
+descriptions) stays in the audience's language.
+
+```bash
+# needs: Rust toolchain (cargo), ffmpeg + ffprobe on PATH
+cd core && cargo build --release
+cp target/release/clipcore ~/.local/bin/   # any dir on PATH
+clipcore --help
+```
+
+Commands: `ass`, `loudness`, `qa`, `preflight`, `enhance`. Short PASS/FAIL
+output by default, `--json` for machines, exit 0 pass / 1 fail / 2 usage
+error. Full guide: [`core/README.md`](core/README.md) and
+`skills/clip-production/SKILL.md` §4b (includes the manual fallback when the
+binary is unavailable).
+
 ## Alur kerja end-to-end (v3.0.0)
 
 ```
