@@ -4,6 +4,29 @@ Semua perubahan penting dicatat di sini. Format: versi + tanggal + ringkasan.
 Label fakta: `[teruji]` = dijalankan + diukur; `[dari-repo]` = klaim lama;
 `[perlu-verifikasi]` = belum bisa dipastikan. Bukti uji: `docs/TESTING.md`.
 
+## [3.3.0] — 2026-12-12 — clipcore Rust core v0.1.0
+
+Owner request (12 Dec 2026): deterministic clipping work moves from
+the model's head into one small Rust binary so old/small-context AI
+agents can run the skills. Source in `core/` (serde only, ~0.6 MB
+binary, no network/secrets/telemetry). Skill text for clipcore is in
+English to save tokens; agents still reply in the user's language.
+Clip content (titles, hooks, verbatim lines) is never translated.
+
+- **New:** `core/` — `clipcore ass` (karaoke ASS, one event per word,
+  exactly one active-colored word, no `\t` tag, 5 subtitle styles,
+  MarginV 360/672), `clipcore loudness` (-14 LUFS ±0.3, TP ≤ -1.0),
+  `clipcore qa` (1080x1920, duration, fps, codecs, size),
+  `clipcore preflight` (campaign title/hashtags/verbatim/duration,
+  views threshold + 80% early-submit), `clipcore enhance`
+  (presets a/b/c). Short PASS/FAIL output, `--json`, exit 0/1/2.
+- **Tests:** 8 unit tests pass; integration run on a real clip
+  (qa PASS, loudness PASS -13.90 LUFS / TP -1.35, ass + preflight +
+  enhance preset a verified). Portability build/test on free VMs
+  (no GitHub, no secrets) — see core/README.md.
+- `clip-production` 2.4.0 → **2.5.0** (§4b thin clipcore guide +
+  manual fallback when the binary is missing).
+
 ## [3.2.0] — 2026-12-12 — Riset algoritma + editing + subtitle + penjernihan video; pecah file panjang
 
 Atas permintaan pemilik repo (12 Des 2026): 9 karyawan DeepSeek

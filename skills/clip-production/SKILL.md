@@ -1,7 +1,7 @@
 ---
 name: clip-production
 description: "Produksi klip vertikal 1080x1920 siap posting (Shorts/Reels/TikTok) dari satu momen video YouTube: download sumber, pilih window, transkripsi word-level, auto-reframe layout, caption ASS karaoke, render ffmpeg, QA gate, dan paket upload. Dipakai saat mengubah momen viral menjadi klip, merender ulang klip, atau memperbaiki download/transkripsi/subtitle yang bermasalah."
-version: 2.4.0
+version: 2.5.0
 last_verified: 2026-12-12
 ---
 
@@ -178,6 +178,33 @@ ada; `build_package()` diimpor dari `upload_package.py`):
   parameter (tracking YuNet) — `render_clip.sh` yang menerapkan layout
   SEKALI (dua render layout = layout ganda). Detail + troubleshooting:
   [`references/clipkit.md`](references/clipkit.md).
+
+## 4b. clipcore (Rust core — prefer this, thin guide)
+
+Deterministic steps live in one binary, `clipcore` (source: `core/`
+in this repo; build/install: `core/README.md`). Short PASS/FAIL
+output, exit 0 pass / 1 fail / 2 usage error. Use it instead of
+writing throwaway scripts:
+
+| When | Run |
+|---|---|
+| Word timing ready, need karaoke ASS | `clipcore ass timing.json out.ass --style 1` (styles 1-5 = subtitle-styles catalog; `--margin-v 672` cross-post, `--pop` optional) |
+| After loudnorm render | `clipcore loudness clip.mp4` (PASS = -14 LUFS ±0.3, TP ≤ -1.0) |
+| Before upload | `clipcore qa clip.mp4 --min-duration <campaign minimum>` |
+| Before upload/submit | `clipcore preflight meta.json` (title, required hashtags, verbatim lines, duration, views threshold + 80% early-submit) |
+| Source looks soft/blocky | `clipcore enhance in.mp4 out.mp4 --preset a\|b\|c` (a = clean HD default; burn ASS after this) |
+
+Rules the binary already enforces — do not re-derive them: no `\t`
+tag, exactly one active-colored word per ASS event, MarginV 360/672
+presets, campaign minimum duration wins, required hashtags per
+campaign. On FAIL, fix the `[X]` items and rerun; on exit 2, read the
+one-line error. Add `--json` when another script consumes the result.
+
+**Fallback if the binary is missing:** follow the manual steps in §4
+and the references (caption-preset, subtitle-styles,
+video-enhancement, campaign rules) exactly as before — clipcore is
+an accelerator, never a requirement. Build it with
+`cargo build --release` in `core/` when a Rust toolchain is present.
 
 ## 5. Output & kriteria lulus
 

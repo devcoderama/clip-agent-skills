@@ -13,3 +13,6 @@ tests/fixtures/downloads/
 
 # OS
 .DS_Store
+
+# Rust (clipcore)
+core/target/
