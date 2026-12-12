@@ -59,4 +59,5 @@ already appears in state.
 4. Campaign and platform policy beat growth tactics.
 5. No FYP/viral promise; report measured signals only.
 6. No upload before QA aspect check + babu1/babu2/babu3 all
-   APPROVE (`skills/qa-checklist/SKILL.md` steps 3+7).
+   scoring the clip ≥70/100 (`skills/qa-checklist/SKILL.md`
+   steps 3+7).

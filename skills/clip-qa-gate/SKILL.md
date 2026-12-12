@@ -178,7 +178,7 @@ a reason = doesn't count; "feels good" is not a score.
 - **PASS + rubric ≥24 → babu review, then upload** (owner rule
   2026-12-12, detail `../qa-checklist/SKILL.md` step 7): clip +
   3 frames + metadata to babu1/babu2/babu3 via `agent_tasks`;
-  upload only on 3/3 APPROVE; one REJECT = fix + resend; stuck
+  upload only when all scores ≥70; any <70 = fix named defects + resend; stuck
   watcher = wait + escalate, never bypass. Save report+verdicts.
 - **FAIL / rubric <18 / an item is 0 → back to editing.** Record the failure
   (which check FAILed + rubric scores) in
@@ -205,7 +205,7 @@ a reason = doesn't count; "feels good" is not a score.
 
 **This gate's pass criteria:** `qa_check.py` verdict PASS (WARNs allowed if
 read and consciously accepted) AND rubric total ≥24 AND no
-rubric item = 0, AND babu1+babu2+babu3 all APPROVE. One unmet
+rubric item = 0, AND babu1+babu2+babu3 scores all ≥70. One unmet
 requirement = not passed yet.
 
 ## Traps

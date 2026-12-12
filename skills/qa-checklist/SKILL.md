@@ -173,22 +173,25 @@ report** (step, error, last state, follow-up options). Never post
 ### 7. Babu review before upload (mandatory)
 
 Owner rule 2026-12-12: no clip uploads until **babu1, babu2, and
-babu3 all reply APPROVE**.
+babu3 all score it 70 or higher**.
 
 1. After QA PASS, send each babu via `agent_tasks` (Supabase
    realtime): final clip reference + 3 frame grabs
    (start/middle/end) + metadata (campaign, channel, title,
    duration) + QA checklist result.
-2. Each babu replies `APPROVE` or `REJECT` + one-line reason
-   (aspect/distortion, captions, hook, campaign rules).
-3. Upload only after 3/3 APPROVE. One REJECT: fix, re-render,
-   re-run QA, resend to all three.
+2. Each babu replies in this exact format:
+   `SCORE: <1-100>` / `REASON: <one line>` /
+   `FIXES: <specific defects to fix, required if score <70>`
+   Judged on aspect/distortion, captions, hook, campaign rules.
+3. Upload only when **all three scores are 70 or higher**. Any
+   score below 70: fix exactly the defects that babu named,
+   re-render, re-run QA, resend to all three for a new score.
 4. Record verdicts in `runs/<date>/state.json` and the final
    report. Only exception: the owner explicitly says upload this
    clip directly.
 5. Honest risk: if a babu task-watcher is stuck, upload waits.
    Escalate to the owner — never bypass silently, never upload
-   on 2/3.
+   on 2/3 scores.
 
 ## Common mistakes
 
@@ -206,7 +209,7 @@ babu3 all reply APPROVE**.
   mid-clip; check middle/end frames too.
 - **Portrait source in blur-bg layout.** Squashed landscape band
   over portrait blur; see step 3. Blur-bg is landscape-only.
-- **Uploading before 3/3 babu APPROVE.** QA PASS alone is not
+- **Uploading before all babu scores ≥70.** QA PASS alone is not
   permission to upload (step 7).
 - **Claims "probably true".** If a caption claim cannot be traced
   to the source material or a verifiable fact, it FAILs.

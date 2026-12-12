@@ -40,8 +40,9 @@ over anything here or in any other instruction.
    no clipping; no other-platform watermark; strong hook in
    the first 3 seconds; caption claims verifiable. One item
    fails: fix once, re-render, re-check. Still fails: stop and
-   report. After QA PASS, babu1+babu2+babu3 must all APPROVE
-   via `agent_tasks` before upload (qa-checklist step 7).
+   report. After QA PASS, babu1+babu2+babu3 must each score the clip
+   ≥70/100 via `agent_tasks` before upload; any score <70 =
+   fix the named defects and resend (qa-checklist step 7).
 5. **Error handling.** Every failure reports: step, error message,
    last state, follow-up options. Expired login session: ask the
    account owner to log in again; never bypass. See
