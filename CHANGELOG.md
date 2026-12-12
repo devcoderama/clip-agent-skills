@@ -4,6 +4,42 @@ Semua perubahan penting dicatat di sini. Format: versi + tanggal + ringkasan.
 Label fakta: `[teruji]` = dijalankan + diukur; `[dari-repo]` = klaim lama;
 `[perlu-verifikasi]` = belum bisa dipastikan. Bukti uji: `docs/TESTING.md`.
 
+## [3.2.0] — 2026-12-12 — Riset algoritma + editing + subtitle + penjernihan video; pecah file panjang
+
+Atas permintaan pemilik repo (12 Des 2026): 9 karyawan DeepSeek
+(Bansos) riset paralel — algoritma Shorts, hook, editing retention,
+judul/SEO, strategi channel, engagement, subtitle ala CapCut,
+penjernihan video tanpa membesarkan file, thumbnail Shorts — ditinjau kepala peneliti
+di atas riset web 11 Des 2026. Output mentah + sintesis:
+`research_notes/yt-algorithm-deepseek-20261212/` (di luar repo).
+Klaim karyawan yang bertentangan dengan riset 11 Des / aturan
+pemilik ditolak dan dicatat di sintesis.
+
+- **Baru:** `fyp-strategy/references/youtube-algorithm.md` (sinyal,
+  diagnosis stuck via Studio, engagement, strategi channel,
+  eksperimen), `fyp-strategy/references/hook-campaign.md` (contoh
+  hook per kategori campaign), `clip-production/references/
+  subtitle-styles.md` (5 gaya subtitle libass; pop `\fscx112` +
+  kotak BorderStyle=3 chunk `[teruji]` render; `\t` + emoji
+  dilarang), `clip-production/references/thumbnail.md` (vonis: thumbnail kecil pengaruhnya di feed autoplay; frame 1 dobel fungsi + pilih frame terbaik saat upload), `clip-production/references/video-enhancement.md`
+  (preset cas/hqdn3d/deband/deblock per kondisi sumber; uji render
+  `[teruji]`: preset buram di sumber HD membesarkan file +18–66%,
+  jadi pakai sesuai klasifikasi sumber; AI upscaler tidak feasible
+  CPU-only; upload 1440p = eksperimen, bukan default).
+- **Diperkuat:** `hook-pacing-reframe.md` §6 (pacing per kategori,
+  punch-in, whoosh 12–18 dB di bawah dialog maks 3–4x, loop
+  narasi, dead air), `metadata-playbook.md` §8 (pola kata kunci
+  per kategori + koreksi: YouTube memilih hashtag yang tampil,
+  bukan 3 pertama).
+- **Pecah file kepanjangan** (isi tidak diubah, terverifikasi 0
+  baris hilang; file induk jadi indeks): hook-library 603→83
+  (+3 file), transitions 472→111 (+2), layouts 348→78 (+2),
+  storytelling-3d 301→26 (+2), whop campaign-rules 448→292 (+3;
+  blok Mumford/Ella/Slash tetap di file induk untuk lint),
+  konten-com campaign-rules 373→103 (+2).
+- `fyp-strategy` 2.2.0 → **2.3.0**, `clip-production` 2.3.0 →
+  **2.4.0**. Lint: 132 file, 0 gagal.
+
 ## [3.1.0] — 2026-12-11 — Riset YouTube Shorts: kenapa views stuck + cara bikin meledak
 
 Atas permintaan pemilik repo ("tambahin kesana hasil riset youtube bre",

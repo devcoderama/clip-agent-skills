@@ -1,8 +1,8 @@
 ---
 name: clip-production
 description: "Produksi klip vertikal 1080x1920 siap posting (Shorts/Reels/TikTok) dari satu momen video YouTube: download sumber, pilih window, transkripsi word-level, auto-reframe layout, caption ASS karaoke, render ffmpeg, QA gate, dan paket upload. Dipakai saat mengubah momen viral menjadi klip, merender ulang klip, atau memperbaiki download/transkripsi/subtitle yang bermasalah."
-version: 2.3.0
-last_verified: 2026-12-11
+version: 2.4.0
+last_verified: 2026-12-12
 ---
 
 # Clip Production — Pipeline Render Klip Vertikal
@@ -112,7 +112,7 @@ Jalankan `scripts/make_ass.py` (baca `moments.json` + hasil transkripsi → ASS 
 
 - **Preset default = `cross-post`** (paling aman lintas platform; disamakan dengan default `qa_check.py` — temuan Fase 0 §1.1.2). Flag `--platform {shorts,tiktok,reels,auto}` (default `auto`) memilih preset otomatis: `shorts` → `shorts-only`, `tiktok`/`reels` → `cross-post`. `--preset` eksplisit tetap menang atas `--platform`.
 - Font: Montserrat ExtraBold, ALL CAPS, putih + outline hitam tebal, lisensi SIL OFL (aman untuk monetisasi) `[dari-repo]`. Montserrat adalah font caption paling umum di ekspor Submagic (34,8% video Okt–Nov 2026; 61% pada sampel ~2 jt video Apr 2025) `[teruji]`.
-- Karaoke: ganti warna kata aktif saja, tanpa blink/pop-in/scale `[dari-repo]`.
+- Karaoke: ganti warna kata aktif saja; pop halus `\fscx112` pada kata aktif teruji tanpa `\t` (tag `\t` DILARANG — sticky). Katalog gaya subtitle ala CapCut yang dipetakan ke libass: [`references/subtitle-styles.md`](references/subtitle-styles.md).
 - **Seeking & subtitle — SATU prosedur teruji** `[dari-repo]`: jangan pakai output seeking (`-ss` setelah `-i`) saat render dengan filter `subtitles`/`ass`. Pre-trim sumber ke file bersih dulu, lalu render dari file itu **TANPA seeking**, dengan ASS berbasis waktu 0. Detail: [`references/pipeline-detail.md`](references/pipeline-detail.md) §5.
 
 ### Langkah 6 — Render + pacing + loop ending
@@ -201,6 +201,7 @@ Tabel lengkap (a)–(j) — termasuk download section +10 dtk, PyAV, Whisper `ba
 ## 7. Referensi
 
 - [`layouts.md`](layouts.md) — layout (v3 split, vertical crop, split-bagi-dua, blur-bg, pip, layout switching untuk talking-head statis) + decision tree. · [`transitions.md`](transitions.md) — katalog transisi + SFX kit + resep ffmpeg teruji.
+- [`references/subtitle-styles.md`](references/subtitle-styles.md) — katalog 5 gaya subtitle ala CapCut di libass (kuning klasik, Anton event, hook ALL CAPS, chunk musik, beauty outline) + larangan `\t`/emoji. · [`references/video-enhancement.md`](references/video-enhancement.md) — preset penjernih ffmpeg per kondisi sumber (cas/hqdn3d/deband/deblock), encoding upload CRF, AI upscaler tidak feasible di CPU. · [`references/thumbnail.md`](references/thumbnail.md) — thumbnail Shorts pengaruhnya kecil (feed autoplay tidak menampilkannya): frame 1 dobel fungsi + pilih frame terbaik saat upload, jangan desain custom per klip.
 - [`references/pipeline-detail.md`](references/pipeline-detail.md) — detail Langkah 1/3/5/6 (download, transkripsi, seeking, render). · [`references/clipkit.md`](references/clipkit.md) — orkestrator satu perintah (batch, resume, log, troubleshooting). · [`references/hook-pacing-reframe.md`](references/hook-pacing-reframe.md) — hook reorder, dead air, auto-punch, reframe, loop ending. · [`references/encoding.md`](references/encoding.md) — preset encoding profesional (bitrate resmi YouTube + AAC 384 kbps). · [`references/upload-package.md`](references/upload-package.md) — skema paket upload + cover + checklist. · [`references/perangkap.md`](references/perangkap.md) — tabel perangkap lapangan (a)–(j).
 - [`../../references/caption-preset.md`](../../references/caption-preset.md) — satu sumber kebenaran preset subtitle ASS. · [`../../references/platform-specs.md`](../../references/platform-specs.md) — durasi maks, safe zone, loudness (sumber + tanggal verifikasi). · [`../../references/policies.md`](../../references/policies.md) — hak cipta, orisinalitas, etika. · [`../../config.example.yaml`](../../config.example.yaml) — akun, channel, path, preset caption, jadwal (placeholder generik).
 - [`../youtube-clipping/SKILL.md`](../youtube-clipping/SKILL.md) — riset momen → `moments.json`. · [`../editing-advanced/SKILL.md`](../editing-advanced/SKILL.md) — teknik editing visual lanjutan.

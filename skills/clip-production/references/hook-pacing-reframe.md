@@ -189,3 +189,43 @@ python3 scripts/loop_ending.py --input clip.mp4 --mode crossfade --out loop.mp4
 python3 scripts/loop_ending.py --input clip.mp4 --mode closing-line \
   --text "TONTON LAGI DARI AWAL" --out loop.mp4
 ```
+
+## 6. Aturan pacing, SFX, loop (riset 12 Des 2026)
+
+Sintesis karyawan DeepSeek ditinjau kepala peneliti; angka vendor
+`[perlu-verifikasi]`, bukan ambang resmi YouTube. Durasi minimum
+campaign selalu menang — klip terasa panjang diatasi pacing lebih
+rapat, bukan memotong di bawah minimum.
+
+| Kategori | Interval visual change | Cut total (25–30 dtk) |
+|---|---|---|
+| Jualan/produk (Karomah, Milkow, Secret Clean) | 2–3 dtk | 8–12 |
+| Event keramaian (Miranda, Teh Pucuk) | 1,5–2 dtk | 12–18 |
+| Musik/religi (Nada Doaku) | ikut beat, 2–4 dtk | 6–10 |
+| Whop English (Ella/Mumford) | 2–3 dtk | 8–12 |
+
+- **Punch-in** 110–120%, maks 1x per 5–7 dtk, hanya di kata
+  klaim/emosi; jangan digabung whoosh di cut yang sama (dobel
+  stimulus). Di atas 125% terlihat digital-zoom norak di sumber
+  kompresi ganda.
+- **Whoosh/SFX** hanya di cut pergantian scene/topik, maks 3–4x
+  per klip 30 dtk, **12–18 dB di bawah dialog**. Whoosh sejajar
+  dialog menutupi kata pertama chunk berikut; whoosh di semua cut
+  terdengar template AI dan menggerus nilai tambah. Resep SFX:
+  [`transitions-sfx.md`](transitions-sfx.md).
+- **Dialog di speaker HP:** high-pass 80–100 Hz + kompresi 3:1
+  sebelum loudnorm -14 LUFS/TP ≤ -1,0. Master lebih keras dari
+  -14 LUFS sia-sia (YouTube normalisasi balik). Cek di speaker HP
+  sungguhan, bukan hanya headphone.
+- **Loop narasi:** tulis hook + penutup sebagai SATU kalimat yang
+  terbelah ending→opening (penonton tidak sadar restart), plus
+  visual match cut frame akhir≈awal. Target APV ≥100%; pola klip
+  Karomah 131,4% `[teruji]` data operasi. Teknik render loop: §5.
+- **Dead air:** potong semua jeda >0,5 dtk di konten jualan/
+  narasi (total jeda non-fungsional maks 1,5 dtk/klip 30 dtk).
+  Jeda dramatis sah hanya setelah klaim kuat, maks 1 dtk, visual
+  tetap bergerak. Musik/religi: jeda adalah ritme, potong hanya
+  filler verbal. Alat: §2 `remove_deadair.py`.
+- **Caption:** chunk 2–4 kata, kata kuning jatuh di kata bermuatan
+  (angka, nama produk, kata sifat), bukan kata fungsi. Gaya +
+  spesifikasi ASS: [`subtitle-styles.md`](subtitle-styles.md).

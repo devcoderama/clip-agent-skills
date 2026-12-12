@@ -72,8 +72,8 @@
 | Judul | Kolom judul TERPISAH — ini yang paling penting di Shorts. Judul = janji hook dalam 1 baris; 1–2 kata kunci di awal judul. Batas karakter judul YouTube 100 karakter | `[perlu-verifikasi]` |
 | Kata kunci (SEO) | Kata kunci utama di awal JUDUL (bukan hanya deskripsi) — judul adalah sinyal pencarian terkuat di YouTube. Tambahkan kata kunci yang sama di 1–2 kalimat pertama deskripsi | `[perlu-verifikasi]` |
 | Caption / deskripsi | Deskripsi Shorts jarang dibaca penonton — taruh info penting di judul atau teks dalam video, bukan hanya di deskripsi. Deskripsi tetap diisi (1–2 kalimat + atribusi sumber bila perlu + kredit trek CC bila ada) | `[perlu-verifikasi]` |
-| Hashtag | **3–5 hashtag** di deskripsi; 3 hashtag pertama tampil di atas judul — jadi 3 pertama HARUS yang paling relevan dengan isi. Tambahkan hashtag campaign bila diwajibkan brief | `[perlu-verifikasi]` |
-| Penempatan hashtag | Di deskripsi (3 pertama = yang tampil). Jangan menaruh hashtag di judul — merusak keterbacaan judul | `[perlu-verifikasi]` |
+| Hashtag | **3–5 hashtag** di deskripsi; s.d. 3 hashtag tampil di atas judul — YouTube yang MEMILIH mana yang tampil (yang dinilai paling engaging), BUKAN 3 pertama (koreksi riset 11 Des 2026). Tambahkan hashtag campaign bila diwajibkan brief | `[perlu-verifikasi]` |
+| Penempatan hashtag | Di deskripsi. Jangan menaruh hashtag di judul — merusak keterbacaan judul | `[perlu-verifikasi]` |
 | Cover / thumbnail | Shorts memakai frame video sebagai thumbnail; pilih frame momen puncak saat upload (bila tersedia opsi pilih frame). Thumbnail kustom untuk Shorts lewat YouTube Studio — ketersediaannya berubah-ubah, cek saat upload | `[perlu-verifikasi]` |
 | Playlist / seri | Pakai YouTube Shorts Series (episode berurutan, thumbnail kustom per episode) untuk seri — lihat `references/series-playbook.md` §2 | `[perlu-verifikasi]` |
 | CTA | Di deskripsi atau teks akhir video; jangan CTA "subscribe" di hook. Satu CTA di akhir saja | `[perlu-verifikasi]` |
@@ -127,3 +127,33 @@ Dilarang di semua platform (bukan sekadar praktik):
 | 6 | Praktik CTA mana yang dinilai engagement bait oleh platform | SEBAGIAN TERTUTUP (RESEARCH §1.3: TikTok CG 24 Sep 2026 + IG 30 Apr 2026 + YouTube "inauthentic" 15 Jul 2025) — daftar §6 di atas dari sumber itu; batas abu-abu (mis. "komen pendapatmu") tetap `[perlu-verifikasi]` |
 | 7 | Jam posting optimal per platform | Eksperimen jam (`references/experiment-playbook.md` §4) — JANGAN pakai jam "viral" dari artikel tanpa sumber |
 | 8 | Apakah kata kunci di teks dalam video (bukan caption) membantu SEO TikTok/Shorts | Sumber resmi / uji pencarian dengan kata kunci yang hanya ada di teks video |
+
+## 8. Pola kata kunci per kategori campaign (riset 12 Des 2026)
+
+Pola pencarian penonton Indonesia `[perlu-verifikasi]` — titik
+awal, validasi dengan data search traffic channel sendiri.
+Template judul: **[emosi/hook] + [kata kunci] + [detail]**,
+35–60 karakter, 1–2 kata kunci, tanpa stuffing. Brief campaign
+(format judul/hashtag wajib) selalu menang atas pola ini.
+
+| Kategori | Kata kunci pola pencarian | Contoh arah judul |
+|---|---|---|
+| Kuliner viral (Karomah) | susu kambing viral, susu kambing murah | emosi + "susu kambing viral" + harga/reaksi |
+| Lagu religi (Nada Doaku) | lagu religi, sholawat viral, nama lagu | "lagu religi" + rasa (tenang/merinding) |
+| Hair color (Miranda) | cat rambut viral, hair color, tutorial cat rambut | hasil visual + "cat rambut viral" |
+| Susu anak berhadiah (Milkow) | susu anak berhadiah, susu anak viral | hadiah di depan + "susu anak" |
+| English Whop (Ella/Mumford) | nama artis + judul lagu/lirik dikenal | "Nama Artis — Judul Lagu" + twist live/acoustic |
+
+- **Nama brand di judul:** pakai hanya bila penonton mencari
+  berdasarkan nama itu (artis/lagu: ya). Kategori generik (susu
+  viral): kata kategori lebih kuat dari nama brand kecil — kecuali
+  brief campaign mewajibkan nama brand, maka brief menang.
+- **Emoji:** maks 1–2 di akhir judul, uji per campaign; religi/
+  profesional cenderung tanpa emoji. **ALL CAPS penuh: hindari**
+  (terlihat spam, sulit dibaca mobile); Title Case + 1 kata
+  kapital untuk penekanan cukup.
+- **Tags video:** sinyal minimal (resmi). Bila diisi: 5–8 tags
+  (spesifik + generik + variasi ejaan), bukan prioritas.
+- **Deskripsi campaign:** baris wajib brief dulu, lalu 1–2 kalimat
+  konteks berisi kata kunci varian, hashtag 2–3 di baris akhir.
+  Teks panjang tidak membantu Shorts.

@@ -1,8 +1,8 @@
 ---
 name: fyp-strategy
 description: "Strategi distribusi short-form yang jujur dan terukur (TikTok FYP, Instagram Reels, YouTube Shorts): hook library, struktur retention, judul/caption/hashtag/cover per platform, dan desain eksperimen posting. Dipakai saat merencanakan klip baru, memilih hook, menulis metadata, atau menguji jam posting."
-version: 2.2.0
-last_verified: 2026-12-11
+version: 2.3.0
+last_verified: 2026-12-12
 ---
 
 # FYP Strategy — Distribusi Short-Form yang Jujur dan Terukur
@@ -137,7 +137,9 @@ Untuk tiap klip, skill ini menghasilkan:
 
 ## 8. Referensi
 
-- [`references/hook-library.md`](references/hook-library.md) — 34 pola hook per tipe konten (contoh SEBELUM/SESUDAH + alasan + kapan tidak dipakai + cara ukur). Status `[menunggu-review-penutur-asli]` (D12).
+- [`references/hook-library.md`](references/hook-library.md) — 34 pola hook per tipe konten (indeks; isi dipecah ke hook-library-streamer-gaming/fakta-musik-podcast/edukasi-review). Status `[menunggu-review-penutur-asli]` (D12).
+- [`references/hook-campaign.md`](references/hook-campaign.md) — contoh hook per kategori campaign (jualan viral, musik, event, kecantikan, berhadiah) + aturan reorder tanpa clickbait.
+- [`references/youtube-algorithm.md`](references/youtube-algorithm.md) — sinyal Shorts, diagnosis klip stuck via Studio, engagement (komentar unpinned, balas komentar), strategi channel campaign, eksperimen murah.
 - [`references/metadata-playbook.md`](references/metadata-playbook.md) — judul/caption/hashtag/cover per platform + kata kunci pencarian, deskripsi, playlist/seri, daftar engagement bait.
 - [`references/series-playbook.md`](references/series-playbook.md) — format seri + loop ending + durasi ideal per niche (`[hipotesis]`) + batas aman "inauthentic/unoriginal" (YouTube 15 Jul 2025, TikTok 24 Sep 2026, IG 30 Apr 2026).
 - [`references/trend-research.md`](references/trend-research.md) — prosedur riset tren 6 langkah + cek hak cipta audio + uji relevansi.
