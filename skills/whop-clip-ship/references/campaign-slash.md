@@ -1,12 +1,19 @@
 # Campaign Rules — Slash (Whop)
 
-Split from [`../campaign-rules.md`](../campaign-rules.md) §5 on 2026-12-12 to keep files under 280 lines. Content unchanged.
+Split from [`../campaign-rules.md`](../campaign-rules.md) §5 on 2026-12-12 to keep files under 280 lines.
+
+> **STALE FACTS (2026-12-12):** budget/slots (24h TTL) and rules
+> (7d TTL) expired; last verified 2026-12-04. Live re-check required.
 
 ## 5. Slash
 
 ```yaml
 status: kandidat
+fact_status: stale
 last_verified: 2026-12-04
+budget_verified_at: 2026-12-04
+slots_verified_at: 2026-12-04
+rules_verified_at: 2026-12-04
 expires: [needs-verification]
 rate: $3 per 1.000 views
 min_payout: $6

@@ -1,7 +1,7 @@
 ---
 name: ffmpeg-cut-export
 description: "FFmpeg cookbook for cutting and exporting vertical 1080x1920 clips: cut/trim, scale/crop five layouts, encode H.264 + AAC, ffprobe verification, and loudnorm EBU R128; use when cutting or exporting clips from the clip-production pipeline."
-version: 3.0.2
+version: 3.0.3
 last_verified: 2026-12-04
 expires: 2027-03-04
 ---
@@ -70,7 +70,7 @@ General pattern [from-repo]: `scale=W:H:force_original_aspect_ratio=increase,cro
 | `blur-bg` | One source, blurred background | Blur sigma 40 + foreground `scale=1080:607` centered | [from-repo] |
 | `pip` | Small corner facecam | Full gameplay + face `scale=480:270`, `overlay=W-w-40:H-h-40` | [from-repo] |
 
-Full filtergraphs: `references/layouts-cheat.md`. Repo `render_clip.sh` usage (input ALREADY pre-trimmed, no seeking) [from-repo]:
+Full filtergraphs (single source): [`../clip-production/layouts.md`](../clip-production/layouts.md). Repo `render_clip.sh` usage (input ALREADY pre-trimmed, no seeking) [from-repo]:
 ```bash
 # [from-repo] — render_clip.sh, v3-split layout + ASS
 ./render_clip.sh --input clip_trim.mp4 --layout v3-split \
@@ -218,7 +218,7 @@ bash scripts/smoke-test.sh ~/workspace/v3.0.1-work/ffmpeg
 
 ## 13. References
 
-- `references/layouts-cheat.md` — full filtergraphs for the five layouts.
+- [`../clip-production/layouts.md`](../clip-production/layouts.md) — single source for the five layout filtergraphs (`references/layouts-cheat.md` is only a pointer).
 - `references/loudnorm-notes.md` — two-pass, B1 finding, `--tp` ladder.
 - `scripts/smoke-test.sh` — smoke tests T0–T7 (B1/C2 fixtures + lavfi).
 - Render + loudnorm commands live in the repo: `clip-production/scripts/` (`render_clip.sh`, `loudnorm.sh`) — this skill is only their cookbook.

@@ -32,8 +32,17 @@ clip.json format (full example in references/preflight-checklist.md):
       "posts_today": 1,                // this campaign's clips today, this platform
       // --- optional 15-hour submit-window fields (v2.3.0) ---
       "views_now": 1783,              // current views (posting platform)
-      "hours_since_post": 12.5        // hours since posting
+      "hours_since_post": 12.5,       // hours since posting
+      // --- live fact verification (required once repo facts expire) ---
+      "campaign_budget_verified_at": "2026-12-12T20:56:26+07:00",
+      "campaign_slots_verified_at": "2026-12-12T20:56:26+07:00",
+      "campaign_rules_verified_at": "2026-12-12T20:56:26+07:00"
     }
+
+Fact TTLs: campaign budget/slots 24 hours, campaign rules 7 days.
+Expired facts FAIL preflight; each failure names campaign, fact,
+verified timestamp, age, and TTL. Built-in facts verified 2026-12-04
+are stale until the clip JSON carries fresh live-check timestamps.
 
 Extra v2.1.0 checks (beyond self-declared metadata):
 - Watermark read PER-CAMPAIGN: Ella allows "clip-ship", Mumford stays
@@ -72,7 +81,9 @@ Stdlib only — no dependencies.
 import csv
 import json
 import os
+import re
 import sys
+from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 
 # Default tracker: references/submission-tracker.csv in this skill folder.
@@ -117,6 +128,32 @@ MAX_POSTS_PER_DAY = 3  # max posts per platform per day [dari-repo]
 SUBMIT_MIN_VIEWS = 1500
 SUBMIT_WINDOW_HOURS = 15
 
+# Fact TTLs. Built-in campaign facts were verified 2026-12-04; after
+# expiry, clip JSON must carry fresh live-check timestamps.
+BUDGET_TTL = timedelta(hours=24)
+SLOTS_TTL = timedelta(hours=24)
+RULES_TTL = timedelta(days=7)
+CAMPAIGN_FACTS = {
+    "mumford": {
+        "label": "Mumford & Sons / Chris Stapleton",
+        "budget_verified_at": "2026-12-04",
+        "slots_verified_at": "2026-12-04",
+        "rules_verified_at": "2026-12-04",
+    },
+    "ella": {
+        "label": "Ella Langley x Kameron Marlowe",
+        "budget_verified_at": "2026-12-04",
+        "slots_verified_at": "2026-12-04",
+        "rules_verified_at": "2026-12-04",
+    },
+    "slash": {
+        "label": "Slash",
+        "budget_verified_at": "2026-12-04",
+        "slots_verified_at": "2026-12-04",
+        "rules_verified_at": "2026-12-04",
+    },
+}
+
 # Tolerance for real-file vs declared duration difference (seconds).
 DURATION_TOLERANCE_SEC = 2.0
 DURATION_TOLERANCE_PCT = 0.05
@@ -140,6 +177,75 @@ def _warn(checks, item, detail):
     """
     checks.append({"item": item, "passed": True, "detail": detail,
                    "severity": "warn"})
+
+
+def parse_fact_time(value: str) -> datetime:
+    """Parse YYYY-MM-DD or ISO datetime; date-only means start of day UTC."""
+    value = str(value).strip().replace(" ", "T")
+    if len(value) == 10:
+        return datetime.combine(date.fromisoformat(value), time.min,
+                                tzinfo=timezone.utc)
+    if value.endswith("Z"):
+        value = value[:-1] + "+00:00"
+    m = re.search(r"([+-]\d{2})(\d{2})$", value)
+    if m:
+        value = value[:-5] + m.group(1) + ":" + m.group(2)
+    parsed = datetime.fromisoformat(value)
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
+def stale_facts(clip: dict, campaign: str,
+                now: datetime | None = None) -> list[str]:
+    """Expired budget/slots/rules facts, honoring clip JSON overrides."""
+    now = now or datetime.now(timezone.utc)
+    facts = CAMPAIGN_FACTS[campaign]
+    checks = (
+        ("budget", "campaign_budget_verified_at",
+         "budget_verified_at", BUDGET_TTL, "24h"),
+        ("slots", "campaign_slots_verified_at",
+         "slots_verified_at", SLOTS_TTL, "24h"),
+        ("rules", "campaign_rules_verified_at",
+         "rules_verified_at", RULES_TTL, "7d"),
+    )
+    expired = []
+    for fact, clip_field, fact_field, ttl, ttl_label in checks:
+        raw = clip.get(clip_field) or facts.get(fact_field)
+        if not raw:
+            expired.append(
+                f"STALE: campaign={facts['label']} fact={fact} "
+                f"verified_at=missing age=unknown TTL={ttl_label} "
+                "— re-check live before use")
+            continue
+        try:
+            verified = parse_fact_time(raw)
+        except ValueError:
+            expired.append(
+                f"STALE: campaign={facts['label']} fact={fact} "
+                f"verified_at={raw} age=unparseable TTL={ttl_label} "
+                "— re-check live before use")
+            continue
+        age = now - verified
+        if age > ttl:
+            expired.append(
+                f"STALE: campaign={facts['label']} fact={fact} "
+                f"verified_at={raw} age={age.days}d "
+                f"{age.seconds // 3600}h TTL={ttl_label} "
+                "— re-check live before use")
+    return expired
+
+
+def check_fact_freshness(clip: dict, campaign: str, checks: list,
+                         now: datetime | None = None) -> None:
+    expired = stale_facts(clip, campaign, now=now)
+    if not expired:
+        _pass(checks, "campaign facts fresh",
+              "budget/slots within 24h TTL; rules within 7d TTL")
+        return
+    for line in expired:
+        fact = line.split("fact=", 1)[1].split()[0]
+        _fail(checks, f"campaign fact fresh: {fact}", line)
 
 
 def check_common(clip: dict, campaign: str, checks: list) -> None:
@@ -546,7 +652,8 @@ CAMPAIGN_CHECKERS = {
 }
 
 
-def run_preflight(clip: dict, tracker_path=None, probe: bool = True) -> dict:
+def run_preflight(clip: dict, tracker_path=None, probe: bool = True,
+                  now: datetime | None = None) -> dict:
     """Run all checks; return structured result.
 
     tracker_path: tracker CSV path (default: references/submission-
@@ -570,6 +677,7 @@ def run_preflight(clip: dict, tracker_path=None, probe: bool = True) -> dict:
             "warnings": [],
         }
 
+    check_fact_freshness(clip, campaign, checks, now=now)
     check_common(clip, campaign, checks)
     check_hashtags(clip, campaign, checks)
     CAMPAIGN_CHECKERS[campaign](clip, checks)
@@ -599,6 +707,7 @@ def main(argv=None) -> int:
     as_json = "--json" in args
     no_probe = "--no-probe" in args
     tracker_path = None
+    now = None
     rest: list = []
     i = 0
     while i < len(args):
@@ -617,11 +726,30 @@ def main(argv=None) -> int:
             tracker_path = a.split("=", 1)[1]
             i += 1
             continue
+        if a == "--now":
+            if i + 1 >= len(args):
+                print("ERROR: --now needs an ISO timestamp", file=sys.stderr)
+                return 2
+            try:
+                now = parse_fact_time(args[i + 1])
+            except ValueError as e:
+                print(f"ERROR: invalid --now timestamp: {e}", file=sys.stderr)
+                return 2
+            i += 2
+            continue
+        if a.startswith("--now="):
+            try:
+                now = parse_fact_time(a.split("=", 1)[1])
+            except ValueError as e:
+                print(f"ERROR: invalid --now timestamp: {e}", file=sys.stderr)
+                return 2
+            i += 1
+            continue
         rest.append(a)
         i += 1
     if len(rest) != 1:
         print("Usage: python3 preflight.py clip.json [--json] "
-              "[--tracker tracker.csv] [--no-probe]",
+              "[--tracker tracker.csv] [--no-probe] [--now ISO-time]",
               file=sys.stderr)
         return 2
     try:
@@ -632,7 +760,7 @@ def main(argv=None) -> int:
         return 2
 
     result = run_preflight(clip, tracker_path=tracker_path,
-                           probe=not no_probe)
+                           probe=not no_probe, now=now)
     if as_json:
         print(json.dumps(result, indent=2, ensure_ascii=False))
     else:

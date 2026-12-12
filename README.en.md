@@ -119,7 +119,7 @@ Single source of truth for platform specs + policy:
 6. **Nothing guarantees FYP/viral.** Write "increases the odds" + how to measure it.
 7. **Campaign & platform policy beats** any growth tactic. On conflict, follow the campaign/platform.
 8. **Every new recipe must carry a status label** (`[teruji]` / `[dari-repo]` / `[perlu-verifikasi]`) — unlabeled recipes fail lint.
-9. **A `last_verified` older than 120 days must be re-checked** before use as fact.
+9. **Expired facts must be re-checked live** before use: campaign budget/slots TTL 24h, campaign rules TTL 7d, platform specs TTL 120d.
 10. **1 YouTube channel = 1 browser profile (fixed rule).** Each channel has ONE dedicated browser profile (IDs in `config.yaml` → `browser_profiles`); never share one profile across 2 channels and never use "Switch account" inside one profile — YouTube treats it as spam and suppresses view traffic. Applies to all YouTube work: uploads, deletions, comment replies, branding, and all YouTube Studio management.
 
 ## Testing + lint
@@ -134,7 +134,7 @@ valid relative links; no personal paths/emails; campaigns have `status` +
 `last_verified` and no expired `expires:` in active sections; every
 ffmpeg/yt-dlp/Remotion recipe carries a status label; **(v3.0.0)** new
 recipes (ffprobe, `npx remotion`, scenedetect) must also be labeled
-(WARN if not); any `last_verified` older than 120 days (WARN); **claims
+(WARN if not); expired fact TTLs — campaign budget/slots 24h, campaign rules 7d, platform specs 120d (WARN unless explicitly `fact_status: stale`); **claims
 that guarantee FYP/viral are banned (FAIL)**. Skill-trigger evaluation:
 [`docs/EVAL.md`](docs/EVAL.md).
 

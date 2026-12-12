@@ -31,7 +31,11 @@ posting; if not, do NOT submit, report to the repo owner.** Summary:
 
 ```yaml
 status: aktif            # aktif | kandidat | (arsip -> pindah ke archive/)
-last_verified: 2026-12-04
+fact_status: fresh       # fresh | stale (stale = quarantined, do not use)
+last_verified: YYYY-MM-DD
+budget_verified_at: YYYY-MM-DDTHH:MM:SS+07:00  # TTL 24h
+slots_verified_at: YYYY-MM-DDTHH:MM:SS+07:00   # TTL 24h
+rules_verified_at: YYYY-MM-DDTHH:MM:SS+07:00   # TTL 7d
 expires: [perlu-verifikasi]   # YYYY-MM-DD date if any, or [perlu-verifikasi]
 rate: $X per 1.000 views
 min_payout: $X

@@ -11,6 +11,13 @@ to all campaigns, and a rate/budget comparison table.
 > **Warning:** each campaign's rules can change. The campaign brief / Google Doc
 > read **after joining** is the newest source —
 > this document is a reference, not a brief replacement.
+>
+> **STALE FACTS (2026-12-12):** `fact_status: stale` — budget/slots
+> (24h TTL) and campaign rules (7d TTL) below were last verified
+> 2026-12-04 and are expired. Do not produce, calculate ROI, or submit
+> from these numbers until a live re-check updates
+> `budget_verified_at` / `slots_verified_at` / `rules_verified_at`.
+> `campaign_calc.py` and `preflight.py` refuse the stale presets.
 
 ---
 
@@ -122,7 +129,11 @@ never conflate them. Preflight enforces this rule
 
 ```yaml
 status: aktif
+fact_status: stale
 last_verified: 2026-12-04
+budget_verified_at: 2026-12-04
+slots_verified_at: 2026-12-04
+rules_verified_at: 2026-12-04
 expires: [needs-verification]
 rate: $2 per 1.000 views
 min_payout: $3
@@ -188,7 +199,11 @@ number** `[tested]` 2026-12-04.
 
 ```yaml
 status: aktif
+fact_status: stale
 last_verified: 2026-12-04
+budget_verified_at: 2026-12-04
+slots_verified_at: 2026-12-04
+rules_verified_at: 2026-12-04
 expires: [needs-verification]
 rate: $3 per 1.000 views
 min_payout: $4.50
@@ -252,7 +267,11 @@ This is the reverse of Mumford — never mix them up.
 
 ```yaml
 status: kandidat
+fact_status: stale
 last_verified: 2026-12-04
+budget_verified_at: 2026-12-04
+slots_verified_at: 2026-12-04
+rules_verified_at: 2026-12-04
 ```
 
 Apply-only candidate; screening requires a page with 200k+ views/month — never claim it without proof. Full rules: [`references/campaign-slash.md`](references/campaign-slash.md).

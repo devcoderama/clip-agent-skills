@@ -6,12 +6,19 @@ rate per 1.000 views, min/max payout per clip, remaining budget, creator
 count, time left, and owned account platforms.
 
 Usage:
-    python3 campaign_calc.py --campaign mumford
     python3 campaign_calc.py --campaign ella --expected-views 5000
-    python3 campaign_calc.py --demo            # all three live campaigns
-    python3 campaign_calc.py --rate 2 --min-payout 3 --max-payout 600 \\
-        --budget-total 12431 --budget-used 2782 --creators 58 \\
-        --expected-views 5000 --platforms youtube,instagram,tiktok
+    python3 campaign_calc.py --demo            # all three preset campaigns
+    python3 campaign_calc.py --name Ella --rate 3 --min-payout 4.50 \\
+        --max-payout 400 --budget-total 4144 --budget-used 1673 \\
+        --creators 31 --expected-views 5000 \\
+        --budget-verified-at 2026-12-12T20:56:26+07:00 \\
+        --slots-verified-at 2026-12-12T20:56:26+07:00 \\
+        --rules-verified-at 2026-12-12T20:56:26+07:00
+
+Fact TTLs: campaign budget/slots 24 hours, campaign rules 7 days.
+Expired facts are refused with exit code 3; the message names the
+campaign, fact, verified timestamp, age, and TTL. Built-in presets
+verified 2026-12-04 are stale until rechecked live.
 
 Rules:
 - View thresholds are computed from rate and min/max payout (not guessed).
@@ -45,7 +52,13 @@ Stdlib only — no dependencies.
 
 import argparse
 import json
+import re
 import sys
+from datetime import date, datetime, time, timedelta, timezone
+
+BUDGET_TTL = timedelta(hours=24)
+SLOTS_TTL = timedelta(hours=24)
+RULES_TTL = timedelta(days=7)
 
 # Live preset numbers [teruji] 2026-12-04 (public Content Rewards page,
 # rechecked 4 Dec 2026 02:39 WIB — direct crawl of campaign pages):
@@ -73,7 +86,11 @@ PRESETS = {
         "cross_platform": True,
         "daily_burn_usd": 58.0,
         "budget_days_left_est": 52,
+        "fact_status": "stale",
         "last_verified": "2026-12-04",
+        "budget_verified_at": "2026-12-04",
+        "slots_verified_at": "2026-12-04",
+        "rules_verified_at": "2026-12-04",
     },
     "ella": {
         "label": "Ella Langley x Kameron Marlowe",
@@ -88,7 +105,11 @@ PRESETS = {
         "cross_platform": False,  # 1 clip = 1 platform only
         "daily_burn_usd": 46.0,
         "budget_days_left_est": 38,
+        "fact_status": "stale",
         "last_verified": "2026-12-04",
+        "budget_verified_at": "2026-12-04",
+        "slots_verified_at": "2026-12-04",
+        "rules_verified_at": "2026-12-04",
     },
     "slash": {
         "label": "Slash",
@@ -103,9 +124,65 @@ PRESETS = {
         "cross_platform": None,  # [perlu-verifikasi] — brief locked
         "daily_burn_usd": None,  # [perlu-verifikasi]
         "budget_days_left_est": 2.5,  # ClippingAlpha estimate ~2-3 days
+        "fact_status": "stale",
         "last_verified": "2026-12-04",
+        "budget_verified_at": "2026-12-04",
+        "slots_verified_at": "2026-12-04",
+        "rules_verified_at": "2026-12-04",
     },
 }
+
+
+def parse_fact_time(value: str) -> datetime:
+    """Parse YYYY-MM-DD or ISO datetime; date-only means start of day UTC."""
+    value = str(value).strip().replace(" ", "T")
+    if len(value) == 10:
+        return datetime.combine(date.fromisoformat(value), time.min,
+                                tzinfo=timezone.utc)
+    if value.endswith("Z"):
+        value = value[:-1] + "+00:00"
+    m = re.search(r"([+-]\d{2})(\d{2})$", value)
+    if m:
+        value = value[:-5] + m.group(1) + ":" + m.group(2)
+    parsed = datetime.fromisoformat(value)
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
+def _age_label(age: timedelta) -> str:
+    return f"{age.days}d {age.seconds // 3600}h"
+
+
+def stale_facts(campaign: str, data: dict,
+                now: datetime | None = None) -> list[str]:
+    """Expired budget/slots/rules facts for one campaign.
+
+    Missing explicit timestamps fall back to `last_verified`; missing
+    both is itself stale because freshness cannot be proven.
+    """
+    now = now or datetime.now(timezone.utc)
+    checks = (
+        ("budget", "budget_verified_at", BUDGET_TTL, "24h"),
+        ("slots", "slots_verified_at", SLOTS_TTL, "24h"),
+        ("rules", "rules_verified_at", RULES_TTL, "7d"),
+    )
+    expired = []
+    for fact, field, ttl, ttl_label in checks:
+        raw = data.get(field) or data.get("last_verified")
+        if not raw:
+            expired.append(
+                f"STALE: campaign={campaign} fact={fact} "
+                f"verified_at=missing age=unknown TTL={ttl_label} "
+                "— re-check live before use")
+            continue
+        age = now - parse_fact_time(raw)
+        if age > ttl:
+            expired.append(
+                f"STALE: campaign={campaign} fact={fact} "
+                f"verified_at={raw} age={_age_label(age)} "
+                f"TTL={ttl_label} — re-check live before use")
+    return expired
 
 
 def views_for_payout(payout_usd: float, rate_per_1k: float) -> float:
@@ -332,15 +409,25 @@ def render(result: dict) -> str:
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         description="The Clip Ship (Whop) campaign viability calculator.")
-    p.add_argument("--campaign", choices=sorted(PRESETS),
-                   help="use live-number preset (mumford/ella/slash)")
+    p.add_argument("--campaign", choices=sorted(PRESETS) + ["custom"],
+                   help="use preset (mumford/ella/slash) or custom live numbers")
+    p.add_argument("--name", help="campaign name for custom mode")
     p.add_argument("--demo", action="store_true",
-                   help="assess all three live campaigns at once")
+                   help="assess all three preset campaigns at once")
     p.add_argument("--rate", type=float, help="USD per 1.000 views")
     p.add_argument("--min-payout", type=float, help="min payout USD/clip")
     p.add_argument("--max-payout", type=float, help="max payout USD/clip")
     p.add_argument("--budget-total", type=float, help="total budget USD")
     p.add_argument("--budget-used", type=float, help="budget used USD")
+    p.add_argument("--budget-remaining", type=float,
+                   help="remaining budget USD (with total or used)")
+    p.add_argument("--budget-verified-at",
+                   help="ISO timestamp budget was checked live (TTL 24h)")
+    p.add_argument("--slots-verified-at",
+                   help="ISO timestamp slots/creators were checked live (TTL 24h)")
+    p.add_argument("--rules-verified-at",
+                   help="ISO timestamp campaign rules were checked live (TTL 7d)")
+    p.add_argument("--now", help="override current ISO time (tests)")
     p.add_argument("--creators", type=int, default=0,
                    help="creator count in campaign")
     p.add_argument("--days-left", type=int, default=None,
@@ -370,32 +457,66 @@ def main(argv=None) -> int:
     args = build_parser().parse_args(argv)
     owned = [p.strip() for p in args.platforms.split(",") if p.strip()]
 
+    now = parse_fact_time(args.now) if args.now else datetime.now(timezone.utc)
     targets = []
     if args.demo:
-        targets = [(name, PRESETS[name]) for name in ("mumford", "ella", "slash")]
-    elif args.campaign:
-        targets = [(args.campaign, PRESETS[args.campaign])]
+        targets = [(name, dict(PRESETS[name]))
+                   for name in ("mumford", "ella", "slash")]
+    elif args.campaign and args.campaign != "custom":
+        targets = [(args.campaign, dict(PRESETS[args.campaign]))]
     else:
         missing = [f for f in ("rate", "min_payout", "max_payout",
-                               "budget_total", "budget_used")
+                               "budget_verified_at", "slots_verified_at",
+                               "rules_verified_at")
                    if getattr(args, f) is None]
+        budget_values = [args.budget_total, args.budget_used,
+                         args.budget_remaining]
+        if sum(v is not None for v in budget_values) < 2:
+            missing.append("budget_total/budget_used/budget_remaining (pick two)")
         if missing:
-            print(f"ERROR: without --campaign/--demo, required: "
+            print("ERROR: custom mode required: "
                   f"{', '.join('--' + m.replace('_', '-') for m in missing)}",
                   file=sys.stderr)
             return 2
+        budget_total = args.budget_total
+        budget_used = args.budget_used
+        if budget_total is None:
+            budget_total = budget_used + args.budget_remaining
+        if budget_used is None:
+            budget_used = budget_total - args.budget_remaining
         targets = [("custom", {
-            "label": "Custom campaign",
+            "label": args.name or "Custom campaign",
             "rate": args.rate,
             "min_payout": args.min_payout,
             "max_payout": args.max_payout,
-            "budget_total": args.budget_total,
-            "budget_used": args.budget_used,
+            "budget_total": budget_total,
+            "budget_used": budget_used,
             "creators": args.creators,
             "days_left": args.days_left,
             "platforms_required": [],
             "cross_platform": None,
+            "budget_verified_at": args.budget_verified_at,
+            "slots_verified_at": args.slots_verified_at,
+            "rules_verified_at": args.rules_verified_at,
         })]
+
+    # Fresh live-check timestamps may override a stale preset. Without
+    # them, expired preset facts are refused before any ROI is printed.
+    expired = []
+    for key, preset in targets:
+        for field in ("budget_verified_at", "slots_verified_at",
+                      "rules_verified_at"):
+            value = getattr(args, field)
+            if value is not None:
+                preset[field] = value
+        expired.extend(stale_facts(preset["label"], preset, now=now))
+    if expired:
+        for line in expired:
+            print(line, file=sys.stderr)
+        print("REFUSED: stale campaign facts; re-check live and pass "
+              "fresh --budget-verified-at/--slots-verified-at/"
+              "--rules-verified-at.", file=sys.stderr)
+        return 3
 
     results = []
     for _key, preset in targets:

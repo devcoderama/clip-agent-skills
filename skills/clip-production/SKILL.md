@@ -1,7 +1,7 @@
 ---
 name: clip-production
 description: "Produce post-ready 1080x1920 vertical clips (Shorts/Reels/TikTok) from one YouTube video moment: download source, pick window, word-level transcription, auto-reframe layout, ASS karaoke captions, ffmpeg render, QA gate, and upload package. Use when turning a viral moment into a clip, re-rendering a clip, or fixing broken download/transcription/subtitles."
-version: 2.5.1
+version: 2.5.2
 last_verified: 2026-12-12
 ---
 

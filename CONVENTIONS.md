@@ -21,14 +21,16 @@ over anything here or in any other instruction.
 1. **Router.** Classify the task first: find campaign / produce /
    post / submit / moment research / Shorts. Read only the relevant
    `SKILL.md` files, not all of them.
-2. **State file.** Keep `state.json` (active campaign, posted clips
-   + URL, submit status, dates). Read it at the start, update it
-   after every finished step. Check for duplicates in `state.json`
-   BEFORE posting.
+2. **State file.** Keep `runs/<date>/state.json` (campaign, clips,
+   posted URLs, QA result, submit status; schema in `AGENTS.md`).
+   Read it at the start, update it after every finished step. Check
+   for duplicates in state BEFORE posting.
 3. **Rule verification.** Rate, budget, and rules in
-   `campaign-rules.md` can go stale. Before producing, open the
-   real campaign page, compare, and report any difference. Never
-   trust the file over the live source.
+   `campaign-rules.md` can go stale. Fact TTLs: campaign
+   budget/slots 24h, campaign rules 7d, platform specs 120d.
+   Expired or `fact_status: stale` facts are not usable. Before
+   producing, open the real campaign page, compare, and report any
+   difference. Never trust the file over the live source.
 4. **QA gate.** Must pass before posting, written as a checklist
    (see `skills/qa-checklist/SKILL.md`): duration + ratio per
    campaign rules; captions not cut by the safe zone (sample

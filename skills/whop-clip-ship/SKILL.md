@@ -1,7 +1,7 @@
 ---
 name: whop-clip-ship
 description: Work The Clip Ship clipping campaigns on Whop and submit results via Content Rewards until paid per 1.000 views — pick a campaign, read the brief, make clips from the official folder, post, submit, and monitor review. Use when choosing or working a Whop/Content Rewards clipping campaign, submitting clips, or troubleshooting login and submissions.
-version: 2.3.1
+version: 2.3.2
 last_verified: 2026-12-09
 ---
 
@@ -85,15 +85,18 @@ states the steps and waits for the owner to finish logging in. Detail:
    numbers per campaign: see `campaign-rules.md`.
 3. Judge viability with the calculator before editing — ROI as a
    three-scenario RANGE (pessimistic/realistic/optimistic), not a single
-   number, net after the 10% platform fee and divided by work hours/clip
-   (live 4 Dec 2026 numbers are already presets) `[tested]`:
+   number, net after the 10% platform fee and divided by work hours/clip.
+   Fact TTLs: budget/slots 24h, campaign rules 7d. The built-in presets
+   were verified 2026-12-04 and are now `fact_status: stale`; the
+   calculator refuses them. Re-check live, then pass fresh numbers +
+   verification timestamps in custom mode:
 
 ```bash
-python3 scripts/campaign_calc.py --demo
-python3 scripts/campaign_calc.py --campaign ella --expected-views 5000
-# Replace view assumptions with your own channel median + measure work hours/clip:
-python3 scripts/campaign_calc.py --campaign mumford --expected-views 5000 \
-  --views-pesimis 2000 --views-optimis 20000 --hours-per-clip 0.5
+python3 scripts/campaign_calc.py --campaign custom --name Ella \
+  --rate 3 --min-payout 4.50 --max-payout 400 \
+  --budget-remaining 2471 --creators 31 --expected-views 5000 \
+  --budget-verified-at <ISO-time> --slots-verified-at <ISO-time> \
+  --rules-verified-at <ISO-time>
 ```
 
    Output: view threshold, ROI range per clip (net $/hour per scenario),

@@ -38,7 +38,10 @@
   "url": "https://www.youtube.com/shorts/....",
   "posts_today": 1,
   "views_now": 1783,
-  "hours_since_post": 12.5
+  "hours_since_post": 12.5,
+  "campaign_budget_verified_at": "2026-12-12T20:56:26+07:00",
+  "campaign_slots_verified_at": "2026-12-12T20:56:26+07:00",
+  "campaign_rules_verified_at": "2026-12-12T20:56:26+07:00"
 }
 ```
 
@@ -64,6 +67,9 @@
 | `posts_today` | integer | (optional, v2.1.0) Number of this campaign's clips already posted today on this platform (max 3) |
 | `views_now` | integer | (optional, v2.3.0) Current views — used for the 15-hour submit-window check (C10) |
 | `hours_since_post` | number | (optional, v2.3.0) Hours since posting — used for the 15-hour submit-window check (C10) |
+| `campaign_budget_verified_at` | ISO timestamp | When budget was checked live; TTL 24h. Required once built-in facts expire |
+| `campaign_slots_verified_at` | ISO timestamp | When slots/creator count was checked live; TTL 24h |
+| `campaign_rules_verified_at` | ISO timestamp | When campaign rules were checked live; TTL 7d |
 
 ---
 
@@ -71,6 +77,7 @@
 
 | # | Item | Passes if | Fail = |
 |---|---|---|---|
+| C0 | Campaign facts fresh | Budget/slots verified within 24h and rules within 7d (clip JSON timestamps override stale repo facts) | Expired fact = FAIL naming campaign, fact, verified timestamp, age, TTL; re-check live |
 | C1 | Footage from official folder | `footage_from_official_folder` = true | Source outside the folder = rejected |
 | C2 | Unique title per clip | `title` filled and `title_unique` = true | Empty/duplicate title = may be rejected |
 | C3 | Minimum duration | `duration_sec` >= 8 | Below the 8-second minimum |

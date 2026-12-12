@@ -8,6 +8,7 @@ reason — never faked.
 
 import csv
 import wave
+from datetime import datetime, timezone
 
 import numpy as np
 import pytest
@@ -43,6 +44,9 @@ VALID_MUMFORD_CLIP = {
     "watermark": "none",
     "overlay_format_used": True,
     "platforms": ["youtube", "instagram", "tiktok"],
+    "campaign_budget_verified_at": datetime.now(timezone.utc).isoformat(),
+    "campaign_slots_verified_at": datetime.now(timezone.utc).isoformat(),
+    "campaign_rules_verified_at": datetime.now(timezone.utc).isoformat(),
 }
 
 
@@ -172,7 +176,24 @@ def test_make_ass_cli_writes_file(tmp_path):
 def test_campaign_calc_help_and_demo():
     result = run_script("skills/whop-clip-ship/scripts/campaign_calc.py", ["--help"])
     assert result.returncode == 0
-    result = run_script("skills/whop-clip-ship/scripts/campaign_calc.py", ["--demo"])
+    # Built-in presets verified 2026-12-04 are stale under 24h/7d TTLs.
+    result = run_script(
+        "skills/whop-clip-ship/scripts/campaign_calc.py",
+        ["--demo", "--now", "2026-12-12T20:56:26+07:00"])
+    assert result.returncode == 3
+    assert "STALE: campaign=Ella Langley x Kameron Marlowe" in result.stderr
+    assert "TTL=24h" in result.stderr
+    assert "TTL=7d" in result.stderr
+    # Fresh custom live numbers still calculate normally.
+    now = datetime.now(timezone.utc).isoformat()
+    result = run_script(
+        "skills/whop-clip-ship/scripts/campaign_calc.py",
+        ["--campaign", "custom", "--name", "Ella", "--rate", "3",
+         "--min-payout", "4.50", "--max-payout", "400",
+         "--budget-total", "4144", "--budget-used", "1673",
+         "--creators", "31", "--expected-views", "5000",
+         "--budget-verified-at", now, "--slots-verified-at", now,
+         "--rules-verified-at", now])
     assert result.returncode == 0, result.stderr
     assert "REKOMENDASI" in result.stdout
 

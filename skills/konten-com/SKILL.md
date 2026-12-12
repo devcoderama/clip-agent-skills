@@ -1,7 +1,7 @@
 ---
 name: konten-com
 description: Work clipping campaigns on konten.com (Indonesian clipper marketplace, paid in Rupiah per 1.000 views) — pick a campaign, read the brief, make a Shorts clip from official material, post on KlipIndo, submit, and monitor admin review. Use when picking or working a konten.com clipping campaign, submitting a clip, or troubleshooting login and submissions.
-version: 1.3.1
+version: 1.3.2
 last_verified: 2026-12-11
 ---
 
@@ -70,8 +70,7 @@ Rupiah per 1.000 views.
    (decision 6 Dec 2026: Teh Pucuk → Miranda). The "STUCK" verdict
    is at 48 hours, not 8 hours (Dec 2026 research: Shorts distribution runs
    in 24–72 hour waves; see `../../docs/RESEARCH-SHORTS-VIEWS-2026-12.md` §2).
-4. Check the campaign is still **active** and its budget not exhausted on the
-   konten.com campaign list page.
+4. Check the campaign is still **active** and its budget not exhausted on the konten.com campaign list page. Fact TTLs: budget/slots 24h, campaign rules 7d, platform specs 120d; expired/`fact_status: stale` facts need a live re-check.
 
 ### Step 2 — Read the brief in full
 

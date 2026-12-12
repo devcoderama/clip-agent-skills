@@ -6,8 +6,9 @@ expires: 2027-03-03
 # Platform Specs — Short-Form (TikTok / Reels / Shorts)
 
 > Single source of truth for platform numbers. Every number below has a
-> source + verification date. Specs change — re-check before use if
-> `expires` has passed.
+> source + verification date. Platform-spec TTL is 120 days; re-check
+> before use if `last_verified` is older than that or `expires` (when
+> earlier) has passed.
 >
 > Fact labels: `[tested]` = run/measured ourselves; `[from-repo]` = old
 > claim, not re-tested; `[needs-verification]` = not yet confirmable.

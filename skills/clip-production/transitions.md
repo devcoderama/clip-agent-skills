@@ -66,6 +66,9 @@ cover required on-screen text, or add a watermark.
 
 ## Index (file split 12 Dec 2026)
 
+This file is the decision/index layer only. Recipe and SFX detail have
+one source each; do not copy them into other skills.
+
 - ffmpeg recipe catalog (zoom punch-in, whip pan, flash, speed ramp,
   shake, etc.): [`references/transitions-resep.md`](references/transitions-resep.md)
 - SFX kit — synthesis + mixing (riser, whoosh, hit, pop, ducking):
@@ -84,11 +87,9 @@ takeover, graphic overlays, tilted 3D cards, cutout + illustrated
 background, UI mockups, matchcut split screen, freeze frame, grow
 effect, dynamic-position captions) live in `editing-advanced`.
 
-**Caption position:** the "at least 350px above the frame bottom" figure in the old
-version of this file HAS BEEN REMOVED — the single source of truth for caption position
-is
-[`../../references/caption-preset.md`](../../references/caption-preset.md)
-(Shorts-only bottom edge y1500–1560; cross-post ≤1248).
+**Caption position:** use only
+[`../../references/caption-preset.md`](../../references/caption-preset.md);
+do not copy caption numbers into this file.
 
 ## Remotion recipes
 

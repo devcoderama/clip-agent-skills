@@ -19,8 +19,11 @@ Checks (exit 1 if any fail):
     need a status label (the label may be inside the block, e.g. a
     `# [teruji]` comment); no label -> WARN (not FAIL, because new recipe
     formats still vary).
- 7. (v3.0.0) Every `last_verified: YYYY-MM-DD` in a .md file older than
-    120 days -> WARN: re-check.
+ 7. Fact TTLs -> WARN when expired and not explicitly quarantined with
+    `fact_status: stale`: campaign budget/slots 24 hours, campaign rules
+    7 days, platform specs 120 days. Other dated facts keep a 120-day
+    fallback. Explicit fields are `budget_verified_at`,
+    `slots_verified_at`, and `rules_verified_at`.
  8. (v3.0.0) Banned guarantee claims: a sentence stating a banned
     Indonesian phrase ("pasti FYP", "pasti viral", "pasti masuk FYP",
     "dijamin viral", "dijamin FYP", "menjamin FYP/viral",
@@ -37,7 +40,7 @@ Needs PyYAML for the frontmatter check (pip install pyyaml); rest stdlib.
 import os
 import re
 import sys
-from datetime import date
+from datetime import date, datetime, time, timedelta, timezone
 
 try:
     import yaml  # PyYAML — required for frontmatter validation (see check_frontmatter)
@@ -61,7 +64,16 @@ RECIPE_CMD_RE = re.compile(
     re.M,
 )
 LAST_VERIFIED_RE = re.compile(r"last_verified:\s*(\d{4})-(\d{2})-(\d{2})")
-LAST_VERIFIED_MAX_AGE_DAYS = 120
+FACT_VERIFIED_RE = re.compile(
+    r"\b(budget_verified_at|slots_verified_at|rules_verified_at):\s*"
+    r"(\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?"
+    r"(?:Z|[+-]\d{2}:?\d{2})?)?)")
+# Fact TTLs (owner rule, 12 Dec 2026). Campaign budget/slots move fast;
+# campaign rules are weekly; platform specs are comparatively stable.
+CAMPAIGN_BUDGET_TTL = timedelta(hours=24)
+CAMPAIGN_RULES_TTL = timedelta(days=7)
+PLATFORM_SPECS_TTL = timedelta(days=120)
+OTHER_FACT_TTL = timedelta(days=120)
 
 # Check 8 (v3.0.0): FYP/viral guarantee claims — positive-promise patterns.
 # Indonesian patterns are kept (they still catch Indonesian prose) and
@@ -247,24 +259,89 @@ def check_recipes(path: str, lines: list[str], r: str) -> None:
         i = j + 1
 
 
-def check_last_verified(path: str, lines: list[str], r: str) -> None:
-    """Check 7 (v3.0.0): `last_verified:` older than 120 days -> WARN.
-    Applies to ALL .md files, not just campaigns — a stale verification
-    date misleads readers just as much in any skill. The `YYYY-MM-DD`
-    placeholder does not match the regex.
-    Deliberately NO "future date" warning: the VM clock runs UTC while
-    repo dates use WIB (4 Dec 2026 03:xx WIB = 3 Dec 2026 20:xx UTC), so
-    today's WIB date reads as "tomorrow" to UTC date.today() — that is
-    not a content error."""
-    today = date.today()
+def _parse_fact_time(value: str) -> datetime:
+    """Parse YYYY-MM-DD or ISO datetime; date-only means start of day UTC."""
+    value = value.strip().replace(" ", "T")
+    if len(value) == 10:
+        return datetime.combine(date.fromisoformat(value), time.min,
+                                tzinfo=timezone.utc)
+    if value.endswith("Z"):
+        value = value[:-1] + "+00:00"
+    # Accept +0700 as well as +07:00.
+    m = re.search(r"([+-]\d{2})(\d{2})$", value)
+    if m:
+        value = value[:-5] + m.group(1) + ":" + m.group(2)
+    parsed = datetime.fromisoformat(value)
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
+def _ttl_label(ttl: timedelta) -> str:
+    if ttl == timedelta(hours=24):
+        return "24h"
+    return f"{ttl.days}d"
+
+
+def _is_campaign_rules_file(r: str) -> bool:
+    """Active campaign-rule files; templates/history are not live facts."""
+    name = os.path.basename(r)
+    if name == "campaign-rules.md":
+        return True
+    return ("/references/campaign-" in r
+            and "template" not in name
+            and "koreksi" not in name)
+
+
+def check_last_verified(path: str, lines: list[str], r: str,
+                        now: datetime | None = None) -> None:
+    """Check 7: category TTLs for dated facts.
+
+    - `budget_verified_at` / `slots_verified_at`: 24 hours.
+    - `rules_verified_at` and generic `last_verified` in active
+      campaign-rule files: 7 days.
+    - `references/platform-specs.md`: 120 days.
+    - Other generic `last_verified`: 120-day fallback.
+
+    A campaign file/section explicitly marked `fact_status: stale` is
+    quarantined known-stale data (scripts refuse it), so lint does not
+    repeat the same warning forever. Unmarked expired facts still WARN.
+    Deliberately NO "future date" warning: repo dates use WIB while the
+    VM clock runs UTC, so today's WIB date can read as tomorrow in UTC.
+    """
+    now = now or datetime.now(timezone.utc)
+    quarantined = any("fact_status: stale" in line for line in lines)
     for i, line in enumerate(lines, 1):
+        for m in FACT_VERIFIED_RE.finditer(line):
+            field, raw = m.group(1), m.group(2)
+            ttl = (CAMPAIGN_RULES_TTL if field == "rules_verified_at"
+                   else CAMPAIGN_BUDGET_TTL)
+            category = ("campaign rules" if field == "rules_verified_at"
+                        else "campaign budget/slots")
+            verified = _parse_fact_time(raw)
+            age = now - verified
+            if age > ttl and not quarantined:
+                warnings.append(
+                    f"{r}:{i}: {field} {raw} is {age.days}d "
+                    f"{age.seconds // 3600}h old — {category} TTL "
+                    f"{_ttl_label(ttl)} expired; re-check live"
+                )
         for m in LAST_VERIFIED_RE.finditer(line):
             d = date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
-            age = (today - d).days
-            if age > LAST_VERIFIED_MAX_AGE_DAYS:
+            verified = datetime.combine(d, time.min, tzinfo=timezone.utc)
+            age = now - verified
+            if r == "references/platform-specs.md":
+                category, ttl = "platform specs", PLATFORM_SPECS_TTL
+            elif _is_campaign_rules_file(r):
+                category, ttl = "campaign rules", CAMPAIGN_RULES_TTL
+                if quarantined:
+                    continue
+            else:
+                category, ttl = "dated fact", OTHER_FACT_TTL
+            if age > ttl:
                 warnings.append(
-                    f"{r}:{i}: last_verified {d} is {age} days old "
-                    f"(>120 days) — re-check"
+                    f"{r}:{i}: last_verified {d} is {age.days} days old "
+                    f"— {category} TTL {_ttl_label(ttl)} expired; re-check"
                 )
 
 
@@ -319,9 +396,12 @@ def check_campaigns(root: str) -> None:
             errors.append(f"{r} [{head}]: no 'last_verified: YYYY-MM-DD'")
         else:
             d = date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
-            if (today - d).days > 120:
+            if ((today - d).days > CAMPAIGN_RULES_TTL.days
+                    and "fact_status: stale" not in sec):
                 warnings.append(
-                    f"{r} [{head}]: last_verified {d} is >120 days old — check live"
+                    f"{r} [{head}]: last_verified {d} is "
+                    f"{(today - d).days} days old — campaign rules TTL "
+                    "7d expired; check live"
                 )
         m2 = re.search(r"expires:\s*(\d{4})-(\d{2})-(\d{2})", sec)
         if m2:

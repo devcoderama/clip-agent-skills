@@ -14,6 +14,7 @@ missing, probe tests SKIP with a clear reason.
 import csv
 import shutil
 import subprocess
+from datetime import datetime, timezone
 
 import pytest
 
@@ -41,6 +42,16 @@ needs_ffmpeg = pytest.mark.skipif(
     reason="needs ffmpeg + ffprobe to make/check test video files")
 
 
+def fresh_facts():
+    """Live-check timestamps generated at test time (inside all TTLs)."""
+    now = datetime.now(timezone.utc).isoformat()
+    return {
+        "campaign_budget_verified_at": now,
+        "campaign_slots_verified_at": now,
+        "campaign_rules_verified_at": now,
+    }
+
+
 def ella_clip(**over):
     """Valid Ella clip — clip-ship watermark (allowed), 1 platform."""
     clip = {
@@ -60,6 +71,7 @@ def ella_clip(**over):
         "accounts_connected": {"whop": True, "content_rewards": True},
         "submission_id": "test-ella-0001",
         "posts_today": 1,
+        **fresh_facts(),
     }
     clip.update(over)
     return clip
@@ -84,6 +96,7 @@ def mumford_clip(**over):
         "accounts_connected": {"whop": True, "content_rewards": True},
         "submission_id": "test-mumford-0001",
         "posts_today": 1,
+        **fresh_facts(),
     }
     clip.update(over)
     return clip
@@ -166,6 +179,40 @@ def test_mumford_hook_word_count_no_longer_gated():
     count — a 2-word hook must LOLOS M2 (previously FAIL)."""
     result = PREFLIGHT.run_preflight(mumford_clip(hook_word_count=2))
     assert result["passed"] is True, result["failed_items"]
+
+
+def test_preflight_refuses_stale_campaign_facts():
+    """Budget/slots TTL 24h and rules TTL 7d are hard preflight gates."""
+    clip = ella_clip(
+        campaign_budget_verified_at="2026-12-04",
+        campaign_slots_verified_at="2026-12-04",
+        campaign_rules_verified_at="2026-12-04",
+    )
+    now = PREFLIGHT.parse_fact_time("2026-12-12T20:56:26+07:00")
+    result = PREFLIGHT.run_preflight(clip, now=now)
+    assert result["passed"] is False
+    assert "campaign fact fresh: budget" in result["failed_items"]
+    assert "campaign fact fresh: slots" in result["failed_items"]
+    assert "campaign fact fresh: rules" in result["failed_items"]
+    details = "\n".join(c["detail"] for c in result["checks"])
+    assert "campaign=Ella Langley x Kameron Marlowe" in details
+    assert "verified_at=2026-12-04" in details
+    assert "age=8d 13h" in details
+    assert "TTL=24h" in details
+    assert "TTL=7d" in details
+
+
+def test_campaign_calc_refuses_stale_preset_and_accepts_fresh_custom():
+    now = CALC.parse_fact_time("2026-12-12T20:56:26+07:00")
+    expired = CALC.stale_facts("Ella", CALC.PRESETS["ella"], now=now)
+    assert len(expired) == 3
+    assert all("verified_at=2026-12-04" in line for line in expired)
+    fresh = {
+        "budget_verified_at": "2026-12-12T20:56:26+07:00",
+        "slots_verified_at": "2026-12-12T20:56:26+07:00",
+        "rules_verified_at": "2026-12-12T20:56:26+07:00",
+    }
+    assert CALC.stale_facts("Ella", fresh, now=now) == []
 
 
 # ---------------------------------------------------------------------------

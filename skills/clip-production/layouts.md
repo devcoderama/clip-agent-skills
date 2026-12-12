@@ -10,12 +10,30 @@ General rules:
 - **Facecam position DIFFERS per video — always check frames first**
   before setting the crop `[from-repo]`.
 - **Subtitles:** all caption numbers live only in
-  [`../../references/caption-preset.md`](../../references/caption-preset.md)
-  (PlayRes 1080x1920, FontSize=88 real px, Shorts-only /
-  cross-post presets). Do not write caption numbers in this file.
+  [`../../references/caption-preset.md`](../../references/caption-preset.md).
+  Do not write caption numbers in this file.
 - Each layout below = a parameterized ffmpeg template +
   expected result. Uppercase parameters
   (`$FACE_X`, `$FACE_Y`, `$CROP_X`) are filled per clip.
+- This file + its two `references/layouts-*.md` detail files are the
+  single source of truth for layout filtergraphs. Other skills link
+  here instead of copying filtergraphs.
+- General scale/crop pattern:
+  `scale=W:H:force_original_aspect_ratio=increase,crop=W:H` — scale
+  until the smallest side meets the target, then crop the rest; no
+  aspect distortion, no black bars. Always end with `format=yuv420p`.
+- With ASS captions, put `ass=` AFTER the layout filter, on a
+  pre-trimmed file rendered without seeking.
+- Executable defaults in `scripts/render_clip.sh`: `FACE_CROP=858:540:0:540`,
+  `CROP_X=656`, `TOP_CROP=960:1080:0:0`, `BOT_CROP=960:1080:960:0`.
+  Check frames first; defaults are starting points, not universal crops.
+- Status: layouts were tested on synthetic 1920x1080 5s input
+  (1080x1920 output); `v3-split`/`vertical-crop` were retested by
+  ffmpeg smoke tests T3/T2. `split-bagi-dua` remains draft until a
+  real podcast clip test.
+- Lessons: `split-bagi-dua` only for two people side by side; one
+  speaker uses `vertical-crop`. Non-vocal music with static visuals
+  needs movement (zoom/pan/cut), not crop alone.
 
 > Fact labels: `[tested]` = run/measured firsthand (4 Dec 2026,
 > ffmpeg 8.1.2, synthetic input); `[from-repo]` = older claim, not

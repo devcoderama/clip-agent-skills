@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-Skill pack for AI agents (Muse or other agents) doing **Whop Clip Ship clipping** and **short-form video editing**. Clone this repo, read the relevant `SKILL.md` file, and work per its guidance. **Before any work, read [`CONVENTIONS.md`](CONVENTIONS.md)** — language rule, file-size rule, and the agent protocol (router, state file, rule verification, QA gate, error handling, performance log, final report).
+Skill pack for AI agents (Muse or other agents) doing **Whop Clip Ship clipping** and **short-form video editing**. **Before any work, read [`AGENTS.md`](AGENTS.md) first** (task → skill router, load order, run-state spec, golden rules), then [`CONVENTIONS.md`](CONVENTIONS.md) (language rule, file-size rule, agent protocol). Read only the relevant `SKILL.md` file for the task.
 
 ```bash
 git clone https://github.com/devcoderama/clip-agent-skills.git
@@ -97,30 +97,33 @@ step — see `skills/clip-production/SKILL.md` §4.
    metrics in `skills/clip-performance-loop/templates/metrics-log.csv` and
    submit to Content Rewards if it is a campaign clip (see
    `skills/whop-clip-ship/SKILL.md`).
-6. **Install the auto-update schedule (REQUIRED, right after install).**
+6. **Install the release-tag update schedule (REQUIRED, right after install).**
    This skill pack keeps changing — install a recurring schedule (cron /
-   scheduled job, 1× daily, morning) that `git pull`s this repo + runs
-   lint. Full instructions: [`docs/AUTO-UPDATE.md`](docs/AUTO-UPDATE.md).
+   scheduled job, 1× daily, morning) that checks for signed/annotated
+   `vX.Y.Z` release tags only, never raw `main`, shows `git diff --stat`
+   + the CHANGELOG entry, and applies an update only after lint + pytest
+   pass on that tag. Full instructions:
+   [`docs/AUTO-UPDATE.md`](docs/AUTO-UPDATE.md).
 
 ## Skill list (v3.1.0)
 
 | Skill | Version | Path | Contents |
 |---|---|---|---|
-| `clip-production` | 2.5.1 | `skills/clip-production/SKILL.md` | Render pipeline: download → word-level transcription → reframe → ASS captions (explicit PlayRes) → render → loudnorm; + tested `scripts/` + `clipkit.py` (orchestrator) |
+| `clip-production` | 2.5.2 | `skills/clip-production/SKILL.md` | Render pipeline: download → word-level transcription → reframe → ASS captions (explicit PlayRes) → render → loudnorm; + tested `scripts/` + `clipkit.py` (orchestrator) |
 | `editing-advanced` | 2.2.1 | `skills/editing-advanced/SKILL.md` | 16 techniques (a)–(p) + 3D storytelling + per-video-type recipes; each technique detailed in `references/`; `styles/*.yaml` + SFX kit |
 | `youtube-clipping` | 2.2.1 | `skills/youtube-clipping/SKILL.md` | Find viral moments: heatmap procedure `[tested]`, 7-criterion score rubric, multi-signal `find_moments.py`, `moments.json` output |
 | `remotion-shorts` | 3.0.1 | `skills/remotion-shorts/SKILL.md` | Narrated Shorts: 5 cloneable + **rendered** Remotion compositions, TTS table (Piper vs ElevenLabs), script formula, `sources.md` |
 | `fyp-strategy` | 2.3.1 | `skills/fyp-strategy/SKILL.md` | Honest + measured distribution: 34-pattern hook library, retention, per-platform metadata, experiment design, series playbook |
 | `clip-qa-gate` | 0.2.3 | `skills/clip-qa-gate/SKILL.md` | Automated QA gate before upload: `qa_check.py` (20 check names: 14 old + 6 new, measures caption pixels + UI overlays) + contact sheet + 0–5 rubric |
 | `clip-performance-loop` | 0.3.1 | `skills/clip-performance-loop/SKILL.md` | Learn from data: metrics template, Analytics/TikTok/IG CSV import, retention curve, weekly analysis, automatic `winners.md` |
-| `whop-clip-ship` | 2.3.1 | `skills/whop-clip-ship/SKILL.md` | Workflow: find campaign, join, read rules, produce clip, post, submit to Content Rewards (15-hour rule) |
-| `ffmpeg-cut-export` | 3.0.2 | `skills/ffmpeg-cut-export/SKILL.md` | FFmpeg cookbook: cut/trim, scale/crop 5 layouts, H.264 + AAC encode, ffprobe verification, EBU R128 loudnorm; commands from the real `render_clip.sh`/`loudnorm.sh` |
+| `whop-clip-ship` | 2.3.2 | `skills/whop-clip-ship/SKILL.md` | Workflow: find campaign, join, read rules, produce clip, post, submit to Content Rewards (15-hour rule) |
+| `ffmpeg-cut-export` | 3.0.3 | `skills/ffmpeg-cut-export/SKILL.md` | FFmpeg cookbook: cut/trim, scale/crop 5 layouts, H.264 + AAC encode, ffprobe verification, EBU R128 loudnorm; commands from the real `render_clip.sh`/`loudnorm.sh` |
 | `hyperframes-graphics` | 3.0.2 | `skills/hyperframes-graphics/SKILL.md` | Motion graphics from HTML (HeyGen HyperFrames): animated titles, lower thirds, motion overlays for static clips; real `burn-title.mp4` 1080x1920 render |
 | `openverse-audio` | 3.0.3 | `skills/openverse-audio/SKILL.md` | Find + download openly licensed audio (SFX & background music) via the Openverse API (no key); cc0/commercial license rules, skip ND |
 | `whisper-subtitles` | 3.0.2 | `skills/whisper-subtitles/SKILL.md` | Word-level transcription + karaoke/ASS subtitles with faster-whisper; `words.json` for captions, hooks, punch; 16 kHz rule + 1,378x trap |
 | `yt-dlp-download` | 3.0.2 | `skills/yt-dlp-download/SKILL.md` | Download video/audio sources + references with yt-dlp; DASH formats, sections, 16 kHz audio extraction; local fallback |
 | `multi-speaker-tracker` | 3.0.3 | `skills/multi-speaker-tracker/SKILL.md` | Face tracking for 2+ person podcasts → vertical clips: YuNet 5 fps, continuous crop-x + snap-on-cut, centered single vs split when talking over each other, hard cut, ASS captions + whoosh SFX; tested v1–v7 recipes |
-| `konten-com` | 1.3.1 | `skills/konten-com/SKILL.md` | Workflow: pick a konten.com campaign, read the brief, produce clips from official source material, post on KlipIndo, submit after min views within 15 hours (within 24 hours), monitor admin review |
+| `konten-com` | 1.3.2 | `skills/konten-com/SKILL.md` | Workflow: pick a konten.com campaign, read the brief, produce clips from official source material, post on KlipIndo, submit after min views within 15 hours (within 24 hours), monitor admin review |
 | `qa-checklist` | 0.1.0 | `skills/qa-checklist/SKILL.md` | Pre-posting QA checklist (protocol gate): duration/ratio, safe zone, audio, watermark, hook, claims — automated via clipcore qa/loudness, manual ffprobe/ffmpeg fallback |
 | `performance-tracking` | 0.1.0 | `skills/performance-tracking/SKILL.md` | 48-hour + 7-day performance log (views, approval, rejection reason) on the clip-performance-loop metrics schema + weekly summary with 3 suggested changes |
 | `troubleshooting` | 0.1.0 | `skills/troubleshooting/SKILL.md` | Symptom → cause → fix table: expired login, ffmpeg errors, subtitle drift, rejected submit, karaoke `\t`, loudnorm overshoot, whoosh priming, upload limits, browser profiles |
@@ -138,7 +141,7 @@ Platform specs + policies (single source of truth): [`references/platform-specs.
 
 ### Whop Clip Ship (paid clipping)
 1. Read `skills/whop-clip-ship/SKILL.md` — set up Whop + Content Rewards accounts, connect TikTok/Instagram/YouTube.
-2. Find a campaign, read its rules in `skills/whop-clip-ship/campaign-rules.md` (check `last_verified`; if >120 days, check live first). Compute eligibility + ROI with `scripts/campaign_calc.py`.
+2. Find a campaign, read its rules in `skills/whop-clip-ship/campaign-rules.md` (fact TTLs: budget/slots 24h, campaign rules 7d, platform specs 120d; expired or `fact_status: stale` means check live first). Compute eligibility + ROI with `scripts/campaign_calc.py`.
 3. Produce the clip with `skills/clip-production/SKILL.md` (moment research in `skills/youtube-clipping/SKILL.md`; advanced techniques in `skills/editing-advanced/SKILL.md`).
 4. Run `skills/clip-qa-gate/` (`qa_check.py`) — PASS before posting. Run campaign preflight (`scripts/preflight.py`) before submit.
 5. Post to the designated platform, then submit via Content Rewards. Log in the tracker + `clip-performance-loop`.
@@ -165,7 +168,7 @@ python3 scripts/lint_skills.py   # must be 0 failures (see docs/TESTING.md)
 ./run_tests.sh                   # full pytest suite (see tests/README.md)
 ```
 
-Lint checks: frontmatter `name`/`description` + `SKILL.md` ≤300 lines; valid relative links; no personal paths/emails; campaigns have `status` + `last_verified` and are not expired in the active section; every ffmpeg/yt-dlp/Remotion recipe has a status label; **(v3.0.0)** new recipes (ffprobe, `npx remotion`, scenedetect) must also be labeled (WARN if not); every `last_verified` >120 days old (WARN); **ban on guaranteed FYP/viral claims — "pasti FYP", "pasti viral", "dijamin viral", "pasti masuk FYP" and variants (FAIL)**. Skill-trigger evaluation: [`docs/EVAL.md`](docs/EVAL.md).
+Lint checks: frontmatter `name`/`description` + `SKILL.md` ≤300 lines; valid relative links; no personal paths/emails; campaigns have `status` + `last_verified` and are not expired in the active section; every ffmpeg/yt-dlp/Remotion recipe has a status label; **(v3.0.0)** new recipes (ffprobe, `npx remotion`, scenedetect) must also be labeled (WARN if not); fact TTLs expired — campaign budget/slots 24h, campaign rules 7d, platform specs 120d (WARN unless explicitly `fact_status: stale`); **ban on guaranteed FYP/viral claims — "pasti FYP", "pasti viral", "dijamin viral", "pasti masuk FYP" and variants (FAIL)**. Skill-trigger evaluation: [`docs/EVAL.md`](docs/EVAL.md).
 
 ## Golden rules (apply to all skills)
 
@@ -177,7 +180,7 @@ Lint checks: frontmatter `name`/`description` + `SKILL.md` ≤300 lines; valid r
 6. **Nothing guarantees FYP/viral.** Write "meningkatkan peluang" + how to measure it.
 7. **Campaign & platform policies beat** any growth tactic. On conflict, follow campaign/platform.
 8. **Every new recipe must carry a status label** `[tested]` / `[from-repo]` / `[needs-verification]` — unlabeled recipes are rejected by lint.
-9. **`last_verified` older than 120 days must be re-checked** before use as fact.
+9. **Expired facts must be re-checked live** before use: campaign budget/slots TTL 24h, campaign rules TTL 7d, platform specs TTL 120d.
 10. **1 YouTube channel = 1 browser profile (fixed rule).** Each channel has ONE dedicated browser profile (IDs in `config.yaml` → `browser_profiles`); do not use the same profile for 2 channels and do not "Ganti akun" inside one profile — YouTube treats it as spam and suppresses view traffic. Applies to all YouTube work: upload, delete video, reply to comments, branding, and all YouTube Studio management.
 
 ## Documents
