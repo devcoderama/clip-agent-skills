@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-Skill pack for AI agents (Muse or other agents) doing **Whop Clip Ship clipping** and **short-form video editing**. Clone this repo, read the relevant `SKILL.md` file, and work per its guidance.
+Skill pack for AI agents (Muse or other agents) doing **Whop Clip Ship clipping** and **short-form video editing**. Clone this repo, read the relevant `SKILL.md` file, and work per its guidance. **Before any work, read [`CONVENTIONS.md`](CONVENTIONS.md)** — language rule, file-size rule, and the agent protocol (router, state file, rule verification, QA gate, error handling, performance log, final report).
 
 ```bash
 git clone https://github.com/devcoderama/clip-agent-skills.git
@@ -121,6 +121,9 @@ step — see `skills/clip-production/SKILL.md` §4.
 | `yt-dlp-download` | 3.0.2 | `skills/yt-dlp-download/SKILL.md` | Download video/audio sources + references with yt-dlp; DASH formats, sections, 16 kHz audio extraction; local fallback |
 | `multi-speaker-tracker` | 3.0.3 | `skills/multi-speaker-tracker/SKILL.md` | Face tracking for 2+ person podcasts → vertical clips: YuNet 5 fps, continuous crop-x + snap-on-cut, centered single vs split when talking over each other, hard cut, ASS captions + whoosh SFX; tested v1–v7 recipes |
 | `konten-com` | 1.3.1 | `skills/konten-com/SKILL.md` | Workflow: pick a konten.com campaign, read the brief, produce clips from official source material, post on KlipIndo, submit after min views within 15 hours (within 24 hours), monitor admin review |
+| `qa-checklist` | 0.1.0 | `skills/qa-checklist/SKILL.md` | Pre-posting QA checklist (protocol gate): duration/ratio, safe zone, audio, watermark, hook, claims — automated via clipcore qa/loudness, manual ffprobe/ffmpeg fallback |
+| `performance-tracking` | 0.1.0 | `skills/performance-tracking/SKILL.md` | 48-hour + 7-day performance log (views, approval, rejection reason) on the clip-performance-loop metrics schema + weekly summary with 3 suggested changes |
+| `troubleshooting` | 0.1.0 | `skills/troubleshooting/SKILL.md` | Symptom → cause → fix table: expired login, ffmpeg errors, subtitle drift, rejected submit, karaoke `\t`, loudnorm overshoot, whoosh priming, upload limits, browser profiles |
 
 Per-skill supporting files: `skills/whop-clip-ship/campaign-rules.md` (detailed
 per-campaign rules — Mumford, Ella, Slash — `last_verified` 4 Dec 2026 +

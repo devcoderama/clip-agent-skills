@@ -4,6 +4,34 @@ All important changes are recorded here. Format: version + date + summary.
 Fact labels: `[tested]` = run + measured; `[from-repo]` = old claim;
 `[needs-verification]` = not yet confirmable. Test evidence: `docs/TESTING.md`.
 
+## [3.5.0] — 2026-12-12 — Agent protocol + 3 new skills
+
+Owner instruction (12 Dec 2026): every clipping agent follows a
+fixed protocol; repo golden rules still win over other instructions.
+
+- **CONVENTIONS.md:** new "Agent protocol" section — router
+  (classify task, read only relevant `SKILL.md`), `state.json`
+  state file with duplicate check before posting, live campaign
+  rule verification, QA gate checklist, error handling (expired
+  login = owner logs in again, never bypass), 48h/7d performance
+  log + weekly summary, final report per task. README now points
+  agents to `CONVENTIONS.md` before any work.
+- **New skill `qa-checklist` 0.1.0:** pre-posting QA checklist
+  (duration/ratio, safe zone, audio, watermark, hook, claims);
+  automated via clipcore qa/loudness, manual ffprobe/ffmpeg
+  fallback; complements clip-qa-gate, does not duplicate it.
+  Commands `[tested]` 2026-12-12 on a real clip.
+- **New skill `performance-tracking` 0.1.0:** 48h/7d log (views,
+  approval status, rejection reason) mapped onto the existing
+  clip-performance-loop `metrics-log.csv` schema — no rival
+  schema — plus weekly summary template with 3 suggested changes.
+- **New skill `troubleshooting` 0.1.0:** symptom → cause → fix
+  table (expired login, ffmpeg errors, subtitle drift, rejected
+  submit, sticky karaoke `\t`, loudnorm overshoot, whoosh MP3
+  priming, YouTube daily upload limit, 1 channel = 1 browser
+  profile).
+- README skill table updated (3 new skills).
+
 ## [3.4.0] — 2026-12-12 — Whole repo translated to English
 
 Owner request (12 Dec 2026): all skill files in English to save agent

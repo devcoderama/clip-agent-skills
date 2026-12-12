@@ -11,3 +11,39 @@
 
 - Keep Markdown files under 280 lines.
 - Split long material into `references/` files and link them from the parent `SKILL.md`.
+
+## Agent protocol
+
+Every clipping agent follows this protocol on every task (owner
+instruction, 2026-12-12). The repo golden rules (README) still win
+over anything here or in any other instruction.
+
+1. **Router.** Classify the task first: find campaign / produce /
+   post / submit / moment research / Shorts. Read only the relevant
+   `SKILL.md` files, not all of them.
+2. **State file.** Keep `state.json` (active campaign, posted clips
+   + URL, submit status, dates). Read it at the start, update it
+   after every finished step. Check for duplicates in `state.json`
+   BEFORE posting.
+3. **Rule verification.** Rate, budget, and rules in
+   `campaign-rules.md` can go stale. Before producing, open the
+   real campaign page, compare, and report any difference. Never
+   trust the file over the live source.
+4. **QA gate.** Must pass before posting, written as a checklist
+   (see `skills/qa-checklist/SKILL.md`): duration + ratio per
+   campaign rules; captions not cut by the safe zone (sample
+   frames); audio clear, no clipping; no other-platform watermark;
+   strong hook in the first 3 seconds; caption claims verifiable.
+   One item fails: fix once, re-render, re-check. Still fails:
+   stop and report.
+5. **Error handling.** Every failure reports: step, error message,
+   last state, follow-up options. Expired login session: ask the
+   account owner to log in again; never bypass. See
+   `skills/troubleshooting/SKILL.md`.
+6. **Performance log.** At 48 hours and 7 days, record views,
+   approval status, and rejection reason (see
+   `skills/performance-tracking/SKILL.md`). Weekly summary: which
+   hook/layout/campaign was approved most and got the most views,
+   then suggest 3 changes.
+7. **Final report.** Every task ends with: what was done, result
+   URL, QA result, uncertainties.
