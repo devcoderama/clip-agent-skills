@@ -1,7 +1,7 @@
 ---
 name: qa-checklist
 description: "Pre-posting QA checklist for short-form clips — the protocol QA gate as a written pass/fail checklist: duration and ratio per campaign rules, captions inside the safe zone (sample frames), clear audio with no clipping, no other-platform watermark, aspect/distortion check, strong hook in the first 3 seconds, verifiable caption claims, then mandatory babu1+babu2+babu3 review before upload. Automated checks via clipcore qa/loudness, manual ffprobe/ffmpeg fallback. Use after render, before every post or submit."
-version: 0.1.1
+version: 0.1.2
 last_verified: 2026-12-12
 ---
 > Language: see [CONVENTIONS.md](../../CONVENTIONS.md).
@@ -110,12 +110,18 @@ not catch this — check both:
 
 1. **ffprobe final:** `width=1080 height=1920`,
    `sample_aspect_ratio=1:1` (SAR), `display_aspect_ratio=9:16`
-   (DAR). Any other SAR/DAR = FAIL.
+   (DAR). Any other SAR/DAR = FAIL. Also record the SOURCE
+   display aspect: ffprobe `stream_side_data=rotation` on the
+   source; rotation ±90 swaps coded width/height (coded
+   1920x1080 + rotation -90 = display portrait 1080x1920).
 2. **Frame grabs start/middle/end, judged visually:** people and
-   objects not squashed or stretched; the picture fills the frame
-   as the chosen layout intends. Blur-background layout is ONLY
-   for landscape sources. A portrait source must never be forced
-   into a landscape band — use full-frame portrait crop/fit.
+   objects not squashed or stretched (check body proportions);
+   the picture fills the frame as the chosen layout intends.
+   Blur-background layout is ONLY for display-landscape sources.
+   A display-portrait source must never be forced into a
+   landscape band — use full-frame portrait crop/fit.
+   **Blur bands top+bottom >25% of frame height while the source
+   display aspect is portrait = FAIL**, no exceptions.
 3. **Subtitles sit on the picture inside the safe zone**, never
    floating in empty blur bands above/below a shrunken picture.
 
@@ -153,7 +159,7 @@ Copy into the task report, one line per item, PASS/FAIL + evidence:
 ```text
 QA checklist — clip.mp4 — 2026-12-12
 [ ] Duration + ratio per campaign rules (clipcore qa / ffprobe)
-[ ] Aspect: 1080x1920 SAR 1:1 DAR 9:16; start/mid/end frames not squashed/stretched; layout matches source orientation (blur-bg = landscape source only); subtitles on picture, not in empty blur
+[ ] Aspect: 1080x1920 SAR 1:1 DAR 9:16; source display aspect recorded (rotation applied); start/mid/end frames not squashed/stretched, body proportions normal; layout matches display orientation (blur-bg = display-landscape only; blur bands >25% + portrait source = FAIL); subtitles on picture, not in empty blur
 [ ] Captions inside safe zone (frames 1s/3s checked, preset: ___)
 [ ] Audio clear, no clipping (loudness ___ LUFS, TP ___ dBTP)
 [ ] No other-platform watermark visible in sample frames
@@ -208,7 +214,10 @@ babu3 all score it 70 or higher**.
 - **Watermark checked only at second 1.** Watermarks can appear
   mid-clip; check middle/end frames too.
 - **Portrait source in blur-bg layout.** Squashed landscape band
-  over portrait blur; see step 3. Blur-bg is landscape-only.
+  over portrait blur; see step 3. Blur-bg is display-landscape
+  only — coded 1920x1080 with rotation -90 IS portrait. Record
+  source rotation; never force foreground `scale=W:H`, use
+  `scale=1080:-2`.
 - **Uploading before all babu scores ≥70.** QA PASS alone is not
   permission to upload (step 7).
 - **Claims "probably true".** If a caption claim cannot be traced

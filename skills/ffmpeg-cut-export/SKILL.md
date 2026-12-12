@@ -1,7 +1,7 @@
 ---
 name: ffmpeg-cut-export
 description: "FFmpeg cookbook for cutting and exporting vertical 1080x1920 clips: cut/trim, scale/crop five layouts, encode H.264 + AAC, ffprobe verification, and loudnorm EBU R128; use when cutting or exporting clips from the clip-production pipeline."
-version: 3.0.3
+version: 3.0.4
 last_verified: 2026-12-04
 expires: 2027-03-04
 ---
@@ -62,12 +62,22 @@ Smoke test T4 evidence (C2, 5 seconds): **16000 Hz, 1 channel, 5,000000 seconds*
 
 General pattern [from-repo]: `scale=W:H:force_original_aspect_ratio=increase,crop=W:H` — scale until the smallest side meets the target, then crop the rest; no aspect distortion, no black bars. Always close the video chain with `format=yuv420p`.
 
+**Orientation = DISPLAY aspect, never coded size.** Before picking
+a layout, ffprobe must read rotation:
+`ffprobe -v error -select_streams v:0 -show_entries stream=width,height -show_entries stream_side_data=rotation -of default=nw=1 in.mp4`.
+Rotation ±90 swaps width/height first (coded 1920x1080 + rotation
+-90 = display portrait 1080x1920). Display portrait never uses
+blur-bg. **Never force foreground `scale=W:H`** (both dimensions) —
+use `scale=1080:-2` (aspect preserved; portrait → 1080x1920,
+16:9 → 1080x608). Forced W:H squashed a portrait clip ~3.16x
+vertically (aired 2026-12-12).
+
 | Layout | When | Filtergraph (summary) | Status |
 |---|---|---|---|
 | `v3-split` | Gameplay + facecam (default) | Blur sigma 30 + face `crop=858:540:0:540`, `scale=1080:680`, `vstack` | [tested] T3 |
 | `vertical-crop` | 1 speaker | `crop=608:1080:656:0,scale=1080:1920` | [tested] T2 |
 | `split-bagi-dua` | 2 people side by side | Top `crop=960:1080:0:0`, bottom `crop=960:1080:960:0`, each `scale=1080:960`, `vstack` + `drawbox` line | [from-repo] |
-| `blur-bg` | One source, blurred background | Blur sigma 40 + foreground `scale=1080:607` centered | [from-repo] |
+| `blur-bg` | Display-landscape source only, blurred background | Blur sigma 40 + foreground `scale=1080:-2` centered | [from-repo] |
 | `pip` | Small corner facecam | Full gameplay + face `scale=480:270`, `overlay=W-w-40:H-h-40` | [from-repo] |
 
 Full filtergraphs (single source): [`../clip-production/layouts.md`](../clip-production/layouts.md). Repo `render_clip.sh` usage (input ALREADY pre-trimmed, no seeking) [from-repo]:
@@ -96,7 +106,7 @@ Command [tested]:
 ```bash
 # [tested] — T3: pre-trimmed B1 -> 1080x1920, 5,013 seconds
 ffmpeg -y -v error -i trim.mp4 -filter_complex \
-  "[0:v]split[g][f];[g]split[gb][gf];[gb]scale=1080:1240:force_original_aspect_ratio=increase,crop=1080:1240,gblur=sigma=30[bg];[gf]scale=1080:607[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2[game];[f]crop=858:540:0:540,scale=1080:680[face];[game][face]vstack,format=yuv420p[v]" \
+  "[0:v]split[g][f];[g]split[gb][gf];[gb]scale=1080:1240:force_original_aspect_ratio=increase,crop=1080:1240,gblur=sigma=30[bg];[gf]scale=1080:-2[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2[game];[f]crop=858:540:0:540,scale=1080:680[face];[game][face]vstack,format=yuv420p[v]" \
   -map "[v]" -map 0:a -c:v libx264 -crf 18 -preset fast -profile:v high \
   -pix_fmt yuv420p -c:a aac -b:a 384k -ar 48000 -movflags +faststart v3split.mp4
 ```
@@ -225,6 +235,9 @@ bash scripts/smoke-test.sh ~/workspace/v3.0.1-work/ffmpeg
 
 ## 14. What not to do
 
+- Do not pick a layout from coded width/height — apply
+  `stream_side_data` rotation first; display portrait never blur-bg (§6).
+- Do not force foreground `scale=W:H` — `scale=1080:-2` only (§6).
 - Do not use output seeking (`-ss` after `-i`) before a subtitle filter — pre-trim first (§4).
 - Do not `-c copy` for pre-trim or 16 kHz audio extraction.
 - Do not output to `/tmp` (512 MB tmpfs).

@@ -63,9 +63,16 @@ ffmpeg -y -i in.mp4 -filter_complex \
 
 ## 4. Blur-BG — 16:9 content + blurred background
 
-For **16:9 content that must show in full** (no crop):
-the original frame fits width 1080 in the center, the rest is filled with a blurred copy
-of the same frame.
+For **display-landscape 16:9 content that must show in full**
+(no crop): the original frame fits width 1080 in the center, the
+rest is filled with a blurred copy of the same frame.
+
+**Precondition — check rotation first.** Decide orientation from
+DISPLAY aspect: ffprobe `stream_side_data=rotation`; rotation ±90
+swaps coded width/height (coded 1920x1080 + rotation -90 = display
+portrait 1080x1920). Display portrait NEVER uses blur-bg — use
+full-frame portrait crop/fit instead. Skipping this squashed a
+portrait clip into a landscape band (aired 2026-12-12).
 
 `status: teruji` `[tested]` — tested 4 Dec 2026 on synthetic
 1920x1080 5 sec input → output **1080x1920, 5,015 sec**.
@@ -74,13 +81,17 @@ of the same frame.
 ffmpeg -y -i in.mp4 -filter_complex \
 "[0:v]split[bg][fg]; \
  [bg]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,gblur=sigma=40[bg2]; \
- [fg]scale=1080:607[fg2]; \
+ [fg]scale=1080:-2[fg2]; \
  [bg2][fg2]overlay=(W-w)/2:(H-h)/2,format=yuv420p[v]" \
 -map "[v]" -map 0:a -c:v libx264 -c:a aac blurbg.mp4
 ```
 
-- `scale=1080:607` = 16:9 frame fit to width 1080 (607 = 1080×9/16).
-  Change 607 if the source is not 16:9 (e.g. 4:3 → 810).
+- Foreground is `scale=1080:-2` — aspect preserved, height
+  auto (16:9 → 1080x608, 4:3 → 1080x810). **Never force both
+  dimensions** (`scale=1080:607`): on a display-portrait source it
+  squashes vertically ~3.16x. If `scale=1080:-2` yields a tall
+  foreground (e.g. 1080x1920), the source is portrait — stop,
+  blur-bg does not apply.
 - `gblur=sigma=40` — raise if the background is still too sharp,
   lower if too "foggy".
 - **Expected result:** 1080x1920; content intact without crop;

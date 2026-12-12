@@ -1,7 +1,7 @@
 ---
 name: clip-qa-gate
 description: "Automated QA gate before uploading short-form clips — run qa_check.py after render and loudnorm to check duration, resolution, codec, black/frozen frames, silence, loudness, clipping, captions in the safe zone (ASS estimate + pixel measurement), readability, platform UI collisions, heuristic hook, pacing, and campaign compliance, then score a 0-5 rubric before uploading to TikTok, Reels, or Shorts."
-version: 0.2.4
+version: 0.2.5
 last_verified: 2026-12-09
 ---
 > Language: see [CONVENTIONS.md](../../CONVENTIONS.md).
@@ -145,7 +145,7 @@ each frame:
 3. **Middle:** are captions still inside the safe zone (not covered by UI)?
    Compare with the safe-zone guide overlay in `platform-specs.md` §2.
 4. **End:** does the ending drive replay/loop, not a long outro?
-5. All frames: clipped text/faces, artifacts, **distortion** (squashed/stretched people/objects, picture not filling frame as layout intends)? Blur-bg = landscape sources ONLY; portrait forced landscape = FAIL (aired 2026-12-12). Subtitles on picture, not empty blur. ffprobe 1080x1920 SAR 1:1 DAR 9:16.
+5. All frames: clipped text/faces, artifacts, **distortion** (squashed/stretched people/objects, body proportions abnormal, picture not filling frame as layout intends)? Layout follows SOURCE DISPLAY aspect (ffprobe `stream_side_data=rotation`; ±90 swaps coded W/H). Blur-bg = display-landscape ONLY; display-portrait forced landscape = FAIL (aired 2026-12-12); blur bands top+bottom >25% of frame height with a display-portrait source = FAIL. Subtitles on picture, not empty blur. ffprobe 1080x1920 SAR 1:1 DAR 9:16.
 
 If one answer is "no" — back to editing, even if the machine report PASSes.
 

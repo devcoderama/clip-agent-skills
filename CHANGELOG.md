@@ -4,6 +4,32 @@ All important changes are recorded here. Format: version + date + summary.
 Fact labels: `[tested]` = run + measured; `[from-repo]` = old claim;
 `[needs-verification]` = not yet confirmable. Test evidence: `docs/TESTING.md`.
 
+## [3.6.2] — 2026-12-12 — Rotation-aware layout, no forced foreground scale
+
+Root cause of the squashed Milkow clip 5 (aired 2026-12-12):
+source coded 1920x1080 with rotation -90 (display portrait
+1080x1920) was logged as landscape, then blur-bg foreground
+`scale=1080:608` forced both dimensions, squashing vertically
+~3.16x. The dangerous pattern lived in the skills themselves.
+
+- **Layout from DISPLAY aspect** (`clip-production` 2.5.3
+  `layouts.md` General rules + decision tree step 0,
+  `layouts-podcast-blur.md` §4 precondition,
+  `ffmpeg-cut-export` 3.0.4 §6): ffprobe must read
+  `stream_side_data=rotation`; rotation ±90 swaps coded
+  width/height before portrait/landscape is decided. Display
+  portrait never uses blur-bg.
+- **Never force foreground `scale=W:H`** — `scale=1080:-2`
+  everywhere a foreground is fitted (blur-bg §4, v3-split
+  gameplay, ffmpeg-cut-export table + §6.2). Aspect preserved:
+  display portrait → 1080x1920 (blur-bg does not apply),
+  16:9 → 1080x608.
+- **QA aspect gate** (`qa-checklist` 0.1.2 step 3,
+  `clip-qa-gate` 0.2.5 contact sheet): record source display
+  aspect (rotation applied); blur bands top+bottom >25% of
+  frame height with a display-portrait source = FAIL; body
+  proportions checked on frame grabs.
+
 ## [3.6.1] — 2026-12-12 — Aspect QA + mandatory babu review
 
 Owner rule (12 Dec 2026) after a squashed clip aired (portrait

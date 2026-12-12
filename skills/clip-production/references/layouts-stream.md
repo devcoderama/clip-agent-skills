@@ -79,12 +79,15 @@ filled with different content.
 ffmpeg -y -i in.mp4 -filter_complex \
 "[0:v]split[g][f];[g]split[gb][gf]; \
  [gb]scale=1080:1240:force_original_aspect_ratio=increase,crop=1080:1240,gblur=sigma=30[bg]; \
- [gf]scale=1080:607[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2[game]; \
+ [gf]scale=1080:-2[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2[game]; \
  [f]crop=$FACE_CROP,scale=1080:680[face]; \
  [game][face]vstack,format=yuv420p[v]" \
 -map "[v]" -map 0:a -c:v libx264 -c:a aac v3.mp4
 ```
 
+- Foreground `scale=1080:-2` (aspect preserved; 16:9 → 1080x608).
+  Never force both dimensions — see `../layouts.md` General rules
+  (display aspect from rotation decides the layout).
 - `gblur=sigma=30` on the background (enlarged copy of the game).
   **v3 render optimization `[from-repo]`:** `fast` preset + blur at
   quarter resolution (540x620) then scale up; run render detached

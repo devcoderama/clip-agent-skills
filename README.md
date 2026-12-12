@@ -109,22 +109,22 @@ step — see `skills/clip-production/SKILL.md` §4.
 
 | Skill | Version | Path | Contents |
 |---|---|---|---|
-| `clip-production` | 2.5.2 | `skills/clip-production/SKILL.md` | Render pipeline: download → word-level transcription → reframe → ASS captions (explicit PlayRes) → render → loudnorm; + tested `scripts/` + `clipkit.py` (orchestrator) |
+| `clip-production` | 2.5.3 | `skills/clip-production/SKILL.md` | Render pipeline: download → word-level transcription → reframe → ASS captions (explicit PlayRes) → render → loudnorm; + tested `scripts/` + `clipkit.py` (orchestrator) |
 | `editing-advanced` | 2.2.1 | `skills/editing-advanced/SKILL.md` | 16 techniques (a)–(p) + 3D storytelling + per-video-type recipes; each technique detailed in `references/`; `styles/*.yaml` + SFX kit |
 | `youtube-clipping` | 2.2.1 | `skills/youtube-clipping/SKILL.md` | Find viral moments: heatmap procedure `[tested]`, 7-criterion score rubric, multi-signal `find_moments.py`, `moments.json` output |
 | `remotion-shorts` | 3.0.1 | `skills/remotion-shorts/SKILL.md` | Narrated Shorts: 5 cloneable + **rendered** Remotion compositions, TTS table (Piper vs ElevenLabs), script formula, `sources.md` |
 | `fyp-strategy` | 2.3.1 | `skills/fyp-strategy/SKILL.md` | Honest + measured distribution: 34-pattern hook library, retention, per-platform metadata, experiment design, series playbook |
-| `clip-qa-gate` | 0.2.4 | `skills/clip-qa-gate/SKILL.md` | Automated QA gate before upload: `qa_check.py` (20 check names: 14 old + 6 new, measures caption pixels + UI overlays) + contact sheet + 0–5 rubric |
+| `clip-qa-gate` | 0.2.5 | `skills/clip-qa-gate/SKILL.md` | Automated QA gate before upload: `qa_check.py` (20 check names: 14 old + 6 new, measures caption pixels + UI overlays) + contact sheet + 0–5 rubric |
 | `clip-performance-loop` | 0.3.1 | `skills/clip-performance-loop/SKILL.md` | Learn from data: metrics template, Analytics/TikTok/IG CSV import, retention curve, weekly analysis, automatic `winners.md` |
 | `whop-clip-ship` | 2.3.2 | `skills/whop-clip-ship/SKILL.md` | Workflow: find campaign, join, read rules, produce clip, post, submit to Content Rewards (15-hour rule) |
-| `ffmpeg-cut-export` | 3.0.3 | `skills/ffmpeg-cut-export/SKILL.md` | FFmpeg cookbook: cut/trim, scale/crop 5 layouts, H.264 + AAC encode, ffprobe verification, EBU R128 loudnorm; commands from the real `render_clip.sh`/`loudnorm.sh` |
+| `ffmpeg-cut-export` | 3.0.4 | `skills/ffmpeg-cut-export/SKILL.md` | FFmpeg cookbook: cut/trim, scale/crop 5 layouts, H.264 + AAC encode, ffprobe verification, EBU R128 loudnorm; commands from the real `render_clip.sh`/`loudnorm.sh` |
 | `hyperframes-graphics` | 3.0.2 | `skills/hyperframes-graphics/SKILL.md` | Motion graphics from HTML (HeyGen HyperFrames): animated titles, lower thirds, motion overlays for static clips; real `burn-title.mp4` 1080x1920 render |
 | `openverse-audio` | 3.0.3 | `skills/openverse-audio/SKILL.md` | Find + download openly licensed audio (SFX & background music) via the Openverse API (no key); cc0/commercial license rules, skip ND |
 | `whisper-subtitles` | 3.0.2 | `skills/whisper-subtitles/SKILL.md` | Word-level transcription + karaoke/ASS subtitles with faster-whisper; `words.json` for captions, hooks, punch; 16 kHz rule + 1,378x trap |
 | `yt-dlp-download` | 3.0.2 | `skills/yt-dlp-download/SKILL.md` | Download video/audio sources + references with yt-dlp; DASH formats, sections, 16 kHz audio extraction; local fallback |
 | `multi-speaker-tracker` | 3.0.3 | `skills/multi-speaker-tracker/SKILL.md` | Face tracking for 2+ person podcasts → vertical clips: YuNet 5 fps, continuous crop-x + snap-on-cut, centered single vs split when talking over each other, hard cut, ASS captions + whoosh SFX; tested v1–v7 recipes |
 | `konten-com` | 1.3.2 | `skills/konten-com/SKILL.md` | Workflow: pick a konten.com campaign, read the brief, produce clips from official source material, post on KlipIndo, submit after min views within 15 hours (within 24 hours), monitor admin review |
-| `qa-checklist` | 0.1.1 | `skills/qa-checklist/SKILL.md` | Pre-posting QA checklist (protocol gate): duration/ratio, safe zone, audio, watermark, hook, claims — automated via clipcore qa/loudness, manual ffprobe/ffmpeg fallback |
+| `qa-checklist` | 0.1.2 | `skills/qa-checklist/SKILL.md` | Pre-posting QA checklist (protocol gate): duration/ratio, safe zone, audio, watermark, hook, claims — automated via clipcore qa/loudness, manual ffprobe/ffmpeg fallback |
 | `performance-tracking` | 0.1.0 | `skills/performance-tracking/SKILL.md` | 48-hour + 7-day performance log (views, approval, rejection reason) on the clip-performance-loop metrics schema + weekly summary with 3 suggested changes |
 | `troubleshooting` | 0.1.0 | `skills/troubleshooting/SKILL.md` | Symptom → cause → fix table: expired login, ffmpeg errors, subtitle drift, rejected submit, karaoke `\t`, loudnorm overshoot, whoosh priming, upload limits, browser profiles |
 

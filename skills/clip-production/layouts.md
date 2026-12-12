@@ -7,6 +7,16 @@ Layout reference for vertical 1080x1920 clips. Used with
 
 General rules:
 
+- **Layout is decided by DISPLAY aspect, never coded size.**
+  ffprobe must read `stream_side_data` rotation:
+  `ffprobe -v error -select_streams v:0 -show_entries stream=width,height -show_entries stream_side_data=rotation -of default=nw=1 in.mp4`.
+  Rotation ±90 swaps width/height first (coded 1920x1080 +
+  rotation -90 = display portrait 1080x1920 — squashed clip aired
+  2026-12-12 when this was skipped). Display portrait never uses
+  blur-bg; use full-frame portrait crop/fit.
+- **Never force foreground `scale=W:H` (both dimensions).** Use
+  `scale=1080:-2` so aspect is preserved (display portrait becomes
+  1080x1920; 16:9 landscape becomes 1080x608). Forced W:H squashes.
 - **Facecam position DIFFERS per video — always check frames first**
   before setting the crop `[from-repo]`.
 - **Subtitles:** all caption numbers live only in
@@ -41,8 +51,12 @@ General rules:
 
 ## Decision tree — which layout when
 
-Answer top to bottom; stop at the first YES.
+Answer top to bottom; stop at the first YES. All sizes below are
+DISPLAY sizes after applying rotation (see General rules).
 
+0. **Is the display aspect portrait?** → YES: **vertical crop**
+   (§2) / full-frame portrait fit. Never blur-bg, never a
+   landscape band.
 1. **Is the video 16:9 with NO facecam/subject that must
    be cropped?** (e.g. plain gameplay, presentation, landscape video)
    → YES: **blur-bg** (§4) or **gameplay-penuh + small facecam**
