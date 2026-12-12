@@ -1,7 +1,7 @@
 ---
 name: qa-checklist
-description: "Pre-posting QA checklist for short-form clips — the protocol QA gate as a written pass/fail checklist: duration and ratio per campaign rules, captions inside the safe zone (sample frames), clear audio with no clipping, no other-platform watermark, strong hook in the first 3 seconds, verifiable caption claims. Automated checks via clipcore qa/loudness, manual ffprobe/ffmpeg fallback. Use after render, before every post or submit."
-version: 0.1.0
+description: "Pre-posting QA checklist for short-form clips — the protocol QA gate as a written pass/fail checklist: duration and ratio per campaign rules, captions inside the safe zone (sample frames), clear audio with no clipping, no other-platform watermark, aspect/distortion check, strong hook in the first 3 seconds, verifiable caption claims, then mandatory babu1+babu2+babu3 review before upload. Automated checks via clipcore qa/loudness, manual ffprobe/ffmpeg fallback. Use after render, before every post or submit."
+version: 0.1.1
 last_verified: 2026-12-12
 ---
 > Language: see [CONVENTIONS.md](../../CONVENTIONS.md).
@@ -69,7 +69,7 @@ verified 2026-12-12: Whop campaigns minimum 8 s; default Shorts
 Duration + ratio + codec with ffprobe `[tested]` 2026-12-12:
 
 ```bash
-ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,r_frame_rate \
+ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,sample_aspect_ratio,display_aspect_ratio,r_frame_rate \
   -show_entries format=duration -of default=noprint_wrappers=1 clip.mp4
 ```
 
@@ -80,6 +80,8 @@ codec_name=h264
 codec_type=video
 width=1080
 height=1920
+sample_aspect_ratio=1:1
+display_aspect_ratio=9:16
 r_frame_rate=30/1
 codec_name=aac
 codec_type=audio
@@ -100,7 +102,26 @@ Example output `[tested]` 2026-12-12: `"input_i" : "-13.90"`,
 ≤ -1 dBTP** — common practice, not an official platform spec
 `[needs-verification]`.
 
-### 3. Safe-zone sample frames
+### 3. Aspect / distortion check (mandatory, no skip)
+
+A squashed clip passed the old gate (2026-12-12: portrait source
+forced into a landscape band over portrait blur). Numbers alone do
+not catch this — check both:
+
+1. **ffprobe final:** `width=1080 height=1920`,
+   `sample_aspect_ratio=1:1` (SAR), `display_aspect_ratio=9:16`
+   (DAR). Any other SAR/DAR = FAIL.
+2. **Frame grabs start/middle/end, judged visually:** people and
+   objects not squashed or stretched; the picture fills the frame
+   as the chosen layout intends. Blur-background layout is ONLY
+   for landscape sources. A portrait source must never be forced
+   into a landscape band — use full-frame portrait crop/fit.
+3. **Subtitles sit on the picture inside the safe zone**, never
+   floating in empty blur bands above/below a shrunken picture.
+
+Any item fails: fix layout, re-render, re-check from step 1.
+
+### 4. Safe-zone sample frames
 
 Extract frames at 1 s and 3 s (add middle/end for longer clips)
 `[tested]` 2026-12-12:
@@ -125,13 +146,14 @@ measurements, not official pixel specs `[needs-verification]`
 measurement instead of eyeballing, use clip-qa-gate
 `caption_pixels`/`ui_overlay`.
 
-### 4. Fill the written checklist
+### 5. Fill the written checklist
 
 Copy into the task report, one line per item, PASS/FAIL + evidence:
 
 ```text
 QA checklist — clip.mp4 — 2026-12-12
 [ ] Duration + ratio per campaign rules (clipcore qa / ffprobe)
+[ ] Aspect: 1080x1920 SAR 1:1 DAR 9:16; start/mid/end frames not squashed/stretched; layout matches source orientation (blur-bg = landscape source only); subtitles on picture, not in empty blur
 [ ] Captions inside safe zone (frames 1s/3s checked, preset: ___)
 [ ] Audio clear, no clipping (loudness ___ LUFS, TP ___ dBTP)
 [ ] No other-platform watermark visible in sample frames
@@ -140,13 +162,33 @@ QA checklist — clip.mp4 — 2026-12-12
 Verdict: PASS / FAIL (item: ___)
 ```
 
-### 5. On FAIL
+### 6. On FAIL
 
 Protocol rule (verified 2026-12-12): one item fails → fix once,
 re-render, re-check the whole checklist. Still fails → **stop and
 report** (step, error, last state, follow-up options). Never post
 "fix later". Record the failure reason for
 [`../performance-tracking/SKILL.md`](../performance-tracking/SKILL.md).
+
+### 7. Babu review before upload (mandatory)
+
+Owner rule 2026-12-12: no clip uploads until **babu1, babu2, and
+babu3 all reply APPROVE**.
+
+1. After QA PASS, send each babu via `agent_tasks` (Supabase
+   realtime): final clip reference + 3 frame grabs
+   (start/middle/end) + metadata (campaign, channel, title,
+   duration) + QA checklist result.
+2. Each babu replies `APPROVE` or `REJECT` + one-line reason
+   (aspect/distortion, captions, hook, campaign rules).
+3. Upload only after 3/3 APPROVE. One REJECT: fix, re-render,
+   re-run QA, resend to all three.
+4. Record verdicts in `runs/<date>/state.json` and the final
+   report. Only exception: the owner explicitly says upload this
+   clip directly.
+5. Honest risk: if a babu task-watcher is stuck, upload waits.
+   Escalate to the owner — never bypass silently, never upload
+   on 2/3.
 
 ## Common mistakes
 
@@ -162,6 +204,10 @@ report** (step, error, last state, follow-up options). Never post
   first-time viewer.
 - **Watermark checked only at second 1.** Watermarks can appear
   mid-clip; check middle/end frames too.
+- **Portrait source in blur-bg layout.** Squashed landscape band
+  over portrait blur; see step 3. Blur-bg is landscape-only.
+- **Uploading before 3/3 babu APPROVE.** QA PASS alone is not
+  permission to upload (step 7).
 - **Claims "probably true".** If a caption claim cannot be traced
   to the source material or a verifiable fact, it FAILs.
 

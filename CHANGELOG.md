@@ -4,6 +4,26 @@ All important changes are recorded here. Format: version + date + summary.
 Fact labels: `[tested]` = run + measured; `[from-repo]` = old claim;
 `[needs-verification]` = not yet confirmable. Test evidence: `docs/TESTING.md`.
 
+## [3.6.1] — 2026-12-12 — Aspect QA + mandatory babu review
+
+Owner rule (12 Dec 2026) after a squashed clip aired (portrait
+source forced into a landscape band over portrait blur):
+
+- **Aspect/distortion QA** (`qa-checklist` 0.1.1 step 3,
+  `clip-qa-gate` 0.2.4 contact-sheet check, CONVENTIONS protocol
+  step 4): final ffprobe 1080x1920 SAR 1:1 DAR 9:16 plus
+  start/middle/end frames judged visually — no squashed/stretched
+  people or objects, layout matches source orientation (blur-bg
+  landscape-only), subtitles on the picture inside the safe zone,
+  never in empty blur bands.
+- **Babu review before upload** (qa-checklist step 7, AGENTS
+  golden rule 6): clip + 3 frame grabs + metadata to babu1,
+  babu2, babu3 via `agent_tasks`; upload only on 3/3 APPROVE;
+  one REJECT = fix, re-render, re-QA, resend. Stuck watcher =
+  upload waits + escalate to owner, never silent bypass.
+  Exception only when the owner says upload directly.
+- Stale frontmatter test count fixed 15 → 18 skills.
+
 ## [3.6.0] — 2026-12-12 — Release-tag updates, agent router, fact TTLs, dedupe
 
 Owner instructions (12 Dec 2026): safer updates, a thin agent entry

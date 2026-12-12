@@ -58,3 +58,5 @@ already appears in state.
 3. No false claims about views, followers, results, or eligibility.
 4. Campaign and platform policy beat growth tactics.
 5. No FYP/viral promise; report measured signals only.
+6. No upload before QA aspect check + babu1/babu2/babu3 all
+   APPROVE (`skills/qa-checklist/SKILL.md` steps 3+7).

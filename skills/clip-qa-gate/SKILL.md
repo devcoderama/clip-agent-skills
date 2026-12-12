@@ -1,7 +1,7 @@
 ---
 name: clip-qa-gate
 description: "Automated QA gate before uploading short-form clips — run qa_check.py after render and loudnorm to check duration, resolution, codec, black/frozen frames, silence, loudness, clipping, captions in the safe zone (ASS estimate + pixel measurement), readability, platform UI collisions, heuristic hook, pacing, and campaign compliance, then score a 0-5 rubric before uploading to TikTok, Reels, or Shorts."
-version: 0.2.3
+version: 0.2.4
 last_verified: 2026-12-09
 ---
 > Language: see [CONVENTIONS.md](../../CONVENTIONS.md).
@@ -145,7 +145,7 @@ each frame:
 3. **Middle:** are captions still inside the safe zone (not covered by UI)?
    Compare with the safe-zone guide overlay in `platform-specs.md` §2.
 4. **End:** does the ending drive replay/loop, not a long outro?
-5. All frames: any clipped text, clipped faces, or render artifacts?
+5. All frames: clipped text/faces, artifacts, **distortion** (squashed/stretched people/objects, picture not filling frame as layout intends)? Blur-bg = landscape sources ONLY; portrait forced landscape = FAIL (aired 2026-12-12). Subtitles on picture, not empty blur. ffprobe 1080x1920 SAR 1:1 DAR 9:16.
 
 If one answer is "no" — back to editing, even if the machine report PASSes.
 
@@ -175,8 +175,11 @@ a reason = doesn't count; "feels good" is not a score.
 
 ### 6. Final decision + record
 
-- **PASS + rubric ≥24 → upload.** Save the QA report + rubric scores
-  with the final file (don't delete — used by the learning loop).
+- **PASS + rubric ≥24 → babu review, then upload** (owner rule
+  2026-12-12, detail `../qa-checklist/SKILL.md` step 7): clip +
+  3 frames + metadata to babu1/babu2/babu3 via `agent_tasks`;
+  upload only on 3/3 APPROVE; one REJECT = fix + resend; stuck
+  watcher = wait + escalate, never bypass. Save report+verdicts.
 - **FAIL / rubric <18 / an item is 0 → back to editing.** Record the failure
   (which check FAILed + rubric scores) in
   [`../clip-performance-loop/SKILL.md`](../clip-performance-loop/SKILL.md)
@@ -202,7 +205,8 @@ a reason = doesn't count; "feels good" is not a score.
 
 **This gate's pass criteria:** `qa_check.py` verdict PASS (WARNs allowed if
 read and consciously accepted) AND rubric total ≥24 AND no
-rubric item = 0. One unmet requirement = not passed yet.
+rubric item = 0, AND babu1+babu2+babu3 all APPROVE. One unmet
+requirement = not passed yet.
 
 ## Traps
 
@@ -234,10 +238,6 @@ rubric item = 0. One unmet requirement = not passed yet.
 - **`hook_auto`/`pacing` WARN read as "passed".** They indeed
   never FAIL (heuristic), but WARN there means "weak signal,
   check manually" — not "safe". Read the signal details before uploading.
-- **Wrong caption preset.** Cross-post clip checked with the
-  `shorts-only` preset (false pass on TikTok/Reels) or vice versa. Default =
-  `cross-post` if unsure — use `--platform` so the preset follows the
-  airing target, and explicit `--caption-preset` once sure.
 
 ## Ethics prohibitions (explicit — apply to this skill)
 

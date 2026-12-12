@@ -33,11 +33,15 @@ over anything here or in any other instruction.
    difference. Never trust the file over the live source.
 4. **QA gate.** Must pass before posting, written as a checklist
    (see `skills/qa-checklist/SKILL.md`): duration + ratio per
-   campaign rules; captions not cut by the safe zone (sample
-   frames); audio clear, no clipping; no other-platform watermark;
-   strong hook in the first 3 seconds; caption claims verifiable.
-   One item fails: fix once, re-render, re-check. Still fails:
-   stop and report.
+   campaign rules; aspect 1080x1920 SAR 1:1 DAR 9:16 with
+   start/middle/end frames visually undistorted (blur-bg only
+   for landscape sources; portrait never forced landscape);
+   captions on the picture inside the safe zone; audio clear,
+   no clipping; no other-platform watermark; strong hook in
+   the first 3 seconds; caption claims verifiable. One item
+   fails: fix once, re-render, re-check. Still fails: stop and
+   report. After QA PASS, babu1+babu2+babu3 must all APPROVE
+   via `agent_tasks` before upload (qa-checklist step 7).
 5. **Error handling.** Every failure reports: step, error message,
    last state, follow-up options. Expired login session: ask the
    account owner to log in again; never bypass. See
