@@ -33,14 +33,38 @@ LOOP_DUR = 0.5   # seconds of end->start crossfade
 CARD_DUR = 1.5   # seconds of closing card (closing-line mode)
 
 
+
+def intermediate_opts(codec):
+    """Stage A intermediate encode options (delivery = legacy fast+AAC)."""
+    if codec == "utvideo":
+        return ["-c:v", "utvideo", "-pix_fmt", "yuv420p",
+                "-c:a", "pcm_s16le", "-ar", "48000"]
+    if codec == "ultrafast":
+        return ["-c:v", "libx264", "-preset", "ultrafast", "-crf", "12",
+                "-pix_fmt", "yuv420p", "-c:a", "pcm_s16le", "-ar", "48000"]
+    if codec == "ffv1":
+        return ["-c:v", "ffv1", "-level", "3", "-pix_fmt", "yuv420p",
+                "-c:a", "pcm_s16le", "-ar", "48000"]
+    return ["-c:v", "libx264", "-preset", "fast", "-pix_fmt", "yuv420p",
+            "-c:a", "aac", "-ar", "48000"]
+
 def ffprobe_duration(path):
     out = subprocess.run(
-        ["ffprobe", "-v", "error", "-show_entries", "format=duration",
-         "-of", "csv=p=0", path], capture_output=True, text=True, check=True)
-    return float(out.stdout.strip())
+        ["ffprobe", "-v", "error", "-select_streams", "v:0",
+         "-show_entries", "stream=duration", "-show_entries",
+         "format=duration", "-of", "csv=p=0", path],
+        capture_output=True, text=True, check=True)
+    # MKV stream duration is N/A; format duration is the fallback.
+    for line in out.stdout.splitlines():
+        try:
+            return float(line.strip())
+        except ValueError:
+            continue
+    raise ValueError(f"no duration in ffprobe output for {path}")
 
 
-def apply_crossfade_loop(input_path, out_path, loop_dur=LOOP_DUR):
+def apply_crossfade_loop(input_path, out_path, loop_dur=LOOP_DUR,
+                         codec="delivery"):
     """End joins the start: [main 0..D-loop][head 0..loop] with
     xfade+acrossfade loop_dur. Output duration = input duration."""
     dur = ffprobe_duration(input_path)
@@ -70,16 +94,17 @@ def apply_crossfade_loop(input_path, out_path, loop_dur=LOOP_DUR):
         f"[0:a]asplit[am][ah];"
         f"[am]atrim=start=0:end={dur:.3f},asetpts=PTS-STARTPTS[amain];"
         f"[ah]atrim=start=0:end={loop_dur:.3f},asetpts=PTS-STARTPTS[ahead];"
-        f"[amain][ahead]acrossfade=d={loop_dur + margin:.3f}[a]")
+        f"[amain][ahead]acrossfade=d={loop_dur + margin:.3f}[ac];"
+        f"[ac]aresample=48000,apad,atrim=end_sample={int((dur - margin) * 48000)},asetpts=N/SR/TB[a]")
     subprocess.run(
         ["ffmpeg", "-y", "-v", "error", "-i", input_path,
          "-filter_complex", filt, "-map", "[v]", "-map", "[a]",
-         "-c:v", "libx264", "-preset", "fast", "-pix_fmt", "yuv420p",
-         "-c:a", "aac", out_path], check=True)
+         *intermediate_opts(codec), out_path], check=True)
     return out_path
 
 
-def apply_closing_line(input_path, out_path, text, card_dur=CARD_DUR):
+def apply_closing_line(input_path, out_path, text, card_dur=CARD_DUR,
+                       codec="delivery"):
     """Add a black closing card + text (drawtext) at the clip end.
 
     The card is made from a black `color` source (not a freeze frame — trim
@@ -104,9 +129,8 @@ def apply_closing_line(input_path, out_path, text, card_dur=CARD_DUR):
     subprocess.run(
         ["ffmpeg", "-y", "-v", "error", "-i", input_path,
          "-filter_complex", filt, "-map", "[v]", "-map", "0:a",
-         "-af", f"apad,atrim=0:{total:.3f}",
-         "-c:v", "libx264", "-preset", "fast", "-pix_fmt", "yuv420p",
-         "-c:a", "aac", out_path], check=True)
+         "-af", f"aresample=48000,apad,atrim=end_sample={int(total * 48000)},asetpts=N/SR/TB",
+         *intermediate_opts(codec), out_path], check=True)
     return out_path
 
 
@@ -120,13 +144,18 @@ def main() -> int:
     ap.add_argument("--text", default="TONTON LAGI DARI AWAL",
                     help="Closing line (closing-line mode)")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--intermediate-codec", default="delivery",
+                    choices=["delivery", "utvideo", "ultrafast", "ffv1"],
+                    help="Stage A intermediate codec (default delivery)")
     args = ap.parse_args()
 
     dur_in = ffprobe_duration(args.input)
     if args.mode == "crossfade":
-        apply_crossfade_loop(args.input, args.out, args.loop_dur)
+        apply_crossfade_loop(args.input, args.out, args.loop_dur,
+                             args.intermediate_codec)
     else:
-        apply_closing_line(args.input, args.out, args.text, args.card_dur)
+        apply_closing_line(args.input, args.out, args.text, args.card_dur,
+                           args.intermediate_codec)
     dur_out = ffprobe_duration(args.out)
     print(f"OK: {args.out} — mode={args.mode}, duration {dur_in:.2f} -> "
           f"{dur_out:.2f} s", file=sys.stderr)

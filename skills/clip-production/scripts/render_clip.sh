@@ -11,7 +11,7 @@
 #   v3-split | vertical-crop | split-bagi-dua | blur-bg | pip
 # Caption presets: shorts-only | cross-post (see references/caption-preset.md).
 # Encoding (see references/encoding.md — professional v3 preset):
-#   --encoding crf (default: CRF 18, preset fast) | bitrate (official
+#   --encoding crf (default: CRF 18, preset veryfast) | bitrate (official
 #   YouTube target: 8 Mbps @<=30fps / 12 Mbps @>30fps, AAC 384k).
 #   --hwaccel auto (default): use h264_nvenc/vaapi/qsv if PRESENT,
 #   fall back to libx264 if not (this VM is CPU-only).
@@ -31,7 +31,7 @@ set -euo pipefail
 
 INPUT=""; LAYOUT=""; ASS=""; OUT=""; FACE_CROP="858:540:0:540"; CROP_X="656"
 TOP_CROP="960:1080:0:0"; BOT_CROP="960:1080:960:0"
-ENCODING="crf"; CRF="18"; HWACCEL="auto"
+ENCODING="crf"; CRF="18"; HWACCEL="auto"; PRESET="veryfast"; AUDIO_CODEC="aac"
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -45,7 +45,9 @@ while [ $# -gt 0 ]; do
     --bot-crop) BOT_CROP="$2"; shift 2 ;;
     --encoding) ENCODING="$2"; shift 2 ;;
     --crf) CRF="$2"; shift 2 ;;
+    --preset) PRESET="$2"; shift 2 ;;
     --hwaccel) HWACCEL="$2"; shift 2 ;;
+    --audio-codec) AUDIO_CODEC="$2"; shift 2 ;;
     *) echo "Unknown argument: $1" >&2; exit 2 ;;
   esac
 done
@@ -56,6 +58,14 @@ case "$ENCODING" in
   crf|bitrate) ;;
   *) echo "Unknown encoding: $ENCODING (crf|bitrate)" >&2; exit 2 ;;
 esac
+case "$AUDIO_CODEC" in
+  aac) AUDIO_OPTS=(-c:a aac -b:a 384k -ar 48000) ;;
+  pcm) AUDIO_OPTS=(-c:a pcm_s16le -ar 48000) ;;
+  *) echo "Unknown audio codec: $AUDIO_CODEC (aac|pcm)" >&2; exit 2 ;;
+esac
+# faststart only applies to MP4/MOV; PCM intermediates are .mkv.
+MOVFLAGS=()
+case "$OUT" in *.mp4|*.mov) MOVFLAGS=(-movflags +faststart) ;; esac
 
 case "$LAYOUT" in
   v3-split)
@@ -85,9 +95,16 @@ fi
 echo "Render: layout=$LAYOUT ass=${ASS:-none} encoding=$ENCODING -> $OUT"
 
 # --- Video encoder: hwaccel if PRESENT, else libx264 (never fails) ---
-VENC="libx264"; VENC_OPTS=(-preset fast)
+VENC="libx264"; VENC_OPTS=(-preset "$PRESET")
 if [ "$HWACCEL" = "auto" ]; then
   for CAND in h264_nvenc h264_vaapi h264_qsv; do
+    # Encoder listed != device present (nvenc without libcuda fails at
+    # encode time) — require the device node too.
+    case "$CAND" in
+      h264_nvenc) [ -e /dev/nvidia0 ] || continue ;;
+      h264_vaapi) [ -e /dev/dri/renderD128 ] || continue ;;
+      h264_qsv) [ -e /dev/dri/renderD128 ] || continue ;;
+    esac
     if ffmpeg -hide_banner -encoders 2>/dev/null | grep -q " $CAND "; then
       VENC="$CAND"; VENC_OPTS=()
       echo "HWAccel: using $CAND"
@@ -122,7 +139,7 @@ ffmpeg -y -v error -i "$INPUT" -filter_complex "$VF" \
   -map "[v]" -map 0:a \
   -c:v "$VENC" "${VENC_OPTS[@]}" -profile:v high -pix_fmt yuv420p \
   -colorspace bt709 -color_primaries bt709 -color_trc bt709 \
-  -c:a aac -b:a 384k -ar 48000 -movflags +faststart "$OUT"
+  "${AUDIO_OPTS[@]}" "${MOVFLAGS[@]}" "$OUT"
 echo "OK: $OUT"
 ffprobe -v error -show_entries stream=width,height,codec_name \
   -show_entries format=duration -of default=nw=1 "$OUT"

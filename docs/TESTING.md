@@ -900,3 +900,23 @@ to RESEARCH §6 / §§6–8 above).
   (`test_sync_words_real_tts_small`, Piper + ElevenLabs, small
   model, + `test_sync_words_elevenlabs_matches_production_words`):
   all three PASSED in the final §9 re-run.
+
+## Perf Stage A + Whisper/encode decisions [tested] 2026-12-12
+
+Evidence in `docs/PERF.md` (medians of 3 runs, this VM, contention
+logged). Before/after: Whisper beam1 rejected (max start drift
+420 ms > 300 ms tolerance, 0 words lost; defaults beam5/VAD off
+unchanged); model reuse transcribe total 33.09 -> 25.06 s per
+3-clip batch; final encode fast CRF18 -> veryfast CRF18 CPU
+82.222 -> 44.164 s, SSIM 0.995808, VMAF unavailable in this ffmpeg;
+intermediates fast+AAC -> utvideo+PCM encode+decode CPU
+88.2 -> 19.3 s per 14 s step; full f2 pipeline CPU
+473.60 -> 165.80 s median, final 12,841,818 -> 11,526,830 bytes,
+SSIM after-vs-before 0.974140; AV-sync diff 0.069 -> 0.016 s
+(tolerance 0.053 s unchanged), QA reached and passed 3/3.
+Stage B gate: encode steps 55% of after CPU incl. QA (render alone
+26%); not implemented this run, parity gate recorded in PERF.md.
+Lint: 141 .md files, 0 failed, 0 warnings. Pytest subset
+(`TMPDIR=$HOME/tmp ./run_tests.sh tests/test_remove_deadair.py
+tests/test_hook_reorder.py tests/test_auto_punch.py
+tests/test_clipkit.py -q`): 53 passed.

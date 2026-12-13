@@ -81,7 +81,13 @@ pipeline:
   preroll_seconds: 10.0          # fetch requests a start 10s early (trap (a))
   encoding: "crf"                # crf | bitrate (bitrate = official YouTube target)
   skip_steps: []                 # optional steps to skip (deadair, hook, punch, reframe, loop)
-  keep_intermediates: true       # false = delete intermediate files after a successful clip
+  keep_intermediates: false       # false = delete intermediate files after a successful clip
+  tmpdir: "~/tmp-clip"           # temp files on DISK (never a small tmpfs /tmp — it eats RAM)
+  mem_guard_mb: 1200             # heavy steps (Whisper/render) wait for this much MemAvailable
+  mem_guard_wait_min: 10         # ...at most this long, then fail clearly instead of OOM
+  whisper_reuse: true            # load WhisperModel once per batch (subprocess = fallback)
+  intermediate_codec: "utvideo"  # Stage A intermediates .mkv+PCM (utvideo|ultrafast|ffv1|delivery)
+  render_preset: "veryfast"      # final render x264 preset (docs/PERF.md)
 
 # --- find_moments (W1 weights — not yet calibrated; see references/calibration.md) ---
 find_moments:

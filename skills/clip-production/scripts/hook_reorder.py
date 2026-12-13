@@ -39,6 +39,21 @@ import sys
 HOOK_LEN = 3.0  # seconds — hook must appear at 0-3 s (RESEARCH §3.1)
 
 
+
+def intermediate_opts(codec):
+    """Stage A intermediate encode options (delivery = legacy fast+AAC)."""
+    if codec == "utvideo":
+        return ["-c:v", "utvideo", "-pix_fmt", "yuv420p",
+                "-c:a", "pcm_s16le", "-ar", "48000"]
+    if codec == "ultrafast":
+        return ["-c:v", "libx264", "-preset", "ultrafast", "-crf", "12",
+                "-pix_fmt", "yuv420p", "-c:a", "pcm_s16le", "-ar", "48000"]
+    if codec == "ffv1":
+        return ["-c:v", "ffv1", "-level", "3", "-pix_fmt", "yuv420p",
+                "-c:a", "pcm_s16le", "-ar", "48000"]
+    return ["-c:v", "libx264", "-preset", "fast", "-pix_fmt", "yuv420p",
+            "-c:a", "aac", "-ar", "48000"]
+
 def load_json(path):
     with open(path, encoding="utf-8") as f:
         return json.load(f)
@@ -113,13 +128,22 @@ def plan_segments(duration, hook_start, hook_end):
 
 
 def ffprobe_duration(path):
+    # Video-stream duration (format can include AAC padding past video).
     out = subprocess.run(
-        ["ffprobe", "-v", "error", "-show_entries", "format=duration",
-         "-of", "csv=p=0", path], capture_output=True, text=True, check=True)
-    return float(out.stdout.strip())
+        ["ffprobe", "-v", "error", "-select_streams", "v:0",
+         "-show_entries", "stream=duration", "-show_entries",
+         "format=duration", "-of", "csv=p=0", path],
+        capture_output=True, text=True, check=True)
+    # MKV stream duration is N/A; format duration is the fallback.
+    for line in out.stdout.splitlines():
+        try:
+            return float(line.strip())
+        except ValueError:
+            continue
+    raise ValueError(f"no duration in ffprobe output for {path}")
 
 
-def render_reordered(input_path, segments, out_path):
+def render_reordered(input_path, segments, out_path, codec="delivery"):
     """Render segments in order in ONE filter_complex pass.
 
     Each segment's video+audio is cut with the same range
@@ -138,12 +162,14 @@ def render_reordered(input_path, segments, out_path):
             f"[sv{i}]trim=start={s}:end={e},setpts=PTS-STARTPTS[v{i}];"
             f"[sa{i}]atrim=start={s}:end={e},asetpts=PTS-STARTPTS[a{i}]")
     joins = "".join(f"[v{i}][a{i}]" for i in range(n))
-    filt = ";".join(parts) + f";{joins}concat=n={n}:v=1:a=1[v][a]"
+    total = sum(e - s for s, e in segments)
+    filt = (";".join(parts)
+            + f";{joins}concat=n={n}:v=1:a=1[v][ac]"
+            + f";[ac]aresample=48000,apad,atrim=end_sample={int(total * 48000)},asetpts=N/SR/TB[a]")
     subprocess.run(
         ["ffmpeg", "-y", "-v", "error", "-i", input_path,
          "-filter_complex", filt, "-map", "[v]", "-map", "[a]",
-         "-c:v", "libx264", "-preset", "fast", "-pix_fmt", "yuv420p",
-         "-c:a", "aac", out_path], check=True)
+         *intermediate_opts(codec), out_path], check=True)
     return out_path
 
 
@@ -188,6 +214,9 @@ def main() -> int:
     ap.add_argument("--preset", default="cross-post",
                     choices=["shorts-only", "cross-post"],
                     help="Hook ASS caption preset (default cross-post)")
+    ap.add_argument("--intermediate-codec", default="delivery",
+                    choices=["delivery", "utvideo", "ultrafast", "ffv1"],
+                    help="Stage A intermediate codec (default delivery)")
     args = ap.parse_args()
 
     duration = ffprobe_duration(args.input)
@@ -227,7 +256,8 @@ def main() -> int:
         with open(args.plan_out, "w", encoding="utf-8") as f:
             json.dump(plan, f, ensure_ascii=False, indent=2)
 
-    render_reordered(args.input, segments, args.out)
+    render_reordered(args.input, segments, args.out,
+                     args.intermediate_codec)
     out_dur = ffprobe_duration(args.out)
     print(f"OK: {args.out} — reorder={need} ({reason}); duration "
           f"{duration:.2f} -> {out_dur:.2f} s, {len(segments)} segments",

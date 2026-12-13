@@ -56,6 +56,7 @@ import importlib.util
 import json
 import os
 import re
+import resource
 import shutil
 import subprocess
 import sys
@@ -120,7 +121,22 @@ DEFAULT_CONFIG = {
                  "whisper_model": "small", "whisper_language": None,
                  "layout_default": "v3-split", "preroll_seconds": 10.0,
                  "encoding": "crf", "skip_steps": [],
-                 "keep_intermediates": True},
+                 "keep_intermediates": False,
+                 # Step 0 resource safety (2026-12-12): /tmp may be a
+                 # small tmpfs eating RAM — temp files go to disk.
+                 "tmpdir": "~/tmp-clip",
+                 # Heavy steps (Whisper/render) wait until MemAvailable
+                 # >= mem_guard_mb, at most mem_guard_wait_min minutes.
+                 "mem_guard_mb": 1200, "mem_guard_wait_min": 10,
+                 # Load WhisperModel once per batch (in-process);
+                 # subprocess transcribe_words.py stays the fallback.
+                 "whisper_reuse": True,
+                 # Stage A (2026-12-12, docs/PERF.md): intermediates are
+                 # lossless utvideo + PCM .mkv (lowest encode+decode CPU
+                 # measured); only the final render is delivery encode
+                 # (veryfast CRF 18, PCM) and loudnorm writes AAC once.
+                 "intermediate_codec": "utvideo",
+                 "render_preset": "veryfast"},
     "find_moments": {"weights": dict(DEFAULT_WEIGHTS),
                      "window": dict(DEFAULT_WINDOW),
                      "layout_default": "v3-split",
@@ -156,9 +172,152 @@ def script_env(extra=None):
     if user_site.is_dir() and str(user_site) not in parts:
         parts.append(str(user_site))
     env["PYTHONPATH"] = os.pathsep.join(parts)
+    if _TMPDIR:
+        env["TMPDIR"] = _TMPDIR
     if extra:
         env.update(extra)
     return env
+
+
+# ---------------------------------------------------------------------------
+# Step 0 resource safety (2026-12-12): disk TMPDIR, memory guard, nice/ionice
+# ---------------------------------------------------------------------------
+_TMPDIR = None
+# Steps that saturate CPU/RAM: run niced, never two at once (concurrency 1).
+HEAVY_STEPS = {"window", "transcribe", "transcribe-final", "deadair",
+               "reframe", "render", "loudnorm"}
+
+
+def ensure_tmpdir(config):
+    """Point tempfile + subprocess TMPDIR at a disk dir (not tmpfs /tmp)."""
+    global _TMPDIR
+    raw = (config.get("pipeline") or {}).get("tmpdir") or "~/tmp-clip"
+    path = Path(raw).expanduser()
+    path.mkdir(parents=True, exist_ok=True)
+    _TMPDIR = str(path)
+    os.environ["TMPDIR"] = _TMPDIR
+    import tempfile
+    tempfile.tempdir = _TMPDIR
+    return _TMPDIR
+
+
+def mem_available_mb():
+    """MemAvailable from /proc/meminfo in MB (None when unreadable)."""
+    try:
+        for line in Path("/proc/meminfo").read_text().splitlines():
+            if line.startswith("MemAvailable:"):
+                return int(line.split()[1]) // 1024
+    except (OSError, ValueError, IndexError):
+        pass
+    return None
+
+
+def wait_for_memory(step, config, log=None, poll_s=15):
+    """Memory guard before heavy steps. True = proceed.
+
+    Waits (poll) while MemAvailable < pipeline.mem_guard_mb, at most
+    pipeline.mem_guard_wait_min minutes, then returns False so the
+    caller fails with a clear message instead of OOM.
+    """
+    p = config.get("pipeline") or {}
+    threshold = p.get("mem_guard_mb", 1200)
+    wait_min = p.get("mem_guard_wait_min", 10)
+    if not threshold:
+        return True
+    deadline = time.monotonic() + wait_min * 60
+    while True:
+        avail = mem_available_mb()
+        if avail is None or avail >= threshold:
+            return True
+        if time.monotonic() >= deadline:
+            msg = (f"memory guard: MemAvailable {avail} MB < "
+                   f"{threshold} MB after waiting {wait_min} min — "
+                   f"not starting heavy step '{step}' (raise "
+                   "pipeline.mem_guard_wait_min or free RAM)")
+            if log:
+                log.log("-", step, msg)
+            print(f"ERROR: {msg}", file=sys.stderr)
+            return False
+        if log:
+            log.log("-", step,
+                    f"memory guard: MemAvailable {avail} MB < "
+                    f"{threshold} MB — waiting {poll_s}s")
+        time.sleep(poll_s)
+
+
+def heavy_prefix(step):
+    """nice -n 10 + ionice -c3 prefix for heavy steps (when available)."""
+    if step not in HEAVY_STEPS:
+        return []
+    prefix = []
+    if shutil.which("nice"):
+        prefix += ["nice", "-n", "10"]
+    if shutil.which("ionice"):
+        prefix += ["ionice", "-c3"]
+    return prefix
+
+
+def _pressure_avg10(name):
+    try:
+        for line in Path(f"/proc/pressure/{name}").read_text().splitlines():
+            if line.startswith("some "):
+                for part in line.split()[1:]:
+                    if part.startswith("avg10="):
+                        return float(part.split("=", 1)[1])
+    except (OSError, ValueError):
+        pass
+    return None
+
+
+def _cpu_stat():
+    out = {}
+    try:
+        for line in Path("/sys/fs/cgroup/cpu.stat").read_text().splitlines():
+            key, value = line.split()[:2]
+            out[key] = int(value)
+    except (OSError, ValueError):
+        pass
+    return out
+
+
+def _vmstat_swap():
+    out = {}
+    try:
+        for line in Path("/proc/vmstat").read_text().splitlines():
+            key, value = line.split()[:2]
+            if key in ("pswpin", "pswpout"):
+                out[key] = int(value)
+    except (OSError, ValueError):
+        pass
+    return out
+
+
+def resource_snapshot():
+    """Environment counters recorded with each subprocess step.
+
+    CPU time itself comes from wait4 rusage (ru_utime + ru_stime, the
+    same counters GNU time -v reports); this snapshot adds load, PSI,
+    cgroup cpu.stat (including nr_throttled when the kernel exposes
+    it), MemAvailable, and cumulative swap in/out pages.
+    """
+    return {
+        "loadavg": [round(x, 2) for x in os.getloadavg()],
+        "mem_available_mb": mem_available_mb(),
+        "pressure_cpu_some_avg10": _pressure_avg10("cpu"),
+        "pressure_memory_some_avg10": _pressure_avg10("memory"),
+        "cpu_stat": _cpu_stat(),
+        "vmstat_swap_pages": _vmstat_swap(),
+    }
+
+
+def _swap_delta_mb(before, after):
+    page_kb = os.sysconf("SC_PAGE_SIZE") // 1024
+    out = {}
+    for key in ("pswpin", "pswpout"):
+        if key in before and key in after:
+            out[key.replace("pswp", "swap_") + "_mb"] = round(
+                max(0, after[key] - before[key]) * page_kb / 1024, 3)
+    return out
 
 
 def ffprobe_json(path):
@@ -373,7 +532,9 @@ def validate_config(data):
     _check_keys(errors, "pipeline", p, {"workdir", "concurrency",
                  "whisper_model", "whisper_language", "layout_default",
                  "preroll_seconds", "encoding", "skip_steps",
-                 "keep_intermediates"})
+                 "keep_intermediates", "tmpdir", "mem_guard_mb",
+                 "mem_guard_wait_min", "whisper_reuse",
+                 "intermediate_codec", "render_preset"})
     if "workdir" in p and not isinstance(p["workdir"], str):
         _err(errors, "pipeline.workdir", p["workdir"], "string path")
     if "concurrency" in p:
@@ -409,6 +570,31 @@ def validate_config(data):
             and not isinstance(p["keep_intermediates"], bool):
         _err(errors, "pipeline.keep_intermediates",
              p["keep_intermediates"], "true/false")
+    if "tmpdir" in p and not isinstance(p["tmpdir"], str):
+        _err(errors, "pipeline.tmpdir", p["tmpdir"],
+             "string path (disk dir for temp files, not tmpfs /tmp)")
+    if "mem_guard_mb" in p and (not _is_num(p["mem_guard_mb"])
+                                or p["mem_guard_mb"] < 0):
+        _err(errors, "pipeline.mem_guard_mb", p["mem_guard_mb"],
+             "number >= 0 (MemAvailable MB required before heavy steps)")
+    if "mem_guard_wait_min" in p and (not _is_num(p["mem_guard_wait_min"])
+                                      or p["mem_guard_wait_min"] < 0):
+        _err(errors, "pipeline.mem_guard_wait_min",
+             p["mem_guard_wait_min"],
+             "number >= 0 (max minutes the memory guard waits)")
+    if "whisper_reuse" in p and not isinstance(p["whisper_reuse"], bool):
+        _err(errors, "pipeline.whisper_reuse", p["whisper_reuse"],
+             "true/false")
+    if "intermediate_codec" in p and p["intermediate_codec"] not in (
+            "utvideo", "ultrafast", "ffv1", "delivery"):
+        _err(errors, "pipeline.intermediate_codec",
+             p["intermediate_codec"],
+             "one of ['utvideo', 'ultrafast', 'ffv1', 'delivery']")
+    if "render_preset" in p and p["render_preset"] not in (
+            "ultrafast", "superfast", "veryfast", "faster", "fast",
+            "medium", "slow", "slower", "veryslow"):
+        _err(errors, "pipeline.render_preset", p["render_preset"],
+             "an x264 preset name")
 
     # --- find_moments ---
     fm = data.get("find_moments") or {}
@@ -788,6 +974,21 @@ class Logger:
                 pass
 
 
+def intermediate_opts(codec):
+    """Stage A intermediate encode options (delivery = legacy fast+AAC)."""
+    if codec == "utvideo":
+        return ["-c:v", "utvideo", "-pix_fmt", "yuv420p",
+                "-c:a", "pcm_s16le", "-ar", "48000"]
+    if codec == "ultrafast":
+        return ["-c:v", "libx264", "-preset", "ultrafast", "-crf", "12",
+                "-pix_fmt", "yuv420p", "-c:a", "pcm_s16le", "-ar", "48000"]
+    if codec == "ffv1":
+        return ["-c:v", "ffv1", "-level", "3", "-pix_fmt", "yuv420p",
+                "-c:a", "pcm_s16le", "-ar", "48000"]
+    return ["-c:v", "libx264", "-preset", "fast", "-pix_fmt", "yuv420p",
+            "-c:a", "aac", "-ar", "48000"]
+
+
 class ClipRunner:
     """Runs the pipeline for ONE moment."""
 
@@ -816,6 +1017,7 @@ class ClipRunner:
         self.timeline_changed = False
         self.emphasis_times = []
         self.render_seconds = 0.0
+        self._step_metrics = {}
 
     # -- state ---------------------------------------------------------
     def _load_state(self):
@@ -850,15 +1052,37 @@ class ClipRunner:
             "detail": detail,
             "outputs": [str(p) for _, p in outputs]}
         self._save_state()
-        self.summary["steps"][name] = {
-            "status": status, "seconds": round(seconds, 2),
-            "detail": detail}
+        entry = {"status": status, "seconds": round(seconds, 2),
+                 "detail": detail}
+        metrics = self._step_metrics.pop(name, None)
+        if metrics:
+            entry["metrics"] = metrics
+        self.summary["steps"][name] = entry
 
     # -- execution -----------------------------------------------------
+    def _record_metrics(self, step, metrics):
+        """Aggregate repeated commands under one step (loudnorm retries)."""
+        prev = self._step_metrics.get(step)
+        if not prev:
+            self._step_metrics[step] = metrics
+            return
+        for key in ("wall_s", "cpu_user_s", "cpu_sys_s", "cpu_total_s",
+                    "swap_in_mb", "swap_out_mb"):
+            if key in prev or key in metrics:
+                prev[key] = round(prev.get(key, 0) + metrics.get(key, 0), 3)
+        prev["peak_child_rss_mb"] = max(
+            prev.get("peak_child_rss_mb", 0),
+            metrics.get("peak_child_rss_mb", 0))
+        prev["commands"] = prev.get("commands", 1) + 1
+        prev["env_after"] = metrics.get("env_after")
+
     def run_cmd(self, step, cmd, env_extra=None, timeout=None):
-        """Run a command; stdout+stderr -> logs/<step>.log. (rc, seconds)."""
+        """Run a command; stdout+stderr -> logs/<step>.log. (rc, seconds).
+
+        wait4 rusage gives per-step CPU time (user+sys, including waited
+        descendants) and peak child RSS without GNU time -v.
+        """
         log_path = self.logs_dir / f"{step}.log"
-        t0 = time.monotonic()
         # .sh scripts are called explicitly via bash: the executable bit (+x)
         # can be lost when files are pushed via the GitHub API / ZIP-downloaded,
         # so direct execution ("./render_clip.sh") fails with
@@ -869,14 +1093,47 @@ class ClipRunner:
         cmd = list(cmd)
         if cmd and str(cmd[0]).endswith(".sh"):
             cmd = ["bash", str(cmd[0])] + [str(c) for c in cmd[1:]]
+        cmd = heavy_prefix(step) + [str(c) for c in cmd]
+        before = resource_snapshot()
+        t0 = time.monotonic()
         with open(log_path, "w", encoding="utf-8") as lf:
             lf.write(f"$ {' '.join(str(c) for c in cmd)}\n")
             lf.flush()
-            proc = subprocess.run(cmd, stdout=lf, stderr=subprocess.STDOUT,
-                                  text=True, env=script_env(env_extra),
-                                  timeout=timeout)
+            proc = subprocess.Popen(
+                cmd, stdout=lf, stderr=subprocess.STDOUT,
+                env=script_env(env_extra), start_new_session=True)
+            deadline = t0 + timeout if timeout else None
+            while True:
+                pid, status, ru = os.wait4(proc.pid, os.WNOHANG)
+                if pid:
+                    break
+                if deadline and time.monotonic() >= deadline:
+                    try:
+                        os.killpg(proc.pid, 9)
+                    except (ProcessLookupError, PermissionError):
+                        proc.kill()
+                    pid, status, ru = os.wait4(proc.pid, 0)
+                    proc.returncode = os.waitstatus_to_exitcode(status)
+                    dt = time.monotonic() - t0
+                    raise subprocess.TimeoutExpired(cmd, timeout)
+                time.sleep(0.05)
         dt = time.monotonic() - t0
-        return proc.returncode, dt, log_path
+        rc = os.waitstatus_to_exitcode(status)
+        proc.returncode = rc
+        after = resource_snapshot()
+        metrics = {
+            "wall_s": round(dt, 3),
+            "cpu_user_s": round(ru.ru_utime, 3),
+            "cpu_sys_s": round(ru.ru_stime, 3),
+            "cpu_total_s": round(ru.ru_utime + ru.ru_stime, 3),
+            "peak_child_rss_mb": round(ru.ru_maxrss / 1024, 1),
+            "env_before": before,
+            "env_after": after,
+            **_swap_delta_mb(before["vmstat_swap_pages"],
+                             after["vmstat_swap_pages"]),
+        }
+        self._record_metrics(step, metrics)
+        return rc, dt, log_path
 
     def _fail(self, step, msg):
         self.log.log(self.clip_id, step, f"FAILED: {msg}")
@@ -930,7 +1187,7 @@ class ClipRunner:
 
     def step_window(self):
         step = "window"
-        out = self.dir / "window.mp4"
+        out = self.dir / "window.mkv"
         if self._step_done(step, [("video", out)]):
             self.log.log(self.clip_id, step, "resume: skipping")
             self._mark(step, "skipped", detail="resume")
@@ -948,8 +1205,10 @@ class ClipRunner:
         rc, dt, _ = self.run_cmd(step, [
             "ffmpeg", "-y", "-v", "error", "-ss", f"{start:.3f}",
             "-t", f"{dur:.3f}", "-i", str(src),
-            "-c:v", "libx264", "-preset", "fast", "-pix_fmt", "yuv420p",
-            "-c:a", "aac", "-ar", "48000", str(out)])
+            "-af", f"aresample=48000,apad,atrim=end_sample={int(dur * 48000)},asetpts=N/SR/TB",
+            *intermediate_opts(
+                self.ctx["config"]["pipeline"].get(
+                    "intermediate_codec", "utvideo")), str(out)])
         if rc != 0 or not valid_video(out):
             return self._fail(step, f"pre-trim failed (rc={rc}); see logs/window.log")
         got = ffprobe_duration(out)
@@ -968,6 +1227,65 @@ class ClipRunner:
             self._mark(step_name, "skipped", detail="resume")
             return out, self._count_words(out)
         cfg = self.ctx["config"]["pipeline"]
+        if not wait_for_memory(step_name, self.ctx["config"], self.log):
+            self._mark(step_name, "skipped", detail="memory guard")
+            return None, 0
+        # Model reuse: one WhisperModel per batch, in-process.
+        # Any failure falls back to the subprocess path below.
+        if cfg.get("whisper_reuse", True):
+            try:
+                t0 = time.monotonic()
+                env_before = resource_snapshot()
+                ru_before = (resource.getrusage(resource.RUSAGE_SELF),
+                             resource.getrusage(resource.RUSAGE_CHILDREN))
+                cache = self.ctx.setdefault("_whisper_cache", {})
+                if "model" not in cache:
+                    tw = load_module("transcribe_words",
+                                     SCRIPTS / "transcribe_words.py")
+                    model, load_s = tw.load_model(
+                        self.ctx["whisper_model"])
+                    cache.update(module=tw, model=model)
+                    self.log.log(self.clip_id, step_name,
+                                 f"whisper model loaded once "
+                                 f"({load_s:.1f} s, reused for batch)")
+                result, n, tr_s = cache["module"].transcribe_file(
+                    cache["model"], str(input_path),
+                    self.ctx["whisper_model"], self.ctx["language"])
+                out.write_text(json.dumps(result, ensure_ascii=False,
+                                          indent=2), encoding="utf-8")
+                dt = time.monotonic() - t0
+                env_after = resource_snapshot()
+                ru_after = (resource.getrusage(resource.RUSAGE_SELF),
+                            resource.getrusage(resource.RUSAGE_CHILDREN))
+                cpu_user = sum(a.ru_utime - b.ru_utime
+                               for a, b in zip(ru_after, ru_before))
+                cpu_sys = sum(a.ru_stime - b.ru_stime
+                              for a, b in zip(ru_after, ru_before))
+                self._record_metrics(step_name, {
+                    "wall_s": round(dt, 3),
+                    "cpu_user_s": round(cpu_user, 3),
+                    "cpu_sys_s": round(cpu_sys, 3),
+                    "cpu_total_s": round(cpu_user + cpu_sys, 3),
+                    "peak_child_rss_mb": round(
+                        ru_after[0].ru_maxrss / 1024, 1),
+                    "env_before": env_before,
+                    "env_after": env_after,
+                    **_swap_delta_mb(env_before["vmstat_swap_pages"],
+                                     env_after["vmstat_swap_pages"]),
+                })
+                self.log.log(self.clip_id, step_name,
+                             f"{n} words from {input_path.name} "
+                             f"(model={self.ctx['whisper_model']}, "
+                             f"reused, transcribe {tr_s:.1f} s)")
+                self._mark(step_name, "done", dt, f"{n} words",
+                           outputs=[("json", out)])
+                return out, n
+            except Exception as e:  # fallback: subprocess below
+                self.log.log(self.clip_id, step_name,
+                             f"WARNING: in-process whisper failed "
+                             f"({type(e).__name__}: {e}) — subprocess "
+                             "fallback")
+                self.ctx.pop("_whisper_cache", None)
         cmd = [sys.executable, str(SCRIPTS / "transcribe_words.py"),
                "--input", str(input_path),
                "--model", self.ctx["whisper_model"], "--out", str(out)]
@@ -1008,7 +1326,7 @@ class ClipRunner:
             self.log.log(self.clip_id, step, "skipped (--skip-steps)")
             self._mark(step, "skipped", detail="--skip-steps")
             return True
-        out = self.dir / "deadair.mp4"
+        out = self.dir / "deadair.mkv"
         report = self.dir / "deadair_report.json"
         if self._step_done(step, [("video", out), ("json", report)]):
             self.log.log(self.clip_id, step, "resume: skipping")
@@ -1020,7 +1338,10 @@ class ClipRunner:
                "--input", str(self.cur), "--out", str(out),
                "--moments", str(self.ctx["moments_path"]),
                "--moment-index", str(self.index),
-               "--report-out", str(report)]
+               "--report-out", str(report),
+               "--intermediate-codec",
+               self.ctx["config"]["pipeline"].get(
+                   "intermediate_codec", "utvideo")]
         if self.words_path:
             cmd += ["--words", str(self.words_path)]
         rc, dt, _ = self.run_cmd(step, cmd)
@@ -1053,7 +1374,7 @@ class ClipRunner:
             self.log.log(self.clip_id, step, "skipped (--skip-steps)")
             self._mark(step, "skipped", detail="--skip-steps")
             return True
-        out = self.dir / "hook.mp4"
+        out = self.dir / "hook.mkv"
         plan = self.dir / "hook_plan.json"
         if self._step_done(step, [("video", out), ("json", plan)]):
             self.log.log(self.clip_id, step, "resume: skipping")
@@ -1069,7 +1390,10 @@ class ClipRunner:
                "--input", str(self.cur),
                "--moments", str(self.ctx["moments_path"]),
                "--moment-index", str(self.index),
-               "--out", str(out), "--plan-out", str(plan)]
+               "--out", str(out), "--plan-out", str(plan),
+               "--intermediate-codec",
+               self.ctx["config"]["pipeline"].get(
+                   "intermediate_codec", "utvideo")]
         hs, he = self.moment.get("hook_start"), self.moment.get("hook_end")
         if hs is not None and he is not None:
             cmd += ["--hook-start", str(hs), "--hook-end", str(he)]
@@ -1109,7 +1433,7 @@ class ClipRunner:
                        detail="--skip-steps" if step in self.ctx["skip_steps"]
                        else "no words")
             return True
-        out = self.dir / "punch.mp4"
+        out = self.dir / "punch.mkv"
         report = self.dir / "punch_report.json"
         if self._step_done(step, [("video", out), ("json", report)]):
             self.log.log(self.clip_id, step, "resume: skipping")
@@ -1126,7 +1450,10 @@ class ClipRunner:
                 self.words_path, self.words_count = words2, n2
         cmd = [sys.executable, str(SCRIPTS / "auto_punch.py"),
                "--input", str(self.cur), "--words", str(self.words_path),
-               "--out", str(out), "--report-out", str(report)]
+               "--out", str(out), "--report-out", str(report),
+               "--intermediate-codec",
+               self.ctx["config"]["pipeline"].get(
+                   "intermediate_codec", "utvideo")]
         rc, dt, _ = self.run_cmd(step, cmd)
         if rc != 0 or not valid_video(out):
             # Punch = enhancement; failure is not fatal — continue without it.
@@ -1306,7 +1633,7 @@ class ClipRunner:
 
     def step_render(self):
         step = "render"
-        out = self.dir / "rendered.mp4"
+        out = self.dir / "rendered.mkv"
         if self._step_done(step, [("video", out)]):
             self.log.log(self.clip_id, step, "resume: skipping")
             self._mark(step, "skipped", detail="resume")
@@ -1317,7 +1644,10 @@ class ClipRunner:
                "--input", str(self.cur),
                "--layout", params["layout"],
                "--output", str(out),
-               "--encoding", self.ctx["encoding"]]
+               "--encoding", self.ctx["encoding"],
+               "--preset", self.ctx["config"]["pipeline"].get(
+                   "render_preset", "veryfast"),
+               "--audio-codec", "pcm"]
         if self.summary.get("ass"):
             cmd += ["--ass", self.summary["ass"]]
         if params.get("face_crop"):
@@ -1331,6 +1661,9 @@ class ClipRunner:
             cmd += ["--bot-crop", params["bot_crop"]]
         if self.ctx["config"]["encoding"].get("crf") is not None:
             cmd += ["--crf", str(self.ctx["config"]["encoding"]["crf"])]
+        if not wait_for_memory(step, self.ctx["config"], self.log):
+            return self._fail(step, "memory guard: not enough free RAM "
+                              "to render (see clipkit.log)")
         rc, dt, _ = self.run_cmd(step, cmd)
         self.render_seconds = dt
         if rc != 0 or not valid_video(out):
@@ -1352,7 +1685,7 @@ class ClipRunner:
             self.log.log(self.clip_id, step, "skipped (loop not requested)")
             self._mark(step, "skipped", detail="--loop-mode none")
             return True
-        out = self.dir / "looped.mp4"
+        out = self.dir / "looped.mkv"
         if self._step_done(step, [("video", out)]):
             self.log.log(self.clip_id, step, "resume: skipping")
             self._mark(step, "skipped", detail="resume")
@@ -1360,7 +1693,9 @@ class ClipRunner:
             return True
         cmd = [sys.executable, str(SCRIPTS / "loop_ending.py"),
                "--input", str(self.cur), "--mode", mode,
-               "--out", str(out)]
+               "--out", str(out), "--intermediate-codec",
+               self.ctx["config"]["pipeline"].get(
+                   "intermediate_codec", "utvideo")]
         if self.ctx.get("loop_text"):
             cmd += ["--text", self.ctx["loop_text"]]
         rc, dt, _ = self.run_cmd(step, cmd)
@@ -1593,7 +1928,9 @@ class ClipRunner:
         self.summary["total_seconds"] = round(time.monotonic() - t0, 2)
         if ok and not self.ctx["config"]["pipeline"].get(
                 "keep_intermediates", True):
-            for name in ("source.mp4", "window.mp4", "deadair.mp4",
+            for name in ("source.mp4", "window.mkv", "deadair.mkv",
+                         "hook.mkv", "punch.mkv", "rendered.mkv",
+                         "looped.mkv", "window.mp4", "deadair.mp4",
                          "hook.mp4", "punch.mp4", "rendered.mp4",
                          "looped.mp4"):
                 try:
@@ -1777,6 +2114,7 @@ def main(argv=None):
         return 2
     for w in config_warnings:
         print(f"WARNING: {w}", file=sys.stderr)
+    ensure_tmpdir(config)  # Step 0: temp files on disk, not tmpfs /tmp
     if args.style is None:
         args.style = config["styles"].get("default")
     style = None
@@ -1797,7 +2135,8 @@ def main(argv=None):
     if style and not preset_arg:
         preset_resolved = style["caption"]["preset"]
         preset_arg = preset_resolved
-    skip_steps = {s.strip() for s in args.skip_steps.split(",") if s.strip()}
+    skip_steps = ({s.strip() for s in args.skip_steps.split(",") if s.strip()}
+                  | set(config["pipeline"].get("skip_steps") or []))
     bad_skip = skip_steps - set(SKIPPABLE)
     if bad_skip:
         print(f"ERROR: --skip-steps must not contain {sorted(bad_skip)} "

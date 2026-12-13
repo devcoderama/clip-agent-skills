@@ -59,8 +59,33 @@ pipeline:
     description: "Optional steps to skip. The pipeline core (fetch/window/transcribe/caption/render/loudnorm/qa/package) must not be skipped."
   keep_intermediates:
     type: boolean
-    default: true
+    default: false
     description: "When false, intermediate files (source/window/deadair/hook/punch/rendered/looped) are deleted after a successful clip; final.mp4 + logs + qa + package remain."
+  tmpdir:
+    type: string
+    default: "~/tmp-clip"
+    description: "Disk dir for temp files (Step 0). Never a small tmpfs /tmp — it eats RAM."
+  mem_guard_mb:
+    type: number
+    default: 1200
+    description: "Heavy steps (Whisper/render) wait until MemAvailable >= this many MB."
+  mem_guard_wait_min:
+    type: number
+    default: 10
+    description: "Max minutes the memory guard waits before failing clearly instead of OOM."
+  whisper_reuse:
+    type: boolean
+    default: true
+    description: "Load WhisperModel once per batch in-process; subprocess transcribe_words.py is the fallback."
+  intermediate_codec:
+    type: string
+    allowed: [utvideo, ultrafast, ffv1, delivery]
+    default: "utvideo"
+    description: "Stage A intermediate codec (.mkv + PCM audio; delivery = legacy libx264 fast + AAC .mp4 intermediates)."
+  render_preset:
+    type: string
+    default: "veryfast"
+    description: "Final render libx264 preset (veryfast measured -46% CPU vs fast at CRF 18, SSIM 0.9958; docs/PERF.md)."
 
 find_moments:
   description: "Weights + window for youtube-clipping/find_moments.py (W1). Weights auto-normalize when they do not sum to 1.0."

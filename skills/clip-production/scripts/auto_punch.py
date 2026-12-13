@@ -28,10 +28,17 @@ Usage:
 """
 import argparse
 import json
+import os
 import subprocess
 import sys
 import tempfile
 import wave
+from pathlib import Path
+
+# Step 0 (2026-12-12): temp files on disk, never a small tmpfs /tmp.
+_tmp = Path(os.environ.get("TMPDIR") or "~/tmp-clip").expanduser()
+_tmp.mkdir(parents=True, exist_ok=True)
+tempfile.tempdir = str(_tmp)
 
 import numpy as np
 
@@ -42,6 +49,21 @@ KEYWORDS = {"banget", "gila", "parah", "luar", "paling",
 PUNCH_DUR = 0.5   # seconds — zoom window per punch
 MIN_GAP = 5.0     # seconds — max 1 transition style per +-5 s
 
+
+
+def intermediate_opts(codec):
+    """Stage A intermediate encode options (delivery = legacy fast+AAC)."""
+    if codec == "utvideo":
+        return ["-c:v", "utvideo", "-pix_fmt", "yuv420p",
+                "-c:a", "pcm_s16le", "-ar", "48000"]
+    if codec == "ultrafast":
+        return ["-c:v", "libx264", "-preset", "ultrafast", "-crf", "12",
+                "-pix_fmt", "yuv420p", "-c:a", "pcm_s16le", "-ar", "48000"]
+    if codec == "ffv1":
+        return ["-c:v", "ffv1", "-level", "3", "-pix_fmt", "yuv420p",
+                "-c:a", "pcm_s16le", "-ar", "48000"]
+    return ["-c:v", "libx264", "-preset", "fast", "-pix_fmt", "yuv420p",
+            "-c:a", "aac", "-ar", "48000"]
 
 def wav_to_numpy(path):
     with wave.open(path, "rb") as w:
@@ -106,16 +128,19 @@ def select_punches(candidates, min_gap=MIN_GAP, max_punches=None):
 def ffprobe_video(path):
     out = subprocess.run(
         ["ffprobe", "-v", "error", "-select_streams", "v:0",
-         "-show_entries", "stream=width,height", "-show_entries",
+         "-show_entries", "stream=width,height,duration", "-show_entries",
          "format=duration", "-of", "json", path],
         capture_output=True, text=True, check=True)
     info = json.loads(out.stdout)
     s = info["streams"][0]
-    return int(s["width"]), int(s["height"]), float(info["format"]["duration"])
+    dur = s.get("duration")
+    return (int(s["width"]), int(s["height"]),
+            float(dur) if dur and dur != "N/A"
+            else float(info["format"]["duration"]))
 
 
 def apply_punches(input_path, punches, out_path, punch_dur=PUNCH_DUR,
-                  flash=False):
+                  flash=False, codec="delivery"):
     """Apply punches via segmentation + concat (tested recipe).
 
     Each punch window [t, t+punch_dur] is center-cropped 90% + scaled
@@ -136,8 +161,13 @@ def apply_punches(input_path, punches, out_path, punch_dur=PUNCH_DUR,
     if duration - cur > 0.001:
         bounds.append((round(cur, 3), round(duration, 3), False))
     if not any(p for _, _, p in bounds):
-        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", input_path,
-                        "-c", "copy", out_path], check=True)
+        if codec == "delivery":
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", input_path,
+                            "-c", "copy", out_path], check=True)
+        else:
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", input_path,
+                            *intermediate_opts(codec), out_path],
+                           check=True)
         return out_path
     # One filter_complex pass (trim + concat filter, encode once):
     # avoids per-segment AAC priming accumulation (see hook_reorder).
@@ -158,12 +188,13 @@ def apply_punches(input_path, punches, out_path, punch_dur=PUNCH_DUR,
             f"[sv{i}]{vf}[v{i}];"
             f"[sa{i}]atrim=start={s}:end={e},asetpts=PTS-STARTPTS[a{i}]")
     joins = "".join(f"[v{i}][a{i}]" for i in range(n))
-    filt = ";".join(parts) + f";{joins}concat=n={n}:v=1:a=1[v][a]"
+    filt = (";".join(parts)
+            + f";{joins}concat=n={n}:v=1:a=1[v][ac]"
+            + f";[ac]aresample=48000,apad,atrim=end_sample={int(duration * 48000)},asetpts=N/SR/TB[a]")
     subprocess.run(
         ["ffmpeg", "-y", "-v", "error", "-i", input_path,
          "-filter_complex", filt, "-map", "[v]", "-map", "[a]",
-         "-c:v", "libx264", "-preset", "fast", "-pix_fmt", "yuv420p",
-         "-c:a", "aac", out_path], check=True)
+         *intermediate_opts(codec), out_path], check=True)
     return out_path
 
 
@@ -182,6 +213,9 @@ def main() -> int:
                     help="White 0.15 s flash at the start of each punch")
     ap.add_argument("--out", required=True)
     ap.add_argument("--report-out", default=None)
+    ap.add_argument("--intermediate-codec", default="delivery",
+                    choices=["delivery", "utvideo", "ultrafast", "ffv1"],
+                    help="Stage A intermediate codec (default delivery)")
     args = ap.parse_args()
 
     with open(args.words, encoding="utf-8") as f:
@@ -197,7 +231,8 @@ def main() -> int:
     energies = word_energy(audio, words)
     emphasis = find_emphasis(words, energies, keywords)
     punches = select_punches(emphasis, args.min_gap, args.max_punches)
-    apply_punches(args.input, punches, args.out, args.punch_dur, args.flash)
+    apply_punches(args.input, punches, args.out, args.punch_dur, args.flash,
+                  args.intermediate_codec)
     _, _, dur_out = ffprobe_video(args.out)
     _, _, dur_in = ffprobe_video(args.input)
     report = {"input": args.input, "duration_in": round(dur_in, 3),

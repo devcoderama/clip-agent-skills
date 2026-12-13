@@ -12,21 +12,41 @@ Repo rules (see skills/clip-production/SKILL.md Step 3):
 
 Status: [teruji] 4 Dec 2026 (faster-whisper 1.2.1, tiny model, 19 s
   speech sample: first word 1.04 s, complete word timestamps).
+  Flags --beam-size/--vad-filter/--no-condition-prev added 2026-12-12;
+  defaults keep the previous effective behavior (beam 5, VAD off,
+  condition_on_previous_text on) until benchmarks prove a new default
+  (see docs/PERF.md).
 
 Usage:
   python3 transcribe_words.py --input clip16k.wav --model small \\
       --language en --out words.json
   python3 transcribe_words.py --input clip.mp4 --model small --out words.json
       (non-WAV files are first converted via ffmpeg to 16 kHz mono WAV)
+
+clipkit imports load_model()/transcribe_file() to reuse one WhisperModel
+per batch; this CLI stays the subprocess fallback.
 """
 import argparse
 import json
+import os
 import subprocess
 import sys
 import tempfile
+import time
 import wave
+from pathlib import Path
 
 import numpy as np
+
+
+def ensure_disk_tmpdir() -> str:
+    """Temp files on disk, never a small tmpfs /tmp (Step 0, 2026-12-12)."""
+    raw = os.environ.get("TMPDIR") or "~/tmp-clip"
+    path = Path(raw).expanduser()
+    path.mkdir(parents=True, exist_ok=True)
+    os.environ["TMPDIR"] = str(path)
+    tempfile.tempdir = str(path)
+    return str(path)
 
 
 def wav_to_numpy(path: str) -> np.ndarray:
@@ -55,35 +75,23 @@ def to_wav16k(src: str, tmpdir: str) -> str:
     return out
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--input", required=True, help="Source audio/video")
-    ap.add_argument("--model", default="small",
-                    help="Whisper model (small=timing reference, base=find moments)")
-    ap.add_argument("--language", default=None,
-                    help="Language code (en/id/etc) — empty = auto-detect")
-    ap.add_argument("--out", required=True, help="Output JSON file")
-    args = ap.parse_args()
+def load_model(name: str):
+    """Load WhisperModel once. Returns (model, load_seconds)."""
+    from faster_whisper import WhisperModel
+    t0 = time.monotonic()
+    model = WhisperModel(name, device="cpu", compute_type="int8")
+    return model, time.monotonic() - t0
 
-    try:
-        from faster_whisper import WhisperModel
-    except ImportError:
-        print("faster-whisper not installed: pip install faster-whisper",
-              file=sys.stderr)
-        return 2
 
-    with tempfile.TemporaryDirectory() as tmp:
-        src = args.input
-        if not src.lower().endswith(".wav"):
-            src = to_wav16k(src, tmp)
-        audio = wav_to_numpy(src)
-
-    print(f"audio: {len(audio) / 16000:.2f} s @16 kHz, model={args.model}",
-          file=sys.stderr)
-    model = WhisperModel(args.model, device="cpu", compute_type="int8")
+def transcribe_audio(model, audio, model_name, language=None, beam_size=5,
+                     vad_filter=False, condition_on_previous_text=True):
+    """Transcribe a 16 kHz float32 array. Returns (out_dict, n_words, secs)."""
+    t0 = time.monotonic()
     segments, info = model.transcribe(
-        audio, word_timestamps=True, language=args.language)
-    out = {"model": args.model, "language": info.language,
+        audio, word_timestamps=True, language=language,
+        beam_size=beam_size, vad_filter=vad_filter,
+        condition_on_previous_text=condition_on_previous_text)
+    out = {"model": model_name, "language": info.language,
            "duration": round(info.duration, 3), "segments": []}
     n_words = 0
     for s in segments:
@@ -93,10 +101,61 @@ def main() -> int:
         out["segments"].append({"start": round(s.start, 3),
                                 "end": round(s.end, 3),
                                 "text": s.text.strip(), "words": words})
+    return out, n_words, time.monotonic() - t0
+
+
+def transcribe_file(model, src, model_name, language=None, beam_size=5,
+                    vad_filter=False, condition_on_previous_text=True):
+    """Transcribe any audio/video file. Returns (out_dict, n_words, secs)."""
+    ensure_disk_tmpdir()
+    with tempfile.TemporaryDirectory() as tmp:
+        wav = src
+        if not str(src).lower().endswith(".wav"):
+            wav = to_wav16k(str(src), tmp)
+        audio = wav_to_numpy(wav)
+    return transcribe_audio(model, audio, model_name, language,
+                            beam_size, vad_filter,
+                            condition_on_previous_text)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--input", required=True, help="Source audio/video")
+    ap.add_argument("--model", default="small",
+                    help="Whisper model (small=timing reference, base=find moments)")
+    ap.add_argument("--language", default=None,
+                    help="Language code (en/id/etc) — empty = auto-detect")
+    ap.add_argument("--beam-size", type=int, default=5,
+                    help="Beam size (default 5 = previous behavior; "
+                         "1 is faster, see docs/PERF.md before adopting)")
+    ap.add_argument("--vad-filter", action="store_true",
+                    help="Enable Silero VAD filter (default off)")
+    ap.add_argument("--no-condition-prev", action="store_true",
+                    help="Disable condition_on_previous_text (default on)")
+    ap.add_argument("--out", required=True, help="Output JSON file")
+    args = ap.parse_args()
+
+    ensure_disk_tmpdir()
+    try:
+        os.nice(10)  # heavy step: do not starve other jobs (Step 0)
+    except (AttributeError, OSError):
+        pass
+    try:
+        model, load_s = load_model(args.model)
+    except ImportError:
+        print("faster-whisper not installed: pip install faster-whisper",
+              file=sys.stderr)
+        return 2
+
+    out, n_words, tr_s = transcribe_file(
+        model, args.input, args.model, args.language, args.beam_size,
+        args.vad_filter, not args.no_condition_prev)
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=2)
     print(f"OK: {args.out} — {len(out['segments'])} segments, "
-          f"{n_words} words, language={info.language}", file=sys.stderr)
+          f"{n_words} words, language={out['language']}, "
+          f"model_load={load_s:.2f}s transcribe={tr_s:.2f}s",
+          file=sys.stderr)
     return 0
 
 

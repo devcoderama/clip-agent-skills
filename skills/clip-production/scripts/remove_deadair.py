@@ -47,6 +47,21 @@ XFADE_D = 0.02  # 20 ms — above the crossfade >=10 ms requirement
 FRAME_TOL = 1 / 30.0  # 1 frame @30fps
 
 
+
+def intermediate_opts(codec):
+    """Stage A intermediate encode options (delivery = legacy fast+AAC)."""
+    if codec == "utvideo":
+        return ["-c:v", "utvideo", "-pix_fmt", "yuv420p",
+                "-c:a", "pcm_s16le", "-ar", "48000"]
+    if codec == "ultrafast":
+        return ["-c:v", "libx264", "-preset", "ultrafast", "-crf", "12",
+                "-pix_fmt", "yuv420p", "-c:a", "pcm_s16le", "-ar", "48000"]
+    if codec == "ffv1":
+        return ["-c:v", "ffv1", "-level", "3", "-pix_fmt", "yuv420p",
+                "-c:a", "pcm_s16le", "-ar", "48000"]
+    return ["-c:v", "libx264", "-preset", "fast", "-pix_fmt", "yuv420p",
+            "-c:a", "aac", "-ar", "48000"]
+
 def ffprobe_streams(path):
     out = subprocess.run(
         ["ffprobe", "-v", "error", "-show_entries",
@@ -218,10 +233,16 @@ def main() -> int:
     ap.add_argument("--noise", default="-40dB")
     ap.add_argument("--min-silence", type=float, default=0.5)
     ap.add_argument("--report-out", default=None)
+    ap.add_argument("--intermediate-codec", default="delivery",
+                    choices=["delivery", "utvideo", "ultrafast", "ffv1"],
+                    help="Stage A intermediate codec (default delivery)")
     args = ap.parse_args()
 
     dur_info = ffprobe_streams(args.input)
-    duration = dur_info["format"]
+    # Video-stream duration is the timeline truth: format duration can
+    # include AAC priming/padding past the last video frame (14.1 vs
+    # 14.0 s on the f2 fixture -> 0.100 s stream A/V diff).
+    duration = dur_info.get("video", dur_info["format"])
     silences = detect_silences(args.input, args.noise, args.min_silence)
 
     words = []
@@ -245,16 +266,20 @@ def main() -> int:
     cuts, kept = plan_cuts(duration, silences, fillers, keep_ranges)
     fps = ffprobe_fps(args.input)
     filt, vlabel, alabel, per_join = build_filter(kept, fps)
+    expected = (sum(e - s for s, e in kept)
+                - max(0, len(kept) - 1) * per_join)
+    # Pad/trim audio to the exact expected duration: AAC-sourced audio
+    # can decode short (priming) and drift A/V sync past 1 frame.
+    filt += f";{alabel}aresample=48000,apad,atrim=end_sample={int(expected * 48000)},asetpts=N/SR/TB[aout]"
     subprocess.run(
         ["ffmpeg", "-y", "-v", "error", "-i", args.input,
-         "-filter_complex", filt, "-map", vlabel, "-map", alabel,
-         "-c:v", "libx264", "-preset", "fast", "-pix_fmt", "yuv420p",
-         "-c:a", "aac", args.out], check=True)
+         "-filter_complex", filt, "-map", vlabel, "-map", "[aout]",
+         *intermediate_opts(args.intermediate_codec), args.out],
+        check=True)
     out_info = ffprobe_streams(args.out)
     v_dur = out_info.get("video", out_info["format"])
     a_dur = out_info.get("audio", out_info["format"])
     av_diff = abs(v_dur - a_dur)
-    expected = sum(e - s for s, e in kept) - max(0, len(kept) - 1) * per_join
     report = {"input": args.input, "duration_in": round(duration, 3),
               "silences": silences, "fillers": fillers,
               "keep_ranges": keep_ranges, "cuts": cuts, "kept": kept,
