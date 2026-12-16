@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-Skill pack for AI agents (Muse or other agents) doing **Whop Clip Ship clipping** and **short-form video editing**. **Before any work, read [`AGENTS.md`](AGENTS.md) first** (task → skill router, load order, run-state spec, golden rules), then [`CONVENTIONS.md`](CONVENTIONS.md) (language rule, file-size rule, agent protocol). Read only the relevant `SKILL.md` file for the task.
+Skill pack for AI agents (Muse or other agents) running **multi-channel clipping campaigns** (konten.com, Wefluence, Clippo, Ternak Klip, Whop) and **short-form video editing**, up to a full daily autopilot per channel capacity. **Before any work, read [`AGENTS.md`](AGENTS.md) first** (task → skill router, load order, run-state spec, golden rules), then [`CONVENTIONS.md`](CONVENTIONS.md) (language rule, file-size rule, agent protocol). Read only the relevant `SKILL.md` file for the task.
 
 ```bash
 git clone https://github.com/devcoderama/clip-agent-skills.git
@@ -105,7 +105,7 @@ step — see `skills/clip-production/SKILL.md` §4.
    pass on that tag. Full instructions:
    [`docs/AUTO-UPDATE.md`](docs/AUTO-UPDATE.md).
 
-## Skill list (v3.1.0)
+## Skill list (v3.7.0)
 
 | Skill | Version | Path | Contents |
 |---|---|---|---|
@@ -123,8 +123,11 @@ step — see `skills/clip-production/SKILL.md` §4.
 | `whisper-subtitles` | 3.0.2 | `skills/whisper-subtitles/SKILL.md` | Word-level transcription + karaoke/ASS subtitles with faster-whisper; `words.json` for captions, hooks, punch; 16 kHz rule + 1,378x trap |
 | `yt-dlp-download` | 3.0.2 | `skills/yt-dlp-download/SKILL.md` | Download video/audio sources + references with yt-dlp; DASH formats, sections, 16 kHz audio extraction; local fallback |
 | `multi-speaker-tracker` | 3.0.3 | `skills/multi-speaker-tracker/SKILL.md` | Face tracking for 2+ person podcasts → vertical clips: YuNet 5 fps, continuous crop-x + snap-on-cut, centered single vs split when talking over each other, hard cut, ASS captions + whoosh SFX; tested v1–v7 recipes |
-| `konten-com` | 1.3.2 | `skills/konten-com/SKILL.md` | Workflow: pick a konten.com campaign, read the brief, produce clips from official source material, post on KlipIndo, submit after min views within 15 hours (within 24 hours), monitor admin review |
-| `qa-checklist` | 0.1.2 | `skills/qa-checklist/SKILL.md` | Pre-posting QA checklist (protocol gate): duration/ratio, safe zone, audio, watermark, hook, claims — automated via clipcore qa/loudness, manual ffprobe/ffmpeg fallback |
+| `channel-management` | 1.0.0 | `skills/channel-management/SKILL.md` | Many-channel operation: 1 channel = 1 browser profile, phone-verification quota (unverified 1/day, verified 2/day + pin + related video), slots 06:30–20:00, comments 48h |
+| `platform-router` | 1.0.0 | `skills/platform-router/SKILL.md` | konten.com / Wefluence / Clippo / Ternak Klip / Whop: connect channels, read briefs live, budget guard (≤10% switch to backup), submit discipline |
+| `daily-autopilot` | 1.0.0 | `skills/daily-autopilot/SKILL.md` | Full daily loop per channel capacity: produce, QC 3 reviewers ≥80, manual publish-direct, +15/+20h submit checks, reporting |
+| `konten-com` | 1.4.0 | `skills/konten-com/SKILL.md` | Workflow: pick a konten.com campaign, read the brief, produce clips from official source material, post on KlipIndo, submit after min views within 15 hours (within 24 hours), monitor admin review |
+| `qa-checklist` | 0.2.0 | `skills/qa-checklist/SKILL.md` | Pre-posting QA checklist (protocol gate): duration/ratio, safe zone, audio, watermark, hook, claims — automated via clipcore qa/loudness, manual ffprobe/ffmpeg fallback |
 | `performance-tracking` | 0.1.0 | `skills/performance-tracking/SKILL.md` | 48-hour + 7-day performance log (views, approval, rejection reason) on the clip-performance-loop metrics schema + weekly summary with 3 suggested changes |
 | `troubleshooting` | 0.1.0 | `skills/troubleshooting/SKILL.md` | Symptom → cause → fix table: expired login, ffmpeg errors, subtitle drift, rejected submit, karaoke `\t`, loudnorm overshoot, whoosh priming, upload limits, browser profiles |
 

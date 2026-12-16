@@ -1,8 +1,8 @@
 ---
 name: konten-com
 description: Work clipping campaigns on konten.com (Indonesian clipper marketplace, paid in Rupiah per 1.000 views) — pick a campaign, read the brief, make a Shorts clip from official material, post on KlipIndo, submit, and monitor admin review. Use when picking or working a konten.com clipping campaign, submitting a clip, or troubleshooting login and submissions.
-version: 1.3.2
-last_verified: 2026-12-11
+version: 1.4.0
+last_verified: 2026-12-17
 ---
 
 # konten-com
@@ -236,7 +236,7 @@ their decision. The platform's hard limit stays 24 hours after posting; this
 | Descriptive narration only | YouTube 1 Oct 2026: voice-over that only describes screen content does NOT count as added value — the clip needs an original commentary layer (claim + conclusion); see Step 3 |
 | Using forbidden segments | Teh Pucuk: anakmamii_7 t=27–31 ("Bandung"), ninoniagaragara t=29,4–46,2 (price "7.000/jam"), adityadarmawan33 t=37–41,6 ("gratis om") — using these segments = brief violation |
 | Reusing a previous clip's moment | The same moment used in 2 clips in one campaign = clips feel duplicated; log used moments in the clip report |
-| Pinning a comment | Pinning needs phone-number verification — do not try to pin; the question comment is still posted unpinned |
+| Pinning a comment | Pin the question comment ONLY on phone-verified channels; unverified channels post it unpinned (channel-management §2) |
 | konten.com vs YouTube view numbers differ | Normal — konten.com syncs periodically and lags; payment basis = konten.com views |
 | Availability claims outside the brief region | Teh Pucuk: Jabodetabek only — do not claim availability outside it |
 | `\t` in karaoke | Sticky — color sticks to following words; use ONE Dialogue event per word |
@@ -246,9 +246,10 @@ their decision. The platform's hard limit stays 24 hours after posting; this
 1. **Read the brief in full BEFORE production** — mandatory narration, CTA,
    forbidden segments, and AI rules are all in the brief.
 2. **One video, one platform, one campaign** — no exceptions.
-3. **Submit within 24 hours, BUT only after min views is reached within
-   15 hours** — universal 15-hour rule (§4 Step 5): posting without
-   min views = do not submit automatically, report first.
+3. **Submit at min views (early at ≥800 when min is 1.000), checks at
+   +15h/+20h, deadline 24h after posting** (platform-router §6).
+   Budget ≤10%/exhausted/full queue at upload time = backup campaign
+   clip instead (platform-router §4). Running views are not money.
 4. **Do not delete, do not edit after submitting** — until the campaign ends.
 5. **Net = 80% of the rate** — compute payout with the NET rate, not the gross
    rate.

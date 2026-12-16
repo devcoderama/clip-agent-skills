@@ -1,8 +1,8 @@
 ---
 name: qa-checklist
 description: "Pre-posting QA checklist for short-form clips — the protocol QA gate as a written pass/fail checklist: duration and ratio per campaign rules, captions inside the safe zone (sample frames), clear audio with no clipping, no other-platform watermark, aspect/distortion check, strong hook in the first 3 seconds, verifiable caption claims, then mandatory babu1+babu2+babu3 review before upload. Automated checks via clipcore qa/loudness, manual ffprobe/ffmpeg fallback. Use after render, before every post or submit."
-version: 0.1.2
-last_verified: 2026-12-12
+version: 0.2.0
+last_verified: 2026-12-17
 ---
 > Language: see [CONVENTIONS.md](../../CONVENTIONS.md).
 
@@ -218,7 +218,7 @@ babu3 all score it 70 or higher**.
   only — coded 1920x1080 with rotation -90 IS portrait. Record
   source rotation; never force foreground `scale=W:H`, use
   `scale=1080:-2`.
-- **Uploading before all babu scores ≥70.** QA PASS alone is not
+- **Uploading before all babu scores ≥80.** QA PASS alone is not
   permission to upload (step 7).
 - **Claims "probably true".** If a caption claim cannot be traced
   to the source material or a verifiable fact, it FAILs.

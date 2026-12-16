@@ -7,7 +7,9 @@ skill needed for the task; do not read every `SKILL.md`.
 
 | Task | Read first | Add only if needed |
 |---|---|---|
-| Find campaign | `skills/whop-clip-ship/SKILL.md` or `skills/konten-com/SKILL.md` | campaign rules; `skills/troubleshooting/SKILL.md` on failure |
+| Find campaign | `skills/platform-router/SKILL.md` | `skills/konten-com/SKILL.md`, `skills/whop-clip-ship/SKILL.md`; `skills/troubleshooting/SKILL.md` on failure |
+| Manage channels / slots | `skills/channel-management/SKILL.md` | `skills/platform-router/SKILL.md` for connecting channels |
+| Run the daily operation | `skills/daily-autopilot/SKILL.md` | channel-management, platform-router, qa-checklist |
 | Find moments | `skills/youtube-clipping/SKILL.md` | `yt-dlp-download`, `whisper-subtitles` |
 | Produce | `skills/clip-production/SKILL.md` | `editing-advanced`, `ffmpeg-cut-export`, `multi-speaker-tracker`, `whisper-subtitles`, `openverse-audio`, `hyperframes-graphics` |
 | QA | `skills/qa-checklist/SKILL.md` | `skills/clip-qa-gate/SKILL.md` for automated gate |
@@ -59,5 +61,5 @@ already appears in state.
 4. Campaign and platform policy beat growth tactics.
 5. No FYP/viral promise; report measured signals only.
 6. No upload before QA aspect check + babu1/babu2/babu3 all
-   scoring the clip ≥70/100 (`skills/qa-checklist/SKILL.md`
+   scoring the clip ≥80/100 (`skills/qa-checklist/SKILL.md`
    steps 3+7).

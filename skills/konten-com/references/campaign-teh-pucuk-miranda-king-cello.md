@@ -9,6 +9,7 @@
 campaign: Teh Pucuk Harum Lychee Bliss (Clipping)
 status: aktif
 last_verified: 2026-12-06
+fact_status: stale
 expires: tanpa tanggal berakhir
 rate_gross_per_1k: Rp8.000
 rate_net_per_1k: Rp6.400
@@ -63,6 +64,7 @@ brief_dibaca_penuh: 2026-12-05
 campaign: MIRANDA HAIR COLOR — THANK YOU, MINDIE!
 status: aktif
 last_verified: 2026-12-06
+fact_status: stale
 expires: [perlu-verifikasi]
 rate_gross_per_1k: Rp5.000
 rate_net_per_1k: Rp4.000
@@ -108,6 +110,7 @@ brief_dibaca_penuh: 2026-12-06
 campaign: KING CELLO BAGI BAGI MODAL TRADING GRATIS!
 status: aktif
 last_verified: 2026-12-09
+fact_status: stale
 expires: [perlu-verifikasi]
 rate_gross_per_1k: Rp5.000
 rate_net_per_1k: Rp4.000
@@ -159,6 +162,7 @@ DARI KING CELLO". Created 10 Nov 2026; 50-person slots, budget remaining 75%
 campaign: Monster Hunter Outlanders
 status: aktif
 last_verified: 2026-12-06
+fact_status: stale
 expires: [perlu-verifikasi]
 rate_gross_per_1k: Rp5.000
 rate_net_per_1k: Rp4.000

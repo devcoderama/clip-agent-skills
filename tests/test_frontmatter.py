@@ -38,7 +38,7 @@ def read_frontmatter(skill_dir):
 
 
 def test_all_skills_present():
-    assert len(SKILL_DIRS) == 18, f"skill count changed: {SKILL_DIRS}"
+    assert len(SKILL_DIRS) == 21, f"skill count changed: {SKILL_DIRS}"
     assert (REPO_ROOT / "skills").is_dir()
 
 

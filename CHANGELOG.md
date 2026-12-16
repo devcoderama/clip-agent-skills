@@ -4,6 +4,35 @@ All important changes are recorded here. Format: version + date + summary.
 Fact labels: `[tested]` = run + measured; `[from-repo]` = old claim;
 `[needs-verification]` = not yet confirmable. Test evidence: `docs/TESTING.md`.
 
+## [3.7.0] — 2026-12-17 — Multi-platform + channel management + daily autopilot
+
+Owner operation update (17 Dec 2026): current strategy and platforms
+beyond konten.com are now first-class skills.
+
+- **New `channel-management` 1.0.0**: 1 channel = 1 browser profile,
+  verify active channel, phone-verification quota (unverified
+  1 upload/day no pin; verified 2/day gap 6–12h window 06:30–20:00,
+  pin question comment + related video), separate Gmail per operator,
+  one payout account, comments +2/+6/+12/+24/+36/+48h same language,
+  daily sheet + Drive naming, manual publish-direct never schedule.
+- **New `platform-router` 1.0.0** + `references/platforms.md`
+  (public pages checked 2026-12-17): konten.com, Wefluence
+  (wefluence.app), Clippo (app.clippo.id, TikTok/IG only, conversion
+  cut 13% Bronze, min withdraw Rp100rb, KYC, keep-public 180d,
+  submissions auto-close at 10% budget), Ternak Klip
+  (ternakklip.com, 6 platforms, escrow, 7-day payout), Whop.
+  Connect-channel flow, brief-as-contract extraction, budget guard:
+  check before every upload, ≤10%/exhausted/full queue = prepared
+  backup campaign; running views are not money.
+- **New `daily-autopilot` 1.0.0**: capacity = unverified×1 +
+  verified×2, viral strategy inside the brief (first-second hook,
+  frame-0 face+text, story, comment bait), duration sweet spot
+  11–30s or brief minimum, render batch on all free VMs parallel,
+  QC three reviewers all ≥80 + frame QA, slot/budget/comment/
+  +15h/+20h submit loop, command-board team protocol.
+- **QC gate raised 70 → 80** (AGENTS, CONVENTIONS, qa-checklist
+  0.2.0); konten-com 1.4.0 (pin rule, submit/budget rules).
+
 ## [3.6.2] — 2026-12-12 — Rotation-aware layout, no forced foreground scale
 
 Root cause of the squashed Milkow clip 5 (aired 2026-12-12):

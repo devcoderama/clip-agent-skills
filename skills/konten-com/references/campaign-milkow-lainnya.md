@@ -9,6 +9,7 @@
 campaign: Milkow Berhadiah
 status: aktif
 last_verified: 2026-12-09
+fact_status: stale
 expires: [needs-verification]
 rate_gross_per_1k: Rp6.000
 rate_net_per_1k: Rp4.800
@@ -59,6 +60,7 @@ first** and add its campaign block in this file (follow the §5/§6 format).
 campaign: Karomah Insani
 status: aktif
 last_verified: 2026-12-06
+fact_status: stale
 expires: [needs-verification]
 rate_gross_per_1k: Rp3.500
 rate_net_per_1k: Rp2.800
@@ -70,6 +72,7 @@ brief: [needs-verification]
 campaign: David Wijaya x FYP Media
 status: aktif
 last_verified: 2026-12-06
+fact_status: stale
 expires: [needs-verification]
 rate_gross_per_1k: Rp2.700
 rate_net_per_1k: Rp2.160
@@ -81,6 +84,7 @@ brief: [needs-verification]
 campaign: Cenli Yani x Samuel Christ
 status: aktif
 last_verified: 2026-12-06
+fact_status: stale
 expires: [needs-verification]
 rate_gross_per_1k: Rp2.000
 rate_net_per_1k: Rp1.600
@@ -92,6 +96,7 @@ brief: [needs-verification]
 campaign: Cenli Yani x Atta Halilintar
 status: aktif
 last_verified: 2026-12-06
+fact_status: stale
 expires: [needs-verification]
 rate_gross_per_1k: Rp2.000
 rate_net_per_1k: Rp1.600
