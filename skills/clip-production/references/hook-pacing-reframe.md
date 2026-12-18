@@ -225,3 +225,37 @@ pacing, never by cutting below the minimum.
 - **Captions:** 2–4 word chunks, yellow word lands on a loaded word
   (number, product name, adjective), not a function word. Style + ASS
   spec: [`subtitle-styles.md`](subtitle-styles.md).
+
+## 7. Hook clipper style — default hook layout (owner rule, 18 Dec 2026)
+
+Default for every new clip **as long as it does not violate the
+campaign brief/rules — the brief always wins** (duration, mandatory
+CTA/hashtags/tag/opening text are never sacrificed for style).
+Reference: TikTok @atraztok "Hook Clipper Viral" tutorial, checked
+18 Dec 2026 (2,429 saves vs 2,741 likes — save-heavy tutorial
+signal, not a viral guarantee).
+
+- **Frame 0 = peak moment.** Open on the strongest/most surprising
+  frame of the clip, already moving. Never start chronological,
+  static, or with a greeting/logo. If the peak is mid-clip, reorder
+  (§1).
+- **0–3 s curiosity question, concrete.** Number/price/moment in the
+  question ("Umroh Ramadan 55 juta, dapat hotel apa?"), not generic
+  ("kalian pasti pernah lihat ini kan?"). Readable with sound off.
+- **Title block:** white background, bold black text, left-aligned,
+  square corners; highlight only the 2–3 most emotional keywords in
+  red. Keep the block inside the safe zone (above y288, clear of the
+  Shorts UI: right-side buttons, bottom-left title/channel area).
+- **Black gradient at the bottom** so text/captions stay readable
+  over any footage; do not cover the subject's face or mandatory
+  brief text/posters.
+- **Small consistent channel watermark** in a safe corner; it must
+  not clash with campaign branding or cover brief-required elements.
+- **Pointer arrow only when needed** — subject small or hard to
+  spot. On every clip it looks cheap and covers footage.
+- **Loop close:** the final payoff line connects back to the hook
+  question so the restart feels seamless (§5, §6 narrative loop).
+- **Campaign adaptation:** the brief's mandatory CTA stays at the
+  end exactly as written; no early subscribe/save CTA at 3–8 s that
+  cuts retention before the payoff. If the brief mandates opening
+  text/VO, that text IS the hook — style it, never replace it.

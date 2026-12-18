@@ -1,8 +1,8 @@
 ---
 name: clip-production
 description: "Produce post-ready 1080x1920 vertical clips (Shorts/Reels/TikTok) from one YouTube video moment: download source, pick window, word-level transcription, auto-reframe layout, ASS karaoke captions, ffmpeg render, QA gate, and upload package. Use when turning a viral moment into a clip, re-rendering a clip, or fixing broken download/transcription/subtitles."
-version: 2.5.3
-last_verified: 2026-12-12
+version: 2.6.0
+last_verified: 2026-12-18
 ---
 
 # Clip Production — Vertical Clip Render Pipeline
@@ -70,8 +70,9 @@ Run `scripts/fetch_source.sh` (yt-dlp + documented fallback). Basic rule: **ffmp
 
 1. Take `start`/`end` from `moments.json`, add **10-second pre-roll** to `start` when downloading the section, then verify the true start via transcription before rendering.
 2. **Cold open:** start the clip at the strongest moment, NOT the intro. If the strongest hook is mid-clip, run `scripts/hook_reorder.py` — move the hook to seconds 0–3, insert hook text at the top inside the safe zone. Detail + test evidence: [`references/hook-pacing-reframe.md`](references/hook-pacing-reframe.md) §1.
-3. **Remove dead air automatically:** run `scripts/remove_deadair.py` — cut silent pauses + filler ("eee", "anu", "um") with audio crossfade ≥10 ms; dramatic pauses are kept (flag from the moment score). Pass requirement: A/V sync ≤1 frame after cutting. Detail: [`references/hook-pacing-reframe.md`](references/hook-pacing-reframe.md) §2.
-4. The window must hold a complete arc (hook → content → closing) and end at the payoff/punchline — avoid long outros and "terima kasih sudah menonton".
+3. **Hook clipper style (default, owner rule 18 Dec 2026):** peak moment in frame 0; 0–3 s concrete curiosity question (number/price/moment); white title block, bold black left-aligned text, 2–3 emotional keywords highlighted red; black gradient at the bottom; small channel watermark; pointer arrow only for small/hard-to-spot subjects; payoff connects back to the hook for a smooth loop. Applies only where it does not violate the campaign brief — brief duration/CTA/hashtags/tag/opening text always win, and no early subscribe CTA before the payoff. Full spec: [`references/hook-pacing-reframe.md`](references/hook-pacing-reframe.md) §7.
+4. **Remove dead air automatically:** run `scripts/remove_deadair.py` — cut silent pauses + filler ("eee", "anu", "um") with audio crossfade ≥10 ms; dramatic pauses are kept (flag from the moment score). Pass requirement: A/V sync ≤1 frame after cutting. Detail: [`references/hook-pacing-reframe.md`](references/hook-pacing-reframe.md) §2.
+5. The window must hold a complete arc (hook → content → closing) and end at the payoff/punchline — avoid long outros and "terima kasih sudah menonton".
 
 **Commentary/story structure (Shorts — OFFICIAL FACT, 1 Oct 2026 distribution rule):**
 the clip must have your own voice — not just descriptive narration over a borrowed

@@ -105,11 +105,11 @@ step — see `skills/clip-production/SKILL.md` §4.
    pass on that tag. Full instructions:
    [`docs/AUTO-UPDATE.md`](docs/AUTO-UPDATE.md).
 
-## Skill list (v3.7.0)
+## Skill list (v3.8.0)
 
 | Skill | Version | Path | Contents |
 |---|---|---|---|
-| `clip-production` | 2.5.3 | `skills/clip-production/SKILL.md` | Render pipeline: download → word-level transcription → reframe → ASS captions (explicit PlayRes) → render → loudnorm; + tested `scripts/` + `clipkit.py` (orchestrator) |
+| `clip-production` | 2.6.0 | `skills/clip-production/SKILL.md` | Render pipeline: download → word-level transcription → reframe → ASS captions (explicit PlayRes) → render → loudnorm; + tested `scripts/` + `clipkit.py` (orchestrator) |
 | `editing-advanced` | 2.2.1 | `skills/editing-advanced/SKILL.md` | 16 techniques (a)–(p) + 3D storytelling + per-video-type recipes; each technique detailed in `references/`; `styles/*.yaml` + SFX kit |
 | `youtube-clipping` | 2.2.1 | `skills/youtube-clipping/SKILL.md` | Find viral moments: heatmap procedure `[tested]`, 7-criterion score rubric, multi-signal `find_moments.py`, `moments.json` output |
 | `remotion-shorts` | 3.0.1 | `skills/remotion-shorts/SKILL.md` | Narrated Shorts: 5 cloneable + **rendered** Remotion compositions, TTS table (Piper vs ElevenLabs), script formula, `sources.md` |

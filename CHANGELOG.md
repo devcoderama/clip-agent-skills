@@ -4,6 +4,28 @@ All important changes are recorded here. Format: version + date + summary.
 Fact labels: `[tested]` = run + measured; `[from-repo]` = old claim;
 `[needs-verification]` = not yet confirmable. Test evidence: `docs/TESTING.md`.
 
+## [3.8.0] — 2026-12-18 — Hook clipper style as default hook layout
+
+Owner rule (18 Dec 2026): use the hook clipper style going forward
+as long as it does not violate campaign brief/rules; the brief
+always wins. Reference: TikTok @atraztok "Hook Clipper Viral"
+tutorial, checked 18 Dec 2026 (2,429 saves vs 2,741 likes).
+
+- **`clip-production` 2.6.0**: new §7 in
+  `references/hook-pacing-reframe.md` + Step 2 rule in `SKILL.md` —
+  peak moment in frame 0 (never chronological/static), 0–3 s
+  concrete curiosity question (number/price/moment, not generic),
+  white title block with bold black left-aligned text and 2–3
+  emotional keywords highlighted red, black gradient at the bottom
+  clear of the Shorts UI zones, small consistent channel watermark
+  that does not clash with campaign branding, pointer arrow only
+  for small/hard-to-spot subjects, payoff line connects back to
+  the hook for a smooth loop.
+- **Campaign adaptation:** mandatory brief CTA stays at the end
+  exactly as written; no early subscribe/save CTA that cuts
+  retention before the payoff; brief duration/hashtags/tag/opening
+  text are never sacrificed for style.
+
 ## [3.7.0] — 2026-12-17 — Multi-platform + channel management + daily autopilot
 
 Owner operation update (17 Dec 2026): current strategy and platforms
